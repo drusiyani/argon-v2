@@ -22,8 +22,10 @@ PREREGISTRATION.md, the engine, the desk or the site.
 - Ideas that add a NEW market or sleeve (e.g. issue #2, trend sleeve) are compared on the FULL book (core + four rules
   + idea vs core + four rules), because their point is to diversify the core, not the rules.
 - Luck check (reported for every idea, not part of the pass bar): paired block bootstrap of the Sharpe gain, 21-day
-  blocks, 2000 draws, both eras. Report the share of draws where the gain is <= 0, and the trial count. A PASS whose
-  era-2 luck share is above 0.10 is labelled "PASS (weak, could be luck)".
+  blocks, 2000 draws, both eras. Report the share of draws where the gain is <= 0, and the trial count.
+- Dru's rule (28 Nov 2026): only ideas that are actually profitable get put forward for the book. That means a
+  "CLEAN PASS": the bar above is met AND the luck share is 0.10 or less in BOTH eras. Anything that meets the bar but
+  not the luck check is "PASS (weak, could be luck)": log it, but do NOT recommend it for the book.
 - Commit and push it on its own first.
 
 ## Extra data (daily, both eras)
