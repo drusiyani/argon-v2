@@ -2,6 +2,8 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-28: ZN long in FOMC window (b47, issue #6): PASS (weak, could be luck), +0.002 / +0.016. analysis/BATCH47_RESULTS.md
+
 - 2026-11-28: gold vs real yield (b46, issue #5): REJECTED, -0.018 Sharpe vs base in 2022-26. analysis/BATCH46_RESULTS.md
 
 - 2026-11-28: batch 43, month-end stock-bond rebalancing trade on NQ (own idea): REJECTED (+0.17 Sharpe 2011-20, -0.15 2022-26). [results](../analysis/BATCH43_RESULTS.md)
