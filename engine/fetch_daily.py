@@ -35,9 +35,18 @@ if __name__=='__main__':
     print(f'quote ${cost:.4f} for {len(todo)} files in {len(groups)} calls',flush=True)
     if cost>MAX: print('over the cap, stopping'); sys.exit(1)
     bad=0
+    def get(syms,a,b):                                       # long calls time out mid-stream: 4-year chunks, 3 tries each
+        for t in range(3):
+            try: return fd.call('timeseries.get_range',dict(fd.params(syms,a,b),schema='ohlcv-1d',encoding='csv',pretty_px='true',pretty_ts='true',map_symbols='true',compression='none'),raw=True).decode().splitlines()
+            except Exception as e: print('retry',a,b,type(e).__name__,flush=True)
+        raise SystemExit(f'download failed {a}..{b}')
+    cuts=[A]+[f'{y}-01-01' for y in range(2014,int(B[:4])+1,4)]+[B]
     for g in groups.values():
-        raw=fd.call('timeseries.get_range',dict(P(','.join(s for m,s,n in g)),encoding='csv',pretty_px='true',pretty_ts='true',map_symbols='true',compression='none'),raw=True)
-        lines=raw.decode().splitlines(); head=lines[0]; isym=head.split(',').index('symbol'); by={}
+        lines=[]
+        for a,b in zip(cuts,cuts[1:]):
+            part_lines=get(','.join(s for m,s,n in g),a,b); print('chunk',a,b,len(part_lines)-1,'rows',flush=True)
+            lines+=part_lines if not lines else part_lines[1:]
+        head=lines[0]; isym=head.split(',').index('symbol'); by={}
         for ln in lines[1:]: by.setdefault(ln.split(',')[isym],[]).append(ln)
         for m,s,name in g:
             part=('\n'.join([head]+by.get(s,[]))+'\n').encode()

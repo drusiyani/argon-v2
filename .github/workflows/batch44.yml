@@ -1,6 +1,10 @@
 name: One-off analysis - batches 44-46 - dollar trend, currency carry, gold real-rate
 on:
   workflow_dispatch:
+    inputs:
+      which:
+        description: batches to run
+        default: '44 45 46'
 permissions:
   contents: write
 concurrency:
@@ -23,15 +27,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Batch 44 (dollar trend)
+      - if: contains(inputs.which, '44')
+        name: Batch 44 (dollar trend)
         run: |
           ARGON_FULL=1 python analysis/batch44.py > /tmp/b44a.log || { echo "databento era failed"; tail -20 /tmp/b44a.log; }
           ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch44.py > /tmp/b44b.log || { echo "sealed era failed"; tail -20 /tmp/b44b.log; }
-      - name: Batch 45 (currency carry)
+      - if: contains(inputs.which, '45')
+        name: Batch 45 (currency carry)
         run: |
           ARGON_FULL=1 python analysis/batch45.py > /tmp/b45a.log || { echo "databento era failed"; tail -20 /tmp/b45a.log; }
           ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch45.py > /tmp/b45b.log || { echo "sealed era failed"; tail -20 /tmp/b45b.log; }
-      - name: Batch 46 (gold real-rate)
+      - if: contains(inputs.which, '46')
+        name: Batch 46 (gold real-rate)
         run: |
           ARGON_FULL=1 python analysis/batch46.py > /tmp/b46a.log || { echo "databento era failed"; tail -20 /tmp/b46a.log; }
           ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch46.py > /tmp/b46b.log || { echo "sealed era failed"; tail -20 /tmp/b46b.log; }
