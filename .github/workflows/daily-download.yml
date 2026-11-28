@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       set:
-        description: gc_zn or fx
+        description: gc_zn, fx or curve
         default: gc_zn
 permissions:
   contents: write

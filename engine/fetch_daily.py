@@ -10,7 +10,8 @@ OUT=os.path.join(fd.ROOT,'data','extra'); os.makedirs(OUT,exist_ok=True); MAN=os
 MAX=float(os.environ.get('DAILY_MAX_USD','1'))
 A='2010-06-07'; B=dt.date.today().replace(day=1).isoformat()
 FX=('6E','6J','6B','6A','6C')   # euro, yen, pound, Aussie, Canadian dollar vs USD (CME currency futures)
-SETS={'gc_zn':[('GC','GC.v.0','GC_daily.csv.gz'),('ZN','ZN.v.0','ZN_daily.csv.gz')],
+SETS={'curve':[('ZT','ZT.v.0','ZT_daily.csv.gz'),('ZB','ZB.v.0','ZB_daily.csv.gz')],
+      'gc_zn':[('GC','GC.v.0','GC_daily.csv.gz'),('ZN','ZN.v.0','ZN_daily.csv.gz')],
       'fx':[(m,f'{m}.v.0',f'{m}_daily.csv.gz') for m in FX]+[(m,f'{m}.c.{i}',f'{m}_c{i}_daily.csv.gz') for m in FX for i in (0,1)]}
 JOBS=SETS[os.environ.get('DAILY_SET','gc_zn')]
 sha=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
