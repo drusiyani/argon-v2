@@ -1,0 +1,76 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "dollar trend (5 FX futures)",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 23.7,
+  "sharpe": 1.013,
+  "worst_drop": 23.5
+ },
+ "sharpe_gain": -0.021,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 20.5,
+   "sharpe": 0.941,
+   "worst_drop": 27.3
+  },
+  "sharpe_gain": -0.004
+ },
+ "idea_stats": {
+  "own_sharpe": 0.183,
+  "ann_vol_pct": 8.22,
+  "corr_with_core": 0.043,
+  "corr_with_sleeve42": 0.116,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": -2.18,
+   "2012": 2.71,
+   "2013": -0.65,
+   "2014": 7.63,
+   "2015": 13.96,
+   "2016": -5.65,
+   "2017": -1.44,
+   "2018": 0.4,
+   "2019": -2.54,
+   "2020": 0.18
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.585,
+  "gain_p05": -0.2,
+  "gain_p50": -0.022,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 333,
+ "per_currency_sharpe": {
+  "6E": 0.213,
+  "6J": 0.32,
+  "6B": 0.017,
+  "6A": 0.022,
+  "6C": -0.035
+ },
+ "rebalances_with_change": {
+  "6E": 184,
+  "6J": 184,
+  "6B": 184,
+  "6A": 184,
+  "6C": 184
+ }
+}

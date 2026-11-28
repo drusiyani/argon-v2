@@ -1,0 +1,71 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "dollar trend (5 FX futures)",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 51.3,
+  "sharpe": 1.436,
+  "worst_drop": 21.5
+ },
+ "sharpe_gain": 0.06,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 45.9,
+   "sharpe": 1.369,
+   "worst_drop": 21.3
+  },
+  "sharpe_gain": 0.081
+ },
+ "idea_stats": {
+  "own_sharpe": 0.294,
+  "ann_vol_pct": 8.08,
+  "corr_with_core": -0.223,
+  "corr_with_sleeve42": 0.204,
+  "ret_2022_pct": 11.85,
+  "yearly_pct": {
+   "2022": 11.85,
+   "2023": -5.46,
+   "2024": 3.39,
+   "2025": -4.63,
+   "2026": 5.83
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.3265,
+  "gain_p05": -0.119,
+  "gain_p50": 0.049,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 333,
+ "per_currency_sharpe": {
+  "6E": -0.093,
+  "6J": 0.773,
+  "6B": 0.298,
+  "6A": -0.276,
+  "6C": 0.159
+ },
+ "rebalances_with_change": {
+  "6E": 184,
+  "6J": 184,
+  "6B": 184,
+  "6A": 184,
+  "6C": 184
+ }
+}

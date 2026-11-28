@@ -1,0 +1,84 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "currency carry (top 2 / bottom 2)",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 50.8,
+  "sharpe": 1.408,
+  "worst_drop": 21.0
+ },
+ "sharpe_gain": 0.032,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 45.2,
+   "sharpe": 1.326,
+   "worst_drop": 22.1
+  },
+  "sharpe_gain": 0.038
+ },
+ "idea_stats": {
+  "own_sharpe": 0.567,
+  "ann_vol_pct": 3.82,
+  "corr_with_core": 0.252,
+  "corr_with_sleeve42": 0.098,
+  "ret_2022_pct": -1.63,
+  "yearly_pct": {
+   "2022": -1.63,
+   "2023": 1.75,
+   "2024": 3.77,
+   "2025": 2.13,
+   "2026": 4.26
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.282,
+  "gain_p05": -0.052,
+  "gain_p50": 0.027,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 334,
+ "months_held": 194,
+ "months_skipped": 3,
+ "times_long": {
+  "6A": 151,
+  "6C": 119,
+  "6E": 9,
+  "6B": 95,
+  "6J": 14
+ },
+ "times_short": {
+  "6B": 30,
+  "6J": 164,
+  "6E": 140,
+  "6C": 30,
+  "6A": 24
+ },
+ "per_currency_sharpe": {
+  "6E": 0.622,
+  "6J": 0.414,
+  "6B": -0.423,
+  "6A": -0.223,
+  "6C": 0.617
+ },
+ "worst_month_pct": [
+  "2022-11",
+  -1.66
+ ]
+}

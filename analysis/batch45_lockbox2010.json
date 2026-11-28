@@ -1,0 +1,89 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "currency carry (top 2 / bottom 2)",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 22.9,
+  "sharpe": 1.004,
+  "worst_drop": 26.4
+ },
+ "sharpe_gain": -0.03,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 19.5,
+   "sharpe": 0.906,
+   "worst_drop": 29.3
+  },
+  "sharpe_gain": -0.039
+ },
+ "idea_stats": {
+  "own_sharpe": 0.157,
+  "ann_vol_pct": 4.73,
+  "corr_with_core": 0.389,
+  "corr_with_sleeve42": -0.143,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": 0.74,
+   "2012": 6.59,
+   "2013": -4.12,
+   "2014": 5.85,
+   "2015": -1.91,
+   "2016": 1.81,
+   "2017": 4.67,
+   "2018": -4.31,
+   "2019": 2.99,
+   "2020": -5.47
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.715,
+  "gain_p05": -0.139,
+  "gain_p50": -0.037,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 334,
+ "months_held": 194,
+ "months_skipped": 3,
+ "times_long": {
+  "6A": 151,
+  "6C": 119,
+  "6E": 9,
+  "6B": 95,
+  "6J": 14
+ },
+ "times_short": {
+  "6B": 30,
+  "6J": 164,
+  "6E": 140,
+  "6C": 30,
+  "6A": 24
+ },
+ "per_currency_sharpe": {
+  "6E": 0.473,
+  "6J": 0.516,
+  "6B": 0.052,
+  "6A": -0.319,
+  "6C": -0.431
+ },
+ "worst_month_pct": [
+  "2018-12",
+  -3.53
+ ]
+}
