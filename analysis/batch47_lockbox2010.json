@@ -1,0 +1,68 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "ZN long, FOMC window F-1..F+1",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 24.2,
+  "sharpe": 1.036,
+  "worst_drop": 26.3
+ },
+ "sharpe_gain": 0.002,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 20.9,
+   "sharpe": 0.963,
+   "worst_drop": 25.7
+  },
+  "sharpe_gain": 0.018
+ },
+ "idea_stats": {
+  "own_sharpe": 0.22,
+  "ann_vol_pct": 8.31,
+  "corr_with_core": -0.027,
+  "corr_with_sleeve42": 0.1,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": 13.53,
+   "2012": -13.07,
+   "2013": -9.55,
+   "2014": -8.73,
+   "2015": 1.19,
+   "2016": 7.1,
+   "2017": -0.26,
+   "2018": 1.68,
+   "2019": 13.65,
+   "2020": 13.02
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.465,
+  "gain_p05": -0.18,
+  "gain_p50": 0.011,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 336,
+ "windows": 123,
+ "merged_windows": 0,
+ "hit_rate_pct": 56.1,
+ "avg_window_ret_pct": 0.134,
+ "worst_window_pct": -7.25,
+ "best_window_pct": 7.42
+}
