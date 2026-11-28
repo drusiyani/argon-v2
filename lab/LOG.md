@@ -2,6 +2,9 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-28: currency carry (b45, issue #4): REJECTED, -0.030 in 2011-20. analysis/BATCH45_RESULTS.md
+- 2026-11-28: dollar trend (b44, issue #3): REJECTED, -0.021 in 2011-20. analysis/BATCH44_RESULTS.md
+
 - 2026-11-28: ZN long in FOMC window (b47, issue #6): PASS (weak, could be luck), +0.002 / +0.016. analysis/BATCH47_RESULTS.md
 
 - 2026-11-28: gold vs real yield (b46, issue #5): REJECTED, -0.018 Sharpe vs base in 2022-26. analysis/BATCH46_RESULTS.md

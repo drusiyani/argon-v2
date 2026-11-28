@@ -39,7 +39,8 @@ counting trials (b34).
 **Other markets:** S&P rules (friction kills it), other futures (round 1); the four intraday rules on gold, Oct 2023-Sep 2026
 (research/gold_test.py: book Sharpe -1.21, lost even before costs); gold vs 3-month change in the 10y real yield
 (b46: worked 2011-20 mostly as a copy of gold trend, Sharpe 0.02 since 2022); long ZN in the 3-day FOMC window
-(b47: weak pass, +0.002 / +0.016 Sharpe, luck 0.47 / 0.40, worse drawdown: effectively nothing).
+(b47: weak pass, +0.002 / +0.016 Sharpe, luck 0.47 / 0.40, worse drawdown: effectively nothing); dollar trend on 6E/6J/6B/6A/6C (b44: -0.021 in 2011-20, money only in 2014-15
+and 2022); currency carry from futures basis (b45: -0.030 in 2011-20, corr 0.39 with the core, a risk-on bet).
 **Social-media setups:** SMC + fair value gap, two-candle 4H sweep (64% wins, ~0R) (b41).
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
 dealer gamma regime (b18).
