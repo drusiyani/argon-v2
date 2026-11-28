@@ -1,0 +1,74 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "ZN auction cycle: short A-5..A-1, long A..A+2",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 43.0,
+  "sharpe": 1.181,
+  "worst_drop": 20.6
+ },
+ "sharpe_gain": -0.195,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 37.9,
+   "sharpe": 1.102,
+   "worst_drop": 21.8
+  },
+  "sharpe_gain": -0.186
+ },
+ "idea_stats": {
+  "own_sharpe": -0.154,
+  "ann_vol_pct": 14.37,
+  "corr_with_core": -0.011,
+  "corr_with_sleeve42": 0.089,
+  "ret_2022_pct": 23.14,
+  "yearly_pct": {
+   "2022": 23.14,
+   "2023": -0.84,
+   "2024": -20.85,
+   "2025": -4.77,
+   "2026": -7.04
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.8685,
+  "gain_p05": -0.503,
+  "gain_p50": -0.196,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 338,
+ "cycles_skipped_overlap": 1,
+ "short_leg": {
+  "windows": 57,
+  "hit_rate_pct": 64.9,
+  "avg_window_ret_pct": 0.262,
+  "worst_window_pct": -6.85,
+  "best_window_pct": 8.05,
+  "own_sharpe": 0.284
+ },
+ "long_leg": {
+  "windows": 57,
+  "hit_rate_pct": 38.6,
+  "avg_window_ret_pct": -0.423,
+  "worst_window_pct": -5.58,
+  "best_window_pct": 5.6,
+  "own_sharpe": -0.618
+ }
+}

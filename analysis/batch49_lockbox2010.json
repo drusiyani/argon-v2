@@ -1,0 +1,79 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "ZN auction cycle: short A-5..A-1, long A..A+2",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 22.5,
+  "sharpe": 0.891,
+  "worst_drop": 35.6
+ },
+ "sharpe_gain": -0.143,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 19.1,
+   "sharpe": 0.801,
+   "worst_drop": 34.4
+  },
+  "sharpe_gain": -0.144
+ },
+ "idea_stats": {
+  "own_sharpe": 0.087,
+  "ann_vol_pct": 14.41,
+  "corr_with_core": 0.077,
+  "corr_with_sleeve42": -0.036,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": -9.81,
+   "2012": -7.04,
+   "2013": 24.27,
+   "2014": 15.89,
+   "2015": 8.48,
+   "2016": -21.06,
+   "2017": 5.19,
+   "2018": 19.27,
+   "2019": -20.97,
+   "2020": -0.55
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.7735,
+  "gain_p05": -0.418,
+  "gain_p50": -0.126,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 338,
+ "cycles_skipped_overlap": 1,
+ "short_leg": {
+  "windows": 184,
+  "hit_rate_pct": 57.1,
+  "avg_window_ret_pct": 0.221,
+  "worst_window_pct": -11.89,
+  "best_window_pct": 8.05,
+  "own_sharpe": 0.068
+ },
+ "long_leg": {
+  "windows": 184,
+  "hit_rate_pct": 50.0,
+  "avg_window_ret_pct": -0.107,
+  "worst_window_pct": -9.75,
+  "best_window_pct": 5.6,
+  "own_sharpe": 0.053
+ }
+}
