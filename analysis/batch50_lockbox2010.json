@@ -1,0 +1,69 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "curve steepener/flattener on 2y 3-month direction",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 21.1,
+  "sharpe": 0.978,
+  "worst_drop": 24.0
+ },
+ "sharpe_gain": -0.056,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 17.8,
+   "sharpe": 0.882,
+   "worst_drop": 24.4
+  },
+  "sharpe_gain": -0.063
+ },
+ "idea_stats": {
+  "own_sharpe": -0.457,
+  "ann_vol_pct": 2.24,
+  "corr_with_core": 0.166,
+  "corr_with_sleeve42": -0.086,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": -1.71,
+   "2012": 0.63,
+   "2013": -3.05,
+   "2014": -2.91,
+   "2015": 1.19,
+   "2016": -2.78,
+   "2017": 0.45,
+   "2018": 1.06,
+   "2019": -3.57,
+   "2020": 1.07
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.9685,
+  "gain_p05": -0.104,
+  "gain_p50": -0.054,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 339,
+ "months_steepener": 92,
+ "months_flattener": 91,
+ "late_2024_ret_pct": null,
+ "leg_sharpe": {
+  "ZT": 0.099,
+  "ZB": -0.47
+ }
+}

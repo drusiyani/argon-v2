@@ -1,0 +1,64 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "curve steepener/flattener on 2y 3-month direction",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 48.6,
+  "sharpe": 1.392,
+  "worst_drop": 19.3
+ },
+ "sharpe_gain": 0.016,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 43.2,
+   "sharpe": 1.306,
+   "worst_drop": 20.0
+  },
+  "sharpe_gain": 0.018
+ },
+ "idea_stats": {
+  "own_sharpe": 0.212,
+  "ann_vol_pct": 2.28,
+  "corr_with_core": -0.08,
+  "corr_with_sleeve42": 0.062,
+  "ret_2022_pct": 3.26,
+  "yearly_pct": {
+   "2022": 3.26,
+   "2023": -3.15,
+   "2024": -0.27,
+   "2025": 0.1,
+   "2026": 2.39
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.3365,
+  "gain_p05": -0.039,
+  "gain_p50": 0.013,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 339,
+ "months_steepener": 92,
+ "months_flattener": 91,
+ "late_2024_ret_pct": -0.31,
+ "leg_sharpe": {
+  "ZT": 0.314,
+  "ZB": -0.162
+ }
+}
