@@ -1,0 +1,67 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "gold vs real yield (3-month change)",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 24.6,
+  "sharpe": 1.051,
+  "worst_drop": 25.7
+ },
+ "sharpe_gain": 0.017,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 21.4,
+   "sharpe": 1.005,
+   "worst_drop": 24.6
+  },
+  "sharpe_gain": 0.06
+ },
+ "idea_stats": {
+  "own_sharpe": 0.36,
+  "ann_vol_pct": 5.91,
+  "corr_with_core": -0.012,
+  "corr_with_sleeve42": 0.383,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": 6.03,
+   "2012": -0.42,
+   "2013": 6.96,
+   "2014": 0.53,
+   "2015": -0.9,
+   "2016": 6.88,
+   "2017": -7.82,
+   "2018": 5.46,
+   "2019": 0.01,
+   "2020": 2.82
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.3995,
+  "gain_p05": -0.1,
+  "gain_p50": 0.022,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 335,
+ "months_long": 89,
+ "months_short": 94,
+ "corr_with_gc42_leg": 0.466,
+ "fred_last_date": "2026-11-25",
+ "fred_rows": 5979
+}
