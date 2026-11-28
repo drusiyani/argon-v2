@@ -1,0 +1,43 @@
+name: One-off analysis - batches 44-46 - dollar trend, currency carry, gold real-rate
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-writer
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento lockbox2010 extra histdata; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - name: FRED real yield (DFII10, public)
+        run: curl -sfL "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10" -o analysis/fred_dfii10.csv && wc -l analysis/fred_dfii10.csv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Batch 44 (dollar trend)
+        run: |
+          ARGON_FULL=1 python analysis/batch44.py > /tmp/b44a.log || { echo "databento era failed"; tail -20 /tmp/b44a.log; }
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch44.py > /tmp/b44b.log || { echo "sealed era failed"; tail -20 /tmp/b44b.log; }
+      - name: Batch 45 (currency carry)
+        run: |
+          ARGON_FULL=1 python analysis/batch45.py > /tmp/b45a.log || { echo "databento era failed"; tail -20 /tmp/b45a.log; }
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch45.py > /tmp/b45b.log || { echo "sealed era failed"; tail -20 /tmp/b45b.log; }
+      - name: Batch 46 (gold real-rate)
+        run: |
+          ARGON_FULL=1 python analysis/batch46.py > /tmp/b46a.log || { echo "databento era failed"; tail -20 /tmp/b46a.log; }
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch46.py > /tmp/b46b.log || { echo "sealed era failed"; tail -20 /tmp/b46b.log; }
+      - name: Save result
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add analysis/batch4[456]_*.json; git diff --cached --quiet && exit 0
+          git commit -qm "analysis: batches 44-46 - dollar trend, currency carry, gold real-rate"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
