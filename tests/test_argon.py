@@ -35,7 +35,7 @@ def _manifest_ok(folder, n, keep=lambda name: True):
 
 def test_lockbox_2010_2020_untouched(): _manifest_ok('lockbox2010', 22)
 def test_gold_data_untouched(): _manifest_ok('extra', 4, lambda k: '_daily' not in k)   # GC 1-minute, Oct 2023 - Sep 2026
-def test_daily_futures_untouched(): _manifest_ok('extra', 17, lambda k: '_daily' in k)  # GC, ZN + 5 FX x 3 (Nov 2026)
+def test_daily_futures_untouched(): _manifest_ok('extra', 19, lambda k: '_daily' in k)  # GC, ZN, ZT, ZB + 5 FX x 3 (Nov 2026)
 
 def test_live_engine_never_reads_the_lockbox():
     """The live engine must never touch the sealed 2010-2020 data. Only the downloader may name the data folder.
