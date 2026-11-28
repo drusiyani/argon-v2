@@ -2,6 +2,9 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-28: 10y auction cycle (b49, issue #8): REJECTED, -0.14 / -0.20. analysis/BATCH49_RESULTS.md
+- 2026-11-28: Treasury month-end (b48, issue #7): REJECTED, +0.30 in 2011-20 but -0.035 since 2022. analysis/BATCH48_RESULTS.md
+
 - 2026-11-28: currency carry (b45, issue #4): REJECTED, -0.030 in 2011-20. analysis/BATCH45_RESULTS.md
 - 2026-11-28: dollar trend (b44, issue #3): REJECTED, -0.021 in 2011-20. analysis/BATCH44_RESULTS.md
 
