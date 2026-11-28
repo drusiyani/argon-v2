@@ -27,18 +27,23 @@ if __name__=='__main__':
     man=json.load(open(MAN)) if os.path.exists(MAN) else {'files':{}}
     todo=[j for j in JOBS if not (j[2] in man['files'] and os.path.exists(os.path.join(OUT,j[2])))]
     if not todo: print('already downloaded'); sys.exit(0)
-    syms=','.join(s for m,s,n in todo)                      # one quote + one download for all files (one call each is very slow)
-    cost=float(fd.call('metadata.get_cost',P(syms))); print(f'quote ${cost:.4f} for {len(todo)} files',flush=True)
+    # Group by symbol type (.v.0 / .c.0 / .c.1): in one call, two aliases for the SAME contract (e.g. 6B.v.0 and 6B.c.0)
+    # come back as one row under one name, so the other file loses those days. Different roots never clash.
+    groups={}
+    for j in todo: groups.setdefault(j[1].split('.',1)[1],[]).append(j)
+    cost=sum(float(fd.call('metadata.get_cost',P(','.join(s for m,s,n in g)))) for g in groups.values())
+    print(f'quote ${cost:.4f} for {len(todo)} files in {len(groups)} calls',flush=True)
     if cost>MAX: print('over the cap, stopping'); sys.exit(1)
-    raw=fd.call('timeseries.get_range',dict(P(syms),encoding='csv',pretty_px='true',pretty_ts='true',map_symbols='true',compression='none'),raw=True)
-    lines=raw.decode().splitlines(); head=lines[0]; isym=head.split(',').index('symbol'); by={}
-    for ln in lines[1:]: by.setdefault(ln.split(',')[isym],[]).append(ln)
     bad=0
-    for m,s,name in todo:
-        part=('\n'.join([head]+by.get(s,[]))+'\n').encode()
-        info,err=check(part,s)
-        if not info: print('check failed',name,err,flush=True); bad+=1; continue
-        p=os.path.join(OUT,name)
-        with gzip.open(p,'wb') as f: f.write(part)
-        man['files'][name]=dict(info,sha256=sha(p)); json.dump(man,open(MAN,'w'),indent=1); print('ok',name,info,flush=True)
+    for g in groups.values():
+        raw=fd.call('timeseries.get_range',dict(P(','.join(s for m,s,n in g)),encoding='csv',pretty_px='true',pretty_ts='true',map_symbols='true',compression='none'),raw=True)
+        lines=raw.decode().splitlines(); head=lines[0]; isym=head.split(',').index('symbol'); by={}
+        for ln in lines[1:]: by.setdefault(ln.split(',')[isym],[]).append(ln)
+        for m,s,name in g:
+            part=('\n'.join([head]+by.get(s,[]))+'\n').encode()
+            info,err=check(part,s)
+            if not info: print('check failed',name,err,flush=True); bad+=1; continue
+            p=os.path.join(OUT,name)
+            with gzip.open(p,'wb') as f: f.write(part)
+            man['files'][name]=dict(info,sha256=sha(p)); json.dump(man,open(MAN,'w'),indent=1); print('ok',name,info,flush=True)
     man['daily_quote_usd_'+os.environ.get('DAILY_SET','gc_zn')]=round(cost,4); json.dump(man,open(MAN,'w'),indent=1); sys.exit(1 if bad else 0)
