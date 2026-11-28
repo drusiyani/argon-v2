@@ -2,6 +2,9 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-28: curve carry 10Y-3M (b52, issue #11, Gemini): REJECTED, -0.077 in 2022-26. analysis/BATCH52_RESULTS.md
+- 2026-11-28: 60/40 rebalancing ZN side (b51, issue #10, Gemini): PASS (weak, could be luck), not put forward. analysis/BATCH51_RESULTS.md
+
 - 2026-11-28: curve steepener/flattener (b50, issue #9): REJECTED, -0.056 in 2011-20. analysis/BATCH50_RESULTS.md
 
 - 2026-11-28: 10y auction cycle (b49, issue #8): REJECTED, -0.14 / -0.20. analysis/BATCH49_RESULTS.md
