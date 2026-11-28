@@ -37,7 +37,8 @@ stock-bond rebalancing trade, short NQ after stocks beat bonds / long after bond
 two-stage model, growing ridge, faster skip line, overconfidence fixes (b13-b33). G3 itself was not proven after
 counting trials (b34).
 **Other markets:** S&P rules (friction kills it), other futures (round 1); the four intraday rules on gold, Oct 2023-Sep 2026
-(research/gold_test.py: book Sharpe -1.21, lost even before costs).
+(research/gold_test.py: book Sharpe -1.21, lost even before costs); gold vs 3-month change in the 10y real yield
+(b46: worked 2011-20 mostly as a copy of gold trend, Sharpe 0.02 since 2022).
 **Social-media setups:** SMC + fair value gap, two-candle 4H sweep (64% wins, ~0R) (b41).
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
 dealer gamma regime (b18).
