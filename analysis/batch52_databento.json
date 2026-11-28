@@ -1,0 +1,64 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "ZN curve carry (10Y-3M sign)",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 45.2,
+  "sharpe": 1.299,
+  "worst_drop": 22.7
+ },
+ "sharpe_gain": -0.077,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 39.8,
+   "sharpe": 1.209,
+   "worst_drop": 25.6
+  },
+  "sharpe_gain": -0.079
+ },
+ "idea_stats": {
+  "own_sharpe": -0.307,
+  "ann_vol_pct": 5.42,
+  "corr_with_core": 0.006,
+  "corr_with_sleeve42": -0.014,
+  "ret_2022_pct": -9.66,
+  "yearly_pct": {
+   "2022": -9.66,
+   "2023": 0.08,
+   "2024": 4.66,
+   "2025": 2.93,
+   "2026": -5.88
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.8265,
+  "gain_p05": -0.199,
+  "gain_p50": -0.076,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 341,
+ "months_long": 153,
+ "months_short": 31,
+ "corr_with_gc42_leg": -0.012,
+ "fred_last": [
+  "2026-11-25",
+  "2026-11-25"
+ ]
+}
