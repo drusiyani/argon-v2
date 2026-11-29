@@ -2,6 +2,7 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-29: none tonight. Queue empty (#1 is a Gemini "none tonight" note). Own candidates killed: long ZN on jobs-report days (Jones-Lamont-Lumsdaine 1998; no historical release calendar in the repo, and the event-window ZN long family was nothing in b47); long ZN for a week after a VIX spike (flight-to-quality; stock-bond correlation flipped in 2022, the lesson of b46/b52; de-risk version killed 28 Nov); vol-managed GC/ZN sleeve (Moreira-Muir 2017; a sizing tilt of b42, a close variant); 1-week reversal in GC/ZN (no forced counterparty to name; nearest b51 was weak); gold-vs-ZN relative trend (same 12-month signals as b42, close variant). No trial spent; count stays about 341.
 - 2026-11-28: curve carry 10Y-3M (b52, issue #11, Gemini): REJECTED, -0.077 in 2022-26. analysis/BATCH52_RESULTS.md
 - 2026-11-28: 60/40 rebalancing ZN side (b51, issue #10, Gemini): PASS (weak, could be luck), not put forward. analysis/BATCH51_RESULTS.md
 
