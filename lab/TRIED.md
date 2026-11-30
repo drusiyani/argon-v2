@@ -43,7 +43,9 @@ counting trials (b34).
 and 2022); currency carry from futures basis (b45: -0.030 in 2011-20, corr 0.39 with the core, a risk-on bet); Treasury month-end T-3..T0 (b48: own Sharpe 1.0 in 2011-20, luck 0.006, then 0.00 since 2022 -
 likely arbitraged after the 2019 paper; do not retry close variants); 10y auction cycle (b49: fails both eras); 2y-vs-30y curve steepener/flattener on the 2y's 3-month direction
 (b50: -0.056 in 2011-20, the 30y leg loses in both eras); 60/40 rebalancing on the ZN side (b51, Gemini: weak pass,
-+0.019 / +0.007, luck 0.28 / 0.41); 10Y-3M curve carry on ZN (b52, Gemini: -9.7% in 2022, fails era 2).
++0.019 / +0.007, luck 0.28 / 0.41); 10Y-3M curve carry on ZN (b52, Gemini: -9.7% in 2022, fails era 2); dollar carry on the average forward discount
+(b53: -0.145 in 2011-20, short USD through the 2014-15 rally); gold night minus day on spot 1-minute (b54: weak pass,
++0.012 / +0.188, luck 0.45 / 0.008; real before costs, costs eat era 1).
 **Social-media setups:** SMC + fair value gap, two-candle 4H sweep (64% wins, ~0R) (b41).
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
 dealer gamma regime (b18).

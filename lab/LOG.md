@@ -2,6 +2,9 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-11-30: gold night minus day (b54, issue #13): PASS (weak, could be luck), not put forward; +0.012 / +0.188. analysis/BATCH54_RESULTS.md
+- 2026-11-30: dollar carry AFD (b53, issue #12): REJECTED, -0.145 in 2011-20. analysis/BATCH53_RESULTS.md
+
 - 2026-11-30: none tonight. Queue empty (#1 is a Gemini "none tonight" note). Own candidates killed: unconditional vol-targeted long GC + ZN risk-premia sleeve (the always-long version of b42; ZN long lost about 10% in 2022, b52, so it fails era 2); gold pre-FOMC drift (no paper I'm sure of for gold; same event-window family as b47 and the live pre-FOMC long); NQ drift into quarter-end window dressing (calendar family of b40 turn-of-month and b43 month-end, close variant); Nasdaq-100 December reconstitution trade on NQ (the flows move single stocks, not the index future, so nobody is on the other side of NQ); 14:00 trade on Fed-minutes days (news-candle family, b26/b29, and no minutes dates in the calendar). No trial spent; count stays about 341.
 - 2026-11-29: none tonight. Queue empty (#1 is a Gemini "none tonight" note). Own candidates killed: long ZN on jobs-report days (Jones-Lamont-Lumsdaine 1998; no historical release calendar in the repo, and the event-window ZN long family was nothing in b47); long ZN for a week after a VIX spike (flight-to-quality; stock-bond correlation flipped in 2022, the lesson of b46/b52; de-risk version killed 28 Nov); vol-managed GC/ZN sleeve (Moreira-Muir 2017; a sizing tilt of b42, a close variant); 1-week reversal in GC/ZN (no forced counterparty to name; nearest b51 was weak); gold-vs-ZN relative trend (same 12-month signals as b42, close variant). No trial spent; count stays about 341.
 - 2026-11-28: curve carry 10Y-3M (b52, issue #11, Gemini): REJECTED, -0.077 in 2022-26. analysis/BATCH52_RESULTS.md
