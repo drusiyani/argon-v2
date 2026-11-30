@@ -5,12 +5,16 @@ Monday 23 Nov morning call never ran. The alarm workflow is a chain: each run lo
 it (at most ~5h45m per run), starts it with workflow_dispatch, then starts the next alarm run. Stateless: every run
 works the timetable out again from the clock.
 
+call-guard.yml (added 30 Nov 2026) is a backup for the morning call: it sleeps until 9:12 New York and only calls
+if the desk has not.
+
 Prints: <seconds to wait> <workflow file or "-">.
 """
 import datetime as dt, sys
 
 # (weekdays Mon=0..Sun=6, UTC hh:mm, workflow)
-TABLE = [((0, 1, 2, 3, 4), '04:55', 'desk.yml'), ((0, 1, 2, 3, 4), '10:25', 'desk.yml'), ((0, 1, 2, 3, 4), '15:25', 'desk.yml'),
+TABLE = [((0, 1, 2, 3, 4), '04:55', 'desk.yml'), ((0, 1, 2, 3, 4), '10:25', 'desk.yml'), ((0, 1, 2, 3, 4), '12:20', 'call-guard.yml'),
+         ((0, 1, 2, 3, 4), '15:25', 'desk.yml'),
          ((0, 1, 2, 3, 4), '22:20', 'live.yml'), ((0, 1, 2, 3, 4), '22:35', 'argon.yml'), ((1, 2, 3, 4, 5), '02:35', 'live.yml')]
 HOP = 345 * 60
 

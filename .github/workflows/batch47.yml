@@ -16,7 +16,7 @@ jobs:
         env:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
-          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data (key expired?) - carrying on without it"
           for d in databento lockbox2010 extra histdata; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
       - uses: actions/setup-python@v5
         with:

@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write      # lets the desk restart the alarm chain if it has died (see "Keep the alarm chain alive")
 
 concurrency:
   group: argon-v2-desk          # its own lane; it only writes desk files and rebases onto everyone else's saves
@@ -27,11 +28,23 @@ jobs:
       - name: Private market data (argon-data)
         env:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        # 30 Nov 2026: the old key expired, this clone failed, and that killed the whole desk run, so the morning call was
+        # missed. The private data is only extra history: if it can't be read, warn Dru and carry on with the repo's data.
         run: |
           if [ -n "$DATA_TOKEN" ]; then
-            git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+            git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data \
+              || python3 engine/alert.py "Argon: data key failed" "The desk could not read argon-data (key expired?). The morning call still runs; make a new key and save it as DATA_TOKEN2." high
             for d in databento lockbox2010 extra histdata; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done; echo "private data loaded"
           else echo "no DATA_TOKEN yet: using the data in this repo"; fi
+      - name: Keep the alarm chain alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The alarm chain (alarm.yml) starts every desk run. If it ever breaks, nothing starts the next morning's desk,
+          # so every desk run checks it and restarts it if no alarm is running or waiting.
+          n=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow alarm.yml --json status --jq '[.[] | select(.status != "completed")] | length' -L 20 || echo 1)
+          if [ "$n" = "0" ]; then gh workflow run alarm.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "alarm chain restarted"; else echo "alarm chain alive ($n)"; fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -1,0 +1,54 @@
+name: Morning call guard (backup if the desk missed it)
+
+# The morning call has been missed twice (23 Nov: GitHub stopped starting scheduled runs; 30 Nov: an expired data key
+# crashed the desk run). This is a second, separate path to the call. At 9:12 New York it checks: if today's call is
+# already saved, or the desk is clearly running, it does nothing. Otherwise it makes the call itself, before the 9:25 cutoff.
+# Started by the alarm chain (engine/alarm_plan.py) and, as a backup, by GitHub's own scheduler.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 12 * * 1-5"     # summer (New York on EDT)
+    - cron: "15 13 * * 1-5"     # winter (New York on EST)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: argon-v2-call-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Wait for 9:12 New York, then check and call if needed
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          WAIT=$(python3 engine/call_guard.py wait)
+          if [ "$WAIT" = "skip" ]; then echo "not a call day, or already past 9:25 New York"; exit 0; fi
+          echo "sleeping $WAIT s until 9:12 New York"; sleep "$WAIT"
+          git pull -q --rebase origin main
+          if ! python3 engine/call_guard.py needed; then echo "call already made, or the desk is running: nothing to do"; exit 0; fi
+          python3 engine/alert.py "Argon: desk missed the morning call" "The backup guard is making today's call instead. Check the desk run." default
+          python3 engine/daytype.py || echo "day-type forecast failed"
+          python3 engine/daytype_score.py || echo "day-type score skipped"
+          python3 engine/desk_feed.py || echo "feed skipped"
+          for p in data/desk_calls.jsonl data/agent_memory data/daytype.jsonl data/daytype_score.json docs/desk_feed.json data/alerts.jsonl; do [ -e "$p" ] && git add -A "$p"; done
+          if ! git diff --cached --quiet; then
+            git commit -q -m "desk: morning call by the backup guard"
+            for k in 1 2 3 4 5; do git pull --rebase -X theirs -q origin main && git push -q origin HEAD:main && break; git rebase --abort 2>/dev/null; sleep $((k*10)); done
+          fi

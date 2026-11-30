@@ -791,7 +791,7 @@ const SEAT={claude:['Claude','Anthropic','#D97757'],gpt:['GPT','OpenAI','#10A37F
 // logos: drop the official files into docs/logos/ (claude.svg, gpt.svg, gemini.svg, kimi.svg) and they appear; until then, a letter
 const alogo=k=>{const [n,,c]=SEAT[k];return `<span class="alogo" style="--c:${c}"><img src="logos/${k}.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${n[0]}'}))"></span>`};
 function nextCall(){const now=new Date(),ny=new Date(now.toLocaleString('en-US',{timeZone:'America/New_York'})),t=new Date(ny);t.setHours(8,45,0,0);
- while(t<=ny||t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);return{ms:t-ny,nyDate:`${ny.getFullYear()}-${String(ny.getMonth()+1).padStart(2,'0')}-${String(ny.getDate()).padStart(2,'0')}`}}
+ while(t<=ny||t.getDay()===0||t.getDay()===6)t.setDate(t.getDate()+1);const c=new Date(ny);c.setHours(9,25,0,0);return{past:ny.getDay()>0&&ny.getDay()<6&&ny>c,ms:t-ny,nyDate:`${ny.getFullYear()}-${String(ny.getMonth()+1).padStart(2,'0')}-${String(ny.getDate()).padStart(2,'0')}`}}
 const dur=ms=>{const m=Math.round(ms/6e4),h=m/60|0,d=h/24|0;return d?`${d}d ${h%24}h`:h?`${h}h ${m%60}m`:`${m}m`};
 function sparkP(h){const W=120,H=32,pts=h.map(([d,p],i)=>[i/Math.max(1,h.length-1)*W,p==null?null:H-3-(p/100)*(H-6)]);let path='',on=false;
  pts.forEach(([x,y])=>{if(y==null){on=false;return}path+=(on?'L':'M')+x.toFixed(1)+','+y.toFixed(1);on=true});
@@ -845,13 +845,13 @@ function szx(v){return v==null?'–':(+v===0?'Skip':v+'×')}
 function desk(){const v=$('#v-desk'),D=DATA.desk||{},dc=D.daytype,inp=(dc&&dc.inputs)||{},nc=nextCall(),SH=DATA.seats||{};
  const mem=(dc&&dc.council&&dc.council.members)||{},isToday=dc&&dc.date===nc.nyDate,council=isToday&&dc.council&&dc.council.counted?dc.council:null,p=council?council.trend_probability:null;
  const answered=isToday?SEATS.filter(k=>mem[k]).length:0,C=2*Math.PI*44,off=p==null?C*(nc.ms/864e5>1?0:nc.ms/864e5):C*(1-p/100);
- const head=p!=null?`Size ${council.size}× today`:isToday&&answered?`${answered} of 4 answered`:isToday?'No call today':'No call yet';
- const say=p!=null?`The AIs give a ${Math.round(p)}% chance of a trend day. Logged, not used, until Race 1 is scored.`:isToday?'Fewer than 3 AIs answered by 9:25, so the book runs at 1×.':`The next call is at 8:45 New York. Until then the book runs at 1×.`;
+ const head=p!=null?`Size ${council.size}× today`:isToday&&answered?`${answered} of 4 answered`:isToday?'No call today':nc.past?'Today\'s call was missed':'No call yet';
+ const say=p!=null?`The AIs give a ${Math.round(p)}% chance of a trend day. Logged, not used, until Race 1 is scored.`:isToday?'Fewer than 3 AIs answered by 9:25, so the book runs at 1×.':nc.past?'No call was saved by 9:25 New York (or the market is closed today), so the book runs at 1×. The next call is at 8:45 New York.':`The next call is at 8:45 New York. Until then the book runs at 1×.`;
  const card=k=>{const m=isToday?mem[k]:null,[n,co]=SEAT[k],h=SH[k]||{hist:[],asked:0,answered:0},pp=m?Math.round(m.trend_probability):null,
   why=m&&m.reason?String(m.reason).replace(/\s+/g,' ').trim():'';
   return `<button class="sc ${m?'on':''}" data-k="${k}"><div class="hd">${alogo(k)}<span class="nm2"><b>${n}</b><small>${co}</small></span></div>
    ${m?`<div class="pv2"><b>${pp}<sup>%</sup></b><span class="tc2">trend chance</span><span class="sz" style="margin-left:auto">${szx(m.size)}</span></div><div class="bar2"><i style="width:${pp}%"></i><s style="left:${p!=null?Math.round(p):50}%"></s></div>
-   ${why?`<p class="why">${esc(why)}</p>`:''}`:`<div class="pv2 off"><b>–</b><span>${isToday?'no answer today':'waiting for 8:45'}</span></div>`}
+   ${why?`<p class="why">${esc(why)}</p>`:''}`:`<div class="pv2 off"><b>–</b><span>${isToday||nc.past?'no answer today':'waiting for 8:45'}</span></div>`}
    ${h.hist.filter(x=>x[1]!=null).length>=3?sparkP(h.hist):''}<div class="ft2"><span>${h.asked?`${h.answered}/${h.asked} answered`:'First call today'}</span><span>Reason ›</span></div></button>`};
  const vx=inp.vix,vp=inp.vix_1y_percentile,on=inp.overnight_change_pct,rsi=inp.rsi5,rg=inp.range_ratio;
  v.innerHTML=`<h1 class="title">Desk</h1><p class="lede">Every weekday at 8:45 New York, four AIs each say how likely a trend day is and how big the book should be. Until Race 1 it is a shadow test: it never changes a real trade.</p>
