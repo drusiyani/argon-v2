@@ -40,8 +40,23 @@ def rule_deals():
     if not os.path.exists(p): return set()
     s = json.load(open(p)); return {v.get('dealId') for v in s.get('trades', {}).values() if v.get('status') in ('open', 'close_failed') and v.get('dealId')}
 
+def close_leftover_rules(c):
+    """Backup path only (the 16:12 job): rules never hold overnight, so if the intraday loop died and left rule positions
+    open, close them here and mark them in its state file. Returns the ids closed."""
+    p = os.path.join(HERE, 'intraday_state.json')
+    if not os.path.exists(p): return []
+    s = json.load(open(p)); done = []
+    for v in s.get('trades', {}).values():
+        if v.get('status') in ('open', 'close_failed') and v.get('dealId'):
+            try: _, r = c.req('DELETE', f"/positions/{v['dealId']}"); st = confirm(c, r['dealReference'])[0]
+            except Exception as e: st = 'gone' if '404' in str(e) else f'error: {e}'
+            v.update(status='closed' if st in ('ACCEPTED', 'gone') else 'close_failed', close_reason=f'closed by the 16:12 core job (intraday loop not running): {st}')
+            done.append(v['dealId'])
+    if done: json.dump(s, open(p, 'w'), indent=1)
+    return done
+
 def main(mode, force, exclude=None):
-    exclude = set(exclude or ()) | rule_deals()
+    exclude = set(exclude or ())
     now = dt.datetime.now(NY); today = now.date(); mins = now.hour * 60 + now.minute
     rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
     if os.path.exists(STOP): rec['skip'] = 'mirror/STOP exists (kill switch fired); delete it to restart'; return log(rec)
@@ -52,7 +67,10 @@ def main(mode, force, exclude=None):
             return print('already rebalanced today')
     nxt = next_session(today); inp = core.inputs(nxt.isoformat(), today.isoformat())
     w_argon = max(0.0, float(inp['w'])); w = min(WMAX, MULT * w_argon)
-    c = Capital().connect(); _, acc = c.req('GET', '/accounts')
+    c = Capital().connect()
+    leftovers = close_leftover_rules(c) if (mode == 'trade' and not force) else []
+    exclude |= rule_deals()
+    _, acc = c.req('GET', '/accounts')
     a = next(x for x in acc['accounts'] if x.get('preferred')) ; b = a['balance']
     equity = float(b['balance']) + float(b.get('profitLoss') or 0)
     fx, _ = mid(c, 'GBPUSD'); px, status = mid(c, EPIC)
@@ -60,7 +78,7 @@ def main(mode, force, exclude=None):
     target = round(min(w, WMAX) * equity * fx / px, 3)
     rec.update(session_for=nxt.isoformat(), w_argon=w_argon, mult=MULT, w=w, vxn=inp.get('vxn'), vxn_date=inp.get('vxn_date'), vxn_median=inp.get('vxn_median'),
                note=inp.get('note'), equity_gbp=round(equity, 2), gbpusd=round(fx, 5), us100=round(px, 2), status=status,
-               before=cur, target=target, actions=[])
+               before=cur, target=target, actions=[], closed_leftover_rules=leftovers)
     if equity < KILL_GBP:
         rec['kill'] = f'equity {equity:.2f} < {KILL_GBP}: closing everything and stopping'
         if mode == 'trade':

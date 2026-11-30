@@ -164,3 +164,23 @@ def test_end_of_day_closes_rules_then_core(tmp_path, monkeypatch):
     I.end_of_day(c, st, 956)
     assert not c.pos and st['core_done'] and called['mode'] == 'trade' and called['exclude'] == set()
     assert st['trades'][trade()['id']]['status'] == 'closed'
+
+
+def test_backup_core_job_closes_leftover_rule_positions(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    c.pos['CORE'] = dict(dealId='CORE', epic='US100', direction='BUY', size=0.010, createdDateUTC='2026-11-30')
+    I.reconcile(c, [trade(side=-1, entry=27100.0, stop=27200.0)], st, 577, INFO, A_EQ, 2.0)
+    rule_id = next(d for d in c.pos if d != 'CORE'); I.save_state(st)
+    monkeypatch.setattr(R, 'HERE', str(tmp_path)); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'core.jsonl')); monkeypatch.setattr(R, 'STOP', str(tmp_path / 'STOP'))
+    os.replace(tmp_path / 'state.json', tmp_path / 'intraday_state.json')
+    monkeypatch.setattr(R, 'Capital', lambda: c)
+    monkeypatch.setattr(R, 'trading', lambda d: True)
+    import datetime as dt
+    class T(dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return dt.datetime(2026, 12, 1, 16, 12, tzinfo=tz)
+    monkeypatch.setattr(R.dt, 'datetime', T)
+    R.main('trade', False)
+    assert rule_id not in c.pos and 'CORE' in c.pos
+    s = json.load(open(tmp_path / 'intraday_state.json')); assert all(v['status'] == 'closed' for v in s['trades'].values())
+    rec = json.loads(open(tmp_path / 'core.jsonl').read().splitlines()[-1]); assert rec['closed_leftover_rules'] == [rule_id]

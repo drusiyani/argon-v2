@@ -40,7 +40,7 @@ jobs:
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          git add mirror/log.jsonl mirror/STOP 2>/dev/null || true
+          for f in mirror/log.jsonl mirror/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done   # one by one: a missing file must not cancel the rest
           git diff --cached --quiet && exit 0
           git commit -qm "mirror: demo log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

@@ -61,7 +61,7 @@ jobs:
       - name: Save state and logs
         if: always()
         run: |
-          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          for f in mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/STOP mirror/replay_*.json; do if [ -e "$f" ]; then git add "$f"; fi; done   # one by one: a missing file must not cancel the rest
           git diff --cached --quiet && exit 0
           git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
@@ -105,7 +105,7 @@ jobs:
       - name: Save state and logs
         if: always()
         run: |
-          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          for f in mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/STOP mirror/replay_*.json; do if [ -e "$f" ]; then git add "$f"; fi; done   # one by one: a missing file must not cancel the rest
           git diff --cached --quiet && exit 0
           git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
@@ -148,7 +148,7 @@ jobs:
       - name: Save state and logs
         if: always()
         run: |
-          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          for f in mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/STOP mirror/replay_*.json; do if [ -e "$f" ]; then git add "$f"; fi; done   # one by one: a missing file must not cancel the rest
           git diff --cached --quiet && exit 0
           git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1

@@ -186,8 +186,10 @@ def alert(title, msg, prio='default'):
         import alert as A; A.send(title, msg, prio)
     except Exception as e: print('alert failed:', e)
 def push(msg):
-    for cmd in (['git', 'add', STATE, LOG], ['git', 'commit', '-qm', msg]):
-        subprocess.run(cmd, cwd=ROOT, capture_output=True)
+    for f in (STATE, LOG, os.path.join(HERE, 'log.jsonl'), os.path.join(HERE, 'STOP')):   # one by one: a missing file must not cancel the rest
+        if os.path.exists(f): subprocess.run(['git', 'add', f], cwd=ROOT, capture_output=True)
+    if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=ROOT).returncode == 0: return True
+    subprocess.run(['git', 'commit', '-qm', msg], cwd=ROOT, capture_output=True)
     for k in range(5):
         if subprocess.run(['git', 'pull', '-q', '--rebase', '-X', 'theirs', 'origin', 'main'], cwd=ROOT, capture_output=True).returncode == 0 and \
            subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:main'], cwd=ROOT, capture_output=True).returncode == 0: return True
