@@ -1,26 +1,27 @@
 {
  "book": "practice",
  "start": "2026-11-16",
- "run_at": "2026-11-28T05:44:04-05:00",
- "code": "8310f1fddfbb",
+ "run_at": "2026-11-30T17:22:48-05:00",
+ "code": "70bd8a5ae6bb",
  "checks": {
   "kill": "off",
   "chain": "ok",
   "replay": "ok (9 days re-derived)",
   "positions": "flat (ledger and engine agree: no open trades)"
  },
- "waiting_for": "2026-11-27",
  "data_last_bar_utc": {
-  "NQ": "2026-11-27 18:14",
-  "ES": "2026-11-27 18:14",
-  "YM": "2026-11-27 18:14",
-  "RTY": "2026-11-27 18:14"
+  "NQ": "2026-11-30 14:19",
+  "ES": "2026-11-30 14:19",
+  "YM": "2026-11-30 14:19",
+  "RTY": "2026-11-30 14:19"
  },
- "booked_now": [],
- "last_booked": "2026-11-26",
+ "booked_now": [
+  "2026-11-27"
+ ],
+ "last_booked": "2026-11-27",
  "equity": 103942.93,
  "equity_2x": 103837.9,
- "days": 9,
+ "days": 10,
  "trades": 23,
  "band": {
   "rule": "after k finished live months, live rule-R so far must sit inside the backtest's 5th-95th percentile of rolling k-month sums",
@@ -33,6 +34,6 @@
   "band": null
  },
  "missed_morning_calls": [],
- "state": "ok (waiting for data)",
+ "state": "ok",
  "alerts": []
 }
