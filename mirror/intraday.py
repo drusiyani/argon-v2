@@ -37,6 +37,7 @@ EOD_MIN = 15 * 60 + 56                                  # close every rule posit
 OVERLAP_N = 30; OVERLAP_MIN = 5                         # minutes used to measure the futures-minus-CFD gap
 STATE = os.path.join(HERE, 'intraday_state.json'); LOG = os.path.join(HERE, 'intraday_log.jsonl')
 HEAD = 'ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol\n'
+YCACHE = {}                                                                     # last good Yahoo bars per market
 
 
 # ---------------------------------------------------------------- feeds
@@ -125,7 +126,10 @@ def compute(day, now_ep, c, argon_equity, replay=False):
     import live_view as LV
     feeds, feedinfo = {}, {}
     for sym in LV.YAHOO:
-        y = LV.yahoo_1m(sym)
+        try: y = LV.yahoo_1m(sym); YCACHE[sym] = y
+        except Exception as e:                                                   # Yahoo hiccup: last good Yahoo bars + live CFD bars
+            if sym not in YCACHE: raise
+            y = YCACHE[sym]; print(f'Yahoo {sym} failed ({e}); using the cached bars')
         if replay: y = [b for b in y if b[0] + 60 <= now_ep - 600]               # replay: Yahoo is ~10 minutes behind
         if sym in EPIC:
             cf = cfd_bars(c, EPIC[sym], day, now_ep)
@@ -308,7 +312,8 @@ def loop(until):
             if errors in (3, 30): alert('Argon mirror: errors', f'{errors} cycles in a row failed: {str(e)[:200]}', 'high')
         save_state(state)
         if changed or time.time() - last_push > 900: push('mirror: intraday ' + now.strftime('%H:%M')); last_push = time.time()
-        time.sleep(max(5, 60 - (time.time() % 60) + 3))                           # next minute, 3s after it finishes
+        took = time.time() - t0                                                  # a check takes ~65s: if it ran long, a new minute is
+        time.sleep(2 if took > 50 else max(5, 60 - (time.time() % 60) + 3))      # already waiting, so go again; else wait for the next one
     save_state(state); push('mirror: intraday end ' + dt.datetime.now(NY).strftime('%H:%M'))
 
 def replay(day_s, every, frm='09:31', to='15:55'):
