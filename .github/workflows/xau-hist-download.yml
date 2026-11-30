@@ -1,0 +1,36 @@
+name: Download free spot gold 1-minute bars 2010-2024 (HistData)
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-writer
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          if [ -d /tmp/argon-data/xau_hist ]; then mkdir -p data/xau_hist && cp -n /tmp/argon-data/xau_hist/* data/xau_hist/; fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python engine/fetch_xau_hist.py
+      - name: Save raw files to the private repo
+        if: always()
+        run: |
+          mkdir -p /tmp/argon-data/xau_hist && cp -n data/xau_hist/*.zip /tmp/argon-data/xau_hist/ 2>/dev/null || true
+          cd /tmp/argon-data && git config user.name argon-bot && git config user.email argon-bot@users.noreply.github.com
+          git add -A && (git diff --cached --quiet || (git commit -qm "xau_hist: HistData spot gold 1-minute 2010-2024" && git push -q))
+      - name: Save the public manifest
+        if: always()
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add data/xau_hist/MANIFEST.json; git diff --cached --quiet && exit 0
+          git commit -m "data: spot gold 1-minute manifest"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
