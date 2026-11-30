@@ -4,137 +4,137 @@
  "nasdaq": {
   "range": [
    "2021-01-27",
-   "2026-11-20"
+   "2026-11-25"
   ],
   "history": {
    "index alone": {
-    "final_usd": 156916,
-    "cagr_pct": 8.1,
-    "sharpe": 0.46,
-    "sortino": 0.65,
+    "final_usd": 162975,
+    "cagr_pct": 8.8,
+    "sharpe": 0.48,
+    "sortino": 0.69,
     "worst_drop_pct": -35.1
    },
    "rules (today)": {
-    "final_usd": 1842809,
-    "cagr_pct": 65.8,
-    "sharpe": 1.29,
-    "sortino": 3.57,
+    "final_usd": 1810949,
+    "cagr_pct": 65.1,
+    "sharpe": 1.28,
+    "sortino": 3.55,
     "worst_drop_pct": -34.3
    },
    "rules long-only (breakouts)": {
-    "final_usd": 373510,
-    "cagr_pct": 25.7,
-    "sharpe": 0.93,
-    "sortino": 2.32,
+    "final_usd": 366845,
+    "cagr_pct": 25.2,
+    "sharpe": 0.92,
+    "sortino": 2.29,
     "worst_drop_pct": -28.6
    },
    "package BEFORE fixes": {
-    "final_usd": 1047688,
-    "cagr_pct": 50.3,
-    "sharpe": 1.49,
-    "sortino": 2.94,
+    "final_usd": 1057060,
+    "cagr_pct": 50.4,
+    "sharpe": 1.5,
+    "sortino": 2.95,
     "worst_drop_pct": -19.1
    },
    "package FIXED": {
-    "final_usd": 1242294,
-    "cagr_pct": 54.8,
-    "sharpe": 1.58,
-    "sortino": 3.1,
+    "final_usd": 1266883,
+    "cagr_pct": 55.2,
+    "sharpe": 1.59,
+    "sortino": 3.12,
     "worst_drop_pct": -19.4
    },
    "package FIXED, long-only rules": {
-    "final_usd": 479319,
-    "cagr_pct": 31.2,
+    "final_usd": 488668,
+    "cagr_pct": 31.6,
     "sharpe": 1.09,
-    "sortino": 1.91,
+    "sortino": 1.93,
     "worst_drop_pct": -30.2
    }
   },
   "bootstrap": {
    "index alone": {
-    "median_cagr_pct": 12.3,
-    "bad_case_cagr_pct_5th": -1.4,
-    "chance_losing_money_pct": 6.4,
-    "chance_drop_worse_than_35_pct": 36.2
+    "median_cagr_pct": 11.5,
+    "bad_case_cagr_pct_5th": -1.3,
+    "chance_losing_money_pct": 7.4,
+    "chance_drop_worse_than_35_pct": 36.6
    },
    "rules (today)": {
-    "median_cagr_pct": 64.8,
-    "bad_case_cagr_pct_5th": 24.6,
-    "chance_losing_money_pct": 0.2,
-    "chance_drop_worse_than_35_pct": 50.3
+    "median_cagr_pct": 63.6,
+    "bad_case_cagr_pct_5th": 27.9,
+    "chance_losing_money_pct": 0.0,
+    "chance_drop_worse_than_35_pct": 48.6
    },
    "rules long-only (breakouts)": {
-    "median_cagr_pct": 26.4,
-    "bad_case_cagr_pct_5th": 4.5,
-    "chance_losing_money_pct": 2.1,
-    "chance_drop_worse_than_35_pct": 32.3
+    "median_cagr_pct": 25.5,
+    "bad_case_cagr_pct_5th": 4.2,
+    "chance_losing_money_pct": 2.7,
+    "chance_drop_worse_than_35_pct": 31.5
    },
    "package BEFORE fixes": {
-    "median_cagr_pct": 55.2,
-    "bad_case_cagr_pct_5th": 32.4,
+    "median_cagr_pct": 54.7,
+    "bad_case_cagr_pct_5th": 32.6,
     "chance_losing_money_pct": 0.0,
     "chance_drop_worse_than_35_pct": 0.6
    },
    "package FIXED": {
-    "median_cagr_pct": 59.5,
-    "bad_case_cagr_pct_5th": 35.7,
+    "median_cagr_pct": 59.3,
+    "bad_case_cagr_pct_5th": 36.1,
     "chance_losing_money_pct": 0.0,
     "chance_drop_worse_than_35_pct": 0.9
    },
    "package FIXED, long-only rules": {
-    "median_cagr_pct": 36.9,
-    "bad_case_cagr_pct_5th": 14.2,
+    "median_cagr_pct": 36.3,
+    "bad_case_cagr_pct_5th": 13.2,
     "chance_losing_money_pct": 0.1,
-    "chance_drop_worse_than_35_pct": 26.1
+    "chance_drop_worse_than_35_pct": 26.5
    }
   }
  },
  "sp500_check": {
   "range": [
    "2021-01-27",
-   "2026-11-20"
+   "2026-11-25"
   ],
   "history": {
    "S&P index alone": {
-    "final_usd": 152975,
-    "cagr_pct": 7.7,
-    "sharpe": 0.53,
-    "sortino": 0.75,
+    "final_usd": 158543,
+    "cagr_pct": 8.3,
+    "sharpe": 0.56,
+    "sortino": 0.81,
     "worst_drop_pct": -24.8
    },
    "S&P rules (today)": {
-    "final_usd": 44635,
-    "cagr_pct": -13.1,
-    "sharpe": -0.28,
-    "sortino": -0.55,
+    "final_usd": 45459,
+    "cagr_pct": -12.8,
+    "sharpe": -0.27,
+    "sortino": -0.53,
     "worst_drop_pct": -74.8
    },
    "S&P package FIXED": {
-    "final_usd": 144070,
-    "cagr_pct": 6.5,
-    "sharpe": 0.41,
-    "sortino": 0.68,
+    "final_usd": 150130,
+    "cagr_pct": 7.3,
+    "sharpe": 0.44,
+    "sortino": 0.74,
     "worst_drop_pct": -28.8
    }
   },
   "bootstrap": {
    "S&P index alone": {
-    "median_cagr_pct": 10.0,
-    "bad_case_cagr_pct_5th": 0.4,
-    "chance_losing_money_pct": 4.5,
-    "chance_drop_worse_than_35_pct": 6.8
+    "median_cagr_pct": 9.4,
+    "bad_case_cagr_pct_5th": 0.6,
+    "chance_losing_money_pct": 3.8,
+    "chance_drop_worse_than_35_pct": 7.3
    },
    "S&P rules (today)": {
-    "median_cagr_pct": -16.6,
-    "bad_case_cagr_pct_5th": -31.8,
-    "chance_losing_money_pct": 91.5,
+    "median_cagr_pct": -16.2,
+    "bad_case_cagr_pct_5th": -31.5,
+    "chance_losing_money_pct": 93.5,
     "chance_drop_worse_than_35_pct": 99.9
    },
    "S&P package FIXED": {
-    "median_cagr_pct": 7.0,
-    "bad_case_cagr_pct_5th": -4.5,
-    "chance_losing_money_pct": 17.5,
-    "chance_drop_worse_than_35_pct": 32.0
+    "median_cagr_pct": 6.9,
+    "bad_case_cagr_pct_5th": -5.0,
+    "chance_losing_money_pct": 16.4,
+    "chance_drop_worse_than_35_pct": 31.5
    }
   }
  },
