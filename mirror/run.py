@@ -1,10 +1,10 @@
 """Argon mirror on the Capital.com DEMO account: hold US Tech 100 CFDs sized like Argon's Nasdaq core.
 
 Each trading day around the 4pm New York close, set the position for the NEXT session to
-  w x account equity   (w = the core's own min(1.5, 1-year median VXN / latest VXN), from engine/core.py inputs())
+  MULT x w x account equity   (MULT = 2 since 30 Nov 2026; w = the core's own min(1.5, 1-year median VXN / latest VXN), from engine/core.py inputs())
 Core only: no intraday rules, no pre-FOMC leg, no T-bill interest. Separate from the book; nothing here changes Argon.
 
-Hard limits: DEMO URL only (mirror/capital.py), epic US100 only, long only, w <= 1.5, one rebalance per day,
+Hard limits: DEMO URL only (mirror/capital.py), epic US100 only, long only, w <= 1.5 x MULT, one rebalance per day,
 skip trades smaller than 5% of equity, and if equity falls below KILL_GBP everything is closed and mirror/STOP is written
 (delete it by hand to restart). Any error = no trade.
 Usage: python mirror/run.py [dry|trade] [--force]   (dry = log what it would do, place nothing)"""
@@ -14,7 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 from capital import Capital
 import core, calendar_us
-NY = ZoneInfo('America/New_York'); EPIC = 'US100'; WMAX = 1.5; KILL_GBP = 100.0; MIN_TRADE = 0.05
+NY = ZoneInfo('America/New_York'); EPIC = 'US100'; MULT = 2.0; WMAX = 1.5 * MULT; KILL_GBP = 100.0; MIN_TRADE = 0.05
+# MULT: Dru asked (30 Nov 2026) for double Argon's risk on this demo, to see what it does. Target = 2 x Argon's w.
 LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP')
 
 def trading(d): return d.weekday() < 5 and d.isoformat() not in calendar_us.HOLIDAYS
@@ -43,14 +44,14 @@ def main(mode, force):
         if os.path.exists(LOG) and any(json.loads(l).get('session_for') and json.loads(l).get('mode') == 'trade' and json.loads(l)['ts_ny'][:10] == today.isoformat() for l in open(LOG)):
             return print('already rebalanced today')
     nxt = next_session(today); inp = core.inputs(nxt.isoformat(), today.isoformat())
-    w = min(WMAX, max(0.0, float(inp['w'])))
+    w_argon = max(0.0, float(inp['w'])); w = min(WMAX, MULT * w_argon)
     c = Capital().connect(); _, acc = c.req('GET', '/accounts')
     a = next(x for x in acc['accounts'] if x.get('preferred')) ; b = a['balance']
     equity = float(b['balance']) + float(b.get('profitLoss') or 0)
     fx, _ = mid(c, 'GBPUSD'); px, status = mid(c, EPIC)
     pos = positions(c); cur = round(sum(p['size'] if p['direction'] == 'BUY' else -p['size'] for p in pos), 3)
     target = round(min(w, WMAX) * equity * fx / px, 3)
-    rec.update(session_for=nxt.isoformat(), w=w, vxn=inp.get('vxn'), vxn_date=inp.get('vxn_date'), vxn_median=inp.get('vxn_median'),
+    rec.update(session_for=nxt.isoformat(), w_argon=w_argon, mult=MULT, w=w, vxn=inp.get('vxn'), vxn_date=inp.get('vxn_date'), vxn_median=inp.get('vxn_median'),
                note=inp.get('note'), equity_gbp=round(equity, 2), gbpusd=round(fx, 5), us100=round(px, 2), status=status,
                before=cur, target=target, actions=[])
     if equity < KILL_GBP:
