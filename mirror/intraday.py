@@ -309,11 +309,12 @@ def loop(until):
         time.sleep(max(5, 60 - (time.time() % 60) + 3))                           # next minute, 3s after it finishes
     save_state(state); push('mirror: intraday end ' + dt.datetime.now(NY).strftime('%H:%M'))
 
-def replay(day_s, every):
+def replay(day_s, every, frm='09:31', to='15:55'):
     """No orders. Replays a past session: at each check time, what would the mirror have seen and done?"""
     from capital import Capital
     day = dt.date.fromisoformat(day_s); c = Capital().connect(); a_eq = argon_equity(); first = {}; rows = []
-    for m in range(9 * 60 + 35, 15 * 60 + 56, every):
+    tm = lambda x: int(x[:2]) * 60 + int(x[3:5])
+    for m in range(tm(frm), tm(to) + 1, every):
         now_ep = int(dt.datetime.combine(day, dt.time(m // 60, m % 60), NY).timestamp()); t0 = time.time()
         trades, skipped, info = compute(day, now_ep, c, a_eq, replay=True)
         for t in trades:
@@ -323,7 +324,7 @@ def replay(day_s, every):
         rows.append(dict(check=hm(m), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), feeds=info['feeds'], seconds=round(time.time() - t0, 1)))
         print(json.dumps(rows[-1]))
     out = dict(day=day_s, every=every, argon_equity=a_eq, trades=list(first.values()), checks=rows)
-    json.dump(out, open(os.path.join(HERE, f'replay_{day_s}.json'), 'w'), indent=1); print(json.dumps(out['trades'], indent=1))
+    json.dump(out, open(os.path.join(HERE, f'replay_{day_s}_{frm.replace(":", "")}.json'), 'w'), indent=1); print(json.dumps(out['trades'], indent=1))
 
 def selftest():
     """Demo orders: hedging on; a tiny US100 short with a stop must not touch the core's longs; a tiny US500 long; all closed again."""
@@ -353,6 +354,8 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['--child']: child(dt.date.fromisoformat(a[1]), int(a[2]), float(a[3]))
     elif a[:1] == ['loop']: loop(a[a.index('--until') + 1] if '--until' in a else '16:05')
-    elif a[:1] == ['replay']: replay(a[1], int(a[a.index('--every') + 1]) if '--every' in a else 10)
+    elif a[:1] == ['replay']:
+        opt = lambda k, d: a[a.index(k) + 1] if k in a else d
+        replay(a[1], int(opt('--every', '10')), opt('--from', '09:31'), opt('--to', '15:55'))
     elif a[:1] == ['selftest']: selftest()
     else: sys.exit(__doc__)

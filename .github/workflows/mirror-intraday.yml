@@ -13,6 +13,9 @@ on:
       every:
         description: for replay, minutes between checks
         default: '10'
+      window:
+        description: for replay, HH:MM-HH:MM New York
+        default: '09:31-15:55'
 permissions:
   contents: write
 concurrency:
@@ -47,11 +50,12 @@ jobs:
           MODE: ${{ inputs.mode || 'loop' }}
           DAY: ${{ inputs.day }}
           EVERY: ${{ inputs.every || '10' }}
+          WINDOW: ${{ inputs.window || '09:31-15:55' }}
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
-            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs
@@ -90,11 +94,12 @@ jobs:
           MODE: ${{ inputs.mode || 'loop' }}
           DAY: ${{ inputs.day }}
           EVERY: ${{ inputs.every || '10' }}
+          WINDOW: ${{ inputs.window || '09:31-15:55' }}
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
-            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs
@@ -132,11 +137,12 @@ jobs:
           MODE: ${{ inputs.mode || 'loop' }}
           DAY: ${{ inputs.day }}
           EVERY: ${{ inputs.every || '10' }}
+          WINDOW: ${{ inputs.window || '09:31-15:55' }}
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
-            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs
