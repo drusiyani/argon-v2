@@ -1,0 +1,68 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "gold night minus day (spot XAUUSD)",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 23.3,
+  "sharpe": 1.046,
+  "worst_drop": 24.7
+ },
+ "sharpe_gain": 0.012,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 19.9,
+   "sharpe": 0.952,
+   "worst_drop": 26.3
+  },
+  "sharpe_gain": 0.007
+ },
+ "idea_stats": {
+  "own_sharpe": 0.167,
+  "ann_vol_pct": 5.14,
+  "corr_with_core": 0.032,
+  "corr_with_sleeve42": -0.061,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": 6.49,
+   "2012": -6.82,
+   "2013": -1.71,
+   "2014": 2.29,
+   "2015": 0.14,
+   "2016": 9.24,
+   "2017": -0.66,
+   "2018": -6.88,
+   "2019": 2.24,
+   "2020": 3.73
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.445,
+  "gain_p05": -0.112,
+  "gain_p50": 0.012,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 343,
+ "gold_days_in_era": 2452,
+ "gold_last_day": "2026-09-30",
+ "night_long_own_sharpe_gross": 0.675,
+ "day_short_own_sharpe_gross": 0.321,
+ "avg_edge_bp_before_cost": 4.07,
+ "hit_rate_pct": 52.2
+}

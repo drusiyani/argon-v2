@@ -1,0 +1,73 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "dollar carry (AFD sign, 5 currencies)",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 53.2,
+  "sharpe": 1.507,
+  "worst_drop": 18.1
+ },
+ "sharpe_gain": 0.131,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 47.6,
+   "sharpe": 1.424,
+   "worst_drop": 20.3
+  },
+  "sharpe_gain": 0.136
+ },
+ "idea_stats": {
+  "own_sharpe": 0.516,
+  "ann_vol_pct": 6.5,
+  "corr_with_core": -0.244,
+  "corr_with_sleeve42": 0.022,
+  "ret_2022_pct": 3.58,
+  "yearly_pct": {
+   "2022": 3.58,
+   "2023": 4.12,
+   "2024": 9.25,
+   "2025": -5.02,
+   "2026": 3.95
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.108,
+  "gain_p05": -0.033,
+  "gain_p50": 0.118,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 342,
+ "months_short_usd": 6,
+ "months_long_usd": 51,
+ "afd_by_year": {
+  "2022": -0.39,
+  "2023": -0.61,
+  "2024": -0.52,
+  "2025": -0.5,
+  "2026": -0.27
+ },
+ "per_currency_sharpe": {
+  "6E": 0.521,
+  "6J": 0.446,
+  "6B": 0.092,
+  "6A": 0.178,
+  "6C": 0.848
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-25"
+ ],
+ "sessions": 1212,
+ "idea": "gold night minus day (spot XAUUSD)",
+ "base": {
+  "cagr": 47.9,
+  "sharpe": 1.376,
+  "worst_drop": 19.1
+ },
+ "base_with_idea": {
+  "cagr": 58.0,
+  "sharpe": 1.564,
+  "worst_drop": 21.4
+ },
+ "sharpe_gain": 0.188,
+ "passes_this_era": true,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 42.4,
+   "sharpe": 1.288,
+   "worst_drop": 20.5
+  },
+  "book_with_idea": {
+   "cagr": 52.2,
+   "sharpe": 1.486,
+   "worst_drop": 23.2
+  },
+  "sharpe_gain": 0.198
+ },
+ "idea_stats": {
+  "own_sharpe": 1.316,
+  "ann_vol_pct": 5.14,
+  "corr_with_core": -0.037,
+  "corr_with_sleeve42": 0.068,
+  "ret_2022_pct": -5.73,
+  "yearly_pct": {
+   "2022": -5.73,
+   "2023": 7.37,
+   "2024": 13.55,
+   "2025": 15.33,
+   "2026": 3.8
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.0085,
+  "gain_p05": 0.052,
+  "gain_p50": 0.192,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 343,
+ "gold_days_in_era": 1193,
+ "gold_last_day": "2026-09-30",
+ "night_long_own_sharpe_gross": 1.924,
+ "day_short_own_sharpe_gross": 0.196,
+ "avg_edge_bp_before_cost": 9.97,
+ "hit_rate_pct": 54.2
+}

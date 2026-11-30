@@ -1,0 +1,83 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "dollar carry (AFD sign, 5 currencies)",
+ "base": {
+  "cagr": 22.4,
+  "sharpe": 1.034,
+  "worst_drop": 23.4
+ },
+ "base_with_idea": {
+  "cagr": 19.1,
+  "sharpe": 0.889,
+  "worst_drop": 22.6
+ },
+ "sharpe_gain": -0.145,
+ "passes_this_era": false,
+ "vs_book_alone": {
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_idea": {
+   "cagr": 15.8,
+   "sharpe": 0.783,
+   "worst_drop": 29.8
+  },
+  "sharpe_gain": -0.162
+ },
+ "idea_stats": {
+  "own_sharpe": -0.44,
+  "ann_vol_pct": 5.93,
+  "corr_with_core": 0.058,
+  "corr_with_sleeve42": -0.13,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": -4.52,
+   "2012": -2.49,
+   "2013": -7.35,
+   "2014": -6.07,
+   "2015": -8.07,
+   "2016": 6.52,
+   "2017": -8.23,
+   "2018": 6.93,
+   "2019": -0.82,
+   "2020": -0.38
+  }
+ },
+ "luck": {
+  "share_gain_le_0": 0.952,
+  "gain_p05": -0.292,
+  "gain_p50": -0.145,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "trial_count_approx": 342,
+ "months_short_usd": 52,
+ "months_long_usd": 63,
+ "afd_by_year": {
+  "2011": 1.13,
+  "2012": 0.94,
+  "2013": 0.53,
+  "2014": 0.5,
+  "2015": 0.3,
+  "2016": -0.54,
+  "2017": -0.43,
+  "2018": -0.49,
+  "2019": -0.57,
+  "2020": -0.2
+ },
+ "per_currency_sharpe": {
+  "6E": -0.391,
+  "6J": -0.339,
+  "6B": -0.162,
+  "6A": -0.27,
+  "6C": -0.398
+ }
+}
