@@ -1,5 +1,10 @@
 name: Mirror - Capital.com demo connection check (read-only)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: check or probe (both read-only)
+        default: check
 permissions:
   contents: read
 jobs:
@@ -11,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python mirror/capital.py check
+      - run: python mirror/capital.py ${{ inputs.cmd || 'check' }}
         env:
           CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
           CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}

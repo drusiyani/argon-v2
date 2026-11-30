@@ -40,6 +40,19 @@ def check():
     print('bid/offer:', snap.get('bid'), snap.get('offer'), '| status:', snap.get('marketStatus'))
     _, pos = c.req('GET', '/positions'); print('open positions:', len(pos.get('positions', [])))
 
+def probe():
+    """Read-only: account preferences (hedging mode), US500 specs, and the format of 1-minute price bars."""
+    c = Capital().connect()
+    _, pref = c.req('GET', '/accounts/preferences'); print('preferences:', json.dumps(pref)[:400])
+    for epic in ('US100', 'US500'):
+        _, m = c.req('GET', f'/markets/{epic}'); ins, r = m['instrument'], m['dealingRules']
+        print(epic, '| lotSize', ins.get('lotSize'), '| min', r.get('minDealSize'), '| step', r.get('minSizeIncrementalMovement'),
+              '| minStop', r.get('minStopOrProfitDistance'), '| maxStop', r.get('maxStopOrProfitDistance'), '| bid', m['snapshot'].get('bid'))
+    _, p = c.req('GET', '/prices/US100?resolution=MINUTE&max=3')
+    print('prices keys:', list(p)[:6]); print('bar sample:', json.dumps(p.get('prices', [])[:2])[:700])
+    _, pos = c.req('GET', '/positions'); print('position sample:', json.dumps(pos.get('positions', [])[:1])[:700])
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']: check()
-    else: sys.exit('usage: capital.py check')
+    elif sys.argv[1:2] == ['probe']: probe()
+    else: sys.exit('usage: capital.py check|probe')
