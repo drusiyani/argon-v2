@@ -4,10 +4,12 @@ Usage: python mirror/capital.py check   (read-only: log in, balance, US Tech 100
 import os, sys, json, urllib.request, urllib.error
 BASE = 'https://demo-api-capital.backend-capital.com/api/v1'   # DEMO only. The live URL is deliberately not in this file.
 
+class CapitalError(Exception): pass
+
 class Capital:
     def __init__(self):
         self.key, self.login, self.pw = (os.environ.get(k, '') for k in ('CAPITAL_API_KEY', 'CAPITAL_LOGIN', 'CAPITAL_PASSWORD'))
-        if not all((self.key, self.login, self.pw)): sys.exit('missing CAPITAL_* secrets')
+        if not all((self.key, self.login, self.pw)): raise CapitalError('missing CAPITAL_* secrets')
         self.h = {}
     def req(self, method, path, body=None, auth=True):
         h = {'Content-Type': 'application/json', 'X-CAP-API-KEY': self.key, **(self.h if auth else {})}
@@ -15,7 +17,7 @@ class Capital:
         try:
             with urllib.request.urlopen(r, timeout=30) as resp: return resp.headers, json.loads(resp.read() or b'{}')
         except urllib.error.HTTPError as e:
-            sys.exit(f'{method} {path} -> HTTP {e.code}: {e.read()[:300].decode(errors="replace")}')
+            raise CapitalError(f'{method} {path.split("?")[0]} -> HTTP {e.code}: {e.read()[:300].decode(errors="replace")}') from None
     def connect(self):
         hd, _ = self.req('POST', '/session', dict(identifier=self.login, password=self.pw, encryptedPassword=False), auth=False)
         self.h = {'CST': hd['CST'], 'X-SECURITY-TOKEN': hd['X-SECURITY-TOKEN']}

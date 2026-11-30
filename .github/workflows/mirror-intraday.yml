@@ -1,0 +1,148 @@
+name: Mirror - Argon rules live on the Capital.com demo
+# Started by the alarm chain (engine/alarm_plan.py) at 13:15 UTC on weekdays: the loop sleeps until 9:31 New York, mirrors
+# the four rules minute by minute, closes them at 15:56 and rebalances the core. Two jobs because one may run at most 6h.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: loop (live, demo orders), replay (no orders), selftest (tiny demo orders, closed again)
+        default: loop
+      day:
+        description: for replay, the session date (YYYY-MM-DD)
+        default: ''
+      every:
+        description: for replay, minutes between checks
+        default: '10'
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-mirror
+  cancel-in-progress: false
+jobs:
+  morning:
+    if: inputs.mode == 'loop' || inputs.mode == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main     # the latest state (the afternoon job must see the morning's saves)
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - name: Run
+        env:
+          CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
+          CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}
+          CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          JOB: ${{ github.job }}
+          MODE: ${{ inputs.mode || 'loop' }}
+          DAY: ${{ inputs.day }}
+          EVERY: ${{ inputs.every || '10' }}
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          case "$MODE" in
+            loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            selftest) python mirror/intraday.py selftest ;;
+          esac
+      - name: Save state and logs
+        if: always()
+        run: |
+          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
+  afternoon:
+    needs: morning
+    if: always() && (inputs.mode == 'loop' || inputs.mode == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main     # the latest state (the afternoon job must see the morning's saves)
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - name: Run
+        env:
+          CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
+          CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}
+          CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          JOB: ${{ github.job }}
+          MODE: ${{ inputs.mode || 'loop' }}
+          DAY: ${{ inputs.day }}
+          EVERY: ${{ inputs.every || '10' }}
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          case "$MODE" in
+            loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            selftest) python mirror/intraday.py selftest ;;
+          esac
+      - name: Save state and logs
+        if: always()
+        run: |
+          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
+  tool:
+    if: inputs.mode == 'replay' || inputs.mode == 'selftest'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main     # the latest state (the afternoon job must see the morning's saves)
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - name: Run
+        env:
+          CAPITAL_API_KEY: ${{ secrets.CAPITAL_API_KEY }}
+          CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}
+          CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          JOB: ${{ github.job }}
+          MODE: ${{ inputs.mode || 'loop' }}
+          DAY: ${{ inputs.day }}
+          EVERY: ${{ inputs.every || '10' }}
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          case "$MODE" in
+            loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
+            replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" ;;
+            selftest) python mirror/intraday.py selftest ;;
+          esac
+      - name: Save state and logs
+        if: always()
+        run: |
+          git add mirror/intraday_state.json mirror/intraday_log.jsonl mirror/log.jsonl mirror/replay_*.json mirror/STOP 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1

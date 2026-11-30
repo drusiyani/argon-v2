@@ -34,7 +34,14 @@ def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec) + '\n')
     print(json.dumps(rec, indent=1))
 
-def main(mode, force):
+def rule_deals():
+    """Deal ids of open rule positions (mirror/intraday.py), so the core never resizes or closes them."""
+    p = os.path.join(HERE, 'intraday_state.json')
+    if not os.path.exists(p): return set()
+    s = json.load(open(p)); return {v.get('dealId') for v in s.get('trades', {}).values() if v.get('status') in ('open', 'close_failed') and v.get('dealId')}
+
+def main(mode, force, exclude=None):
+    exclude = set(exclude or ()) | rule_deals()
     now = dt.datetime.now(NY); today = now.date(); mins = now.hour * 60 + now.minute
     rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
     if os.path.exists(STOP): rec['skip'] = 'mirror/STOP exists (kill switch fired); delete it to restart'; return log(rec)
@@ -49,7 +56,7 @@ def main(mode, force):
     a = next(x for x in acc['accounts'] if x.get('preferred')) ; b = a['balance']
     equity = float(b['balance']) + float(b.get('profitLoss') or 0)
     fx, _ = mid(c, 'GBPUSD'); px, status = mid(c, EPIC)
-    pos = positions(c); cur = round(sum(p['size'] if p['direction'] == 'BUY' else -p['size'] for p in pos), 3)
+    pos = [p for p in positions(c) if p['dealId'] not in exclude]; cur = round(sum(p['size'] if p['direction'] == 'BUY' else -p['size'] for p in pos), 3)
     target = round(min(w, WMAX) * equity * fx / px, 3)
     rec.update(session_for=nxt.isoformat(), w_argon=w_argon, mult=MULT, w=w, vxn=inp.get('vxn'), vxn_date=inp.get('vxn_date'), vxn_median=inp.get('vxn_median'),
                note=inp.get('note'), equity_gbp=round(equity, 2), gbpusd=round(fx, 5), us100=round(px, 2), status=status,
@@ -76,7 +83,7 @@ def main(mode, force):
     if buy >= 0.001:
         _, r = c.req('POST', '/positions', dict(epic=EPIC, direction='BUY', size=buy, guaranteedStop=False))
         rec['actions'].append(['buy', buy, confirm(c, r['dealReference'])])
-    rec['after'] = round(sum(p['size'] if p['direction'] == 'BUY' else -p['size'] for p in positions(c)), 3)
+    rec['after'] = round(sum(p['size'] if p['direction'] == 'BUY' else -p['size'] for p in positions(c) if p['dealId'] not in exclude), 3)
     log(rec)
 
 if __name__ == '__main__':

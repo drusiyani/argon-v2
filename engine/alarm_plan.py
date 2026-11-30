@@ -8,13 +8,17 @@ works the timetable out again from the clock.
 call-guard.yml (added 30 Nov 2026) is a backup for the morning call: it sleeps until 9:12 New York and only calls
 if the desk has not.
 
+mirror-intraday.yml (added 30 Nov 2026) mirrors the rules on the Capital.com demo; it sleeps until 9:31 New York itself, so
+13:15 UTC works in winter and summer. mirror.yml at 21:12 UTC is the core's backup (it does nothing if the intraday loop
+already rebalanced the core that day).
+
 Prints: <seconds to wait> <workflow file or "-">.
 """
 import datetime as dt, sys
 
 # (weekdays Mon=0..Sun=6, UTC hh:mm, workflow)
 TABLE = [((0, 1, 2, 3, 4), '04:55', 'desk.yml'), ((0, 1, 2, 3, 4), '10:25', 'desk.yml'), ((0, 1, 2, 3, 4), '12:20', 'call-guard.yml'),
-         ((0, 1, 2, 3, 4), '15:25', 'desk.yml'),
+         ((0, 1, 2, 3, 4), '13:15', 'mirror-intraday.yml'), ((0, 1, 2, 3, 4), '15:25', 'desk.yml'), ((0, 1, 2, 3, 4), '21:12', 'mirror.yml'),
          ((0, 1, 2, 3, 4), '22:20', 'live.yml'), ((0, 1, 2, 3, 4), '22:35', 'argon.yml'), ((1, 2, 3, 4, 5), '02:35', 'live.yml')]
 HOP = 345 * 60
 

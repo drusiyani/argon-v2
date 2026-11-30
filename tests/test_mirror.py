@@ -1,0 +1,166 @@
+"""Offline tests for the Capital.com demo mirror (mirror/intraday.py, mirror/run.py) against a fake broker. No network."""
+import os, sys, json, itertools
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'mirror')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import intraday as I, run as R
+
+
+class Fake:
+    def __init__(self, prices=None, balance=200.0):
+        self.prices = prices or {'US100': 27000.0, 'US500': 7300.0, 'GBPUSD': 1.30}
+        self.pos = {}; self.refs = {}; self.ids = itertools.count(1); self.calls = []; self.balance = balance; self.hedging = False
+    def connect(self): return self
+    def req(self, method, path, body=None, auth=True):
+        self.calls.append((method, path.split('?')[0], body))
+        if method == 'GET' and path == '/positions':
+            return {}, dict(positions=[dict(position=dict(p), market=dict(epic=p['epic'])) for p in self.pos.values()])
+        if method == 'GET' and path.startswith('/markets/'):
+            px = self.prices[path.split('/')[2]]; return {}, dict(snapshot=dict(bid=px - 1, offer=px + 1, marketStatus='TRADEABLE'))
+        if method == 'GET' and path == '/accounts':
+            return {}, dict(accounts=[dict(preferred=True, balance=dict(balance=self.balance, profitLoss=0))])
+        if path == '/accounts/preferences':
+            if method == 'PUT': self.hedging = body['hedgingMode']
+            return {}, dict(hedgingMode=self.hedging)
+        if method == 'POST' and path == '/positions':
+            did = f'D{next(self.ids)}'; ref = 'r' + did
+            self.pos[did] = dict(dealId=did, epic=body['epic'], direction=body['direction'], size=body['size'], stopLevel=body.get('stopLevel'), createdDateUTC=f'2026-12-01T15:{len(self.pos):02d}')
+            self.refs[ref] = did; return {}, dict(dealReference=ref)
+        if method == 'DELETE' and path.startswith('/positions/'):
+            did = path.split('/')[2]
+            if did not in self.pos: raise I.__dict__.get('CapitalError', Exception)('DELETE /positions -> HTTP 404')
+            del self.pos[did]; ref = 'c' + did; self.refs[ref] = did; return {}, dict(dealReference=ref)
+        if method == 'GET' and path.startswith('/confirms/'):
+            ref = path.split('/')[2]; return {}, dict(dealStatus='ACCEPTED', status='OPEN', affectedDeals=[dict(dealId=self.refs[ref])])
+        raise AssertionError(f'unexpected call {method} {path}')
+
+
+def trade(**kw):
+    t = dict(id='quantlab|NQ|2026-12-01|575|1', strategy='quantlab', sym='NQ', side=1, contracts=2, entry_min=575, entry=27100.0,
+             stop=27000.0, risk_pts=100.0, exit_min=None, exit=None, state='open')
+    t.update(kw); return t
+
+INFO = dict(feeds=dict(NQ=dict(offset=100.0), ES=dict(offset=20.0)), last_min=576)
+A_EQ = 104000.0
+
+
+def setup(tmp_path, monkeypatch):
+    monkeypatch.setattr(I, 'LOG', str(tmp_path / 'log.jsonl')); monkeypatch.setattr(I, 'STATE', str(tmp_path / 'state.json'))
+    monkeypatch.setattr(I, 'alert', lambda *a, **k: None)
+    return dict(date='2026-12-01', core_done=False, trades={})
+
+
+def test_opens_with_stop_and_right_size(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    n = I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    v = st['trades'][trade()['id']]
+    assert n == 1 and v['status'] == 'open' and len(c.pos) == 1
+    p = next(iter(c.pos.values()))
+    assert p['direction'] == 'BUY' and p['epic'] == 'US100'
+    assert p['stopLevel'] == 27000.0 - 100.0                      # futures stop shifted onto the CFD by the measured gap
+    assert p['size'] == round(2.0 * 2 * 2.0 * 200 * 1.30 / A_EQ, 3)  # mult x contracts x $2/pt x (demo USD / Argon equity)
+    assert I.reconcile(c, [trade()], st, 578, INFO, A_EQ, 2.0) == 0 and len(c.pos) == 1   # same trade again: nothing
+
+
+def test_closes_when_argon_exits(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    I.reconcile(c, [trade(state='closed', exit_min=590, exit=27150.0)], st, 591, INFO, A_EQ, 2.0)
+    assert not c.pos and st['trades'][trade()['id']]['status'] == 'closed'
+
+
+def test_broker_stop_out_is_noticed(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0); c.pos.clear()
+    I.reconcile(c, [trade()], st, 580, INFO, A_EQ, 2.0)
+    v = st['trades'][trade()['id']]
+    assert v['status'] == 'closed' and 'stop hit' in v['close_reason'] and not c.pos   # and not re-opened
+
+
+def test_late_signal_is_skipped(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 575 + I.LATE_MAX_MIN + 1, INFO, A_EQ, 2.0)
+    assert not c.pos and st['trades'][trade()['id']]['status'] == 'skipped'
+
+
+def test_price_past_stop_or_too_far_is_skipped(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake(prices={'US100': 26890.0, 'US500': 7300.0, 'GBPUSD': 1.3})   # below the stop (26900 cash)
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    assert not c.pos and 'beyond the stop' in st['trades'][trade()['id']]['reason']
+    st = setup(tmp_path, monkeypatch); c = Fake(prices={'US100': 27060.0, 'US500': 7300.0, 'GBPUSD': 1.3})   # +0.6R past entry (27000 cash)
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    assert not c.pos and 'past the entry' in st['trades'][trade()['id']]['reason']
+
+
+def test_short_uses_sell_and_stop_above(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade(side=-1, entry=27100.0, stop=27200.0)], st, 577, INFO, A_EQ, 2.0)
+    p = next(iter(c.pos.values())); assert p['direction'] == 'SELL' and p['stopLevel'] == 27100.0
+
+
+def test_missed_and_zero_size_and_es(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade(state='closed', exit_min=576, exit=27110.0)], st, 577, INFO, A_EQ, 2.0)
+    assert st['trades'][trade()['id']]['status'] == 'missed' and not c.pos
+    st = setup(tmp_path, monkeypatch)
+    I.reconcile(c, [trade(contracts=0)], st, 577, INFO, A_EQ, 2.0)
+    assert st['trades'][trade()['id']]['status'] == 'skipped' and not c.pos
+    st = setup(tmp_path, monkeypatch)
+    es = trade(id='expiry|ES|2026-12-01|600|0', sym='ES', contracts=3, entry=7320.0, stop=7300.0, risk_pts=20.0, entry_min=600)
+    I.reconcile(c, [es], st, 601, INFO, A_EQ, 2.0)
+    p = next(iter(c.pos.values())); assert p['epic'] == 'US500' and p['stopLevel'] == 7280.0 and p['size'] == round(2 * 3 * 5.0 * 260 / A_EQ, 2)
+
+
+def test_tiny_size_and_exposure_cap(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake(balance=5.0)
+    I.reconcile(c, [trade(contracts=1)], st, 577, INFO, A_EQ, 2.0)
+    assert 'under the minimum' in st['trades'][trade()['id']]['reason'] and not c.pos
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    c.pos['CORE'] = dict(dealId='CORE', epic='US100', direction='BUY', size=0.095, createdDateUTC='x')   # ~9.9x equity already
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    assert 'exposure cap' in st['trades'][trade()['id']]['reason'] and list(c.pos) == ['CORE']
+
+
+def test_vanished_signal_closed_after_two_checks(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    I.reconcile(c, [], st, 578, INFO, A_EQ, 2.0); assert c.pos
+    I.reconcile(c, [], st, 579, INFO, A_EQ, 2.0); assert not c.pos and 'vanished' in st['trades'][trade()['id']]['close_reason']
+
+
+def test_no_gap_measurement_waits(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, dict(feeds=dict(NQ=dict(offset=None)), last_min=576), A_EQ, 2.0)
+    assert not c.pos and trade()['id'] not in st['trades']                   # tried again next minute
+
+
+def test_merge_shifts_cfd_onto_futures():
+    y = [(t, 0, 0, 0, 27100.0 + i, 0) for i, t in enumerate(range(0, 600, 60))]
+    cfd = {t: (27000.0, 27000.0, 27000.0, 27000.0 + i) for i, t in enumerate(range(0, 900, 60))}
+    bars, inf = I.merge(y, cfd)
+    assert inf['offset'] == 100.0 and inf['added'] == 5 and bars[-1][4] == 27000.0 + 14 + 100.0
+    bars, inf = I.merge(y[:3], {0: (1, 1, 1, 1)}); assert inf['offset'] is None and inf['added'] == 0
+
+
+def test_core_rebalance_leaves_rule_positions_alone(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    c.pos['CORE'] = dict(dealId='CORE', epic='US100', direction='BUY', size=0.010, createdDateUTC='2026-11-30')
+    I.reconcile(c, [trade(side=-1, entry=27100.0, stop=27200.0)], st, 577, INFO, A_EQ, 2.0)
+    rule_id = next(d for d in c.pos if d != 'CORE'); I.save_state(st)
+    monkeypatch.setattr(R, 'HERE', str(tmp_path)); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'core.jsonl')); monkeypatch.setattr(R, 'STOP', str(tmp_path / 'STOP'))
+    os.replace(tmp_path / 'state.json', tmp_path / 'intraday_state.json')
+    monkeypatch.setattr(R, 'Capital', lambda: c)
+    R.main('trade', True)
+    assert rule_id in c.pos and c.pos[rule_id]['direction'] == 'SELL'       # the rule short survived the core run
+    core = [p for d, p in c.pos.items() if d != rule_id]
+    rec = json.loads(open(tmp_path / 'core.jsonl').read().splitlines()[-1])
+    assert abs(sum(p['size'] for p in core) - rec['target']) < 0.0015 and rec['before'] == 0.010
+
+
+def test_end_of_day_closes_rules_then_core(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    called = {}
+    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None: called.update(mode=mode, force=force, exclude=exclude))
+    I.end_of_day(c, st, 956)
+    assert not c.pos and st['core_done'] and called['mode'] == 'trade' and called['exclude'] == set()
+    assert st['trades'][trade()['id']]['status'] == 'closed'
