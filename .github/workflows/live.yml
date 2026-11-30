@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Private market data (argon-data)
         env:
-          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
           if [ -n "$DATA_TOKEN" ]; then
             git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
@@ -43,7 +43,7 @@ jobs:
         run: python engine/fetch_live.py
       - name: Save new market data to the private repo
         env:
-          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
           if [ -n "$DATA_TOKEN" ] && [ -d /tmp/argon-data ]; then
             mkdir -p /tmp/argon-data/databento && cp -n data/databento/*.csv.gz /tmp/argon-data/databento/ 2>/dev/null || true

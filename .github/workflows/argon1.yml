@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Private market data (argon-data)
         env:
-          DATA_TOKEN: ${{ secrets.DATA_TOKEN }}
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
           git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
           for d in databento lockbox2010; do mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; done
