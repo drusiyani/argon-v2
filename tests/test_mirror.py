@@ -184,3 +184,31 @@ def test_backup_core_job_closes_leftover_rule_positions(tmp_path, monkeypatch):
     assert rule_id not in c.pos and 'CORE' in c.pos
     s = json.load(open(tmp_path / 'intraday_state.json')); assert all(v['status'] == 'closed' for v in s['trades'].values())
     rec = json.loads(open(tmp_path / 'core.jsonl').read().splitlines()[-1]); assert rec['closed_leftover_rules'] == [rule_id]
+
+
+def test_loop_end_to_end_with_fake_clock(tmp_path, monkeypatch):
+    """The live loop from 15:50 to the 15:56 close-out: opens the signal, closes it at end of day, rebalances the core once."""
+    import datetime as dt, capital
+    setup(tmp_path, monkeypatch); c = Fake()
+    clock = [dt.datetime(2026, 12, 1, 15, 50, 3, tzinfo=I.NY)]
+    class T(dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return clock[0].astimezone(tz) if tz else clock[0]
+    monkeypatch.setattr(I.dt, 'datetime', T)
+    monkeypatch.setattr(I.time, 'time', lambda: clock[0].timestamp())
+    def sleep(s): clock[0] += dt.timedelta(seconds=s)
+    monkeypatch.setattr(I.time, 'sleep', sleep)
+    monkeypatch.setattr(capital, 'Capital', lambda: c)
+    monkeypatch.setattr(I, 'push', lambda msg: True); monkeypatch.setattr(I, 'argon_equity', lambda: A_EQ)
+    def compute(day, now_ep, cc, a_eq):
+        clock[0] += dt.timedelta(seconds=66)                                    # a check takes ~66s
+        return [trade(id='noiseband|NQ|2026-12-01|949|1', entry_min=949)], [], dict(INFO, last_min=949)
+    monkeypatch.setattr(I, 'compute', compute)
+    calls = []
+    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None: calls.append((mode, force, exclude)))
+    I.loop('16:05')
+    st = json.load(open(I.STATE)); v = st['trades']['noiseband|NQ|2026-12-01|949|1']
+    assert st['hedging'] and c.hedging and st['core_done']
+    assert v['status'] == 'closed' and 'end of day' in v['close_reason'] and not c.pos
+    assert calls == [('trade', True, set())]
+    assert clock[0] < dt.datetime(2026, 12, 1, 16, 5, tzinfo=I.NY)            # stopped after the close-out, not at --until
