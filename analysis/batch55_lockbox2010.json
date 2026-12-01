@@ -1,0 +1,81 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "strategies": {
+  "VWAP bounce (time-weighted)": {
+   "trades": 115,
+   "win_rate": 0.383,
+   "avg_R": 0.078,
+   "total_R": 8.9,
+   "own_sharpe": 0.189,
+   "book_with_it": {
+    "cagr": 19.6,
+    "sharpe": 0.953,
+    "worst_drop": 23.6
+   },
+   "sharpe_gain": 0.008,
+   "luck": {
+    "share_gain_le_0": 0.425,
+    "gain_p05": -0.057,
+    "gain_p50": 0.007,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Judas swing (2R)": {
+   "trades": 497,
+   "win_rate": 0.398,
+   "avg_R": 0.045,
+   "total_R": 22.3,
+   "own_sharpe": 0.239,
+   "book_with_it": {
+    "cagr": 20.4,
+    "sharpe": 0.979,
+    "worst_drop": 25.7
+   },
+   "sharpe_gain": 0.034,
+   "luck": {
+    "share_gain_le_0": 0.3975,
+    "gain_p05": -0.102,
+    "gain_p50": 0.021,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Judas swing (other side)": {
+   "trades": 389,
+   "win_rate": 0.347,
+   "avg_R": 0.035,
+   "total_R": 13.4,
+   "own_sharpe": 0.121,
+   "book_with_it": {
+    "cagr": 19.8,
+    "sharpe": 0.953,
+    "worst_drop": 25.7
+   },
+   "sharpe_gain": 0.008,
+   "luck": {
+    "share_gain_le_0": 0.4945,
+    "gain_p05": -0.137,
+    "gain_p50": 0.001,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}
