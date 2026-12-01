@@ -301,3 +301,36 @@ def test_daily_loss_limit_blocks_new_trades_only(tmp_path, monkeypatch):
     st2 = setup(tmp_path, monkeypatch); st2['start_equity'] = 205.0  # 2.4% down: still trading
     I.reconcile(c, [trade()], st2, 577, INFO, A_EQ, 2.0)
     assert st2['trades'][trade()['id']]['status'] == 'open' and not st2.get('loss_limit_hit')
+
+
+def _proc(code):
+    import subprocess
+    return subprocess.Popen([sys.executable, '-c', code], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+
+
+def test_worker_reads_answer_after_other_output_and_times_out():
+    w = I.Worker('/nonexistent')
+    w.p = _proc("import sys,time; sys.stdin.readline(); print('long backtest data: databento'); "
+                "print('@@{\"trades\": [], \"skipped\": [], \"risk_pct\": 0.5}'); sys.stdout.flush(); time.sleep(30)")
+    t0 = I.time.monotonic(); res = w.ask(I.dt.date(2026, 12, 2), 600, 1e5, timeout=20)
+    assert res['risk_pct'] == 0.5 and I.time.monotonic() - t0 < 10          # answer found at once, not after the timeout
+    w.kill()
+    w.p = _proc("import time; time.sleep(30)")                               # never answers
+    try: w.ask(I.dt.date(2026, 12, 2), 600, 1e5, timeout=1); assert False
+    except TimeoutError: pass
+    assert w.p is None                                                       # killed, so the next check starts a fresh worker
+
+
+def test_fast_path_falls_back_to_old_path(monkeypatch):
+    import live_view as LV
+    monkeypatch.setattr(LV, 'yahoo_1m', lambda sym: [(1, 1.0, 1.0, 1.0, 1.0, 0)])
+    monkeypatch.setattr(I, 'cfd_bars', lambda c, epic, day, upto: {})
+    monkeypatch.setattr(I, 'alert', lambda *a, **k: None)
+    def boom(*a): raise RuntimeError('worker exploded')
+    monkeypatch.setattr(I, 'compute_fast', boom)
+    monkeypatch.setattr(I, 'compute_slow', lambda *a: (['slow'], [], dict(last_min=600)))
+    I.FALLBACKS.clear()
+    assert I.compute(I.dt.date(2026, 12, 2), 0, None, 1e5, fast=True)[0] == ['slow']
+    assert len(I.FALLBACKS) == 1 and 'exploded' in I.FALLBACKS[0]['error']
+    monkeypatch.setenv('MIRROR_FAST', '1'); I.FALLBACKS.clear()
+    assert I.compute(I.dt.date(2026, 12, 2), 0, None, 1e5)[0] == ['slow'] and len(I.FALLBACKS) == 1   # env switch uses the fast path first

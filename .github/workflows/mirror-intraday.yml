@@ -46,6 +46,7 @@ jobs:
           CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}
           CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MIRROR_FAST: '1'   # fast book worker (proven identical by replay --compare, 1 Dec); falls back to the old path on any error
           JOB: ${{ github.job }}
           MODE: ${{ inputs.mode || 'loop' }}
           DAY: ${{ inputs.day }}
@@ -91,6 +92,7 @@ jobs:
           CAPITAL_LOGIN: ${{ secrets.CAPITAL_LOGIN }}
           CAPITAL_PASSWORD: ${{ secrets.CAPITAL_PASSWORD }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MIRROR_FAST: '1'
           JOB: ${{ github.job }}
           MODE: ${{ inputs.mode || 'loop' }}
           DAY: ${{ inputs.day }}

@@ -212,24 +212,41 @@ def serve():
         except Exception as e: res = dict(error=f'{type(e).__name__}: {e}'[:800], tb=traceback.format_exc()[-1500:])
         print('@@' + json.dumps(res), flush=True)
 
+WORKER_TIMEOUT = 120                                    # seconds; a slower answer = worker killed, this check uses the old path
+
 class Worker:
-    """The long-running book process for one temporary root. Restarted if it dies."""
+    """The long-running book process for one temporary root. Restarted if it dies; killed if it takes too long."""
     def __init__(self, tmp):
-        self.tmp = tmp; self.p = None
-    def ask(self, day, last_min, equity):
+        self.tmp = tmp; self.p = None; self.buf = b''
+    def ask(self, day, last_min, equity, timeout=None):
+        import select
+        timeout = timeout or WORKER_TIMEOUT
         if self.p is None or self.p.poll() is not None:
-            env = dict(os.environ, ARGON_ROOT=self.tmp, ARGON_FULL='1')
-            self.p = subprocess.Popen([sys.executable, os.path.abspath(__file__), '--serve'], env=env, stdin=subprocess.PIPE,
-                                      stdout=subprocess.PIPE, text=True, bufsize=1)
-        self.p.stdin.write(json.dumps(dict(day=day.isoformat(), last_min=last_min, equity=equity)) + '\n'); self.p.stdin.flush()
-        for ln in self.p.stdout:
-            if ln.startswith('@@'):
-                res = json.loads(ln[2:])
-                if 'error' in res: raise RuntimeError('book worker failed: ' + res['error'] + '\n' + res.get('tb', ''))
-                return res
-        raise RuntimeError('book worker exited')
+            env = dict(os.environ, ARGON_ROOT=self.tmp, ARGON_FULL='1'); self.buf = b''
+            self.p = subprocess.Popen([sys.executable, os.path.abspath(__file__), '--serve'], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.p.stdin.write((json.dumps(dict(day=day.isoformat(), last_min=last_min, equity=equity)) + '\n').encode()); self.p.stdin.flush()
+        fd = self.p.stdout.fileno(); end = time.monotonic() + timeout
+        while True:                                   # raw reads + our own line split: no hidden buffering, so the timeout is real
+            while b'\n' in self.buf:
+                ln, self.buf = self.buf.split(b'\n', 1)
+                if ln.startswith(b'@@'):
+                    res = json.loads(ln[2:])
+                    if 'error' in res: raise RuntimeError('book worker failed: ' + res['error'] + '\n' + res.get('tb', ''))
+                    return res
+            left = end - time.monotonic()
+            if left <= 0: self.kill(); raise TimeoutError(f'book worker took over {timeout}s')
+            r, _, _ = select.select([fd], [], [], left)
+            if not r: continue
+            chunk = os.read(fd, 65536)
+            if not chunk: self.p = None; raise RuntimeError('book worker exited')
+            self.buf += chunk
+    def kill(self):
+        if self.p and self.p.poll() is None: self.p.kill(); self.p.wait(timeout=30)
+        self.p = None; self.buf = b''
     def close(self):
-        if self.p and self.p.poll() is None: self.p.stdin.close(); self.p.wait(timeout=30)
+        if self.p and self.p.poll() is None:
+            try: self.p.stdin.close(); self.p.wait(timeout=30)
+            except Exception: self.kill()
 
 ROOTS = {}   # (day, cut) -> (tmp, Worker): one temporary root + worker per session (or per replayed day)
 
@@ -248,27 +265,48 @@ def compute(day, now_ep, c, argon_equity, replay=False, fast=None):
             feeds[sym], feedinfo[sym] = merge(y, cf)
         else: feeds[sym] = y
     cut = int(dt.datetime.combine(day, dt.time(9, 15), NY).timestamp()) if replay else None
-    if fast is None: fast = os.environ.get('MIRROR_FAST') == '1'      # the fast worker is OFF until replay --compare has proven it
-    if not fast:
-        tmp, info = build_root(day, feeds, cut)
-        try:
-            lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
-            if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
-            env = dict(os.environ, ARGON_ROOT=tmp, ARGON_FULL='1')
-            p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity)],
-                               env=env, capture_output=True, text=True, timeout=600)
-            line = [x for x in p.stdout.splitlines() if x.startswith('@@')]
-            if not line: raise RuntimeError('book code failed: ' + (p.stderr or p.stdout)[-800:])
-            res = json.loads(line[0][2:])
-            return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'])
-        finally: shutil.rmtree(tmp, ignore_errors=True)
+    if fast is None: fast = os.environ.get('MIRROR_FAST') == '1'      # fast worker: on only via MIRROR_FAST=1 (proven by replay --compare)
+    if fast:
+        try: return compute_fast(day, feeds, feedinfo, cut, argon_equity)
+        except Exception as e:                                                   # never worse than the old path: fall back for this check
+            print(f'fast path failed ({str(e)[:200]}); using the old path for this check')
+            FALLBACKS.append(dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), error=str(e)[:300]))
+            if len(FALLBACKS) == 3: alert('Argon mirror: fast path failing', f'3 checks fell back to the old path: {str(e)[:200]}', 'default')
+    return compute_slow(day, feeds, feedinfo, cut, argon_equity)
+
+FALLBACKS = []
+def compute_slow(day, feeds, feedinfo, cut, argon_equity):
+    """The original path: a fresh temporary root and a fresh Python for every check (~40s live)."""
+    tmp, info = build_root(day, feeds, cut)
+    try:
+        lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
+        if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
+        env = dict(os.environ, ARGON_ROOT=tmp, ARGON_FULL='1')
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity)],
+                           env=env, capture_output=True, text=True, timeout=600)
+        line = [x for x in p.stdout.splitlines() if x.startswith('@@')]
+        if not line: raise RuntimeError('book code failed: ' + (p.stderr or p.stdout)[-800:])
+        res = json.loads(line[0][2:])
+        return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'])
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+
+def compute_fast(day, feeds, feedinfo, cut, argon_equity):
+    """The worker path (~12-15s): same book code, history files parsed once per session."""
     key = (day.isoformat(), cut)
     if key not in ROOTS: tmp = make_root(day, cut); ROOTS[key] = (tmp, Worker(tmp))
     tmp, w = ROOTS[key]; info = write_feeds(tmp, day, feeds)
     lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
     if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
     res = w.ask(day, last_min, argon_equity)
-    return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'], worker_s=res.get('worker_s'))
+    return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'], worker_s=res.get('worker_s'), fast=True)
+
+def warm_up(day, argon_equity):
+    """Before the open: start the worker and let it parse the history once (the first answer takes ~80s), so the
+    first real check at 09:31 already takes ~12s. Any error here is harmless: the checks fall back to the old path."""
+    key = (day.isoformat(), None)
+    if key not in ROOTS: tmp = make_root(day); ROOTS[key] = (tmp, Worker(tmp))
+    tmp, w = ROOTS[key]; write_feeds(tmp, day, {})
+    w.ask(day, 569, argon_equity, timeout=300)
 
 def close_roots():
     for tmp, w in ROOTS.values():
@@ -447,11 +485,17 @@ def loop(until):
         except Exception as e: print('start equity not read:', e)
     hedged = ensure_hedging(c); state['hedging'] = hedged
     if not hedged: alert('Argon mirror: hedging mode is off', 'Short rule trades on US100 would net against the core. Mirror not started.', 'high'); save_state(state); push('mirror: intraday state'); return
-    save_state(state); last_push = time.time(); errors = 0
+    save_state(state); last_push = time.time(); errors = 0; warmed = False
     print(f'mirror loop until {until} NY | Argon equity {a_eq} | mult {mult}')
     while dt.datetime.now(NY) < end:
         now = dt.datetime.now(NY); mins = now.hour * 60 + now.minute
-        if mins < 9 * 60 + 31: time.sleep(min(60, max(5, (9 * 60 + 31 - mins) * 60))); continue
+        if mins < 9 * 60 + 31:
+            if os.environ.get('MIRROR_FAST') == '1' and mins >= 9 * 60 + 15 and not warmed:
+                warmed = True; t0 = time.time()
+                try: warm_up(today, a_eq); print(f'fast path warmed up in {time.time() - t0:.0f}s')
+                except Exception as e: print('warm-up failed (checks will fall back to the old path):', str(e)[:300])
+                continue
+            time.sleep(min(60, max(5, (9 * 60 + 31 - mins) * 60))); continue
         if state.get('core_done'): break
         t0 = time.time(); changed = 0
         try:
@@ -467,7 +511,7 @@ def loop(until):
                 trades, skipped, info = compute(today, int(time.time()), c, a_eq)
                 changed = reconcile(c, trades, state, mins, info, a_eq, mult, desk=desk) or changed
                 state['last'] = dict(at=now.strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), desk=desk,
-                                     open=sum(v.get('status') == 'open' for v in state['trades'].values()), feeds=info['feeds'], seconds=round(time.time() - t0, 1))
+                                     open=sum(v.get('status') == 'open' for v in state['trades'].values()), feeds=info['feeds'], seconds=round(time.time() - t0, 1), fast=bool(info.get('fast')), fallbacks=len(FALLBACKS))
                 print(json.dumps(state['last']))
             errors = 0
         except Exception as e:
@@ -494,7 +538,8 @@ def replay(day_s, every, frm='09:31', to='15:55', compare=False):
             if compare:
                 t1 = time.time(); t2, s2, i2 = compute(day, now_ep, c, a_eq, replay=True, fast=False); row['old_seconds'] = round(time.time() - t1, 1)
                 same = json.dumps([trades, skipped, info['last_min']], sort_keys=True) == json.dumps([t2, s2, i2['last_min']], sort_keys=True)
-                row['same_as_old'] = same
+                row['same_as_old'] = same; row['used_fast'] = bool(info.get('fast'))
+                if not row['used_fast']: diffs.append(dict(check=hm(m), error='fast path fell back to the old path', fallbacks=FALLBACKS[-1:]))
                 if not same: diffs.append(dict(check=hm(m), fast=trades, old=t2, fast_skipped=skipped, old_skipped=s2))
             for t in trades:
                 f = first.setdefault(t['id'], dict(id=t['id'], side=t['side'], contracts=t['contracts'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2),
