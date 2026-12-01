@@ -1,0 +1,36 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "earnings_days": 250,
+ "date_source": "Yahoo (yfinance) earnings dates; SEC EDGAR blocked",
+ "idea": {
+  "trades": 79,
+  "win_rate": 0.443,
+  "avg_R": 0.159,
+  "total_R": 12.6,
+  "own_sharpe": 0.304,
+  "book_with_it": {
+   "cagr": 19.8,
+   "sharpe": 0.964,
+   "worst_drop": 23.2
+  },
+  "sharpe_gain": 0.019,
+  "luck": {
+   "share_gain_le_0": 0.2675,
+   "gain_p05": -0.03,
+   "gain_p50": 0.021,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "clean_this_era": false
+ }
+}

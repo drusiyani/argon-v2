@@ -1,0 +1,36 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-30"
+ ],
+ "book": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.5
+ },
+ "earnings_days": 118,
+ "date_source": "Yahoo (yfinance) earnings dates; SEC EDGAR blocked",
+ "idea": {
+  "trades": 83,
+  "win_rate": 0.361,
+  "avg_R": 0.158,
+  "total_R": 13.1,
+  "own_sharpe": 0.28,
+  "book_with_it": {
+   "cagr": 44.9,
+   "sharpe": 1.33,
+   "worst_drop": 20.1
+  },
+  "sharpe_gain": 0.028,
+  "luck": {
+   "share_gain_le_0": 0.306,
+   "gain_p05": -0.064,
+   "gain_p50": 0.031,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "clean_this_era": false
+ }
+}
