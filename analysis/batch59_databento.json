@@ -1,0 +1,62 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-30"
+ ],
+ "book": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.5
+ },
+ "ideas": {
+  "every day": {
+   "windows": 1195,
+   "avg_gross_bp": 1.39,
+   "avg_net_bp": 0.77,
+   "t_net": 0.81,
+   "share_positive": 0.521,
+   "own_sharpe": 0.248,
+   "corr_with_core": 0.266,
+   "book_with_it": {
+    "cagr": 44.1,
+    "sharpe": 1.289,
+    "worst_drop": 23.0
+   },
+   "sharpe_gain": -0.013,
+   "luck": {
+    "share_gain_le_0": 0.6535,
+    "gain_p05": -0.116,
+    "gain_p50": -0.02,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "after a down day": {
+   "windows": 561,
+   "avg_gross_bp": 2.94,
+   "avg_net_bp": 2.32,
+   "t_net": 1.54,
+   "share_positive": 0.535,
+   "own_sharpe": 0.503,
+   "corr_with_core": 0.17,
+   "book_with_it": {
+    "cagr": 45.2,
+    "sharpe": 1.328,
+    "worst_drop": 21.1
+   },
+   "sharpe_gain": 0.026,
+   "luck": {
+    "share_gain_le_0": 0.351,
+    "gain_p05": -0.051,
+    "gain_p50": 0.016,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}

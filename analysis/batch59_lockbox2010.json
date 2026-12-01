@@ -1,0 +1,62 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "ideas": {
+  "every day": {
+   "windows": 2321,
+   "avg_gross_bp": 2.23,
+   "avg_net_bp": -0.31,
+   "t_net": -0.46,
+   "share_positive": 0.465,
+   "own_sharpe": -0.668,
+   "corr_with_core": 0.196,
+   "book_with_it": {
+    "cagr": 15.9,
+    "sharpe": 0.79,
+    "worst_drop": 25.3
+   },
+   "sharpe_gain": -0.155,
+   "luck": {
+    "share_gain_le_0": 0.994,
+    "gain_p05": -0.247,
+    "gain_p50": -0.154,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "after a down day": {
+   "windows": 1050,
+   "avg_gross_bp": 1.78,
+   "avg_net_bp": -0.78,
+   "t_net": -0.78,
+   "share_positive": 0.471,
+   "own_sharpe": -0.476,
+   "corr_with_core": 0.174,
+   "book_with_it": {
+    "cagr": 17.5,
+    "sharpe": 0.863,
+    "worst_drop": 25.4
+   },
+   "sharpe_gain": -0.082,
+   "luck": {
+    "share_gain_le_0": 0.963,
+    "gain_p05": -0.147,
+    "gain_p50": -0.079,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}
