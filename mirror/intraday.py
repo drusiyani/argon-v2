@@ -67,13 +67,13 @@ def merge(yahoo, cfd):
     ext = [(t, o + off, h + off, l + off, c + off, 0) for t, (o, h, l, c) in sorted(cfd.items()) if t > last]
     return list(yahoo) + ext, dict(offset=round(off, 2), overlap=len(common), added=len(ext), note='')
 
-def build_root(day, feeds, cut=None):
+def make_root(day, cut=None):
     """Temporary repo for the official book code (as engine/live_view.make_root): engine/ and research/ are links, Databento
-    files are links (or, with `cut`, copies without rows at/after `cut`, to replay a past day), plus one feed file per market."""
+    files are links (or, with `cut`, copies without rows at/after `cut`, to replay a past day)."""
     import live_view as LV
     tmp = tempfile.mkdtemp(prefix='argon_mirror_'); dd = os.path.join(tmp, 'data', 'databento'); os.makedirs(dd)
     for d in ('engine', 'research'): os.symlink(os.path.join(ROOT, d), os.path.join(tmp, d))
-    info = {}; cut_s = dt.datetime.fromtimestamp(cut, UTC).strftime('%Y-%m-%dT%H:%M:%S') if cut else None
+    cut_s = dt.datetime.fromtimestamp(cut, UTC).strftime('%Y-%m-%dT%H:%M:%S') if cut else None
     for sym in LV.YAHOO:
         for f in glob.glob(os.path.join(ROOT, 'data', 'databento', f'{sym}_*.csv.gz')):
             tag = os.path.basename(f)[len(sym) + 1:-7]
@@ -84,6 +84,13 @@ def build_root(day, feeds, cut=None):
                 for ln in fi:
                     if ln[:4].isdigit() and ln[:19] >= cut_s: continue
                     fo.write(ln)
+    return tmp
+
+def write_feeds(tmp, day, feeds):
+    """One feed file per market (Yahoo + CFD bars after the last Databento minute, padded to 15:59). Rewritten every check."""
+    import live_view as LV
+    dd = os.path.join(tmp, 'data', 'databento'); info = {}
+    for sym in LV.YAHOO:
         t0, iid, c0 = tail(dd, sym)
         bars = [b for b in feeds.get(sym, []) if b[0] > t0]
         sess_end = int(dt.datetime.combine(day, dt.time(15, 59), NY).timestamp())
@@ -97,9 +104,14 @@ def build_root(day, feeds, cut=None):
                 f.write(f"{dt.datetime.fromtimestamp(t, UTC):%Y-%m-%dT%H:%M:%S}.000000000Z,33,1,{iid},{o},{h},{l},{c},{int(v)},{sym}.v.0\n")
         info[sym] = dict(databento_last=dt.datetime.fromtimestamp(t0, NY).strftime('%Y-%m-%d %H:%M'), bars=len(real),
                          last_real=dt.datetime.fromtimestamp(last[0], NY).strftime('%Y-%m-%d %H:%M') if last else None, last_price=last[4] if last else None)
-    return tmp, info
+    return info
 
+def build_root(day, feeds, cut=None):
+    tmp = make_root(day, cut); return tmp, write_feeds(tmp, day, feeds)
+
+TAIL = {}
 def tail(dd, sym):
+    if (dd, sym) in TAIL: return TAIL[(dd, sym)]
     best = None
     for f in sorted(glob.glob(os.path.join(dd, f'{sym}_*.csv.gz'))):
         if f.endswith('_zyahoo.csv.gz'): continue
@@ -109,11 +121,11 @@ def tail(dd, sym):
         if last and last[:4].isdigit():
             p = last.split(','); ts = int(dt.datetime.fromisoformat(p[0][:19]).replace(tzinfo=UTC).timestamp())
             if best is None or ts > best[0]: best = (ts, p[3], float(p[7]))
-    return best
+    TAIL[(dd, sym)] = best; return best
 
-def child(day, last_min, equity):
+def run_book(day, last_min, equity):
     """INSIDE the temporary root: today's official trades, sized like the ledger."""
-    sys.path.insert(0, os.path.join(os.environ['ARGON_ROOT'], 'engine')); import portfolio as P, live
+    import portfolio as P, live
     d = day.isoformat(); sk = []; tr = [t for t in P.book(1.0, skipped=sk) if t['date'] == d]
     risk = live.RISK_PACKAGE if d >= live.SWITCH else P.CONFIG['risk_pct']; out = []
     for t in tr:
@@ -123,9 +135,104 @@ def child(day, last_min, equity):
                         entry_min=t['entry_min'], entry=t['entry'], stop=t['stop'], risk_pts=t['risk_pts'], exit_min=t['exit_min'] if state == 'closed' else None,
                         exit=t['exit'] if state == 'closed' else None, state=state))
     skipped = [live.tid(t) for t in sk if t['date'] == d and t['entry_min'] <= last_min]
-    print('@@' + json.dumps(dict(trades=out, skipped=skipped, risk_pct=risk)))
+    return dict(trades=out, skipped=skipped, risk_pct=risk)
 
-def compute(day, now_ep, c, argon_equity, replay=False):
+def child(day, last_min, equity):
+    sys.path.insert(0, os.path.join(os.environ['ARGON_ROOT'], 'engine'))
+    print('@@' + json.dumps(run_book(day, last_min, equity)))
+
+# ---- the fast path: one long-running worker per session (added 1 Dec 2026)
+# Each check used to start a new Python, re-read every Databento file (~700k rows per market, parsed row by row) and
+# rebuild the book: ~40s. The worker keeps the parsed history files in memory and re-reads only the feed file that
+# changes (today's bars). Everything after parsing - the book code itself - still runs in full, fresh, every check,
+# so the trades are exactly the official ones (checked against the old path by `replay --compare`).
+PARSED = {}
+def _rows(f):
+    """Parsed rows of one Databento CSV, exactly as engine/backtest_core.load_db reads them (cached unless it changes)."""
+    import csv, io, calendar
+    key = (f, os.path.getsize(f), os.path.getmtime(f))
+    if not f.endswith('_zyahoo.csv.gz') and key in PARSED: return PARSED[key]
+    out = []
+    for r in csv.DictReader(io.TextIOWrapper(gzip.open(f))):
+        ts = calendar.timegm(time.strptime(r['ts_event'][:19], '%Y-%m-%dT%H:%M:%S'))
+        out.append((ts, float(r['open']), float(r['high']), float(r['low']), float(r['close']), float(r.get('volume') or 0), r.get('instrument_id', '')))
+    if not f.endswith('_zyahoo.csv.gz'): PARSED[key] = out
+    return out
+
+def _fast_load_db(g, sym):
+    """engine/backtest_core.load_db, line for line, with the file parsing served from _rows()."""
+    from array import array
+    rows = {}; m1 = []
+    for f in sorted(glob.glob(os.path.join(g['ROOT'], 'data', 'databento', f'{sym}_*.csv.gz'))):
+        for ts, o, h, l, c, v, iid in _rows(f):
+            m1.append((ts, o, h, l, c)); k = ts // 300 * 300; x = rows.get(k)
+            if x is None: rows[k] = [o, h, l, c, v, iid]
+            else:
+                if h > x[1]: x[1] = h
+                if l < x[2]: x[2] = l
+                x[3] = c; x[4] += v
+    if not m1: return None
+    m1 = sorted(set(m1)); g['M1'][sym] = tuple(array('d', [x[i] for x in m1]) for i in range(5))
+    out = []; NYz = g['NY']
+    for k in sorted(rows):
+        o, h, l, c, v, iid = rows[k]; d = dt.datetime.fromtimestamp(k, NYz)
+        if d.weekday() == 5 or (d.weekday() == 4 and d.hour >= 17) or (d.weekday() == 6 and d.hour < 18): continue
+        out.append(dict(t=k, sd=g['sess_date'](d), m=d.hour * 60 + d.minute, dow=d.weekday(), o=o, h=h, l=l, c=c, v=v, iid=iid))
+    prev = None; g['ROLL_DAYS'][sym] = set()
+    for b in out:
+        if prev is not None and b['iid'] != prev['iid'] and b['sd'] != prev['sd']: g['ROLL_DAYS'][sym].add(str(b['sd']))
+        prev = b
+    return out
+
+def _fresh_book_modules(root):
+    """Forget every module loaded from the temporary root (all their caches go with them), then patch common.m1."""
+    for name, m in list(sys.modules.items()):
+        f = getattr(m, '__file__', None) or ''
+        if f.startswith(root): del sys.modules[name]
+    import common
+    def m1():
+        if common._G is None:
+            full = open(common.ROOT + '/engine/backtest_core.py').read()
+            assert common.DATA == 'databento' and 'def load_db(sym):' in full
+            src = full.split('# ---------------- swings & structure per tf')[0].replace('def load_db(sym):', 'def _load_db_original(sym):', 1)
+            g = {'__file__': common.ROOT + '/engine/x.py'}; g['load_db'] = lambda sym: _fast_load_db(g, sym)
+            exec(src, g); common._G = g
+        return common._G['M1'], common._G['ROLL_DAYS']
+    common.m1 = m1
+
+def serve():
+    """INSIDE the temporary root, for the whole session: one request per stdin line, one @@ answer per request."""
+    root = os.environ['ARGON_ROOT']; sys.path.insert(0, os.path.join(root, 'engine')); sys.path.insert(0, os.path.join(root, 'research'))
+    for ln in sys.stdin:
+        q = json.loads(ln); t0 = time.time()
+        try:
+            _fresh_book_modules(root)
+            res = run_book(dt.date.fromisoformat(q['day']), q['last_min'], q['equity']); res['worker_s'] = round(time.time() - t0, 1)
+        except Exception as e: res = dict(error=f'{type(e).__name__}: {e}'[:800], tb=traceback.format_exc()[-1500:])
+        print('@@' + json.dumps(res), flush=True)
+
+class Worker:
+    """The long-running book process for one temporary root. Restarted if it dies."""
+    def __init__(self, tmp):
+        self.tmp = tmp; self.p = None
+    def ask(self, day, last_min, equity):
+        if self.p is None or self.p.poll() is not None:
+            env = dict(os.environ, ARGON_ROOT=self.tmp, ARGON_FULL='1')
+            self.p = subprocess.Popen([sys.executable, os.path.abspath(__file__), '--serve'], env=env, stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE, text=True, bufsize=1)
+        self.p.stdin.write(json.dumps(dict(day=day.isoformat(), last_min=last_min, equity=equity)) + '\n'); self.p.stdin.flush()
+        for ln in self.p.stdout:
+            if ln.startswith('@@'):
+                res = json.loads(ln[2:])
+                if 'error' in res: raise RuntimeError('book worker failed: ' + res['error'] + '\n' + res.get('tb', ''))
+                return res
+        raise RuntimeError('book worker exited')
+    def close(self):
+        if self.p and self.p.poll() is None: self.p.stdin.close(); self.p.wait(timeout=30)
+
+ROOTS = {}   # (day, cut) -> (tmp, Worker): one temporary root + worker per session (or per replayed day)
+
+def compute(day, now_ep, c, argon_equity, replay=False, slow=False):
     """Today's official rule trades as of `now_ep`. Returns (trades, skipped, info)."""
     import live_view as LV
     feeds, feedinfo = {}, {}
@@ -140,18 +247,33 @@ def compute(day, now_ep, c, argon_equity, replay=False):
             feeds[sym], feedinfo[sym] = merge(y, cf)
         else: feeds[sym] = y
     cut = int(dt.datetime.combine(day, dt.time(9, 15), NY).timestamp()) if replay else None
-    tmp, info = build_root(day, feeds, cut)
-    try:
-        lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
-        if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
-        env = dict(os.environ, ARGON_ROOT=tmp, ARGON_FULL='1')
-        p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity)],
-                           env=env, capture_output=True, text=True, timeout=600)
-        line = [x for x in p.stdout.splitlines() if x.startswith('@@')]
-        if not line: raise RuntimeError('book code failed: ' + (p.stderr or p.stdout)[-800:])
-        res = json.loads(line[0][2:])
-        return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'])
-    finally: shutil.rmtree(tmp, ignore_errors=True)
+    if slow or os.environ.get('MIRROR_SLOW') == '1':
+        tmp, info = build_root(day, feeds, cut)
+        try:
+            lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
+            if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
+            env = dict(os.environ, ARGON_ROOT=tmp, ARGON_FULL='1')
+            p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity)],
+                               env=env, capture_output=True, text=True, timeout=600)
+            line = [x for x in p.stdout.splitlines() if x.startswith('@@')]
+            if not line: raise RuntimeError('book code failed: ' + (p.stderr or p.stdout)[-800:])
+            res = json.loads(line[0][2:])
+            return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'])
+        finally: shutil.rmtree(tmp, ignore_errors=True)
+    key = (day.isoformat(), cut)
+    if key not in ROOTS: tmp = make_root(day, cut); ROOTS[key] = (tmp, Worker(tmp))
+    tmp, w = ROOTS[key]; info = write_feeds(tmp, day, feeds)
+    lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
+    if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
+    res = w.ask(day, last_min, argon_equity)
+    return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'], worker_s=res.get('worker_s'))
+
+def close_roots():
+    for tmp, w in ROOTS.values():
+        try: w.close()
+        except Exception: pass
+        shutil.rmtree(tmp, ignore_errors=True)
+    ROOTS.clear()
 
 
 # ---------------------------------------------------------------- broker side
@@ -295,7 +417,7 @@ def end_of_day(c, state, now_min):
     for tid, v in state['trades'].items():
         if v.get('status') in ('open', 'close_failed'): close_one(c, tid, v, now_min, 'end of day (15:56)')
     import run as CORE
-    try: CORE.main('trade', True, exclude={v.get('dealId') for v in state['trades'].values() if v.get('status') in ('open', 'close_failed')})
+    try: CORE.main('trade', True, c=c, exclude={v.get('dealId') for v in state['trades'].values() if v.get('status') in ('open', 'close_failed')})
     except Exception as e: alert('Argon mirror: core rebalance failed', str(e), 'high'); event(dict(kind='core_failed', error=str(e)))
     state['core_done'] = True
 
@@ -322,7 +444,6 @@ def loop(until):
         if state.get('core_done'): break
         t0 = time.time(); changed = 0
         try:
-            c = Capital().connect()
             if mins >= EOD_MIN: end_of_day(c, state, mins); changed = 1
             else:
                 if (state.get('desk') or {}).get('source') != 'desk':                 # keep looking: a call saved late still counts for later trades
@@ -345,24 +466,36 @@ def loop(until):
         if changed or time.time() - last_push > 900: push('mirror: intraday ' + now.strftime('%H:%M')); last_push = time.time()
         took = time.time() - t0                                                  # a check takes ~65s: if it ran long, a new minute is
         time.sleep(2 if took > 50 else max(5, 60 - (time.time() % 60) + 3))      # already waiting, so go again; else wait for the next one
-    save_state(state); push('mirror: intraday end ' + dt.datetime.now(NY).strftime('%H:%M'))
+    close_roots(); save_state(state); push('mirror: intraday end ' + dt.datetime.now(NY).strftime('%H:%M'))
 
-def replay(day_s, every, frm='09:31', to='15:55'):
-    """No orders. Replays a past session: at each check time, what would the mirror have seen and done?"""
+def replay(day_s, every, frm='09:31', to='15:55', compare=False):
+    """No orders. Replays a past session: at each check time, what would the mirror have seen and done?
+    With compare=True every check also runs the old one-process-per-check path and the two answers must be identical."""
     from capital import Capital
-    day = dt.date.fromisoformat(day_s); c = Capital().connect(); a_eq = argon_equity(); first = {}; rows = []
+    day = dt.date.fromisoformat(day_s); c = Capital().connect(); a_eq = argon_equity(); first = {}; rows = []; diffs = []
     tm = lambda x: int(x[:2]) * 60 + int(x[3:5])
-    for m in range(tm(frm), tm(to) + 1, every):
-        now_ep = int(dt.datetime.combine(day, dt.time(m // 60, m % 60), NY).timestamp()); t0 = time.time()
-        trades, skipped, info = compute(day, now_ep, c, a_eq, replay=True)
-        for t in trades:
-            f = first.setdefault(t['id'], dict(id=t['id'], side=t['side'], contracts=t['contracts'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2),
-                                               stop=round(t['stop'], 2), first_seen=hm(m), state_when_seen=t['state']))
-            if t['state'] == 'closed' and 'exit_time' not in f: f.update(exit_time=hm(t['exit_min']), exit=round(t['exit'], 2), exit_seen=hm(m))
-        rows.append(dict(check=hm(m), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), feeds=info['feeds'], seconds=round(time.time() - t0, 1)))
-        print(json.dumps(rows[-1]))
+    try:
+        for m in range(tm(frm), tm(to) + 1, every):
+            now_ep = int(dt.datetime.combine(day, dt.time(m // 60, m % 60), NY).timestamp()); t0 = time.time()
+            trades, skipped, info = compute(day, now_ep, c, a_eq, replay=True)
+            row = dict(check=hm(m), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), feeds=info['feeds'],
+                       seconds=round(time.time() - t0, 1), worker_s=info.get('worker_s'))
+            if compare:
+                t1 = time.time(); t2, s2, i2 = compute(day, now_ep, c, a_eq, replay=True, slow=True); row['old_seconds'] = round(time.time() - t1, 1)
+                same = json.dumps([trades, skipped, info['last_min']], sort_keys=True) == json.dumps([t2, s2, i2['last_min']], sort_keys=True)
+                row['same_as_old'] = same
+                if not same: diffs.append(dict(check=hm(m), fast=trades, old=t2, fast_skipped=skipped, old_skipped=s2))
+            for t in trades:
+                f = first.setdefault(t['id'], dict(id=t['id'], side=t['side'], contracts=t['contracts'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2),
+                                                   stop=round(t['stop'], 2), first_seen=hm(m), state_when_seen=t['state']))
+                if t['state'] == 'closed' and 'exit_time' not in f: f.update(exit_time=hm(t['exit_min']), exit=round(t['exit'], 2), exit_seen=hm(m))
+            rows.append(row); print(json.dumps(row))
+    finally: close_roots()
     out = dict(day=day_s, every=every, argon_equity=a_eq, trades=list(first.values()), checks=rows)
-    json.dump(out, open(os.path.join(HERE, f'replay_{day_s}_{frm.replace(":", "")}.json'), 'w'), indent=1); print(json.dumps(out['trades'], indent=1))
+    if compare: out.update(compared=len(rows), identical=len(rows) - len(diffs), diffs=diffs[:5])
+    json.dump(out, open(os.path.join(HERE, f'replay_{day_s}_{frm.replace(":", "")}{"_compare" if compare else ""}.json'), 'w'), indent=1)
+    print(json.dumps(out['trades'], indent=1))
+    if compare: print('COMPARE', 'IDENTICAL' if not diffs else f'{len(diffs)} DIFFERENT CHECKS', f'{len(rows)} checks')
 
 def selftest():
     """Demo orders: hedging on; a tiny US100 short with a stop must not touch the core's longs; a tiny US500 long; all closed again."""
@@ -391,9 +524,10 @@ def selftest():
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['--child']: child(dt.date.fromisoformat(a[1]), int(a[2]), float(a[3]))
+    elif a[:1] == ['--serve']: serve()
     elif a[:1] == ['loop']: loop(a[a.index('--until') + 1] if '--until' in a else '16:05')
     elif a[:1] == ['replay']:
         opt = lambda k, d: a[a.index(k) + 1] if k in a else d
-        replay(a[1], int(opt('--every', '10')), opt('--from', '09:31'), opt('--to', '15:55'))
+        replay(a[1], int(opt('--every', '10')), opt('--from', '09:31'), opt('--to', '15:55'), compare='--compare' in a)
     elif a[:1] == ['selftest']: selftest()
     else: sys.exit(__doc__)

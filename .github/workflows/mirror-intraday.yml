@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: loop (live, demo orders), replay (no orders), selftest (tiny demo orders, closed again)
+        description: loop (live, demo orders), replay (no orders), compare (replay, old vs fast path), selftest (tiny demo orders, closed again)
         default: loop
       day:
         description: for replay, the session date (YYYY-MM-DD)
@@ -56,6 +56,7 @@ jobs:
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
             replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
+            compare) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" --compare ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs
@@ -100,6 +101,7 @@ jobs:
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
             replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
+            compare) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" --compare ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs
@@ -110,7 +112,7 @@ jobs:
           git commit -qm "mirror: ${{ inputs.mode || 'loop' }} ${{ github.job }}"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*10)); done; exit 1
   tool:
-    if: inputs.mode == 'replay' || inputs.mode == 'selftest'
+    if: inputs.mode == 'replay' || inputs.mode == 'compare' || inputs.mode == 'selftest'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -143,6 +145,7 @@ jobs:
           case "$MODE" in
             loop) if [ "$JOB" = "morning" ]; then python mirror/intraday.py loop --until 12:45; else python mirror/intraday.py loop --until 16:05; fi ;;
             replay) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" ;;
+            compare) python mirror/intraday.py replay "$DAY" --every "$EVERY" --from "${WINDOW%-*}" --to "${WINDOW#*-}" --compare ;;
             selftest) python mirror/intraday.py selftest ;;
           esac
       - name: Save state and logs

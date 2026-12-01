@@ -55,7 +55,7 @@ def close_leftover_rules(c):
     if done: json.dump(s, open(p, 'w'), indent=1)
     return done
 
-def main(mode, force, exclude=None):
+def main(mode, force, exclude=None, c=None):
     exclude = set(exclude or ())
     now = dt.datetime.now(NY); today = now.date(); mins = now.hour * 60 + now.minute
     rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
@@ -67,7 +67,7 @@ def main(mode, force, exclude=None):
             return print('already rebalanced today')
     nxt = next_session(today); inp = core.inputs(nxt.isoformat(), today.isoformat())
     w_argon = max(0.0, float(inp['w'])); w = min(WMAX, MULT * w_argon)
-    c = Capital().connect()
+    c = c or Capital().connect()                 # the intraday loop passes its own session (no second login)
     leftovers = close_leftover_rules(c) if (mode == 'trade' and not force) else []
     exclude |= rule_deals()
     _, acc = c.req('GET', '/accounts')

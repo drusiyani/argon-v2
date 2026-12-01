@@ -160,7 +160,7 @@ def test_end_of_day_closes_rules_then_core(tmp_path, monkeypatch):
     st = setup(tmp_path, monkeypatch); c = Fake()
     I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
     called = {}
-    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None: called.update(mode=mode, force=force, exclude=exclude))
+    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None, c=None: called.update(mode=mode, force=force, exclude=exclude, c=c))
     I.end_of_day(c, st, 956)
     assert not c.pos and st['core_done'] and called['mode'] == 'trade' and called['exclude'] == set()
     assert st['trades'][trade()['id']]['status'] == 'closed'
@@ -206,12 +206,14 @@ def test_loop_end_to_end_with_fake_clock(tmp_path, monkeypatch):
     monkeypatch.setattr(I, 'compute', compute)
     monkeypatch.setattr(I, 'desk_call', lambda day: dict(size=1.5, made_at='08:50', late=False, veto=None, ai_size=1.5, source='desk'))
     calls = []
-    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None: calls.append((mode, force, exclude)))
+    monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None, c=None: calls.append((mode, force, exclude, c)))
+    logins = []; monkeypatch.setattr(capital, 'Capital', lambda: logins.append(1) or c)
     I.loop('16:05')
     st = json.load(open(I.STATE)); v = st['trades']['noiseband|NQ|2026-12-01|949|1']
     assert st['hedging'] and c.hedging and st['core_done'] and st['desk']['size'] == 1.5 and v['size_used'] == 1.5
     assert v['status'] == 'closed' and 'end of day' in v['close_reason'] and not c.pos
-    assert calls == [('trade', True, set())]
+    assert calls == [('trade', True, set(), c)]          # the core reuses the loop's session
+    assert len(logins) == 1                                # one login for the whole session (no login per check)
     assert clock[0] < dt.datetime(2026, 12, 1, 16, 5, tzinfo=I.NY)            # stopped after the close-out, not at --until
 
 
@@ -246,3 +248,45 @@ def test_desk_call_reads_today_from_file(tmp_path, monkeypatch):
         json.dumps(dict(date='2026-12-01', made_at='08:49', late=False, ai_size_used=0.5, ai=dict(size=0.5, veto=None))) + '\n')
     monkeypatch.setattr(I.subprocess, 'run', lambda *a, **k: sp.CompletedProcess(a, 1, '', ''))   # no git: falls back to the file
     assert I.desk_call(dt.date(2026, 12, 1))['size'] == 0.5 and I.desk_call(dt.date(2026, 12, 2)) is None
+
+
+def test_capital_relogs_once_on_401_and_backs_off_on_429(monkeypatch):
+    import capital as CAP
+    monkeypatch.setenv('CAPITAL_API_KEY', 'k'); monkeypatch.setenv('CAPITAL_LOGIN', 'l'); monkeypatch.setenv('CAPITAL_PASSWORD', 'p')
+    monkeypatch.setattr(CAP.time, 'sleep', lambda s: None)
+    calls = []; script = {'/session': ['429', 'ok', 'ok'], '/positions': ['401', 'ok']}
+    def raw(self, method, path, body, auth):
+        calls.append(path); r = script[path].pop(0)
+        if r != 'ok': raise CAP.CapitalError(f'{method} {path} -> HTTP {r}: x')
+        return ({'CST': 'a', 'X-SECURITY-TOKEN': 'b'}, {}) if path == '/session' else ({}, {'positions': []})
+    monkeypatch.setattr(CAP.Capital, '_raw', raw)
+    c = CAP.Capital().connect()                       # 429 on the first login: waits, logs in
+    assert c.req('GET', '/positions') == ({}, {'positions': []})   # 401: logs in again once, then retries
+    assert calls == ['/session', '/session', '/positions', '/session', '/positions'] and c.logins == 2
+
+
+def test_fast_loader_matches_the_engine_exactly(tmp_path, monkeypatch):
+    """The mirror's cached loader must give the book the same bars, 5-minute bars and roll days as engine/backtest_core."""
+    import gzip, random
+    root = tmp_path / 'r'; dd = root / 'data' / 'databento'; dd.mkdir(parents=True)
+    for d in ('engine', 'research'): os.symlink(os.path.join(ROOT, d), root / d)
+    rnd = random.Random(7); t0 = int(I.dt.datetime(2026, 11, 23, 18, 0, tzinfo=I.NY).timestamp())
+    for sym, px in (('NQ', 20000.0), ('ES', 6000.0), ('YM', 44000.0), ('RTY', 2300.0)):
+        for part, (a, b, iid) in (('2026', (0, 3000, 111)), ('zyahoo', (2990, 4200, 222))):
+            with gzip.open(dd / f'{sym}_{part}.csv.gz', 'wt') as f:
+                f.write(I.HEAD)
+                for k in range(a, b):
+                    if rnd.random() < 0.02: continue                              # gaps, like real data
+                    o = px + rnd.uniform(-5, 5); h = o + rnd.uniform(0, 3); l = o - rnd.uniform(0, 3); c = rnd.uniform(l, h)
+                    ts = I.dt.datetime.fromtimestamp(t0 + 60 * k, I.UTC)
+                    f.write(f"{ts:%Y-%m-%dT%H:%M:%S}.000000000Z,33,1,{iid},{o},{h},{l},{c},{rnd.randint(0, 50)},{sym}.v.0\n")
+    full = open(os.path.join(ROOT, 'engine', 'backtest_core.py')).read().split('# ---------------- swings & structure per tf')[0]
+    g1 = {'__file__': str(root / 'engine' / 'x.py')}; exec(full, g1)
+    I.PARSED.clear()
+    for rep in range(2):                                                          # twice: the second run is served from the cache
+        g2 = {'__file__': str(root / 'engine' / 'x.py')}; g2['load_db'] = lambda sym, g=g2: I._fast_load_db(g, sym)
+        exec(full.replace('def load_db(sym):', 'def _load_db_original(sym):', 1), g2)
+        for s in ('NQ', 'ES', 'YM', 'RTY'):
+            assert g1['M1'][s] == g2['M1'][s] and g1['ROLL_DAYS'][s] == g2['ROLL_DAYS'][s] and g1['B5'][s] == g2['B5'][s]
+        assert g1['BARS'] == g2['BARS'] and g1['ATR'] == g2['ATR'] and g1['days'] == g2['days']
+    assert len(I.PARSED) == 4                                                     # history files cached; feed files never are
