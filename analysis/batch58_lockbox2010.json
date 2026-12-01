@@ -1,0 +1,76 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "ideas": {
+  "Conditional Treasury hedge (ZN)": {
+   "own_sharpe": 0.743,
+   "corr_with_core": -0.332,
+   "book_with_it": {
+    "cagr": 23.9,
+    "sharpe": 1.162,
+    "worst_drop": 20.7
+   },
+   "sharpe_gain": 0.217,
+   "luck": {
+    "share_gain_le_0": 0.005,
+    "gain_p05": 0.083,
+    "gain_p50": 0.218,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "months": 124,
+   "months_long": 111,
+   "rebalances": 117,
+   "clean_this_era": true
+  },
+  "Variance risk premium tilt": {
+   "own_sharpe": -0.315,
+   "corr_with_core": 0.142,
+   "book_with_it": {
+    "cagr": 16.7,
+    "sharpe": 0.808,
+    "worst_drop": 24.4
+   },
+   "sharpe_gain": -0.137,
+   "luck": {
+    "share_gain_le_0": 0.975,
+    "gain_p05": -0.262,
+    "gain_p50": -0.142,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "days_active": 1051,
+   "clean_this_era": false
+  },
+  "Credit-stress cut on the core": {
+   "own_sharpe": -0.47,
+   "corr_with_core": -0.42,
+   "book_with_it": {
+    "cagr": 17.5,
+    "sharpe": 0.906,
+    "worst_drop": 25.2
+   },
+   "sharpe_gain": -0.039,
+   "luck": {
+    "share_gain_le_0": 0.7605,
+    "gain_p05": -0.105,
+    "gain_p50": -0.031,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "days_active": 293,
+   "clean_this_era": false
+  }
+ }
+}
