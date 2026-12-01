@@ -30,6 +30,8 @@ minimum stop (b35); noise-band gate on QuantLab (b6).
 **Stops / exits:** every stop rule tried (b28); intraday stop on the core (b39).
 **Core changes:** downside-vol core, recovery floor (b6); trend/200-day filter on core (b38); overnight-only core
 (b40); day vs night split (b29); pre-settlement overnight leg (b31).
+Halloween / sell-in-May core, FOMC-cycle even/odd weeks core (Cieslak-Morse-Vissing-Jorgensen 2019), option-expiry-week
+long (Stivers-Sun 2013): all three fail both eras (analysis/edges3.py, 11 Nov 2026; were missing from this list).
 **Calendar:** turn of month (b40, nearest miss); pre-holiday (b40); plumbing calendar flags (b29); month-end
 stock-bond rebalancing trade, short NQ after stocks beat bonds / long after bonds won, last 5 sessions (b43: +0.17 in
 2011-20, -0.15 in 2022-26).

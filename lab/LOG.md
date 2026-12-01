@@ -2,6 +2,7 @@
 
 Newest first. One line per idea: date, idea, verdict, link.
 
+- 2026-12-01: none tonight. Queue empty (#1 is a Gemini "none tonight" note). Own candidates killed: FX month-end hedge rebalancing at the London 4pm fix (Melvin-Prins 2015; the signal is US-vs-foreign equity performance and we have no foreign equity data, a US-only proxy half cancels; also month-end window family of b43/b48); FOMC-cycle even/odd weeks on the core and Halloween core (both already tested in analysis/edges3.py, failed both eras; now added to TRIED.md); Gotobi-day yen (Ito-Yamada; the flow sits around the 9:55 Tokyo fix, daily 6J bars can't see it); gold autumn effect (Baur 2013; seasonal demand, no forced counterparty, about 10 autumns per era); 2y-10y-30y butterfly reversion (no named loser, close to b50/b52). No trial spent; count stays about 343.
 - 2026-11-30: gold night minus day (b54, issue #13): PASS (weak, could be luck), not put forward; +0.012 / +0.188. analysis/BATCH54_RESULTS.md
 - 2026-11-30: dollar carry AFD (b53, issue #12): REJECTED, -0.145 in 2011-20. analysis/BATCH53_RESULTS.md
 
