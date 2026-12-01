@@ -28,7 +28,7 @@ written_by: the site, automatically
 | looking at | group | trades | won | per trade | total |
 |---|---|---|---|---|---|
 | time | 08:00 | 9 | 0% | -1.00R | -9.00R |
-| level | 1h high or low | 9 | 11% | -0.45R | -4.09R |
+| level | 1h high or low | 8 | 13% | -0.46R | -3.64R |
 | day | Thu | 67 | 15% | -0.45R | -30.34R |
 | session | NY | 126 | 19% | -0.41R | -51.91R |
 | time | 09:00 | 103 | 17% | -0.41R | -42.25R |
