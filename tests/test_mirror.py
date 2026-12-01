@@ -204,11 +204,45 @@ def test_loop_end_to_end_with_fake_clock(tmp_path, monkeypatch):
         clock[0] += dt.timedelta(seconds=66)                                    # a check takes ~66s
         return [trade(id='noiseband|NQ|2026-12-01|949|1', entry_min=949)], [], dict(INFO, last_min=949)
     monkeypatch.setattr(I, 'compute', compute)
+    monkeypatch.setattr(I, 'desk_call', lambda day: dict(size=1.5, made_at='08:50', late=False, veto=None, ai_size=1.5, source='desk'))
     calls = []
     monkeypatch.setattr(R, 'main', lambda mode, force, exclude=None: calls.append((mode, force, exclude)))
     I.loop('16:05')
     st = json.load(open(I.STATE)); v = st['trades']['noiseband|NQ|2026-12-01|949|1']
-    assert st['hedging'] and c.hedging and st['core_done']
+    assert st['hedging'] and c.hedging and st['core_done'] and st['desk']['size'] == 1.5 and v['size_used'] == 1.5
     assert v['status'] == 'closed' and 'end of day' in v['close_reason'] and not c.pos
     assert calls == [('trade', True, set())]
     assert clock[0] < dt.datetime(2026, 12, 1, 16, 5, tzinfo=I.NY)            # stopped after the close-out, not at --until
+
+
+def test_desk_call_scales_rule_size(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0, desk=1.5)
+    p = next(iter(c.pos.values()))
+    assert p['size'] == round(2.0 * 1.5 * 2 * 2.0 * 200 * 1.30 / A_EQ, 3) and st['trades'][trade()['id']]['size_used'] == 1.5
+
+
+def test_desk_zero_skips_and_none_waits(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake()
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0, desk=None)
+    assert not c.pos and trade()['id'] not in st['trades']                   # waiting for the morning call
+    I.reconcile(c, [trade()], st, 578, INFO, A_EQ, 2.0, desk=0.0)
+    assert not c.pos and '0x' in st['trades'][trade()['id']]['reason']
+
+
+def test_desk_day_cap(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake(balance=2000.0); monkeypatch.setattr(I, 'EXPO_MAX', 1000.0)   # test the day cap alone
+    ts = [trade(id=f'r{i}', entry_min=577) for i in range(4)]
+    I.reconcile(c, ts, st, 578, INFO, A_EQ, 2.0, desk=2.0)
+    used = [st['trades'][f'r{i}']['size_used'] for i in range(4)]
+    assert used == [2.0, 2.0, 2.0, 1.5]                                        # 4th trade: 6 / 4 = 1.5, like daytype_score.capped
+
+
+def test_desk_call_reads_today_from_file(tmp_path, monkeypatch):
+    import subprocess as sp, datetime as dt
+    monkeypatch.setattr(I, 'ROOT', str(tmp_path)); (tmp_path / 'data').mkdir()
+    (tmp_path / 'data' / 'daytype.jsonl').write_text(
+        json.dumps(dict(date='2026-11-30', ai_size_used=2.0, ai=dict(size=2.0))) + '\n' +
+        json.dumps(dict(date='2026-12-01', made_at='08:49', late=False, ai_size_used=0.5, ai=dict(size=0.5, veto=None))) + '\n')
+    monkeypatch.setattr(I.subprocess, 'run', lambda *a, **k: sp.CompletedProcess(a, 1, '', ''))   # no git: falls back to the file
+    assert I.desk_call(dt.date(2026, 12, 1))['size'] == 0.5 and I.desk_call(dt.date(2026, 12, 2)) is None

@@ -1,7 +1,10 @@
 # Argon mirror (Capital.com DEMO)
 
 Copies Argon onto a Capital.com **demo** CFD account (£200 fake money) at **2x** Argon's risk, to see how the book
-behaves with real-world spreads, overnight fees and timing. Separate from the book: nothing here changes Argon's rules,
+behaves with real-world spreads, overnight fees and timing. Since 1 Dec 2026 the **rule trades follow the AI desk's
+morning call**: size = 2 x the call (0 = no rule trades that day, 0.5, 1, 1.5, 2), capped like the desk's scoring
+(call x trades that day <= 6); no call by 9:35 New York = 1x, as the desk itself does for a late call. So the demo
+tests the AI's sizing with real-world costs. The core ignores the desk (as in the books). Separate from the book: nothing here changes Argon's rules,
 ledger or site. The live (real-money) API address is not in the code.
 
 | Part | File | When |

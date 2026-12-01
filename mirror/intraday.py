@@ -10,7 +10,9 @@ Instead, every minute of the New York session this loop:
   3. mirrors each rule trade on the demo: new trade -> open a CFD position with its stop sent to Capital.com (so stop-outs
      happen on the broker side at the right price even if this loop is slow); trade finished -> close the position.
 
-Size: MULT (2) x Argon's micro contracts x micro $/point x (demo equity / Argon equity). One CFD unit = $1 per point.
+Size: MULT (2) x the AI desk's morning call x Argon's micro contracts x micro $/point x (demo equity / Argon equity).
+One CFD unit = $1 per point. The desk call is today's `ai_size_used` in data/daytype.jsonl (0 = skip, 0.5, 1, 1.5, 2),
+capped like engine/daytype_score.py (call x trades that day <= 6). No call by 9:35 New York -> 1x. The core ignores the desk.
 Safety: DEMO only; US100/US500 only; no entry more than LATE_MAX_MIN after the signal or after price has already moved
 SLIP_MAX_R of the risk away from Argon's entry; stop must be on the right side of the price; total open exposure <= EXPO_MAX x
 equity; every rule position is closed by 15:56 New York (rules never hold overnight); then the core is rebalanced
@@ -34,6 +36,8 @@ LATE_MAX_MIN = 6                                        # don't enter a trade fi
 SLIP_MAX_R = 0.5                                        # ... or once price has moved half the risk distance from Argon's entry
 EXPO_MAX = 10.0                                         # total open notional <= 10x equity (margin is 5%)
 EOD_MIN = 15 * 60 + 56                                  # close every rule position from 15:56 New York
+DESK_WAIT = 9 * 60 + 35                                 # no morning call from the AI desk by 9:35 New York -> 1x (the desk's own fallback)
+DAY_CAP = 6.0                                           # as engine/daytype_score.py: desk size x trades that day <= 6
 OVERLAP_N = 30; OVERLAP_MIN = 5                         # minutes used to measure the futures-minus-CFD gap
 STATE = os.path.join(HERE, 'intraday_state.json'); LOG = os.path.join(HERE, 'intraday_log.jsonl')
 HEAD = 'ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol\n'
@@ -200,11 +204,26 @@ def push(msg):
         subprocess.run(['git', 'rebase', '--abort'], cwd=ROOT, capture_output=True); time.sleep(5 * (k + 1))
     print('push failed'); return False
 
+def desk_call(day):
+    """Today's morning call from the AI desk, as the practice scoring uses it (`ai_size_used`). Read from main, because the
+    desk saves it (~8:50 New York) after this job checked out the repo. None if there is no call for today yet."""
+    subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], cwd=ROOT, capture_output=True, timeout=90)
+    p = subprocess.run(['git', 'show', 'origin/main:data/daytype.jsonl'], cwd=ROOT, capture_output=True, text=True)
+    src = p.stdout if p.returncode == 0 else ''
+    if not src and os.path.exists(os.path.join(ROOT, 'data', 'daytype.jsonl')): src = open(os.path.join(ROOT, 'data', 'daytype.jsonl')).read()
+    for ln in reversed(src.splitlines()):
+        try: d = json.loads(ln)
+        except ValueError: continue
+        if d.get('date') == day.isoformat() and d.get('ai_size_used') is not None:
+            return dict(size=float(d['ai_size_used']), made_at=d.get('made_at'), late=d.get('late'), veto=(d.get('ai') or {}).get('veto'),
+                        ai_size=(d.get('ai') or {}).get('size'), source='desk')
+    return None
+
 def size_for(t, eq_usd, a_eq, mult):
     epic = EPIC[t['sym']]
     return round(mult * t['contracts'] * PPT_MICRO[t['sym']] * eq_usd / a_eq, DP[epic])
 
-def reconcile(c, trades, state, now_min, info, a_eq, mult, place=True):
+def reconcile(c, trades, state, now_min, info, a_eq, mult, place=True, desk=1.0):
     """One pass: open new trades, close finished ones, notice broker-side stop-outs. Returns the number of changes."""
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}
     live_ids = {p['dealId'] for p in all_positions(c)}
@@ -230,13 +249,18 @@ def reconcile(c, trades, state, now_min, info, a_eq, mult, place=True):
         if epic is None or t['contracts'] < 1: rec.update(status='skipped', reason=f"no contracts at Argon's size ({t['contracts']})"); state['trades'][tid] = rec; changed += 1; event(dict(kind='skip', **rec)); continue
         late = now_min - t['entry_min']
         if late > LATE_MAX_MIN: rec.update(status='skipped', reason=f'first seen {late} min after entry (max {LATE_MAX_MIN})'); state['trades'][tid] = rec; changed += 1; event(dict(kind='skip', **rec)); continue
+        if desk is None: continue                                                # waiting for the desk's morning call (lateness rule still applies)
+        n_today = sum(1 for x in state['trades'].values() if x.get('dealId')) + 1
+        use = min(desk, DAY_CAP / n_today) if desk > 0 else 0.0
+        rec.update(desk_size=desk, size_used=round(use, 3))
+        if use <= 0: rec.update(status='skipped', reason="the AI desk's call today is 0x (skip)"); state['trades'][tid] = rec; changed += 1; event(dict(kind='skip', **rec)); continue
         off = offs.get(t['sym'])
         if off is None: continue                                                 # no gap measurement yet: try again next minute (lateness rule still applies)
         if gbp is None:
             gbp = equity_gbp(c); fx = mid(c, 'GBPUSD')[0]; eq_usd = gbp * fx
             pos = all_positions(c)
         px, bid, ask = mid(c, epic); stop_cash = round(t['stop'] - off, 2); entry_cash = t['entry'] - off
-        size = size_for(t, eq_usd, a_eq, mult)
+        size = size_for(t, eq_usd, a_eq, mult * use)
         rec.update(offset=off, stop_cash=stop_cash, entry_cash=round(entry_cash, 2), size=size, price_at_signal=round(px, 2))
         moved = (px - entry_cash) * t['side'] / t['risk_pts']
         why = None
@@ -301,9 +325,16 @@ def loop(until):
             c = Capital().connect()
             if mins >= EOD_MIN: end_of_day(c, state, mins); changed = 1
             else:
+                if (state.get('desk') or {}).get('source') != 'desk':                 # keep looking: a call saved late still counts for later trades
+                    call = desk_call(today)
+                    if call: state['desk'] = call; event(dict(kind='desk', **call)); changed = 1
+                    elif mins >= DESK_WAIT and not state.get('desk'):
+                        state['desk'] = dict(size=1.0, source='no desk call by 9:35 New York: 1x (the desk uses 1x for a late call too)')
+                        event(dict(kind='desk', **state['desk'])); changed = 1
+                desk = state['desk']['size'] if state.get('desk') else None
                 trades, skipped, info = compute(today, int(time.time()), c, a_eq)
-                changed = reconcile(c, trades, state, mins, info, a_eq, mult)
-                state['last'] = dict(at=now.strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades),
+                changed = reconcile(c, trades, state, mins, info, a_eq, mult, desk=desk) or changed
+                state['last'] = dict(at=now.strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), desk=desk,
                                      open=sum(v.get('status') == 'open' for v in state['trades'].values()), feeds=info['feeds'], seconds=round(time.time() - t0, 1))
                 print(json.dumps(state['last']))
             errors = 0
