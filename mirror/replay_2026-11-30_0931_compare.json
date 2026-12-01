@@ -1,0 +1,193 @@
+{
+ "day": "2026-11-30",
+ "every": 15,
+ "argon_equity": 105760.26,
+ "trades": [
+  {
+   "id": "quantlab|NQ|2026-11-30|575|1",
+   "side": 1,
+   "contracts": 2,
+   "entry_time": "09:35",
+   "entry": 27027.0,
+   "stop": 26929.75,
+   "first_seen": "09:46",
+   "state_when_seen": "closed",
+   "exit_time": "09:42",
+   "exit": 26988.73,
+   "exit_seen": "09:46"
+  }
+ ],
+ "checks": [
+  {
+   "check": "09:31",
+   "last_min": "09:30",
+   "trades": 0,
+   "feeds": {
+    "NQ": {
+     "offset": 45.3,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 11.05,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 95.1,
+   "worker_s": 40.6,
+   "old_seconds": 94.9,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "09:46",
+   "last_min": "09:45",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 45.22,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 11.05,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 17.1,
+   "worker_s": 14.7,
+   "old_seconds": 95.2,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "10:01",
+   "last_min": "10:00",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 45.25,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 11.0,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 16.8,
+   "worker_s": 14.9,
+   "old_seconds": 94.7,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "10:16",
+   "last_min": "10:15",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 46.27,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 11.0,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 16.6,
+   "worker_s": 14.9,
+   "old_seconds": 95.0,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "10:31",
+   "last_min": "10:30",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 46.4,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 10.85,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 17.0,
+   "worker_s": 15.1,
+   "old_seconds": 94.8,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "10:46",
+   "last_min": "10:45",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 46.2,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 10.8,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 17.2,
+   "worker_s": 15.0,
+   "old_seconds": 94.8,
+   "same_as_old": true,
+   "used_fast": true
+  },
+  {
+   "check": "11:01",
+   "last_min": "11:00",
+   "trades": 1,
+   "feeds": {
+    "NQ": {
+     "offset": 46.05,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    },
+    "ES": {
+     "offset": 10.53,
+     "overlap": 30,
+     "added": 10,
+     "note": ""
+    }
+   },
+   "seconds": 16.9,
+   "worker_s": 14.9,
+   "old_seconds": 94.8,
+   "same_as_old": true,
+   "used_fast": true
+  }
+ ],
+ "compared": 7,
+ "identical": 7,
+ "diffs": []
+}
