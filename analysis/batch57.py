@@ -56,7 +56,9 @@ def main():
     for i in range(n): idx[dys[i]].append(i)
     D, dl, atr = c.daily('NQ'); R = c.roll('NQ'); dpos = {d: k for k, d in enumerate(dl)}
     # earnings days for this era's fixed list
-    sec = sec_202(); earn_days = set()
+    try: sec = sec_202()
+    except Exception as e: print('SEC unavailable, earnings idea skipped:', e); sec = {}
+    earn_days = set()
     ciks = {x for t in ERA_LIST[ERA] for x in CIKS[t]}
     for cik in ciks:
         for t in sec.get(str(cik), []):
