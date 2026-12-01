@@ -1,0 +1,48 @@
+name: One-off analysis - batch 56 - put-call ratio tilt
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: probe (check the data source) or run (download + backtest)
+        default: probe
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-writer
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra putcall; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: inputs.mode == 'probe'
+        run: python engine/fetch_putcall.py probe
+      - if: inputs.mode == 'run'
+        name: Download put/call ratios (skipped if already saved)
+        run: test -s data/putcall/putcall.csv || python engine/fetch_putcall.py
+      - if: inputs.mode == 'run'
+        name: Save raw file privately
+        run: |
+          mkdir -p /tmp/argon-data/putcall && cp data/putcall/* /tmp/argon-data/putcall/
+          cd /tmp/argon-data && git config user.name argon-bot && git config user.email argon-bot@users.noreply.github.com
+          git add -A && (git diff --cached --quiet || (git commit -qm "putcall: Cboe daily put/call ratios" && git push -q))
+      - if: inputs.mode == 'run'
+        run: |
+          ARGON_FULL=1 python analysis/batch56.py
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch56.py
+      - if: inputs.mode == 'run'
+        name: Save result
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add analysis/batch56_*.json data/putcall/MANIFEST.json; git commit -qm "analysis: batch 56 - put/call tilt"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
