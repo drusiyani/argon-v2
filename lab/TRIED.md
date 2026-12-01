@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 346 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 349 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -51,6 +51,8 @@ likely arbitraged after the 2019 paper; do not retry close variants); 10y auctio
 **Social-media setups:** SMC + fair value gap, two-candle 4H sweep (64% wins, ~0R) (b41); intraday VWAP bounce
 (time-weighted, 10:00-14:00) and ICT Judas swing (fade a sweep of the overnight range, 09:30-10:30, 2R or other side) (b55:
 all ~0R, Judas loses since 2021).
+**Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
+~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
 dealer gamma regime (b18).
 
