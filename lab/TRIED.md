@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 356 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 357 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -53,7 +53,8 @@ likely arbitraged after the 2019 paper; do not retry close variants); 10y auctio
 all ~0R, Judas loses since 2021).
 **Event / session trades:** Fed-day afternoon drift, trade the 14:00-14:30 move to 15:55 (b57: -0.43R a trade since
 2021); Asia overnight reversal, fade a 0.5 ATR move from the 16:00 close at 03:00, exit 09:25 (b57: weak pass, +0.13R /
-+0.12R, luck 0.29 / 0.38, only ~9 trades a year; do not retry close variants). Mega-cap earnings reaction: pending (SEC blocked).
++0.12R, luck 0.29 / 0.38, only ~9 trades a year; do not retry close variants). Mega-cap earnings reaction, trade the
+next-morning gap's direction at 10:00 if it holds (b57b, Yahoo dates: weak pass, +0.16R a trade in BOTH eras, luck 0.27 / 0.35, ~8-16 trades a year).
 **Regime / macro overlays (b58):** conditional Treasury hedge, long ZN at 5% vol when the 63-day NQ-ZN correlation < 0
 (+0.22 clean in 2011-20, -0.12 since 2021); VRP tilt on the core, VXN^2 minus 21-day realised variance, 80/20 percentiles (-0.14 in
 2011-20, +0.10 since 2021); credit-stress cut on the core, BAA10Y 21-day change above its 90th percentile (fails both).
