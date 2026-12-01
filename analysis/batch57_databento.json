@@ -1,0 +1,81 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-30"
+ ],
+ "book": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.5
+ },
+ "earnings_days": 0,
+ "ideas": {
+  "Fed-day afternoon drift": {
+   "trades": 29,
+   "win_rate": 0.207,
+   "avg_R": -0.431,
+   "total_R": -12.5,
+   "own_sharpe": -0.841,
+   "book_with_it": {
+    "cagr": 41.2,
+    "sharpe": 1.255,
+    "worst_drop": 20.9
+   },
+   "sharpe_gain": -0.047,
+   "luck": {
+    "share_gain_le_0": 0.983,
+    "gain_p05": -0.079,
+    "gain_p50": -0.046,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Mega-cap earnings reaction": {
+   "trades": 0,
+   "win_rate": null,
+   "avg_R": null,
+   "total_R": 0,
+   "own_sharpe": 0,
+   "book_with_it": {
+    "cagr": 43.1,
+    "sharpe": 1.302,
+    "worst_drop": 20.5
+   },
+   "sharpe_gain": 0.0,
+   "luck": {
+    "share_gain_le_0": 1.0,
+    "gain_p05": 0.0,
+    "gain_p50": 0.0,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Asia overnight reversal": {
+   "trades": 95,
+   "win_rate": 0.284,
+   "avg_R": 0.119,
+   "total_R": 11.3,
+   "own_sharpe": 0.215,
+   "book_with_it": {
+    "cagr": 44.6,
+    "sharpe": 1.324,
+    "worst_drop": 22.5
+   },
+   "sharpe_gain": 0.022,
+   "luck": {
+    "share_gain_le_0": 0.3765,
+    "gain_p05": -0.103,
+    "gain_p50": 0.026,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}

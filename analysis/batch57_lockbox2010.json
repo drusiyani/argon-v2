@@ -1,0 +1,81 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "earnings_days": 0,
+ "ideas": {
+  "Fed-day afternoon drift": {
+   "trades": 56,
+   "win_rate": 0.446,
+   "avg_R": 0.087,
+   "total_R": 4.9,
+   "own_sharpe": 0.194,
+   "book_with_it": {
+    "cagr": 19.4,
+    "sharpe": 0.956,
+    "worst_drop": 23.6
+   },
+   "sharpe_gain": 0.011,
+   "luck": {
+    "share_gain_le_0": 0.307,
+    "gain_p05": -0.023,
+    "gain_p50": 0.011,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Mega-cap earnings reaction": {
+   "trades": 0,
+   "win_rate": null,
+   "avg_R": null,
+   "total_R": 0,
+   "own_sharpe": 0,
+   "book_with_it": {
+    "cagr": 19.1,
+    "sharpe": 0.945,
+    "worst_drop": 23.4
+   },
+   "sharpe_gain": 0.0,
+   "luck": {
+    "share_gain_le_0": 1.0,
+    "gain_p05": 0.0,
+    "gain_p50": 0.0,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "Asia overnight reversal": {
+   "trades": 80,
+   "win_rate": 0.412,
+   "avg_R": 0.132,
+   "total_R": 10.5,
+   "own_sharpe": 0.247,
+   "book_with_it": {
+    "cagr": 19.7,
+    "sharpe": 0.967,
+    "worst_drop": 26.1
+   },
+   "sharpe_gain": 0.022,
+   "luck": {
+    "share_gain_le_0": 0.2935,
+    "gain_p05": -0.038,
+    "gain_p50": 0.02,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}
