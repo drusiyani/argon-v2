@@ -53,11 +53,14 @@ def skipset(c, S='NQ'):
 
 def nearest(x): return max(0, int(math.floor(x + 0.5)))
 
-def day(c, d, inp, equity, cx):
-    """The core's dollars for session d (previous session's close -> d's close), plus the FOMC leg and interest."""
-    D, dl, _ = c.daily('NQ'); k = dl.index(d); p = dl[k - 1]; sk = skipset(c)
-    prev = D[p]['c']; r = D[d]['c'] / prev - 1
-    bad = d in sk['bad'] or p in sk['bad']; roll = d in sk['roll'] or p in sk['roll']
+def day(c, d, inp, equity, cx, prev_day=None):
+    """The core's dollars for session d (previous session's close -> d's close), plus the FOMC leg and interest.
+    `prev_day` (Amendment 17): the session the core was last booked on, when that is earlier than the session before d
+    (e.g. 30 Nov 2026 after the unbooked 26-27 Nov holiday sessions): the whole held move is booked, the roll / bad-data
+    checks cover every session in between, and interest covers every session spanned. None = the session before d."""
+    D, dl, _ = c.daily('NQ'); k = dl.index(d); p = prev_day or dl[k - 1]; ip = dl.index(p); sk = skipset(c)
+    prev = D[p]['c']; r = D[d]['c'] / prev - 1; span = dl[ip:k + 1]                  # p, any sessions between, d
+    bad = any(x in sk['bad'] for x in span); roll = any(x in sk['roll'] for x in span)
     if bad: pts, how = 0.0, 'bad-data day: no core result'
     elif roll or abs(r) > 0.15: pts, how = D[d]['c'] - D[d]['o'], 'roll day: open to close'
     else: pts, how = D[d]['c'] - prev, 'close to close'
@@ -69,6 +72,7 @@ def day(c, d, inp, equity, cx):
         if i2:
             nf = nearest(equity / (prev * PPT)); fp = C[i2[-1]] - prev - cx * c.COST['NQ']
             out['fomc'] = dict(contracts=nf, exit_time='13:59', exit_price=round(C[i2[-1]], 2), points=round(fp, 2), usd=round(nf * PPT * fp, 2))
-    out['interest_usd'] = round(equity * inp['tbill_pct'] / 100 / 252, 2)
+    out['interest_usd'] = round(equity * inp['tbill_pct'] / 100 / 252 * (k - ip), 2)      # k - ip = 1 on a normal day
+    if k - ip > 1: out['sessions_spanned'] = k - ip
     out['total_usd'] = round(out['usd'] + out.get('fomc', {}).get('usd', 0.0) + out['interest_usd'], 2)
     return out

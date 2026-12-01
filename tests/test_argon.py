@@ -143,3 +143,31 @@ def test_public_charts_use_yahoo_not_databento(monkeypatch):
         src = open(os.path.join(ROOT, 'engine', f)).read()
         body = src[src.index('def chart_data(' if f == 'portfolio.py' else 'def bars5('):src.index("if __name__ == '__main__':")]
         assert 'public_bars' in body and 'c.prep(' not in body and 'c.daily(' not in body
+
+
+def test_core_every_session_amendment17(c):
+    """Amendment 17: from CORE_EVERY_SESSION the core is booked on half days too, from the last booked core close.
+    Earlier days stay exactly as booked; the move over unbooked sessions is carried, never lost."""
+    lv = _live(); days = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27']
+    base, _ = lv.build(days, 1.0, 1.0, {})
+    assert base[2].get('core') and base[3].get('core') is None and base[4].get('core') is None     # before the amendment
+    old = lv.CORE_EVERY_SESSION; lv.CORE_EVERY_SESSION = '2026-11-27'
+    try:
+        new, _ = lv.build(days, 1.0, 1.0, {})
+        for a, b in zip(base[:4], new[:4]): assert lv.body(a) == lv.body(b)
+        k = new[4]['core']
+        assert k['prev_session'] == '2026-11-25' and k['from_price'] == base[2]['core']['to_price']
+        assert new[4]['status'].startswith('half day: core only') and new[4]['equity_end'] != new[4]['equity_start']
+    finally: lv.CORE_EVERY_SESSION = old
+
+
+def test_real_practice_ledger_still_replays(c, tmp_path):
+    """The booked practice ledger must re-derive exactly with today's code (else the nightly book halts)."""
+    import datetime as dt, json as js, shutil
+    from zoneinfo import ZoneInfo
+    lv = _live(); src = os.path.join(ROOT, 'data', 'ledger_practice'); dst = tmp_path / 'data' / 'ledger_practice'
+    shutil.copytree(src, dst)
+    n = len(open(dst / 'ledger.jsonl').read().splitlines())
+    now = dt.datetime.fromisoformat(js.loads(open(dst / 'ledger.jsonl').read().splitlines()[-1])['date'] + 'T23:00').replace(tzinfo=ZoneInfo('America/New_York'))
+    assert lv.run('practice', now=now, root=str(tmp_path)) == 0
+    st = js.load(open(dst / 'status.json')); assert st['checks']['replay'].startswith(f'ok ({n}'), st['checks']

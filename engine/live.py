@@ -34,6 +34,8 @@ MARKETS = ('NQ', 'ES', 'YM', 'RTY')                       # the data gate needs 
 BAND = os.path.join(ROOT, 'research', 'results', 'live_band.json')
 COMPARED = ('date', 'status', 'equity_start', 'equity_end', 'trades', 'skipped', 'core')    # what the replay check compares
 SWITCH = '2026-11-23'                                     # Amendment 13: the plain package (rules at 0.5% + the core) from this session
+CORE_EVERY_SESSION = '2026-11-30'                         # Amendment 17: from this session the core is booked on EVERY session with an
+                                                          # NQ close (half days too; rules still only on full days), from the last booked core close
 RISK_PACKAGE = 0.5                                        # % of the account at risk per rules trade from SWITCH
 
 def hm(m): return f'{m // 60:02d}:{m % 60:02d}'
@@ -45,7 +47,7 @@ def contracts(t, equity, risk_pct):
     ppt = MICRO[t['sym']][1]
     return min(MAX_CONTRACTS, int(math.floor(equity * risk_pct / 100 / (t['risk_pts'] * ppt) + 1e-9)))
 
-def book_day(d, trades, skipped_cost, equity, cx, risk_pct, status, core_inp=None):
+def book_day(d, trades, skipped_cost, equity, cx, risk_pct, status, core_inp=None, core_prev=None):
     out, skipped, pnl = [], [], 0.0
     for t in sorted(trades, key=tid):
         n = contracts(t, equity, risk_pct); sym, ppt = MICRO[t['sym']][0], MICRO[t['sym']][1]
@@ -62,9 +64,10 @@ def book_day(d, trades, skipped_cost, equity, cx, risk_pct, status, core_inp=Non
     for t in sorted(skipped_cost, key=tid):
         skipped.append(dict(id=tid(t), reason=f"cost rule: costs {t['cost']:.3f}R > {P.CONFIG['cost_cap_R']}R", R_rules=r6(t['gross'] - cx * t['cost'])))
     e = dict(date=d, status=status, equity_start=round(equity, 2), equity_end=round(equity + pnl, 2), trades=out, skipped=skipped)
-    if core_inp is not None and status == 'booked':
+    if core_inp is not None and (status == 'booked' or d >= CORE_EVERY_SESSION):
         import core as K
-        e['core'] = K.day(c, d, core_inp, equity, cx); e['equity_end'] = round(equity + pnl + e['core']['total_usd'], 2)
+        e['core'] = K.day(c, d, core_inp, equity, cx, prev_day=core_prev); e['equity_end'] = round(equity + pnl + e['core']['total_usd'], 2)
+        if status != 'booked': e['status'] = status.replace('no trading', 'core only, no rule trades')
     return e
 
 def ehash(e): return hashlib.sha256(json.dumps({k: v for k, v in e.items() if k != 'hash'}, sort_keys=True).encode()).hexdigest()
@@ -113,17 +116,22 @@ def build(days, cx, risk_pct, core_store=None):
     sk = []; tr = P.book(cx, skipped=sk); by = collections.defaultdict(list); bys = collections.defaultdict(list)
     for t in tr: by[t['date']].append(t)
     for t in sk: bys[t['date']].append(t)
-    S = sessions(); eq = START_USD; out = []
+    S = sessions(); eq = START_USD; out = []; last_core = None
     for d in days:
         st = status_of(S.get(d, 0))
-        ci = None
-        if d >= SWITCH and st == 'booked':
-            import core as K
-            store = core_store if core_store is not None else {}
-            if d not in store: D_, dl_, _ = c.daily('NQ'); store[d] = K.inputs(d, dl_[dl_.index(d) - 1])
-            ci = store[d]
+        ci = cp = None
+        if d >= SWITCH:
+            D_, dl_, _ = c.daily('NQ')
+            if st == 'booked' or (d >= CORE_EVERY_SESSION and d in dl_ and dl_.index(d) > 0):
+                import core as K
+                cp = dl_[dl_.index(d) - 1]                                       # the session before d (the rule up to Amendment 17)
+                if d >= CORE_EVERY_SESSION and last_core and last_core < cp: cp = last_core   # Amendment 17: from the last booked core close
+                store = core_store if core_store is not None else {}
+                if d not in store: store[d] = K.inputs(d, cp)
+                ci = store[d]
         e = book_day(d, by.get(d, []) if st == 'booked' else [], bys.get(d, []) if st == 'booked' else [], eq, cx,
-                     risk_pct if d < SWITCH else RISK_PACKAGE, st, ci)
+                     risk_pct if d < SWITCH else RISK_PACKAGE, st, ci, cp)
+        if e.get('core'): last_core = d
         eq = e['equity_end']; out.append(e)
     return out, tr
 
