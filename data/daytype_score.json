@@ -62,6 +62,30 @@
   "trading_R": 0,
   "note": "exploratory: never touches the book; judged only after the minimum sessions"
  },
+ "human": {
+  "days": 0,
+  "practice_until": "2027-01-01",
+  "arms": {
+   "Dru": {
+    "R": 0,
+    "sharpe": null
+   },
+   "AI": {
+    "R": 0,
+    "sharpe": null
+   },
+   "1x": {
+    "R": 0,
+    "sharpe": null
+   },
+   "random": {
+    "R": 0,
+    "sharpe": null
+   }
+  },
+  "latest": null,
+  "note": "exploratory: Dru vs the AI on the same days; never touches the book"
+ },
  "label": "trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00",
  "latest_call": {
   "date": "2026-12-01",
@@ -482,5 +506,5 @@
   "prompt_hash": "a0e10beb88cb9953",
   "shadow": true
  },
- "updated": "2026-12-01 20:57 UTC"
+ "updated": "2026-12-01 22:38 UTC"
 }
