@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 354 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 356 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -57,6 +57,8 @@ all ~0R, Judas loses since 2021).
 **Regime / macro overlays (b58):** conditional Treasury hedge, long ZN at 5% vol when the 63-day NQ-ZN correlation < 0
 (+0.22 clean in 2011-20, -0.12 since 2021); VRP tilt on the core, VXN^2 minus 21-day realised variance, 80/20 percentiles (-0.14 in
 2011-20, +0.10 since 2021); credit-stress cut on the core, BAA10Y 21-day change above its 90th percentile (fails both).
+**Overnight drift (b59):** extra long NQ 01:00-04:00 around the European open (Boyarchenko, Larsen & Whelan 2023), every day
+or after a down day: real before costs (+1.4 to +2.9 bp) but net negative in 2011-20; the core already holds that window.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
