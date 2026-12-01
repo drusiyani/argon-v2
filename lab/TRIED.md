@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 357 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 358 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -60,6 +60,8 @@ next-morning gap's direction at 10:00 if it holds (b57b, Yahoo dates: weak pass,
 2011-20, +0.10 since 2021); credit-stress cut on the core, BAA10Y 21-day change above its 90th percentile (fails both).
 **Overnight drift (b59):** extra long NQ 01:00-04:00 around the European open (Boyarchenko, Larsen & Whelan 2023), every day
 or after a down day: real before costs (+1.4 to +2.9 bp) but net negative in 2011-20; the core already holds that window.
+**Sector momentum (b60):** 9 sector SPDRs, long top 3 / short bottom 3 on 12-1 month returns, 5% vol (Moskowitz &
+Grinblatt 1999): own Sharpe +0.14 / -0.26, fails both eras.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
