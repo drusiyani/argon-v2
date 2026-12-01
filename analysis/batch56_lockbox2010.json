@@ -1,0 +1,80 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "versions": {
+  "equity, both sides": {
+   "data_coverage": 1.0,
+   "fear_days": 382,
+   "complacency_days": 516,
+   "fear_days_with_high_vxn": 0.822,
+   "own_sharpe": -0.047,
+   "book_with_it": {
+    "cagr": 18.5,
+    "sharpe": 0.888,
+    "worst_drop": 27.8
+   },
+   "sharpe_gain": -0.057,
+   "luck": {
+    "share_gain_le_0": 0.826,
+    "gain_p05": -0.169,
+    "gain_p50": -0.059,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "equity, fear only": {
+   "data_coverage": 1.0,
+   "fear_days": 382,
+   "complacency_days": 0,
+   "fear_days_with_high_vxn": 0.822,
+   "own_sharpe": 0.457,
+   "book_with_it": {
+    "cagr": 20.7,
+    "sharpe": 0.951,
+    "worst_drop": 27.8
+   },
+   "sharpe_gain": 0.006,
+   "luck": {
+    "share_gain_le_0": 0.495,
+    "gain_p05": -0.073,
+    "gain_p50": 0.001,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "total, both sides": {
+   "data_coverage": 1.0,
+   "fear_days": 417,
+   "complacency_days": 551,
+   "fear_days_with_high_vxn": 0.787,
+   "own_sharpe": 0.281,
+   "book_with_it": {
+    "cagr": 20.5,
+    "sharpe": 0.97,
+    "worst_drop": 22.9
+   },
+   "sharpe_gain": 0.025,
+   "luck": {
+    "share_gain_le_0": 0.4055,
+    "gain_p05": -0.097,
+    "gain_p50": 0.017,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}

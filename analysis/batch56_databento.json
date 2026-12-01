@@ -1,0 +1,80 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-30"
+ ],
+ "book": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.5
+ },
+ "versions": {
+  "equity, both sides": {
+   "data_coverage": 1.0,
+   "fear_days": 267,
+   "complacency_days": 251,
+   "fear_days_with_high_vxn": 0.787,
+   "own_sharpe": -0.106,
+   "book_with_it": {
+    "cagr": 41.0,
+    "sharpe": 1.198,
+    "worst_drop": 27.8
+   },
+   "sharpe_gain": -0.104,
+   "luck": {
+    "share_gain_le_0": 0.876,
+    "gain_p05": -0.241,
+    "gain_p50": -0.095,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "equity, fear only": {
+   "data_coverage": 1.0,
+   "fear_days": 267,
+   "complacency_days": 0,
+   "fear_days_with_high_vxn": 0.787,
+   "own_sharpe": 0.004,
+   "book_with_it": {
+    "cagr": 41.9,
+    "sharpe": 1.204,
+    "worst_drop": 27.8
+   },
+   "sharpe_gain": -0.098,
+   "luck": {
+    "share_gain_le_0": 0.9365,
+    "gain_p05": -0.197,
+    "gain_p50": -0.089,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  },
+  "total, both sides": {
+   "data_coverage": 1.0,
+   "fear_days": 231,
+   "complacency_days": 229,
+   "fear_days_with_high_vxn": 0.818,
+   "own_sharpe": -0.047,
+   "book_with_it": {
+    "cagr": 42.0,
+    "sharpe": 1.235,
+    "worst_drop": 24.0
+   },
+   "sharpe_gain": -0.067,
+   "luck": {
+    "share_gain_le_0": 0.772,
+    "gain_p05": -0.191,
+    "gain_p50": -0.058,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "clean_this_era": false
+  }
+ }
+}
