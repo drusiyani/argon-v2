@@ -1,5 +1,5 @@
 """Batch 57: Fed-day drift, mega-cap earnings reaction, Asia overnight reversal (rules: analysis/BATCH57_PREREG.md)."""
-import os, sys, json, time, datetime as dt, statistics as stt, urllib.request, collections
+import os, sys, json, time, urllib.error, datetime as dt, statistics as stt, urllib.request, collections
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
 sys.path.insert(0, A); sys.path.insert(0, os.path.join(ROOT, 'research')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import common as c
@@ -11,7 +11,7 @@ CIKS = {'AAPL': [320193], 'MSFT': [789019], 'GOOG': [1288776, 1652044], 'GOOGL':
         'NVDA': [1045810], 'PYPL': [1633917]}
 ERA_LIST = {'lockbox2010': ['AAPL', 'MSFT', 'GOOG', 'ORCL', 'QCOM', 'INTC', 'CSCO', 'AMZN'],
             'databento': ['AAPL', 'MSFT', 'AMZN', 'TSLA', 'GOOGL', 'META', 'NVDA', 'PYPL']}
-UA = {'User-Agent': 'Argon research (github.com/drusiyani/argon-v2) argon-bot@users.noreply.github.com'}
+UA = {'User-Agent': 'ArgonResearch argon-bot@users.noreply.github.com', 'Accept-Encoding': 'gzip, deflate', 'Host': 'data.sec.gov'}
 CACHE = os.path.join(ROOT, 'data', 'putcall', 'sec_202.json')     # private folder, like the put/call data
 
 
@@ -21,7 +21,15 @@ def sec_202():
     out = {}
     def get(u):
         time.sleep(0.15)
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r: return json.loads(r.read())
+        import gzip
+        for k in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30) as r:
+                    b = r.read(); return json.loads(gzip.decompress(b) if b[:2] == b'\x1f\x8b' else b)
+            except urllib.error.HTTPError as e:
+                print('SEC', e.code, u, flush=True)
+                if e.code != 403 or k == 3: raise
+                time.sleep(5 * (k + 1))
     for cik in sorted({x for v in CIKS.values() for x in v}):
         j = get(f'https://data.sec.gov/submissions/CIK{cik:010d}.json'); blocks = [j['filings']['recent']]
         for f in j['filings'].get('files', []): blocks.append(get('https://data.sec.gov/submissions/' + f['name']))
