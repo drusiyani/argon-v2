@@ -9,92 +9,92 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-11-27",
+  "date": "2026-12-01",
   "made_at": "08:46",
   "late": false,
   "ai": {
-   "size": 1.0,
-   "trend_probability": 48.0,
+   "size": 0.5,
+   "trend_probability": 37.0,
    "veto": null,
-   "reason": "High volatility (VIX 25, 92nd percentile), an expanded range and a weak 5-day tape point to dealers being short gamma, which favors momentum. Against that, today is the thin, early-close Black Friday session with nothing scheduled, and my own calls have been coin-flip accurate, so I stay at normal size."
+   "reason": "A strong multi-day rally (RSI5 79, +7.9% over 5 days), yesterday's range at only 0.45x average and a quiet overnight session with nothing scheduled all point to dealers being long gamma and moves fading, even though VIX is elevated. My track record shows overconfidence in trend calls, so I am leaning chop at reduced size rather than skipping, and the Iran headline is posturing, not an unfolding event that would justify a veto."
   },
-  "dumb_size": 1.5,
-  "ai_size_used": 1.0,
+  "dumb_size": 0.5,
+  "ai_size_used": 0.5,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 60.5,
-   "size": 1.5,
+   "trend_probability": 34.5,
+   "size": 0.5,
    "members": {
     "claude": {
-     "trend_probability": 52.0,
-     "size": 1.0,
-     "reason": "High VIX (92nd percentile), an expanded range and a 4% five-day selloff favor momentum under short-gamma conditions. But this is a thin, early-close Black Friday session with no catalyst, and my coin-flip track record on 70%-type calls argues against oversizing, so I size at 1x rather than following the council's 1.5x."
+     "trend_probability": 33.0,
+     "size": 0.5,
+     "reason": "A +7.86% five-day rally (RSI5 79.1) points to long-gamma dealers, and ranges have compressed hard (yesterday 0.45x avg, overnight 0.36x) with nothing scheduled, so chop is favored. Elevated VIX and Iran-blockade headline risk keep some trend potential, so I cut size rather than skip, consistent with the council."
     },
     "gemini": {
-     "trend_probability": 64.0,
-     "size": 1.5,
-     "reason": "High volatility (VIX at the 92nd percentile, 1.24x range ratio) and likely short-gamma dealer positioning after a 4% five-day selloff strongly favor intraday momentum. However, the lack of a scheduled catalyst and thin Black Friday holiday trading temper conviction, supporting 1.5x rather than maximum size."
+     "trend_probability": 35.0,
+     "size": 0.5,
+     "reason": "A strong five-day rally (+7.86%, RSI5 at 79.1), compressed recent ranges (0.45x yesterday, 0.36x overnight), and an empty macro calendar point to long-gamma conditions where intraday moves are likely to fade. Elevated VIX (20.93) preserves enough volatility to warrant 0.5x size rather than a full skip."
     },
     "gpt": {
-     "trend_probability": 63.0,
-     "size": 1.5,
-     "reason": "Elevated VIX, a 1.24x prior-day range and a 4% five-day selloff favor momentum, although short dealer gamma is only inferred. Holiday-thinned trading, no tracked scheduled catalyst and limited calibration from three past calls temper confidence and argue against maximum size."
+     "trend_probability": 35.0,
+     "size": 0.5,
+     "reason": "Compressed ranges, RSI5 of 79 after a 7.86% five-day rally, and no tracked scheduled catalyst favor chop and fading moves over sustained momentum. Elevated VIX preserves meaningful trend potential, supporting half size rather than skipping; the headlines do not establish a qualifying unfolding emergency."
     },
     "kimi": {
-     "trend_probability": 63.0,
-     "size": 1.5,
-     "reason": "High VIX, expanded ranges, and a 4% five-day selloff favor short-gamma momentum. The thin early-close Black Friday session and empty catalyst calendar temper confidence, so moderate oversizing is preferable to maximum size."
+     "trend_probability": 35.0,
+     "size": 0.5,
+     "reason": "RSI5 at 79.1 after a +7.86% five-day rally, combined with yesterday and overnight ranges at just 0.45x and 0.36x average, favors long-gamma chop. Elevated VIX and geopolitical headlines preserve some trend risk, but with no scheduled catalyst, reduced size is warranted rather than a skip."
     }
    }
   },
   "random_size": 0.5,
   "headlines": [
-   "[Yahoo Finance, Fri 08:30] Vera Therapeutics (VERA) Stock Jumps 16.4% Premarket: No Company News",
-   "[MarketWatch, Fri 08:30] Renters are now a national political constituency that can influence elections",
-   "[CNBC (Finnhub), Fri 08:05] It\u2019s not just you: Durable goods are getting less reliable, from sputtering cars to glitching smart TVs",
-   "[Reuters (Finnhub), Fri 01:02] EXCLUSIVE: US pushed Venezuela, Iraq to consider leaving OPEC, sources say - Reuters",
-   "[Yahoo Finance, Fri 08:15] Inter (INTR) Stock Jumps 14.5% Premarket: Latin American Stocks Rally",
-   "[MarketWatch, Fri 08:22] New-home sales just hit a 2026 high as builders dangle low mortgages and Black Friday deals"
+   "[Yahoo Finance, Tue 08:30] Roper Technologies to present at Nasdaq Investor Conference",
+   "[MarketWatch, Tue 08:30] \u2018It was 8 years of torture\u2019: My sister emptied my parents\u2019 $1.8 million estate. She did it so easily.",
+   "[CNBC (Finnhub), Tue 08:11] Ford to end vehicle production in Germany, take up to $2.2 billion in charges",
+   "[Reuters (Finnhub), Tue 07:06] Iran will soon carry out plans to counter US blockade, Guards' navy official says - Reuters",
+   "[Yahoo Finance, Tue 08:24] Bloom Energy Rockets On Huge SpaceX AI Data Center Order",
+   "[MarketWatch, Tue 08:16] Why the housing slump hasn\u2019t broken the U.S. economy: the stock market has replaced the American dream"
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 48.0,
-     "size": 1.0,
+     "trend_probability": 37.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "High volatility (VIX 25, 92nd percentile), an expanded range and a weak 5-day tape point to dealers being short gamma, which favors momentum. Against that, today is the thin, early-close Black Friday session with nothing scheduled, and my own calls have been coin-flip accurate, so I stay at normal size."
+     "reason": "A strong multi-day rally (RSI5 79, +7.9% over 5 days), yesterday's range at only 0.45x average and a quiet overnight session with nothing scheduled all point to dealers being long gamma and moves fading, even though VIX is elevated. My track record shows overconfidence in trend calls, so I am leaning chop at reduced size rather than skipping, and the Iran headline is posturing, not an unfolding event that would justify a veto."
     },
     "gemini": {
-     "trend_probability": 64.0,
-     "size": 1.5,
+     "trend_probability": 32.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "Elevated volatility (VIX 25.39, 92nd percentile), above-average ranges (1.24x), and a 5-day selloff (-4.0%, RSI 37.8) indicate a short-gamma environment favorable for momentum, though an empty macro calendar and holiday-week wind-down cap sizing at 1.5x."
+     "reason": "After a +7.86% five-day rally pushing 5-day RSI to 79.1, dealers are likely long gamma and realized ranges have compressed sharply (yesterday's range was 0.45x the 20-day average, overnight 0.36x) with no scheduled macro catalysts. Although VIX remains elevated at 20.93, mean-reverting chop is likely today, warranting reduced 0.5x sizing."
     },
     "gpt": {
-     "trend_probability": 65.0,
-     "size": 1.5,
+     "trend_probability": 38.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "VIX at the 92nd percentile, above-average ranges and a 4% five-day selloff favor momentum continuation over calm-market fading. Holiday-week conditions, no tracked scheduled catalyst and a limited forecasting record temper confidence, supporting moderate rather than maximum sizing."
+     "reason": "The 7.86% five-day rally, RSI5 of 79.1 and compressed recent ranges favor fading moves rather than sustained momentum, with no tracked scheduled catalyst. Elevated VIX and geopolitical headline risk preserve some trend potential, supporting reduced size rather than a full skip."
     },
     "kimi": {
-     "trend_probability": 72.0,
-     "size": 1.5,
+     "trend_probability": 32.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "High VIX, an expanded prior-day range, and a 4% five-day selloff favor continued momentum and short-gamma conditions. No scheduled catalyst and holiday-thinned trading temper conviction, so 1.5x rather than maximum size."
+     "reason": "Elevated VIX offers some trend potential, but yesterday\u2019s compressed range, a 5-day RSI of 79 after a 7.86% rally, and no scheduled catalyst favor mean reversion. Reduced sizing is warranted, though volatility is high enough to avoid skipping entirely."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 62.2,
-   "size": 1.5
+   "trend_probability": 34.8,
+   "size": 0.5
   },
   "inputs": {
-   "vix": 25.39,
-   "vix_1y_percentile": 92,
-   "range_ratio": 1.24,
-   "rsi5": 37.8,
-   "overnight_change_pct": null,
+   "vix": 20.93,
+   "vix_1y_percentile": 82,
+   "range_ratio": 0.45,
+   "rsi5": 79.1,
+   "overnight_change_pct": 0.46,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
@@ -1248,6 +1248,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-01",
+   "made_at": "08:46",
+   "late": false,
+   "ai": {
+    "size": 0.5,
+    "trend_probability": 37.0,
+    "veto": null,
+    "reason": "A strong multi-day rally (RSI5 79, +7.9% over 5 days), yesterday's range at only 0.45x average and a quiet overnight session with nothing scheduled all point to dealers being long gamma and moves fading, even though VIX is elevated. My track record shows overconfidence in trend calls, so I am leaning chop at reduced size rather than skipping, and the Iran headline is posturing, not an unfolding event that would justify a veto."
+   },
+   "dumb_size": 0.5,
+   "ai_size_used": 0.5,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 34.5,
+    "size": 0.5,
+    "members": {
+     "claude": {
+      "trend_probability": 33.0,
+      "size": 0.5,
+      "reason": "A +7.86% five-day rally (RSI5 79.1) points to long-gamma dealers, and ranges have compressed hard (yesterday 0.45x avg, overnight 0.36x) with nothing scheduled, so chop is favored. Elevated VIX and Iran-blockade headline risk keep some trend potential, so I cut size rather than skip, consistent with the council."
+     },
+     "gemini": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "reason": "A strong five-day rally (+7.86%, RSI5 at 79.1), compressed recent ranges (0.45x yesterday, 0.36x overnight), and an empty macro calendar point to long-gamma conditions where intraday moves are likely to fade. Elevated VIX (20.93) preserves enough volatility to warrant 0.5x size rather than a full skip."
+     },
+     "gpt": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "reason": "Compressed ranges, RSI5 of 79 after a 7.86% five-day rally, and no tracked scheduled catalyst favor chop and fading moves over sustained momentum. Elevated VIX preserves meaningful trend potential, supporting half size rather than skipping; the headlines do not establish a qualifying unfolding emergency."
+     },
+     "kimi": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "reason": "RSI5 at 79.1 after a +7.86% five-day rally, combined with yesterday and overnight ranges at just 0.45x and 0.36x average, favors long-gamma chop. Elevated VIX and geopolitical headlines preserve some trend risk, but with no scheduled catalyst, reduced size is warranted rather than a skip."
+     }
+    }
+   },
+   "random_size": 0.5,
+   "headlines": [
+    "[Yahoo Finance, Tue 08:30] Roper Technologies to present at Nasdaq Investor Conference",
+    "[MarketWatch, Tue 08:30] \u2018It was 8 years of torture\u2019: My sister emptied my parents\u2019 $1.8 million estate. She did it so easily.",
+    "[CNBC (Finnhub), Tue 08:11] Ford to end vehicle production in Germany, take up to $2.2 billion in charges",
+    "[Reuters (Finnhub), Tue 07:06] Iran will soon carry out plans to counter US blockade, Guards' navy official says - Reuters",
+    "[Yahoo Finance, Tue 08:24] Bloom Energy Rockets On Huge SpaceX AI Data Center Order",
+    "[MarketWatch, Tue 08:16] Why the housing slump hasn\u2019t broken the U.S. economy: the stock market has replaced the American dream"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 37.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "A strong multi-day rally (RSI5 79, +7.9% over 5 days), yesterday's range at only 0.45x average and a quiet overnight session with nothing scheduled all point to dealers being long gamma and moves fading, even though VIX is elevated. My track record shows overconfidence in trend calls, so I am leaning chop at reduced size rather than skipping, and the Iran headline is posturing, not an unfolding event that would justify a veto."
+     },
+     "gemini": {
+      "trend_probability": 32.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "After a +7.86% five-day rally pushing 5-day RSI to 79.1, dealers are likely long gamma and realized ranges have compressed sharply (yesterday's range was 0.45x the 20-day average, overnight 0.36x) with no scheduled macro catalysts. Although VIX remains elevated at 20.93, mean-reverting chop is likely today, warranting reduced 0.5x sizing."
+     },
+     "gpt": {
+      "trend_probability": 38.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "The 7.86% five-day rally, RSI5 of 79.1 and compressed recent ranges favor fading moves rather than sustained momentum, with no tracked scheduled catalyst. Elevated VIX and geopolitical headline risk preserve some trend potential, supporting reduced size rather than a full skip."
+     },
+     "kimi": {
+      "trend_probability": 32.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Elevated VIX offers some trend potential, but yesterday\u2019s compressed range, a 5-day RSI of 79 after a 7.86% rally, and no scheduled catalyst favor mean reversion. Reduced sizing is warranted, though volatility is high enough to avoid skipping entirely."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 34.8,
+    "size": 0.5
+   },
+   "inputs": {
+    "vix": 20.93,
+    "vix_1y_percentile": 82,
+    "range_ratio": 0.45,
+    "rsi5": 79.1,
+    "overnight_change_pct": 0.46,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -1345,6 +1437,6 @@
    "updated": "2026-12-01T13:40Z"
   }
  },
- "checked": "2026-12-01 13:30 UTC",
- "updated": "2026-12-01 13:40 UTC"
+ "checked": "2026-12-01 13:45 UTC",
+ "updated": "2026-12-01 13:46 UTC"
 }
