@@ -1,23 +1,21 @@
 {
  "book": "practice",
  "start": "2026-11-16",
- "run_at": "2026-12-01T05:50:35-05:00",
- "code": "4df397aafd80",
+ "run_at": "2026-12-01T14:43:22-05:00",
+ "code": "28dc53f67dd9",
  "checks": {
   "kill": "off",
   "chain": "ok",
-  "replay": "ok (10 days re-derived)",
+  "replay": "ok (11 days re-derived)",
   "positions": "flat (ledger and engine agree: no open trades)"
  },
  "data_last_bar_utc": {
-  "NQ": "2026-12-01 02:48",
-  "ES": "2026-12-01 02:48",
-  "YM": "2026-12-01 02:48",
-  "RTY": "2026-12-01 02:48"
+  "NQ": "2026-12-01 11:41",
+  "ES": "2026-12-01 11:41",
+  "YM": "2026-12-01 11:41",
+  "RTY": "2026-12-01 11:41"
  },
- "booked_now": [
-  "2026-11-30"
- ],
+ "booked_now": [],
  "last_booked": "2026-11-30",
  "equity": 105760.26,
  "equity_2x": 105652.21,
@@ -37,15 +35,7 @@
   "median": 2.91,
   "verdict": "consistent with backtest"
  },
- "missed_morning_calls": [
-  "2026-11-30"
- ],
+ "missed_morning_calls": [],
  "state": "ok",
- "alerts": [
-  [
-   "Argon: missed morning call",
-   "no morning call was saved for 2026-11-30",
-   "default"
-  ]
- ]
+ "alerts": []
 }
