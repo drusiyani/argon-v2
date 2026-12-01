@@ -1,0 +1,41 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-11-30"
+ ],
+ "book": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.5
+ },
+ "idea": {
+  "own_sharpe": -0.263,
+  "corr_with_core": 0.125,
+  "ann_vol_pct": 5.45,
+  "book_with_it": {
+   "cagr": 40.7,
+   "sharpe": 1.229,
+   "worst_drop": 21.1
+  },
+  "sharpe_gain": -0.073,
+  "luck": {
+   "share_gain_le_0": 0.8215,
+   "gain_p05": -0.197,
+   "gain_p50": -0.067,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "rebalances": 323,
+  "avg_turnover": 0.504,
+  "yearly_pct": {
+   "2022": 7.81,
+   "2023": -5.91,
+   "2024": -2.15,
+   "2025": -1.59,
+   "2026": -5.13
+  },
+  "clean_this_era": false
+ }
+}

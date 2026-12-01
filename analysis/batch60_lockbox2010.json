@@ -1,0 +1,46 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "idea": {
+  "own_sharpe": 0.138,
+  "corr_with_core": 0.164,
+  "ann_vol_pct": 5.83,
+  "book_with_it": {
+   "cagr": 19.7,
+   "sharpe": 0.931,
+   "worst_drop": 26.5
+  },
+  "sharpe_gain": -0.014,
+  "luck": {
+   "share_gain_le_0": 0.5795,
+   "gain_p05": -0.158,
+   "gain_p50": -0.019,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "rebalances": 323,
+  "avg_turnover": 0.504,
+  "yearly_pct": {
+   "2011": -3.62,
+   "2012": -2.08,
+   "2013": 5.42,
+   "2014": -5.02,
+   "2015": 6.9,
+   "2016": -3.7,
+   "2017": 1.53,
+   "2018": -3.75,
+   "2019": 0.26,
+   "2020": 11.36
+  },
+  "clean_this_era": false
+ }
+}
