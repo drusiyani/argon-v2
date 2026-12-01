@@ -67,8 +67,27 @@ for k,xs in arms.items():
 days=len(rows); verdict='collecting data'
 if days>=MIN_DAYS and all(res[k]['sharpe'] is not None for k in ('1x','dumb rule','AI')):
     verdict='PROMOTE the AI arm' if res['AI']['sharpe']>=max(res['1x']['sharpe'],res['dumb rule']['sharpe'])+MARGIN else 'AI arm not promoted (stays shadow)'
+# ---- Dru's own morning call (added 1 Dec 2026): exploratory, "human vs AI". Never touches the book or the promotion rule.
+# A call counts only if made before 09:30 New York that day (the latest one before 09:30 is used). Compared on the SAME days
+# against the AI, 1x and random. Practice from 2 Dec 2026; the race count starts with the other arms on START.
+HUMAN_FROM='2026-12-02'; hc={}
+hp=os.path.join(ROOT,'data','human_calls.jsonl')
+if os.path.exists(hp):
+    for ln in open(hp):
+        try: r=json.loads(ln)
+        except Exception: continue
+        if not r.get('late') and r.get('date'): hc[r['date']]=r                  # later lines win: the latest call before 09:30
+hum={k:[] for k in ('Dru','AI','1x','random')}
+for d,h in sorted(hc.items()):
+    c=calls.get(d)
+    if d<HUMAN_FROM or not c or c.get('late') or not c.get('ai_runs') or d not in daily: continue
+    net,n=daily[d][0],daily[d][2]
+    hum['Dru'].append((d,net*capped(float(h['size']),n))); hum['AI'].append((d,net*capped(c['ai_size_used'],n)))
+    hum['1x'].append((d,net*capped(1.0,n))); hum['random'].append((d,net*capped(c.get('random_size',1.0),n)))
+human_out=dict(days=len(hum['Dru']),practice_until=START,arms={k:dict(R=round(sum(v for _,v in xs),2),sharpe=monthly_sharpe(xs)) for k,xs in hum.items()},
+    latest=hc[max(hc)] if hc else None,note='exploratory: Dru vs the AI on the same days; never touches the book')
 out=dict(start=START,scored_days=days,min_days=MIN_DAYS,margin=MARGIN,arms=res,ai_trend_brier=round(stt.mean(brier),3) if brier else None,
          brier_note='0.25 = coin flip; lower is better',verdict=verdict,missing_calls=len(missing),missing_note='days with no AI call are left out of every comparison (Amendment 9)',vetos=sum(1 for r in rows if r['veto']),late_days=sum(1 for r in rows if r['late']),
-         council=council_out, label='trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00',
+         council=council_out, human=human_out, label='trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00',
          latest_call=calls[max(calls)] if calls else None,updated=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))
 json.dump(out,open(os.path.join(ROOT,'data','daytype_score.json'),'w'),indent=1); print('daytype score:',days,'days',res,verdict)

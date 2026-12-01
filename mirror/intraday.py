@@ -38,6 +38,7 @@ EXPO_MAX = 10.0                                         # total open notional <=
 EOD_MIN = 15 * 60 + 56                                  # close every rule position from 15:56 New York
 DESK_WAIT = 9 * 60 + 35                                 # no morning call from the AI desk by 9:35 New York -> 1x (the desk's own fallback)
 DAY_CAP = 6.0                                           # as engine/daytype_score.py: desk size x trades that day <= 6
+DAY_LOSS_MAX = 0.03                                     # demo account 3% below today's starting equity -> no new rule trades today (added 1 Dec 2026)
 OVERLAP_N = 30; OVERLAP_MIN = 5                         # minutes used to measure the futures-minus-CFD gap
 STATE = os.path.join(HERE, 'intraday_state.json'); LOG = os.path.join(HERE, 'intraday_log.jsonl')
 HEAD = 'ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol\n'
@@ -232,7 +233,7 @@ class Worker:
 
 ROOTS = {}   # (day, cut) -> (tmp, Worker): one temporary root + worker per session (or per replayed day)
 
-def compute(day, now_ep, c, argon_equity, replay=False, slow=False):
+def compute(day, now_ep, c, argon_equity, replay=False, fast=None):
     """Today's official rule trades as of `now_ep`. Returns (trades, skipped, info)."""
     import live_view as LV
     feeds, feedinfo = {}, {}
@@ -247,7 +248,8 @@ def compute(day, now_ep, c, argon_equity, replay=False, slow=False):
             feeds[sym], feedinfo[sym] = merge(y, cf)
         else: feeds[sym] = y
     cut = int(dt.datetime.combine(day, dt.time(9, 15), NY).timestamp()) if replay else None
-    if slow or os.environ.get('MIRROR_SLOW') == '1':
+    if fast is None: fast = os.environ.get('MIRROR_FAST') == '1'      # the fast worker is OFF until replay --compare has proven it
+    if not fast:
         tmp, info = build_root(day, feeds, cut)
         try:
             lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
@@ -381,6 +383,11 @@ def reconcile(c, trades, state, now_min, info, a_eq, mult, place=True, desk=1.0)
         if gbp is None:
             gbp = equity_gbp(c); fx = mid(c, 'GBPUSD')[0]; eq_usd = gbp * fx
             pos = all_positions(c)
+            start = state.get('start_equity')
+            if start and gbp < start * (1 - DAY_LOSS_MAX) and not state.get('loss_limit_hit'):
+                state['loss_limit_hit'] = dict(when=hm(now_min), equity=round(gbp, 2), start=round(start, 2))
+                event(dict(kind='loss_limit', **state['loss_limit_hit']))
+                alert('Argon mirror: daily loss limit', f'Demo equity £{gbp:.2f} is {DAY_LOSS_MAX:.0%}+ below today\'s start (£{start:.2f}): no new rule trades today.', 'high')
         px, bid, ask = mid(c, epic); stop_cash = round(t['stop'] - off, 2); entry_cash = t['entry'] - off
         size = size_for(t, eq_usd, a_eq, mult * use)
         rec.update(offset=off, stop_cash=stop_cash, entry_cash=round(entry_cash, 2), size=size, price_at_signal=round(px, 2))
@@ -392,6 +399,7 @@ def reconcile(c, trades, state, now_min, info, a_eq, mult, place=True, desk=1.0)
         else:
             expo = sum(p['size'] * (px if p['epic'] == epic else mid(c, p['epic'])[0]) for p in pos if p['epic'] in EPIC.values())
             if expo + size * px > EXPO_MAX * eq_usd: why = f'exposure cap ({EXPO_MAX:g}x equity)'
+        if state.get('loss_limit_hit'): why = f"daily loss limit: equity down {DAY_LOSS_MAX:.0%}+ today"
         if why: rec.update(status='skipped', reason=why); state['trades'][tid] = rec; changed += 1; event(dict(kind='skip', **rec)); continue
         if not place: rec.update(status='would_open'); state['trades'][tid] = rec; changed += 1; event(dict(kind='would_open', **rec)); continue
         _, r = c.req('POST', '/positions', dict(epic=epic, direction='BUY' if t['side'] == 1 else 'SELL', size=size, stopLevel=stop_cash, guaranteedStop=False))
@@ -434,6 +442,9 @@ def loop(until):
     for v in state.get('carried', []):                                           # a rule position left from an earlier day: close it
         if v.get('dealId'): close_one(c, v['id'], v, -1, 'left open from an earlier day (rules never hold overnight)')
     state['carried'] = []
+    if not state.get('start_equity'):
+        try: state['start_equity'] = round(equity_gbp(c), 2)          # the morning job sets it; the afternoon job keeps it
+        except Exception as e: print('start equity not read:', e)
     hedged = ensure_hedging(c); state['hedging'] = hedged
     if not hedged: alert('Argon mirror: hedging mode is off', 'Short rule trades on US100 would net against the core. Mirror not started.', 'high'); save_state(state); push('mirror: intraday state'); return
     save_state(state); last_push = time.time(); errors = 0
@@ -477,11 +488,11 @@ def replay(day_s, every, frm='09:31', to='15:55', compare=False):
     try:
         for m in range(tm(frm), tm(to) + 1, every):
             now_ep = int(dt.datetime.combine(day, dt.time(m // 60, m % 60), NY).timestamp()); t0 = time.time()
-            trades, skipped, info = compute(day, now_ep, c, a_eq, replay=True)
+            trades, skipped, info = compute(day, now_ep, c, a_eq, replay=True, fast=True if compare else None)
             row = dict(check=hm(m), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None, trades=len(trades), feeds=info['feeds'],
                        seconds=round(time.time() - t0, 1), worker_s=info.get('worker_s'))
             if compare:
-                t1 = time.time(); t2, s2, i2 = compute(day, now_ep, c, a_eq, replay=True, slow=True); row['old_seconds'] = round(time.time() - t1, 1)
+                t1 = time.time(); t2, s2, i2 = compute(day, now_ep, c, a_eq, replay=True, fast=False); row['old_seconds'] = round(time.time() - t1, 1)
                 same = json.dumps([trades, skipped, info['last_min']], sort_keys=True) == json.dumps([t2, s2, i2['last_min']], sort_keys=True)
                 row['same_as_old'] = same
                 if not same: diffs.append(dict(check=hm(m), fast=trades, old=t2, fast_skipped=skipped, old_skipped=s2))

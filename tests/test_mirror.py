@@ -290,3 +290,14 @@ def test_fast_loader_matches_the_engine_exactly(tmp_path, monkeypatch):
             assert g1['M1'][s] == g2['M1'][s] and g1['ROLL_DAYS'][s] == g2['ROLL_DAYS'][s] and g1['B5'][s] == g2['B5'][s]
         assert g1['BARS'] == g2['BARS'] and g1['ATR'] == g2['ATR'] and g1['days'] == g2['days']
     assert len(I.PARSED) == 4                                                     # history files cached; feed files never are
+
+
+def test_daily_loss_limit_blocks_new_trades_only(tmp_path, monkeypatch):
+    st = setup(tmp_path, monkeypatch); c = Fake(balance=200.0)
+    st['start_equity'] = 207.0                                     # 200 is 3.4% below the day's start
+    I.reconcile(c, [trade()], st, 577, INFO, A_EQ, 2.0)
+    v = st['trades'][trade()['id']]
+    assert v['status'] == 'skipped' and 'daily loss limit' in v['reason'] and not c.pos and st['loss_limit_hit']['start'] == 207.0
+    st2 = setup(tmp_path, monkeypatch); st2['start_equity'] = 205.0  # 2.4% down: still trading
+    I.reconcile(c, [trade()], st2, 577, INFO, A_EQ, 2.0)
+    assert st2['trades'][trade()['id']]['status'] == 'open' and not st2.get('loss_limit_hit')

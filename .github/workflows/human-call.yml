@@ -1,0 +1,35 @@
+name: Dru's morning call
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: "Today's size before 9:30 New York (2:30pm UK): 0 = skip, 0.5 smaller, 1 normal, 1.5 / 2 bigger"
+        type: choice
+        options: ['1', '0', '0.5', '1.5', '2']
+        default: '1'
+      note:
+        description: Why (optional)
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: human-call
+  cancel-in-progress: false
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python engine/human_call.py "$SIZE" "$NOTE"
+        env:
+          SIZE: ${{ inputs.size }}
+          NOTE: ${{ inputs.note }}
+      - name: Save
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add data/human_calls.jsonl; git commit -qm "Dru's morning call"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null; sleep $((i*5)); done; exit 1
