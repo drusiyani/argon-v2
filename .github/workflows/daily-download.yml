@@ -1,9 +1,9 @@
-name: Download daily futures bars 2010-now (gc_zn or fx)
+name: Download daily futures bars 2010-now (gc_zn, fx, curve or commod)
 on:
   workflow_dispatch:
     inputs:
       set:
-        description: gc_zn, fx or curve
+        description: gc_zn, fx, curve or commod
         default: gc_zn
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
           git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data (key expired?) - carrying on without it"
-          if [ -d /tmp/argon-data/extra ]; then mkdir -p data/extra && cp -n /tmp/argon-data/extra/* data/extra/; fi
+          for d in extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,13 +32,13 @@ jobs:
       - name: Save raw files to the private repo (Databento licence forbids republishing)
         if: always()
         run: |
-          mkdir -p /tmp/argon-data/extra && cp data/extra/*_daily.csv.gz /tmp/argon-data/extra/ 2>/dev/null || true
+          for d in extra commod; do if ls data/$d/*_daily.csv.gz >/dev/null 2>&1; then mkdir -p /tmp/argon-data/$d && cp data/$d/*_daily.csv.gz /tmp/argon-data/$d/; fi; done
           cd /tmp/argon-data && git config user.name argon-bot && git config user.email argon-bot@users.noreply.github.com
           git add -A && (git diff --cached --quiet || (git commit -qm "extra: daily ${{ inputs.set }} 2010-now" && git push -q))
       - name: Save the public manifest
         if: always()
         run: |
           git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
-          git add data/extra/MANIFEST.json; git diff --cached --quiet && exit 0
+          git add data/extra/MANIFEST.json; [ -f data/commod/MANIFEST.json ] && git add data/commod/MANIFEST.json; git diff --cached --quiet && exit 0
           git commit -m "data: daily ${{ inputs.set }} manifest"
           for i in 1 2 3 4 5; do git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
