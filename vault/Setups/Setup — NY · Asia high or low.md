@@ -1,6 +1,6 @@
 ---
 type: setup
-examples: 4
+examples: 5
 taken: 0
 ---
 # Setup — NY · Asia high or low
@@ -10,10 +10,10 @@ taken: 0
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 4 | 0% | -3.32R | -0.83R |
+| all examples | 5 | 0% | -3.77R | -0.75R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 0 (0.00R), S&P 500 1 (-1.00R), the Dow 2 (-1.32R), the Russell 2000 1 (-1.00R).
+By market: Nasdaq 1 (-0.45R), S&P 500 1 (-1.00R), the Dow 2 (-1.32R), the Russell 2000 1 (-1.00R).
 
 ## Trades taken
 
