@@ -4,7 +4,7 @@ A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
 sys.path.insert(0, A); sys.path.insert(0, os.path.join(ROOT, 'research')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import common as c
 from b44_lib import base, sr, luck, corr, on_sessions, year
-ERA = c.DATA; COM = ('CL', 'HO', 'RB', 'NG', 'GC', 'SI', 'HG', 'PL', 'ZC', 'ZS', 'ZW', 'KE', 'ZM', 'ZL', 'LE', 'HE')
+ERA = c.DATA; COM = ('CL', 'HO', 'RB', 'NG', 'GC', 'SI', 'HG', 'ZC', 'ZS', 'ZW', 'ZM', 'ZL', 'LE', 'HE')   # PL, KE dropped: data check failed
 DIR = os.path.join(ROOT, 'data', 'commod'); TC, ROLLC = 0.0006, 0.0012
 
 
@@ -48,7 +48,7 @@ def sleeve(kind, S, dates, ret, roll):
                 f0, f1, f2 = (S[m][i][d][0] for i in (0, 1, 2))
                 if min(f0, f1, f2) <= 0: continue
                 score[m] = math.log(f0 / f1) - math.log(f1 / f2)
-        if len(score) < 12: continue
+        if len(score) < 10: continue
         rk = sorted(score, key=score.get); new = {m: 0.0 for m in COM}
         for m in rk[-4:] + rk[:4]:
             r = [ret[m][1][x] for x in dates[k - 59:k + 1] if x in ret[m][1]]

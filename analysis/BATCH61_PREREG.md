@@ -12,6 +12,10 @@ the day its contract changes (roll day = 0). To avoid delivery-month trading, po
    from that day's closes. APPROXIMATE: the paper divides each basis by the time between deliveries; this data has no
    expiry dates, so the gaps are not adjusted. Long the top 4, short the bottom 4.
 
+**Data note (before any result):** platinum (PL) and Kansas wheat (KE) failed the download check (1,609-3,362 days of
+3,500+ needed: thin platinum front contract; KE only on CME's platform from 2012-13), so the test runs on the other 14.
+A month needs at least 10 scored commodities.
+
 Both: each position sized to 1.5% annualised volatility (60-day realised, c.1); if the 8 positions together would have run
 above 6% volatility over the last 60 days, all are scaled to 4%. Trades at the close of the first session after
 month-end (one day of lag), held to the next rebalance. Costs: 6 bp per unit of weight traded, plus 12 bp per unit of
