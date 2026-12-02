@@ -9,66 +9,62 @@
   "sharpe": 1.302,
   "worst_drop": 20.5
  },
- "idea": {
-  "own_sharpe": -0.119,
-  "corr_with_core": -0.162,
-  "corr_with_sleeve42": 0.035,
-  "ann_vol_pct": 5.27,
-  "book_with_it": {
-   "cagr": 42.1,
-   "sharpe": 1.279,
-   "worst_drop": 21.5
+ "ideas": {
+  "Basis-momentum": {
+   "own_sharpe": 0.09,
+   "corr_with_core": -0.166,
+   "ann_vol_pct": 5.21,
+   "book_with_it": {
+    "cagr": 43.8,
+    "sharpe": 1.322,
+    "worst_drop": 21.1
+   },
+   "sharpe_gain": 0.02,
+   "luck": {
+    "share_gain_le_0": 0.296,
+    "gain_p05": -0.067,
+    "gain_p50": 0.03,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "yearly_pct": {
+    "2022": 4.81,
+    "2023": -1.97,
+    "2024": -0.12,
+    "2025": -7.17,
+    "2026": 6.66
+   },
+   "rebalances": 187,
+   "clean_this_era": false
   },
-  "sharpe_gain": -0.023,
-  "luck": {
-   "share_gain_le_0": 0.632,
-   "gain_p05": -0.134,
-   "gain_p50": -0.02,
-   "draws": 2000,
-   "block_days": 21,
-   "seed": 42
-  },
-  "rebalances": 323,
-  "avg_turnover": 0.167,
-  "avg_beta_low": 0.41,
-  "avg_beta_high": 1.18,
-  "months_in_low_leg": {
-   "XLB": 0,
-   "XLE": 23,
-   "XLF": 0,
-   "XLI": 0,
-   "XLK": 0,
-   "XLP": 58,
-   "XLU": 58,
-   "XLV": 35,
-   "XLY": 0
-  },
-  "months_in_high_leg": {
-   "XLB": 15,
-   "XLE": 0,
-   "XLF": 12,
-   "XLI": 31,
-   "XLK": 58,
-   "XLP": 0,
-   "XLU": 0,
-   "XLV": 0,
-   "XLY": 58
-  },
-  "yearly_pct": {
-   "2022": 6.25,
-   "2023": -8.12,
-   "2024": -0.24,
-   "2025": 0.89,
-   "2026": -1.92
-  },
-  "book_yearly_pct": {
-   "2022": -5.14,
-   "2023": 123.3,
-   "2024": 76.66,
-   "2025": 39.42,
-   "2026": 7.46
-  },
-  "passes_this_era": false,
-  "clean_this_era": false
+  "Relative basis (approximate)": {
+   "own_sharpe": -0.01,
+   "corr_with_core": 0.041,
+   "ann_vol_pct": 4.86,
+   "book_with_it": {
+    "cagr": 42.8,
+    "sharpe": 1.279,
+    "worst_drop": 24.7
+   },
+   "sharpe_gain": -0.023,
+   "luck": {
+    "share_gain_le_0": 0.5745,
+    "gain_p05": -0.15,
+    "gain_p50": -0.013,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "yearly_pct": {
+    "2022": 4.2,
+    "2023": 2.77,
+    "2024": -3.01,
+    "2025": 6.64,
+    "2026": -10.45
+   },
+   "rebalances": 164,
+   "clean_this_era": false
+  }
  }
 }
