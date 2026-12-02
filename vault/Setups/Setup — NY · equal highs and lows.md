@@ -10,10 +10,10 @@ taken: 0
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 66 | 26% | -19.25R | -0.29R |
+| all examples | 66 | 29% | -15.85R | -0.24R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 18 (-12.43R), S&P 500 8 (-8.00R), the Dow 19 (+4.69R), the Russell 2000 21 (-3.51R).
+By market: Nasdaq 18 (-12.63R), S&P 500 8 (-5.90R), the Dow 19 (+5.99R), the Russell 2000 21 (-3.31R).
 
 ## Trades taken
 

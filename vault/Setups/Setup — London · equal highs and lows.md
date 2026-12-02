@@ -1,7 +1,7 @@
 ---
 type: setup
-examples: 76
-taken: 26
+examples: 75
+taken: 25
 ---
 # Setup — London · equal highs and lows
 
@@ -10,10 +10,10 @@ taken: 26
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 76 | 47% | +32.00R | +0.42R |
-| actually taken | 26 | 46% | +10.00R | +0.38R |
+| all examples | 75 | 48% | +33.00R | +0.44R |
+| actually taken | 25 | 48% | +11.00R | +0.44R |
 
-By market: Nasdaq 14 (+16.00R), S&P 500 17 (+1.00R), the Dow 19 (+14.00R), the Russell 2000 26 (+1.00R).
+By market: Nasdaq 14 (+16.00R), S&P 500 16 (+2.00R), the Dow 19 (+14.00R), the Russell 2000 26 (+1.00R).
 
 ## Trades taken
 
@@ -26,7 +26,6 @@ By market: Nasdaq 14 (+16.00R), S&P 500 17 (+1.00R), the Dow 19 (+14.00R), the R
 - [[YM 2026-08-28 sell 0410]] +2.00R
 - [[YM 2026-09-14 sell 0300]] -1.00R
 - [[YM 2026-09-16 sell 0325]] -1.00R
-- [[ES 2026-09-24 buy 0355]] -1.00R
 - [[YM 2026-09-24 buy 0350]] -1.00R
 - [[ES 2026-09-25 sell 0335]] -1.00R
 - [[YM 2026-10-02 sell 0310]] -1.00R
