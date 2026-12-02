@@ -1,38 +1,22 @@
-# Batch 61 (2 Dec 2026, nightly lab): sector betting-against-beta, market-neutral
+# Batch 61 (2 Dec 2026): commodity basis-momentum and relative basis (Gemini, 2 Dec)
 
-Written before the run. Source: own idea (nightly lab; queue empty, issue #1 is a "none tonight" note).
+Written before the data was looked at. Market-neutral commodity sleeves, so they should not stack on the Nasdaq core.
+Data: 16 CME commodities (CL, HO, RB, NG, GC, SI, HG, PL, ZC, ZS, ZW, KE, ZM, ZL, LE, HE), daily, first three contracts by
+calendar (Databento c.0 / c.1 / c.2), June 2010 - Nov 2026, kept private. Daily returns of each continuous series exclude
+the day its contract changes (roll day = 0). To avoid delivery-month trading, positions are held in the SECOND nearby
+(c.1), as Boons & Prado avoid expiring contracts.
 
-**Why it could work.** Frazzini & Pedersen (2014), "Betting Against Beta", Journal of Financial Economics: investors who
-cannot or will not borrow (most funds, pensions, retail) buy high-beta assets to get more market exposure. That bids
-high-beta assets up and leaves low-beta assets cheap. A portfolio long low-beta assets (levered up to beta 1) and short
-high-beta assets (scaled down to beta 1) earns a premium with no net market bet. Who is on the other side: the
-leverage-constrained buyers of high beta. Why it could add to Argon: it is beta-neutral, and its short side is the
-high-beta sectors (tech, consumer discretionary), so it should lean against the Nasdaq core (lesson 3), unlike every
-long-Nasdaq idea that failed. Closest past test: sector momentum (b60) uses the same 9 ETFs but a different signal
-(past return, not beta); nothing on beta or low risk has been tried.
+1. **Basis-momentum (Boons & Prado, Journal of Finance 2019).** At each month-end: BM = 12-month (252-session) compounded
+   return of c.1 minus that of c.2 (at least 200 valid days). Long the top 4, short the bottom 4.
+2. **Relative basis, approximate (Gu, Kang, Lou & Tang 2025).** At each month-end: RB = ln(c.0 / c.1) - ln(c.1 / c.2)
+   from that day's closes. APPROXIMATE: the paper divides each basis by the time between deliveries; this data has no
+   expiry dates, so the gaps are not adjusted. Long the top 4, short the bottom 4.
 
-**Data.** Yahoo daily prices adjusted for dividends and splits: the 9 original sector SPDRs (XLB, XLE, XLF, XLI, XLK,
-XLP, XLU, XLV, XLY) and SPY as the market, from Dec 1998. T-bill rate: analysis/tbill_dtb3.csv (3-month, % a year,
-/252 per day; 0 before 2010, which only touches the warm-up).
+Both: each position sized to 1.5% annualised volatility (60-day realised, c.1); if the 8 positions together would have run
+above 6% volatility over the last 60 days, all are scaled to 4%. Trades at the close of the first session after
+month-end (one day of lag), held to the next rebalance. Costs: 6 bp per unit of weight traded, plus 12 bp per unit of
+weight held when a contract rolls. Daily returns summed into Nasdaq sessions. Gemini's monthly -2% kill switch is left out
+(kept simple; it would rarely trigger at 4% volatility).
 
-**Rule (2 free parameters: 252-day beta window, 3 sectors a leg).**
-1. At each month-end close, each sector's beta = cov(sector, SPY) / var(SPY) on the last 252 daily returns.
-2. Low leg = 3 lowest betas, high leg = 3 highest. bL, bH = average beta of each leg.
-3. Raw weights: each low sector +(1/3)/bL, each high sector -(1/3)/bH (each leg has beta 1, so net beta is 0).
-4. Daily raw return = sum(weight x sector return) - (1/bL - 1/bH) x T-bill day rate (the net long cash is borrowed).
-5. Scale the whole thing to 5% annualised volatility on the last 60 days of the new weights' raw returns, scale capped
-   at 1.5 (same as b60). Hold to the next month-end.
-6. Costs: 5 bp per unit of weight traded at each rebalance (same as b60). Daily returns summed into Nasdaq sessions.
-
-**Judged on** the live book (core + four rules), both eras: lockbox2010 (2011-2020) and databento (2021/22-2026).
-Reported: own Sharpe, correlation with the core and with the b42 sleeve, book Sharpe with and without, the luck check
-(paired block bootstrap of the Sharpe gain, 21-day blocks, 2000 draws), by-year returns, average leg betas, turnover.
-
-**Verdict.**
-- REJECTED unless the book's Sharpe with it beats the book alone in BOTH eras.
-- CLEAN PASS (for Dru to decide) only if, in BOTH eras: book Sharpe gain >= 0.05 and luck share <= 0.10.
-- Otherwise PASS (weak, could be luck): logged, not put forward.
-
-**Not allowed after seeing results:** changing the beta window, the leg size, the vol target, the cap, the cost, the
-market proxy, the rebalance day, or dropping years or sectors. If the code errors, only the code is fixed (noted in
-the results). One trial (about 359 total).
+Judged on the live book (core + four rules), both eras, luck check (paired block bootstrap, 21-day blocks, 2000 draws).
+**Clean pass only if, in BOTH eras:** book Sharpe gain >= 0.05 and luck share <= 0.10. Two trials (about 360 total).

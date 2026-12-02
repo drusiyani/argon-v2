@@ -1,87 +1,82 @@
-"""Batch 61: sector betting-against-beta, market-neutral (rules: analysis/BATCH61_PREREG.md)."""
-import os, sys, json, math, csv, bisect, statistics as stt
+"""Batch 61: commodity basis-momentum and relative basis (rules: analysis/BATCH61_PREREG.md)."""
+import os, sys, csv, gzip, io, json, math, statistics as stt
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
 sys.path.insert(0, A); sys.path.insert(0, os.path.join(ROOT, 'research')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import common as c
 from b44_lib import base, sr, luck, corr, on_sessions, year
-ERA = c.DATA; SECT = ['XLB', 'XLE', 'XLF', 'XLI', 'XLK', 'XLP', 'XLU', 'XLV', 'XLY']; MKT = 'SPY'
-COST = 0.0005; BWIN = 252; NLEG = 3; VWIN = 60; TARGET = 0.05; CAP = 1.5
-CACHE = os.path.join(A, 'sectors_spy_yahoo.json')
+ERA = c.DATA; COM = ('CL', 'HO', 'RB', 'NG', 'GC', 'SI', 'HG', 'PL', 'ZC', 'ZS', 'ZW', 'KE', 'ZM', 'ZL', 'LE', 'HE')
+DIR = os.path.join(ROOT, 'data', 'commod'); TC, ROLLC = 0.0006, 0.0012
 
 
-def prices():
-    if os.path.exists(CACHE): return json.load(open(CACHE))
-    import yfinance as yf
-    df = yf.download(SECT + [MKT], start='1998-12-01', auto_adjust=True, progress=False)['Close'].dropna()
-    out = dict(dates=[d.strftime('%Y-%m-%d') for d in df.index], px={s: [float(v) for v in df[s]] for s in SECT + [MKT]})
-    json.dump(out, open(CACHE, 'w')); return out
+def load(m, i):
+    """{date: (close, instrument_id)} for one continuous series."""
+    out = {}
+    with gzip.open(os.path.join(DIR, f'{m}_c{i}_daily.csv.gz'), 'rt') as f:
+        for r in csv.DictReader(f): out[r['ts_event'][:10]] = (float(r['close']), r['instrument_id'])
+    return out
 
 
-def tbill():
-    T = {}
-    for row in csv.DictReader(open(os.path.join(A, 'tbill_dtb3.csv'))):
-        try: T[row['date']] = float(row['dtb3_pct']) / 100 / 252
-        except ValueError: pass
-    tk = sorted(T)
-    def rf(d):
-        i = bisect.bisect_right(tk, d)
-        return T[tk[i - 1]] if i else 0.0
-    return rf
+def series():
+    S = {m: [load(m, i) for i in (0, 1, 2)] for m in COM}
+    dates = sorted(set().union(*[set(S[m][1]) for m in COM]))
+    ret = {m: {i: {} for i in (1, 2)} for m in COM}; roll = {m: set() for m in COM}
+    for m in COM:
+        for i in (1, 2):
+            s = S[m][i]; ks = sorted(s)
+            for a, b in zip(ks, ks[1:]):
+                if s[a][1] != s[b][1]:
+                    ret[m][i][b] = 0.0
+                    if i == 1: roll[m].add(b)
+                else: ret[m][i][b] = s[b][0] / s[a][0] - 1
+    return S, dates, ret, roll
 
 
-def beta(rs, rm):
-    ms, mm = stt.fmean(rs), stt.fmean(rm)
-    cov = sum((a - ms) * (b - mm) for a, b in zip(rs, rm)); var = sum((b - mm) ** 2 for b in rm)
-    return cov / var
-
-
-def stream():
-    P = prices(); ds = P['dates']; px = P['px']; n = len(ds); rf = tbill()
-    ret = {s: [0.0] + [px[s][i] / px[s][i - 1] - 1 for i in range(1, n)] for s in SECT + [MKT]}
-    rfd = [rf(d) for d in ds]
-    me = [i for i in range(n) if i + 1 == n or ds[i + 1][:7] != ds[i][:7]]
-    w = {s: 0.0 for s in SECT}; cash = 0.0; out = {}; turnover = []; months = 0; nxt = {}; legs = []
+def sleeve(kind, S, dates, ret, roll):
+    me = [k for k in range(len(dates)) if k + 1 == len(dates) or dates[k + 1][:7] != dates[k][:7]]
+    w = {m: 0.0 for m in COM}; out = {}; plan = {}; held = []
     for k in me:
-        if k < BWIN + 1 or k + 1 >= n: continue
-        rm = ret[MKT][k - BWIN + 1:k + 1]
-        b = {s: beta(ret[s][k - BWIN + 1:k + 1], rm) for s in SECT}
-        order = sorted(SECT, key=lambda s: b[s]); lo, hi = order[:NLEG], order[-NLEG:]
-        bL = stt.fmean(b[s] for s in lo); bH = stt.fmean(b[s] for s in hi)
-        raw = {s: 0.0 for s in SECT}
-        for s in lo: raw[s] = (1 / NLEG) / bL
-        for s in hi: raw[s] = -(1 / NLEG) / bH
-        rc = 1 / bL - 1 / bH
-        hist = [sum(raw[s] * ret[s][i] for s in SECT) - rc * rfd[i] for i in range(k - VWIN + 1, k + 1)]
-        v = stt.pstdev(hist) * math.sqrt(252)
-        sc = min(CAP, TARGET / v) if v > 0 else 0.0
-        nxt[k] = ({s: raw[s] * sc for s in SECT}, rc * sc)
-        legs.append(dict(date=ds[k], low=lo, high=hi, bL=round(bL, 3), bH=round(bH, 3), scale=round(sc, 3)))
-    for i in range(1, n):
-        r = sum(w[s] * ret[s][i] for s in SECT) - cash * rfd[i]
-        if i in nxt:
-            nw, nc = nxt[i]; tw = sum(abs(nw[s] - w[s]) for s in SECT); r -= COST * tw
-            turnover.append(tw); w, cash = nw, nc; months += 1
-        if months: out[ds[i]] = r
-    return out, legs, dict(rebalances=months, avg_turnover=round(stt.mean(turnover), 3) if turnover else None)
+        if k < 260 or k + 1 >= len(dates): continue
+        d = dates[k]; score = {}
+        for m in COM:
+            if kind == 'bm':
+                win = dates[k - 251:k + 1]
+                r1 = [ret[m][1][x] for x in win if x in ret[m][1]]; r2 = [ret[m][2][x] for x in win if x in ret[m][2]]
+                if len(r1) < 200 or len(r2) < 200: continue
+                score[m] = math.prod(1 + x for x in r1) - math.prod(1 + x for x in r2)
+            else:
+                if not all(d in S[m][i] for i in (0, 1, 2)): continue
+                f0, f1, f2 = (S[m][i][d][0] for i in (0, 1, 2))
+                if min(f0, f1, f2) <= 0: continue
+                score[m] = math.log(f0 / f1) - math.log(f1 / f2)
+        if len(score) < 12: continue
+        rk = sorted(score, key=score.get); new = {m: 0.0 for m in COM}
+        for m in rk[-4:] + rk[:4]:
+            r = [ret[m][1][x] for x in dates[k - 59:k + 1] if x in ret[m][1]]
+            v = stt.pstdev(r) * math.sqrt(252) if len(r) > 40 else 0
+            if v > 0: new[m] = (1 if m in rk[-4:] else -1) * 0.015 / v
+        hist = [sum(new[m] * ret[m][1].get(x, 0.0) for m in COM) for x in dates[k - 59:k + 1]]
+        pv = stt.pstdev(hist) * math.sqrt(252)
+        if pv > 0.06: new = {m: x * 0.04 / pv for m, x in new.items()}
+        plan[k + 1] = new
+    for k in range(1, len(dates)):
+        d = dates[k]; r = sum(w[m] * ret[m][1].get(d, 0.0) for m in COM)
+        r -= ROLLC * sum(abs(w[m]) for m in COM if d in roll[m])
+        if k in plan:
+            new = plan[k]; r -= TC * sum(abs(new[m] - w[m]) for m in COM); w = new; held.append(sum(1 for x in w.values() if x))
+        if held: out[d] = r
+    return out, dict(rebalances=len(held))
 
 
 def main():
-    B = base(); days = B['days']; book = B['book']; st = B['stats']
-    daily, legs, extra = stream(); x = on_sessions(daily, B['sess'])
-    inera = [l for l in legs if days[0][:7] <= l['date'][:7] <= days[-1][:7]]
-    low_count = {s: sum(s in l['low'] for l in inera) for s in SECT}; high_count = {s: sum(s in l['high'] for l in inera) for s in SECT}
-    sb = st(book); sw = st([a + b for a, b in zip(book, x)]); gain = round(sw['sharpe'] - sb['sharpe'], 3); lk = luck(book, x)
-    out = dict(era=ERA, period=[days[0], days[-1]], book=sb, idea=dict(own_sharpe=sr(x), corr_with_core=corr(x, B['core']),
-               corr_with_sleeve42=corr(x, B['sleeve42']),
-               ann_vol_pct=round(stt.pstdev(x) * math.sqrt(252) * 100, 2), book_with_it=sw, sharpe_gain=gain, luck=lk, **extra,
-               avg_beta_low=round(stt.fmean(l['bL'] for l in inera), 3) if inera else None,
-               avg_beta_high=round(stt.fmean(l['bH'] for l in inera), 3) if inera else None,
-               months_in_low_leg=low_count, months_in_high_leg=high_count,
-               yearly_pct={y: year(days, x, y) for y in sorted({d[:4] for d in days})},
-               book_yearly_pct={y: year(days, book, y) for y in sorted({d[:4] for d in days})},
-               passes_this_era=bool(gain > 0),
-               clean_this_era=bool(gain >= 0.05 and lk['share_gain_le_0'] <= 0.10)))
-    print('Sector BAB', json.dumps(out['idea']), flush=True)
+    B = base(); days = B['days']; book = B['book']; st = B['stats']; S, dates, ret, roll = series()
+    sb = st(book); out = dict(era=ERA, period=[days[0], days[-1]], book=sb, ideas={})
+    for name, kind in (('Basis-momentum', 'bm'), ('Relative basis (approximate)', 'rb')):
+        daily, extra = sleeve(kind, S, dates, ret, roll); x = on_sessions(daily, B['sess'])
+        sw = st([a + b for a, b in zip(book, x)]); gain = round(sw['sharpe'] - sb['sharpe'], 3); lk = luck(book, x)
+        out['ideas'][name] = dict(own_sharpe=sr(x), corr_with_core=corr(x, B['core']), ann_vol_pct=round(stt.pstdev(x) * math.sqrt(252) * 100, 2),
+            book_with_it=sw, sharpe_gain=gain, luck=lk, yearly_pct={y: year(days, x, y) for y in sorted({d[:4] for d in days})}, **extra,
+            clean_this_era=bool(gain >= 0.05 and lk['share_gain_le_0'] <= 0.10))
+        print(name, json.dumps(out['ideas'][name]), flush=True)
     json.dump(out, open(f'{A}/batch61_{ERA}.json', 'w'), indent=1)
 
 
