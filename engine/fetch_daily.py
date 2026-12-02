@@ -7,7 +7,7 @@ import os,sys,json,gzip,hashlib,datetime as dt
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import fetch_databento as fd
 OUT=os.path.join(fd.ROOT,'data','commod' if os.environ.get('DAILY_SET')=='commod' else 'extra'); os.makedirs(OUT,exist_ok=True); MAN=os.path.join(OUT,'MANIFEST.json')
-MAX=float(os.environ.get('DAILY_MAX_USD','1'))
+MAX=float(os.environ.get('DAILY_MAX_USD','2.5' if os.environ.get('DAILY_SET')=='commod' else '1'))   # commod quoted $2.09 on 2 Dec 2026 (Dru OK'd the download)
 A='2010-06-07'; B=dt.date.today().replace(day=1).isoformat()
 FX=('6E','6J','6B','6A','6C')   # euro, yen, pound, Aussie, Canadian dollar vs USD (CME currency futures)
 # 16 CME physical commodities, first three contracts by calendar (c.0/c.1/c.2) for the basis tests (b61, Gemini 2 Dec 2026)
