@@ -65,6 +65,8 @@ Grinblatt 1999): own Sharpe +0.14 / -0.26, fails both eras.
 **Betting against beta (b61):** 9 sector SPDRs, long 3 lowest-beta levered to beta 1 / short 3 highest-beta, 252-day beta
 vs SPY, 5% vol, monthly (Frazzini & Pedersen 2014): +0.15 book Sharpe in 2011-20 (luck 0.04), -0.02 since 2022 (the short
 leg became tech; lost 8% in 2023). One-era idea; no close variants (other windows, low-vol, more sectors).
+**Commodity term structure (b61, 14 CME commodities, data in argon-data/commod):** basis-momentum, long top 4 / short
+bottom 4 by 12-month c.1 minus c.2 return (own Sharpe -0.39 / +0.09); relative basis, approximate (~0 both eras).
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
