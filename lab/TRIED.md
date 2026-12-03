@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 359 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 362 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -67,6 +67,11 @@ vs SPY, 5% vol, monthly (Frazzini & Pedersen 2014): +0.15 book Sharpe in 2011-20
 leg became tech; lost 8% in 2023). One-era idea; no close variants (other windows, low-vol, more sectors).
 **Commodity term structure (b61, 14 CME commodities, data in argon-data/commod):** basis-momentum, long top 4 / short
 bottom 4 by 12-month c.1 minus c.2 return (own Sharpe -0.39 / +0.09); relative basis, approximate (~0 both eras).
+**Commodity skewness and carry (b62, b63, same 14 commodities):** long 4 lowest / short 4 highest 252-day skewness
+(Fernandez-Perez et al. 2018): book gain -0.099 in 2011-20, +0.078 since 2022 (luck 0.18); carry, long 4 most backwardated /
+short 4 most contangoed on ln(c.1/c.2) x contracts a year (Koijen et al. 2018): -0.099 / +0.010. Both lost in 2014. With
+b61 that is four commodity cross-section signals failing; treat the commodity cross-section as dry (no momentum, value,
+seasonally adjusted carry or skew variants).
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
