@@ -1,0 +1,75 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-12-01"
+ ],
+ "book": {
+  "cagr": 43.3,
+  "sharpe": 1.307,
+  "worst_drop": 20.5
+ },
+ "ideas": {
+  "Commodity skewness (long low skew, short high skew)": {
+   "own_sharpe": 0.605,
+   "corr_with_core": 0.044,
+   "ann_vol_pct": 6.18,
+   "book_with_it": {
+    "cagr": 48.3,
+    "sharpe": 1.385,
+    "worst_drop": 21.2
+   },
+   "sharpe_gain": 0.078,
+   "luck": {
+    "share_gain_le_0": 0.1775,
+    "gain_p05": -0.062,
+    "gain_p50": 0.085,
+    "draws": 2000,
+    "block_days": 21,
+    "seed": 42
+   },
+   "yearly_pct": {
+    "2022": -1.62,
+    "2023": -3.55,
+    "2024": 7.18,
+    "2025": 8.23,
+    "2026": 7.77
+   },
+   "rebalances": 112,
+   "months_long": {
+    "CL": 56,
+    "HO": 41,
+    "RB": 52,
+    "NG": 20,
+    "GC": 63,
+    "SI": 66,
+    "HG": 38,
+    "ZC": 32,
+    "ZS": 20,
+    "ZW": 15,
+    "ZM": 8,
+    "ZL": 9,
+    "LE": 26,
+    "HE": 2
+   },
+   "months_short": {
+    "CL": 27,
+    "HO": 40,
+    "RB": 28,
+    "NG": 59,
+    "GC": 28,
+    "SI": 18,
+    "HG": 28,
+    "ZC": 53,
+    "ZS": 15,
+    "ZW": 71,
+    "ZM": 16,
+    "ZL": 17,
+    "LE": 38,
+    "HE": 10
+   },
+   "bar_met_this_era": true,
+   "clean_this_era": false
+  }
+ }
+}
