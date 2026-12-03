@@ -24,6 +24,28 @@
    "opened_at": "09:36",
    "late_min": 1,
    "vanished": 0
+  },
+  "noiseband|NQ|2026-12-03|690|1": {
+   "id": "noiseband|NQ|2026-12-03|690|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 1,
+   "entry_time": "11:30",
+   "entry": 27683.33,
+   "stop": 27422.44,
+   "first_seen": "11:31",
+   "desk_size": 0.5,
+   "size_used": 0.5,
+   "offset": 41.28,
+   "stop_cash": 27381.16,
+   "entry_cash": 27642.05,
+   "size": 0.005,
+   "price_at_signal": 27680.0,
+   "status": "open",
+   "dealId": "00000000-7888-24c5-04a2-70ba001c241e",
+   "opened_at": "11:31",
+   "late_min": 1
   }
  },
  "carried": [],
@@ -38,11 +60,11 @@
   "source": "desk"
  },
  "last": {
-  "at": "11:28:03",
-  "last_min": "11:27",
-  "trades": 1,
+  "at": "11:31:03",
+  "last_min": "11:30",
+  "trades": 2,
   "desk": 0.5,
-  "open": 1,
+  "open": 2,
   "feeds": {
    "NQ": {
     "offset": 41.28,
@@ -51,13 +73,13 @@
     "note": ""
    },
    "ES": {
-    "offset": 9.47,
+    "offset": 9.5,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 17.4,
+  "seconds": 20.0,
   "fast": true,
   "fallbacks": 0
  }
