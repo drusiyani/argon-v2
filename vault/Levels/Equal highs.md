@@ -1,31 +1,31 @@
 ---
 type: level
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Equal highs
 
-So far trading sweeps of equal highs has lost money: -0.16R a trade over 1106 trades.
+So far trading sweeps of equal highs has lost money: -0.17R a trade over 1129 trades.
 
 ## Everywhere
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| Equal highs | 24754 | 70% | 13% | 1106 | 34% | -0.16R |
+| Equal highs | 25141 | 70% | 13% | 1129 | 33% | -0.17R |
 
 ## By market
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[Nasdaq]] | 6041 | 71% | 14% | 285 | 36% | -0.03R |
-| [[S&P 500]] | 6099 | 69% | 13% | 241 | 29% | -0.28R |
+| [[Nasdaq]] | 6143 | 71% | 14% | 293 | 36% | -0.04R |
+| [[S&P 500]] | 6199 | 69% | 12% | 244 | 29% | -0.29R |
 
 ## By session
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[London (session)]] | 13139 | 69% | 11% | 489 | 31% | -0.24R |
-| [[New York (session)]] | 11615 | 72% | 15% | 617 | 36% | -0.10R |
+| [[London (session)]] | 13331 | 69% | 11% | 497 | 31% | -0.23R |
+| [[New York (session)]] | 11810 | 72% | 15% | 632 | 35% | -0.11R |
 
 Columns: how many times price poked past it, how often it came back (a sweep, not a breakout), how often the trend then clearly flipped, and what a simple trade (enter at the order block, target 2× the risk) would have done. [[What R means]].
 

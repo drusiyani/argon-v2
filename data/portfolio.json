@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 22:39 UTC",
+ "generated": "2026-12-03 06:58 UTC",
  "config": {
   "risk_pct": 1.0,
   "start_usd": 100000,
@@ -30,9 +30,9 @@
  ],
  "main": {
   "sharpe": 1.2,
-  "R": 327.7,
-  "final": 1363498,
-  "a_year": 60.8,
+  "R": 327.4,
+  "final": 1359232,
+  "a_year": 60.7,
   "worst_drop": -32.2,
   "losing_months": 28,
   "months": 66,
@@ -58,8 +58,8 @@
     "usd": 398801
    },
    "2026": {
-    "pct": 7.7,
-    "usd": 97502
+    "pct": 7.4,
+    "usd": 93236
    }
   },
   "equity": [
@@ -325,7 +325,7 @@
    ],
    [
     "2026-12",
-    1363498
+    1359232
    ]
   ],
   "monthly_R": [
@@ -394,21 +394,21 @@
    13.43,
    3.68,
    11.66,
-   -1.02
+   -1.33
   ]
  },
  "double_costs": {
   "sharpe": 1.04,
-  "R": 277.6,
-  "final": 862317,
-  "a_year": 48.0,
+  "R": 277.3,
+  "final": 859523,
+  "a_year": 47.9,
   "worst_drop": -34.4
  },
  "shadow": {
   "sharpe": 1.39,
-  "R": 231.7,
-  "final": 773632,
-  "a_year": 45.1,
+  "R": 231.6,
+  "final": 772957,
+  "a_year": 45.0,
   "worst_drop": -22.6,
   "equity": [
    [
@@ -673,7 +673,7 @@
    ],
    [
     "2026-12",
-    773632
+    772957
    ]
   ],
   "years": {
@@ -698,8 +698,8 @@
     "usd": 155864
    },
    "2026": {
-    "pct": 16.7,
-    "usd": 110856
+    "pct": 16.6,
+    "usd": 110181
    }
   }
  },
@@ -710,12 +710,21 @@
   "expiry": 1.7562147111467235
  },
  "trades_by_strategy": {
-  "quantlab": 1324,
+  "quantlab": 1325,
   "atrband": 781,
   "expiry": 124,
   "noiseband": 902
  },
  "recent_trades": [
+  {
+   "date": "2026-12-02",
+   "strategy": "quantlab",
+   "symbol": "NQ",
+   "side": "short",
+   "entry": "09:35",
+   "exit": "09:46",
+   "R": -0.31
+  },
   {
    "date": "2026-12-01",
    "strategy": "quantlab",
@@ -1066,15 +1075,6 @@
    "entry": "13:30",
    "exit": "14:29",
    "R": -0.4
-  },
-  {
-   "date": "2026-11-11",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "long",
-   "entry": "11:30",
-   "exit": "12:59",
-   "R": 0.31
   }
  ],
  "daily_R": {
@@ -9441,6 +9441,12 @@
    -1.011,
    1,
    1
+  ],
+  "2026-12-02": [
+   -0.3097,
+   -0.2987,
+   1,
+   null
   ]
  },
  "honesty": [

@@ -1,7 +1,7 @@
 ---
 type: question
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "unclear, the difference is small"
 ---
 # Do big levels beat small ones
@@ -10,7 +10,7 @@ answer: "unclear, the difference is small"
 
 **Current answer:** unclear, the difference is small
 
-Session levels: -0.11R a trade (352 trades). 5-minute highs and lows: -0.16R a trade (1073 trades).
+Session levels: -0.11R a trade (356 trades). 5-minute highs and lows: -0.15R a trade (1086 trades).
 
 ## How the answer has changed
 

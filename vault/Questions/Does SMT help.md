@@ -1,20 +1,21 @@
 ---
 type: question
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
-answer: "yes"
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
+answer: "unclear, the difference is small"
 ---
 # Does SMT help
 
 **Question:** Do trades where the other market disagreed ([[SMT]]) do better?
 
-**Current answer:** yes
+**Current answer:** unclear, the difference is small
 
-With SMT: -0.11R a trade (1386 trades). Without: -0.21R a trade (2940 trades).
+With SMT: -0.11R a trade (1399 trades). Without: -0.21R a trade (2982 trades).
 
 ## How the answer has changed
 
 - 2026-10-20: answer changed from "unclear, the difference is small" to "yes"
+- 2026-12-03: answer changed from "yes" to "unclear, the difference is small"
 
 All questions: [[Questions]].
 

@@ -1,7 +1,7 @@
 ---
 type: level
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Yesterday's high
 
@@ -11,21 +11,21 @@ Only 27 trades so far, so nothing solid yet about trading sweeps of yesterday's 
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| Yesterday's high | 1114 | 61% | 10% | 27 | 41% | +0.10R |
+| Yesterday's high | 1127 | 61% | 10% | 27 | 41% | +0.10R |
 
 ## By market
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[Nasdaq]] | 272 | 58% | 11% | 8 | 38% | +0.11R |
-| [[S&P 500]] | 273 | 58% | 8% | 5 | 60% | +0.70R |
+| [[Nasdaq]] | 274 | 58% | 11% | 8 | 38% | +0.11R |
+| [[S&P 500]] | 276 | 58% | 8% | 5 | 60% | +0.70R |
 
 ## By session
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[London (session)]] | 372 | 58% | 5% | 6 | 33% | -0.13R |
-| [[New York (session)]] | 742 | 62% | 13% | 21 | 43% | +0.16R |
+| [[London (session)]] | 376 | 58% | 5% | 6 | 33% | -0.13R |
+| [[New York (session)]] | 751 | 62% | 13% | 21 | 43% | +0.16R |
 
 Columns: how many times price poked past it, how often it came back (a sweep, not a breakout), how often the trend then clearly flipped, and what a simple trade (enter at the order block, target 2× the risk) would have done. [[What R means]].
 

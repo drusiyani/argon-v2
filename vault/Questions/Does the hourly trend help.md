@@ -1,7 +1,7 @@
 ---
 type: question
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "unclear, the difference is small"
 ---
 # Does the hourly trend help
@@ -10,7 +10,7 @@ answer: "unclear, the difference is small"
 
 **Current answer:** unclear, the difference is small
 
-With the hourly trend: -0.14R a trade (2216 trades). Against it: -0.21R a trade (2110 trades).
+With the hourly trend: -0.14R a trade (2241 trades). Against it: -0.21R a trade (2140 trades).
 
 ## How the answer has changed
 

@@ -1,31 +1,31 @@
 ---
 type: level
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # 15m lows
 
-So far trading sweeps of 15m lows has lost money: -0.15R a trade over 250 trades.
+So far trading sweeps of 15m lows has lost money: -0.16R a trade over 252 trades.
 
 ## Everywhere
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| 15m lows | 8327 | 65% | 10% | 250 | 34% | -0.15R |
+| 15m lows | 8490 | 65% | 10% | 252 | 34% | -0.16R |
 
 ## By market
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[Nasdaq]] | 2158 | 66% | 9% | 61 | 39% | +0.06R |
-| [[S&P 500]] | 1934 | 64% | 9% | 47 | 28% | -0.32R |
+| [[Nasdaq]] | 2191 | 66% | 9% | 62 | 39% | +0.04R |
+| [[S&P 500]] | 1973 | 64% | 8% | 47 | 28% | -0.32R |
 
 ## By session
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[London (session)]] | 3860 | 64% | 9% | 83 | 23% | -0.48R |
-| [[New York (session)]] | 4467 | 67% | 12% | 167 | 40% | +0.02R |
+| [[London (session)]] | 3916 | 64% | 9% | 83 | 23% | -0.48R |
+| [[New York (session)]] | 4574 | 66% | 12% | 169 | 40% | +0.00R |
 
 Columns: how many times price poked past it, how often it came back (a sweep, not a breakout), how often the trend then clearly flipped, and what a simple trade (enter at the order block, target 2× the risk) would have done. [[What R means]].
 

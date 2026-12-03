@@ -1,7 +1,7 @@
 ---
 type: question
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "not yet"
 ---
 # Is there an edge yet
@@ -10,7 +10,7 @@ answer: "not yet"
 
 **Current answer:** not yet
 
-Main: -13.33R over 418 trades. Order-block: -17.87R over 909 trades. Over 64 test months.
+Main: -7.68R over 424 trades. Order-block: -20.17R over 919 trades. Over 66 test months.
 
 ## How the answer has changed
 

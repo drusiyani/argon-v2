@@ -1,7 +1,7 @@
 ---
 type: level
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Last week's high
 
@@ -11,7 +11,7 @@ Only 13 trades so far, so nothing solid yet about trading sweeps of last week's 
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| Last week's high | 411 | 66% | 13% | 13 | 46% | +0.26R |
+| Last week's high | 414 | 66% | 13% | 13 | 46% | +0.26R |
 
 ## By market
 
@@ -24,8 +24,8 @@ Only 13 trades so far, so nothing solid yet about trading sweeps of last week's 
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[London (session)]] | 88 | 68% | 7% | 0 | – | – |
-| [[New York (session)]] | 323 | 65% | 15% | 13 | 46% | +0.26R |
+| [[London (session)]] | 89 | 69% | 7% | 0 | – | – |
+| [[New York (session)]] | 325 | 65% | 15% | 13 | 46% | +0.26R |
 
 Columns: how many times price poked past it, how often it came back (a sweep, not a breakout), how often the trend then clearly flipped, and what a simple trade (enter at the order block, target 2× the risk) would have done. [[What R means]].
 

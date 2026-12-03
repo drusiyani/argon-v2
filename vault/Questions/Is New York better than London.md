@@ -1,7 +1,7 @@
 ---
 type: question
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "yes"
 ---
 # Is New York better than London
@@ -10,7 +10,7 @@ answer: "yes"
 
 **Current answer:** yes
 
-New York: -0.11R a trade (2499 trades). London: -0.26R a trade (1827 trades).
+New York: -0.12R a trade (2535 trades). London: -0.26R a trade (1846 trades).
 
 ## How the answer has changed
 

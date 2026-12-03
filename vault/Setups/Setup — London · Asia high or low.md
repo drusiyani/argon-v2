@@ -1,7 +1,7 @@
 ---
 type: setup
 examples: 11
-taken: 0
+taken: 1
 ---
 # Setup — London · Asia high or low
 
@@ -11,13 +11,13 @@ taken: 0
 | | how many | won | total | per trade |
 |---|---|---|---|---|
 | all examples | 11 | 64% | +10.00R | +0.91R |
-| actually taken | 0 | – | 0.00R | – |
+| actually taken | 1 | 100% | +2.00R | +2.00R |
 
 By market: Nasdaq 5 (+4.00R), S&P 500 2 (+1.00R), the Dow 3 (+6.00R), the Russell 2000 1 (-1.00R).
 
 ## Trades taken
 
-- None. Every example here failed a check in [[The main strategy]] and was only played out in the background.
+- [[YM 2026-11-30 sell 0325]] +2.00R
 
 Part of [[The main strategy]]. Compared with every other setup in the [[Edge report]].
 

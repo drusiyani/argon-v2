@@ -1,7 +1,7 @@
 ---
 type: questions
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Questions
 
@@ -9,7 +9,7 @@ The questions the brain keeps asking itself. Every run it re-checks each one aga
 
 | question | current answer |
 |---|---|
-| [[Does SMT help]] | yes |
+| [[Does SMT help]] | unclear, the difference is small |
 | [[Is New York better than London]] | yes |
 | [[Does trading with yesterday help]] | yes |
 | [[Does the hourly trend help]] | unclear, the difference is small |

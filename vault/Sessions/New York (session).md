@@ -1,27 +1,27 @@
 ---
 type: session
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # New York (session)
 
-8:30 to 11:30am New York time, around the US stock market open. So far this session has lost money: -0.11R a trade over 2499 trades.
+8:30 to 11:30am New York time, around the US stock market open. So far this session has lost money: -0.12R a trade over 2535 trades.
 
 ## By market
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[Nasdaq]] | 15109 | 69% | 13% | 650 | 37% | -0.04R |
-| [[S&P 500]] | 13835 | 69% | 12% | 523 | 28% | -0.32R |
+| [[Nasdaq]] | 15353 | 68% | 13% | 662 | 37% | -0.05R |
+| [[S&P 500]] | 14086 | 68% | 12% | 526 | 28% | -0.32R |
 
 ## Hour by hour
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| 08:00 | 4930 | 69% | 11% | 143 | 24% | -0.47R |
-| 09:00 | 30991 | 68% | 20% | 2049 | 37% | -0.09R |
-| 10:00 | 16767 | 69% | 4% | 218 | 33% | -0.26R |
-| 11:00 | 5877 | 69% | 4% | 89 | 46% | +0.26R |
+| 08:00 | 5018 | 68% | 11% | 143 | 24% | -0.47R |
+| 09:00 | 31541 | 68% | 20% | 2076 | 37% | -0.09R |
+| 10:00 | 17050 | 69% | 4% | 224 | 32% | -0.28R |
+| 11:00 | 5937 | 69% | 4% | 92 | 48% | +0.26R |
 
 ## How this has changed
 

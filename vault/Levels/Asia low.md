@@ -1,7 +1,7 @@
 ---
 type: level
-updated: 2026-12-02
-built_from: 1508 days of prices (2021-01-04 to 2026-10-30)
+updated: 2026-12-03
+built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Asia low
 
@@ -11,21 +11,21 @@ So far trading sweeps of asia low is roughly break-even (+0.00R a trade over 75 
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| Asia low | 2455 | 67% | 10% | 75 | 40% | +0.00R |
+| Asia low | 2486 | 67% | 10% | 75 | 40% | +0.00R |
 
 ## By market
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[Nasdaq]] | 618 | 66% | 12% | 21 | 48% | +0.32R |
-| [[S&P 500]] | 589 | 66% | 9% | 12 | 42% | +0.02R |
+| [[Nasdaq]] | 626 | 66% | 12% | 21 | 48% | +0.32R |
+| [[S&P 500]] | 596 | 66% | 8% | 12 | 42% | +0.02R |
 
 ## By session
 
 | | times swept | came back | then flipped | trades | won | per trade |
 |---|---|---|---|---|---|---|
-| [[London (session)]] | 1681 | 66% | 9% | 42 | 38% | -0.01R |
-| [[New York (session)]] | 774 | 69% | 11% | 33 | 42% | +0.01R |
+| [[London (session)]] | 1702 | 66% | 9% | 42 | 38% | -0.01R |
+| [[New York (session)]] | 784 | 69% | 11% | 33 | 42% | +0.01R |
 
 Columns: how many times price poked past it, how often it came back (a sweep, not a breakout), how often the trend then clearly flipped, and what a simple trade (enter at the order block, target 2× the risk) would have done. [[What R means]].
 

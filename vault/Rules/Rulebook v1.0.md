@@ -22,7 +22,7 @@ Stop loss just past the sweep. Target: 2× the risk. Markets: Nasdaq, S&P 500 an
 
 ## [[The order-block strategy]]
 
-Buy or sell the first time price comes back to a fresh 15-minute order block, if the hourly trend agrees. Markets: Nasdaq only. Session: London 2–5am only. Same risk rules.
+Buy or sell the first time price comes back to a fresh 15-minute order block, if the hourly trend agrees. Markets: Nasdaq only. Session: New York 8:30–11:30am only. Same risk rules.
 
 ## Settings Claude is allowed to change
 
