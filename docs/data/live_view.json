@@ -2,43 +2,59 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-04",
- "as_of": "2026-12-04 09:38 NY",
- "last_bar": "2026-12-04 09:28",
+ "as_of": "2026-12-04 09:44 NY",
+ "last_bar": "2026-12-04 09:34",
  "equity_used": 108417.78,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-03 14:24",
-   "yahoo_bars": 1075,
-   "last_real": "2026-12-04 09:28",
-   "last_price": 27167.25,
+   "yahoo_bars": 1081,
+   "last_real": "2026-12-04 09:34",
+   "last_price": 27289.75,
    "gap_pct": -0.0
   },
   "ES": {
    "databento_last": "2026-12-03 14:24",
-   "yahoo_bars": 1075,
-   "last_real": "2026-12-04 09:28",
-   "last_price": 7367.5,
+   "yahoo_bars": 1081,
+   "last_real": "2026-12-04 09:34",
+   "last_price": 7380.25,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-03 14:24",
-   "yahoo_bars": 1077,
-   "last_real": "2026-12-04 09:28",
-   "last_price": 51346.0,
+   "yahoo_bars": 1083,
+   "last_real": "2026-12-04 09:34",
+   "last_price": 51404.0,
    "gap_pct": -0.0
   },
   "RTY": {
    "databento_last": "2026-12-03 14:24",
-   "yahoo_bars": 1065,
-   "last_real": "2026-12-04 09:28",
-   "last_price": 2785.39990234375,
+   "yahoo_bars": 1071,
+   "last_real": "2026-12-04 09:34",
+   "last_price": 2793.300048828125,
    "gap_pct": 0.0
   }
  },
  "warnings": [],
  "bars": {
-  "NQ": [],
-  "ES": []
+  "NQ": [
+   [
+    570,
+    27177.25,
+    27306.75,
+    27146.25,
+    27289.75
+   ]
+  ],
+  "ES": [
+   [
+    570,
+    7362.75,
+    7384.0,
+    7352.5,
+    7380.25
+   ]
+  ]
  },
  "core": {
   "contracts": 2,
@@ -48,9 +64,9 @@
   "note": "",
   "since": "2026-12-03",
   "from_price": 27652.75,
-  "price": 27167.25,
-  "points": -485.5,
-  "usd": -1942.0
+  "price": 27289.75,
+  "points": -363.0,
+  "usd": -1452.0
  },
  "trades": [],
  "skipped": []
