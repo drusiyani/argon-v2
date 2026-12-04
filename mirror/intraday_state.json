@@ -25,6 +25,19 @@
    "late_min": 1,
    "closed_at": "09:37",
    "close_reason": "stop hit at Capital.com (or closed elsewhere)"
+  },
+  "noiseband|NQ|2026-12-04|630|1": {
+   "id": "noiseband|NQ|2026-12-04|630|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": -1,
+   "contracts": 1,
+   "entry_time": "10:30",
+   "entry": 26945.0,
+   "stop": 27151.6,
+   "first_seen": "12:46",
+   "status": "missed",
+   "reason": "entered and exited between two checks"
   }
  },
  "carried": [],
@@ -39,26 +52,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:25:03",
-  "last_min": "10:24",
-  "trades": 1,
+  "at": "12:46:44",
+  "last_min": "12:45",
+  "trades": 2,
   "desk": 1.0,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 40.35,
+    "offset": 33.32,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 9.35,
+    "offset": 9.05,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 16.3,
+  "seconds": 42.2,
   "fast": true,
   "fallbacks": 0
  }
