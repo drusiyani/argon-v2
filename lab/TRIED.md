@@ -83,6 +83,12 @@ weak pass, +0.096 / +0.109 book Sharpe, luck 0.35 / 0.35, corr -0.16 / -0.11, +2
 but worst drop 23 -> 28% in 2011-20; on top of the b42 sleeve only +0.025 / +0.059. Same family as b42; waiting for Dru with it.
 **Bitcoin risk gauge on the core (b67, core only while BTC > 50-day average and 20-day return > 0):** +0.28 since 2021 but
 -0.25 in 2014-20 (luck 0.88). One-era idea; no close variants (other averages, lookbacks, BTC as sizing).
+**VIX curve switch (b68, core out when VIX/VIX3M >= 1):** fails both eras (-0.12 / -0.16, luck 0.97 / 0.96); inversions are
+usually the best days to hold. No close variants.
+**Overnight gap fade on NQ (b69, against a 0.5%+ gap, 09:31-15:55, 0.5 ATR stop):** clean since 2021 (+0.091, luck 0.099) but
+nothing in 2011-20 (-0.004, avg +0.013R). One-era; do not retry thresholds/exits.
+**Trend portfolio in 2001-2010 (b70, Yahoo futures, proxy NOT trusted: rolls cost ~4 pts a year):** even handicapped it made
++7.5% a year, +45% in the 2008 leg (core + trend -14% vs core -41%), but only +7.6% in 2001-02: too small to offset the core.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
