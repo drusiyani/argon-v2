@@ -75,6 +75,9 @@ seasonally adjusted carry or skew variants).
 **Post-FOMC drift (b64):** trade ZN in the direction of its FOMC-day move for 20 sessions, 5% vol (Brooks, Katz &
 Lustig 2018): book gain -0.108 in 2011-20 (luck 0.94, lost 8 of 10 years), +0.002 since 2022. No close variants
 (other holds, 2-year note, Fed-funds surprise, thresholds, gold).
+**Earnings-surprise drift on stocks (b65, Yahoo EPS vs estimate, 5%+ surprise, hold 20 sessions, 5% vol each):** trades
+make money (+1.1% / +1.4% a trade, 57-61% wins, own Sharpe 0.39 / 0.54) but 83-86% are LONG (most firms beat estimates),
+so it stacks on the core: book Sharpe -0.03 / +0.01, luck 0.55 / 0.48, worst drop 23 -> 31% in 2010-20. Rejected as built.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
