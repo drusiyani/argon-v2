@@ -1,0 +1,55 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-12-04"
+ ],
+ "stocks": [
+  "AAPL",
+  "MSFT",
+  "AMZN",
+  "TSLA",
+  "GOOGL",
+  "META",
+  "NVDA",
+  "PYPL"
+ ],
+ "events_with_estimates": {
+  "AAPL": 88,
+  "MSFT": 99,
+  "AMZN": 84,
+  "TSLA": 59,
+  "GOOGL": 88,
+  "META": 58,
+  "NVDA": 67,
+  "PYPL": 46
+ },
+ "idea": {
+  "trades": 118,
+  "longs": 98,
+  "win_rate": 0.568,
+  "avg_trade_pct": 1.369,
+  "own_sharpe": 0.539,
+  "own_sharpe_no_costs": 0.62,
+  "book": {
+   "cagr": 48.4,
+   "sharpe": 1.387,
+   "worst_drop": 19.1
+  },
+  "book_with_it": {
+   "cagr": 53.9,
+   "sharpe": 1.4,
+   "worst_drop": 22.6
+  },
+  "sharpe_gain": 0.013,
+  "luck": {
+   "share_gain_le_0": 0.4785,
+   "gain_p05": -0.157,
+   "gain_p50": 0.006,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "clean_this_era": false
+ }
+}
