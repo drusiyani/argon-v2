@@ -1,0 +1,220 @@
+"""Prop challenge simulator (FTMO 2-Step $50K) for Argon's book. Rules: analysis/CHALLENGE_PREREG.md.
+Run in GitHub Actions:  challenge.py build  (once per private era, ARGON_DATA set)  ->  challenge.py sim
+The per-day records built from the private data stay in /tmp; only summary numbers are saved."""
+import os, sys, csv, json, math, bisect, collections, datetime as dt
+import numpy as np
+
+A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
+TMP = os.environ.get('CHAL_TMP', '/tmp/chal'); os.makedirs(TMP, exist_ok=True)
+ERAS = ('lockbox2010', 'databento')
+N_BOOT = int(os.environ.get('CHAL_N', 10000)); BLOCK = 21; T_CH = 504; T_FUND = 252
+SPREAD = 0.00006; MARKUP = 0.025; SLIP = 0.0025; FEE_EUR = 345; EURUSD = 1.15; SPLIT = 0.80; SIZE = 50000
+DAILY, MAXLOSS, T1, T2, MIN_DAYS = 0.05, 0.10, 0.10, 0.05, 4
+CONFIGS = {
+    'book_as_is': dict(c=1.0, k=0.5),
+    'book_half': dict(c=0.5, k=0.25),
+    'book_1pct': dict(c=1.0, k=1.0),
+    'capped_1pct': dict(c=0.3, k=1.0),
+    'capped_1pct_pause': dict(c=0.3, k=1.0, stop=-0.025, pause=True),
+    'capped_1pct_cushion': dict(c=0.3, k=1.0, cushion=True),
+    'rules_only_1pct': dict(c=0.0, k=1.0),
+    'nasdaq_1x': dict(c=1.0, k=0.0, plain=True),
+    'nasdaq_2x': dict(c=2.0, k=0.0, plain=True),
+}
+
+
+# ------------------------------------------------------------------ step 1: per-day records from the private data
+def weight(V, vk, p):
+    """engine/core.py inputs(): VXN print before the previous session, median of the last 252 prints (60 minimum), cap 1.5."""
+    i = bisect.bisect_left(vk, p)
+    if i == 0: return 1.0
+    i -= 1; v = V[vk[i]]
+    if (dt.date.fromisoformat(p) - dt.date.fromisoformat(vk[i])).days > 10: return 1.0
+    h = sorted(V[x] for x in vk[max(0, i - 251):i + 1]); med = h[len(h) // 2] if len(h) >= 60 else v
+    return min(1.5, med / v)
+
+def lower_hull(P):
+    """Lower convex hull of (a, b) points, cut at the lowest b: min over these of e*a + k*b equals min over all points for e, k >= 0."""
+    P = sorted(set((round(a, 7), round(b, 6)) for a, b in P)); h = []
+    for q in P:
+        while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (q[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0]) <= 0: h.pop()
+        h.append(q)
+    j = min(range(len(h)), key=lambda i: (h[i][1], h[i][0])); return h[:j + 1]
+
+def build():
+    sys.path[:0] = [os.path.join(ROOT, 'research'), os.path.join(ROOT, 'engine')]
+    import common as c, core as CORE
+    from portfolio import CONFIG
+    KW = CONFIG['strategies']; CAP = CONFIG['cost_cap_R']
+    D, dl, _ = c.daily('NQ'); T, O, H, L, C, n, mins, days, wd = c.prep('NQ'); sk = CORE.skipset(c)
+    TE, OE, HE, LE, CE, nE, minsE, daysE, wdE = c.prep('ES')
+    V = {}
+    for r in csv.DictReader(open(os.path.join(A, 'vxn.csv'))):
+        try: V[r['date']] = float(r['vxn'])
+        except ValueError: pass
+    vk = sorted(V)
+    tr = (c.walkforward(c.quantlab('NQ', **KW['quantlab']), 1.0) + c.walkforward(c.noiseband('NQ', **KW['noiseband']), 1.0)
+          + c.atrband('NQ', **KW['atrband']) + c.opex('NQ', **KW['expiry']) + c.opex('ES', **KW['expiry']))
+    byday = collections.defaultdict(list); kept = 0
+    for t in tr:
+        if t['cost'] <= CAP and 'entry' in t: byday[t['date']].append(t); kept += 1
+    def rth(sym, d):
+        """{minute: bar index} for the regular session of d."""
+        if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
+        a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
+        return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
+    rows = []; maxh = 0
+    for k in range(1, len(dl)):
+        d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
+        # the rules' running result (R) at each regular-session minute: open trades at the bar's worst price, closed ones realised
+        bmin = collections.defaultdict(float); Rn = Rx = 0.0; nt = 0
+        for t in byday.get(d, []):
+            mp = rth(t['sym'], d); Hs, Ls = (H, L) if t['sym'] == 'NQ' else (HE, LE)
+            x = SPREAD * t['entry'] / t['risk_pts']; fin = t['gross'] - t['cost'] - x; Rn += t['gross'] - t['cost']; Rx += x; nt += 1
+            for m, i in mp.items():
+                if m < t['entry_min']: continue
+                if m >= t['exit_min']: bmin[m] += fin
+                else: bmin[m] += t['side'] * ((Ls[i] if t['side'] > 0 else Hs[i]) - t['entry']) / t['risk_pts']
+        pts = []; gp = 0.0
+        if d in sk['bad'] or p in sk['bad']:
+            cr = 0.0; pts += [(0.0, v) for v in bmin.values()]
+        elif d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15:
+            o = D[d]['o']; cr = (D[d]['c'] - o) / cp
+            pts += [((L[i] - o) / cp, bmin.get(mins[i], 0.0)) for i in D[d]['r']]
+        else:
+            cr = r; a, b = D[p]['r'][-1] + 1, D[d]['r'][-1] + 1; r0 = D[d]['r'][0]
+            for i in range(a, b):
+                pts.append((L[i] / cp - 1, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
+                if T[i] - T[i - 1] > 1800: gp = min(gp, O[i] / cp - 1)
+        pts.append((cr, Rn - Rx)); hull = lower_hull(pts); maxh = max(maxh, len(hull))
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull])
+    json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}.json', 'w'))
+    print(c.DATA, len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
+
+
+# ------------------------------------------------------------------ step 2: the simulator
+def load(era):
+    J = json.load(open(f'{TMP}/days_{era}.json')); R = J['rows']
+    f = lambda i: np.array([r[i] for r in R], float); Hm = max(len(r[7]) for r in R)
+    HA = np.array([[v[0] for v in r[7]] + [r[7][-1][0]] * (Hm - len(r[7])) for r in R])
+    HB = np.array([[v[1] for v in r[7]] + [r[7][-1][1]] * (Hm - len(r[7])) for r in R])
+    return dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, trades=J['trades'])
+
+def boot_idx(n, N, TT, rng):
+    """Stationary bootstrap of day indices: each step starts a new block with probability 1/BLOCK, otherwise the next day."""
+    idx = np.empty((N, TT), np.int64); idx[:, 0] = rng.integers(0, n, N)
+    new = rng.random((N, TT)) < 1.0 / BLOCK; jump = rng.integers(0, n, (N, TT))
+    for t in range(1, TT): idx[:, t] = np.where(new[:, t], jump[:, t], (idx[:, t - 1] + 1) % n)
+    return idx
+
+def simulate(day, cfg, idx, valid=None):
+    N, TT = idx.shape
+    ph = np.ones(N, np.int64)                  # 1, 2 = challenge phases; 3 funded; 4 failed challenge; 5 funded stage over; 0 unfinished
+    eq = np.ones(N); nd = np.zeros(N, np.int64); half = np.zeros(N, bool); streak = np.zeros(N, np.int64)
+    t_fund = np.full(N, -1); fdays = np.zeros(N, np.int64); payout = np.zeros(N); paid = np.zeros(N, bool)
+    kind = np.zeros(N, np.int64); fphase = np.zeros(N, np.int64); lost = np.zeros(N, bool); trunc = np.zeros(N, bool)
+    for t in range(TT):
+        if valid is not None:
+            end = ~valid[:, t]
+            ph[end & ((ph == 1) | (ph == 2))] = 0; m = end & (ph == 3); trunc |= m; ph[m] = 5
+        act = (ph == 1) | (ph == 2) | (ph == 3)
+        if not act.any(): break
+        j = idx[:, t]; w = day['w'][j]; cr = day['cr'][j]; gp = day['gp'][j]; R = day['R'][j]
+        size = np.where(half, 0.5, 1.0)
+        if cfg.get('cushion'): size = size * np.clip((eq - 0.92) / 0.08, 0.25, 1.0)
+        e = cfg['c'] * (1.0 if cfg.get('plain') else w) * size; kk = cfg['k'] / 100 * size
+        carry = e * (MARKUP / 252 + SPREAD); ret = e * cr + kk * R - carry
+        worst = np.minimum((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
+        if 'stop' in cfg:
+            hit = worst <= cfg['stop']; fill = np.minimum(e * gp - carry, cfg['stop'] - SLIP)
+            ret = np.where(hit, fill, ret); worst = np.where(hit, fill, worst)
+        bd = eq * worst < -DAILY; bm = eq * (1 + worst) < 1 - MAXLOSS; br = act & (bd | bm)
+        kind[br] = np.where(bd[br], 1, 2); fphase[br] = ph[br]
+        lost |= br & (ph == 3); ph[br & (ph == 3)] = 5; ph[br] = np.where(ph[br] == 5, 5, 4)
+        ok = act & ~br
+        eq = np.where(ok, eq * (1 + ret), eq); nd = np.where(ok, nd + 1, nd)
+        streak = np.where(ok, np.where(ret < 0, streak + 1, 0), streak)
+        if cfg.get('pause'): half = half | (ok & ((eq <= 0.95) | (streak >= 4)))
+        f = ok & (ph == 3)
+        fdays[f] += 1; pay = f & (fdays % 21 == 0) & (eq > 1.0)
+        payout[pay] += SPLIT * (eq[pay] - 1); paid |= pay; eq[pay] = 1.0
+        ph[f & (fdays >= T_FUND)] = 5
+        p1 = ok & (ph == 1) & (eq >= 1 + T1) & (nd >= MIN_DAYS); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (nd >= MIN_DAYS)
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2
+        eq[rs] = 1.0; nd[rs] = 0; half[rs] = False; streak[rs] = 0
+        if t + 1 == T_CH: ph[(ph == 1) | (ph == 2)] = 0
+    fu = t_fund >= 0; fails = ph == 4; fee = FEE_EUR * EURUSD
+    tf = t_fund[fu]
+    out = dict(paths=int(N), funded_pct=round(100 * fu.mean(), 1), failed_phase1_pct=round(100 * (fails & (fphase == 1)).mean(), 1),
+               failed_phase2_pct=round(100 * (fails & (fphase == 2)).mean(), 1), unfinished_pct=round(100 * (ph == 0).mean(), 1),
+               funded_of_finished_pct=round(100 * fu.sum() / max(1, fu.sum() + fails.sum()), 1),
+               failures_by_daily_limit_pct=round(100 * (fails & (kind == 1)).sum() / max(1, fails.sum()), 1),
+               sessions_to_funded=dict(median=int(np.median(tf)), p25=int(np.percentile(tf, 25)), p75=int(np.percentile(tf, 75))) if fu.any() else None)
+    if fu.any():
+        out.update(funded_survive_12m_pct=round(100 * (fu & ~lost & ~trunc).sum() / fu.sum(), 1),
+                   funded_any_payout_pct=round(100 * (fu & paid).sum() / fu.sum(), 1),
+                   payout_per_funded_usd=round(float(SIZE * payout[fu].mean())))
+    out['expected_usd_per_attempt'] = round(float(np.mean(SIZE * payout + np.where(paid, fee, 0.0)) - fee))
+    out['fee_usd'] = round(fee)
+    return out
+
+def book_stats(day):
+    r = day['w'] * day['cr'] + 0.005 * day['Rn']                     # the main book at 0.5%, futures costs only, no interest
+    eq = np.cumprod(1 + r); pk = np.maximum.accumulate(eq)
+    return dict(days=len(r), first=day['d'][0], last=day['d'][-1], cagr_pct=round(100 * (eq[-1] ** (252 / len(r)) - 1), 1),
+                sharpe=round(float(r.mean() / r.std() * math.sqrt(252)), 2), worst_drop_pct=round(float(100 * (eq / pk - 1).min()), 1),
+                rules_trades=day['trades'], days_worst_below_minus5pct_main_book=int(((day['w'][:, None] * day['HA'] + 0.005 * day['HB']).min(axis=1) < -0.05).sum()))
+
+def sim():
+    rng = np.random.default_rng(20261207); out = dict(prereg='analysis/CHALLENGE_PREREG.md', configs=CONFIGS, eras={})
+    for era in ERAS:
+        f = f'{TMP}/days_{era}.json'
+        if not os.path.exists(f): out['eras'][era] = 'missing'; continue
+        day = load(era); n = len(day['cr']); TT = T_CH + T_FUND
+        bi = boot_idx(n, N_BOOT, TT, rng)
+        st = np.arange(n); hi = st[:, None] + np.arange(TT)[None, :]; hv = hi < n; hi = np.minimum(hi, n - 1)
+        E = dict(book_check=book_stats(day), results={})
+        muR = float(day['R'].sum() / max(1.0, day['n'].sum())); mucr = float(day['cr'].mean())
+        dh = dict(day, R=day['R'] - 0.5 * muR * day['n'], cr=day['cr'] - 0.5 * mucr, HA=day['HA'] - 0.5 * mucr,
+                  HB=day['HB'] - 0.5 * muR * day['n'][:, None])           # the backtest's average edge halved, rules and core
+        E['haircut'] = dict(rules_R_per_trade=round(muR, 3), core_daily_pct=round(100 * mucr, 4))
+        for name, cfg in CONFIGS.items():
+            E['results'][name] = dict(madeup=simulate(day, cfg, bi), real_starts=simulate(day, cfg, hi, hv), madeup_half_edge=simulate(dh, cfg, bi))
+            m = E['results'][name]['madeup']
+            print(era, name, 'funded', m['funded_pct'], 'EV', m['expected_usd_per_attempt'], flush=True)
+        out['eras'][era] = E
+    ok = []
+    for name in CONFIGS:
+        ev = [out['eras'][e]['results'][name]['madeup']['expected_usd_per_attempt'] for e in ERAS if isinstance(out['eras'][e], dict)]
+        if len(ev) == len(ERAS) and min(ev) > 0: ok.append((min(ev), name))
+    out['verdict'] = (f"Worth paying for: {', '.join(n for _, n in sorted(ok, reverse=True))}; best worse-era value: {max(ok)[1]}"
+                      if ok else 'Not yet: no sizing clears the bar')
+    if ok:
+        b = max(ok)[1]; hv = [out['eras'][e]['results'][b]['madeup_half_edge']['expected_usd_per_attempt'] for e in ERAS]
+        out['verdict'] += (' (still positive with half the backtest edge)' if min(hv) > 0 else ' (fragile: negative if the edge is half the backtest\'s)')
+    json.dump(out, open(os.path.join(A, 'challenge.json'), 'w'), indent=1)
+    write_md(out); print(out['verdict'])
+
+def write_md(o):
+    L = ['# Prop challenge simulator (FTMO 2-Step $50K): results', '', f"Rules: `{o['prereg']}` (committed before this ran).", '',
+         f"**Verdict: {o['verdict']}**", '']
+    for era, E in o['eras'].items():
+        if not isinstance(E, dict): L += [f'## {era}: {E}', '']; continue
+        b = E['book_check']
+        L += [f"## {era} ({b['first']} to {b['last']})", '',
+              f"Book check (main book at 0.5%, futures costs, no interest): CAGR {b['cagr_pct']}%, Sharpe {b['sharpe']}, worst drop {b['worst_drop_pct']}%, "
+              f"{b['rules_trades']} rules trades, {b['days_worst_below_minus5pct_main_book']} days the main book's worst point was below -5%.", '',
+              '| Sizing | Funded (made-up) | Funded (real starts, of finished) | Failed P1 / P2 | Daily-limit share | Sessions to funded (median, middle half) | 12-month survival | Payout per funded | $ per EUR 345 attempt | Same, half the edge |',
+              '|---|---|---|---|---|---|---|---|---|---|']
+        for name, R in E['results'].items():
+            m, h, hf = R['madeup'], R['real_starts'], R['madeup_half_edge']
+            s = m['sessions_to_funded']
+            L.append(f"| {name} | {m['funded_pct']}% | {h['funded_of_finished_pct']}% | {m['failed_phase1_pct']}% / {m['failed_phase2_pct']}% | "
+                     f"{m['failures_by_daily_limit_pct']}% | {s['median'] if s else '-'} ({s['p25'] if s else '-'}-{s['p75'] if s else '-'}) | "
+                     f"{m.get('funded_survive_12m_pct', '-')}% | ${m.get('payout_per_funded_usd', 0):,} | ${m['expected_usd_per_attempt']:,} | ${hf['expected_usd_per_attempt']:,} ({hf['funded_pct']}% funded) |")
+        L.append('')
+    L += ["The day's worst point uses 1-minute bars: the core's low (overnight included) plus each rules trade at its bar's worst price."]
+    open(os.path.join(A, 'CHALLENGE_RESULTS.md'), 'w').write('\n'.join(L) + '\n')
+
+if __name__ == '__main__':
+    dict(build=build, sim=sim)[sys.argv[1]]()
