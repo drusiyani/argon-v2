@@ -68,7 +68,24 @@ def probe():
     print('prices keys:', list(p)[:6]); print('bar sample:', json.dumps(p.get('prices', [])[:2])[:700])
     _, pos = c.req('GET', '/positions'); print('position sample:', json.dumps(pos.get('positions', [])[:1])[:700])
 
+def history(frm='2026-11-30T00:00:00', to=None):
+    """Read-only: every money movement (trades, overnight fees, etc.) and deal activity since `frm`, to explain equity changes."""
+    import datetime as _dt
+    c = Capital().connect(); to = to or _dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+    _, tx = c.req('GET', f'/history/transactions?from={frm}&to={to}')
+    rows = tx.get('transactions', []); tot = {}
+    for t in rows:
+        typ = t.get('transactionType'); amt = float(t.get('size') or 0); tot[typ] = round(tot.get(typ, 0) + amt, 2)
+        print('tx', t.get('dateUtc') or t.get('date'), typ, amt, t.get('currency'), t.get('instrumentName'), t.get('note') or '')
+    print('totals by type:', tot, '| count', len(rows))
+    _, act = c.req('GET', f'/history/activity?from={frm}&to={to}&detailed=true')
+    for a in act.get('activities', []):
+        d = a.get('details') or {}
+        print('act', a.get('dateUTC') or a.get('date'), a.get('type'), a.get('status'), a.get('source'), a.get('epic'),
+              'size', d.get('size'), 'level', d.get('level'), 'dir', d.get('direction'), 'stop', d.get('stopLevel'))
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']: check()
     elif sys.argv[1:2] == ['probe']: probe()
-    else: sys.exit('usage: capital.py check|probe')
+    elif sys.argv[1:2] == ['history']: history(*sys.argv[2:4])
+    else: sys.exit('usage: capital.py check|probe|history [from] [to]')
