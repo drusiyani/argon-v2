@@ -1,6 +1,6 @@
 # Everything Argon has already tested (read this before proposing anything)
 
-About 362 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
+About 363 trials so far (multiple-testing count from batch 34 plus later batches). Every new idea raises the bar.
 Data: NQ and ES futures, 1-minute prices (2010-2020 has NO volume, NO order book, NO options data), daily VIX/VXN,
 T-bills, FOMC/macro calendar. Test eras: 2011-2020 (discover) and 2021/22-2026 (confirm once). Costs are real ticks.
 
@@ -72,6 +72,9 @@ bottom 4 by 12-month c.1 minus c.2 return (own Sharpe -0.39 / +0.09); relative b
 short 4 most contangoed on ln(c.1/c.2) x contracts a year (Koijen et al. 2018): -0.099 / +0.010. Both lost in 2014. With
 b61 that is four commodity cross-section signals failing; treat the commodity cross-section as dry (no momentum, value,
 seasonally adjusted carry or skew variants).
+**Post-FOMC drift (b64):** trade ZN in the direction of its FOMC-day move for 20 sessions, 5% vol (Brooks, Katz &
+Lustig 2018): book gain -0.108 in 2011-20 (luck 0.94, lost 8 of 10 years), +0.002 since 2022. No close variants
+(other holds, 2-year note, Fed-funds surprise, thresholds, gold).
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
