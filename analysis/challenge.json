@@ -1,0 +1,1147 @@
+{
+ "prereg": "analysis/CHALLENGE_PREREG.md",
+ "configs": {
+  "book_as_is": {
+   "c": 1.0,
+   "k": 0.5
+  },
+  "book_half": {
+   "c": 0.5,
+   "k": 0.25
+  },
+  "book_1pct": {
+   "c": 1.0,
+   "k": 1.0
+  },
+  "capped_1pct": {
+   "c": 0.3,
+   "k": 1.0
+  },
+  "capped_1pct_pause": {
+   "c": 0.3,
+   "k": 1.0,
+   "stop": -0.025,
+   "pause": true
+  },
+  "capped_1pct_cushion": {
+   "c": 0.3,
+   "k": 1.0,
+   "cushion": true
+  },
+  "rules_only_1pct": {
+   "c": 0.0,
+   "k": 1.0
+  },
+  "nasdaq_1x": {
+   "c": 1.0,
+   "k": 0.0,
+   "plain": true
+  },
+  "nasdaq_2x": {
+   "c": 2.0,
+   "k": 0.0,
+   "plain": true
+  }
+ },
+ "eras": {
+  "lockbox2010": {
+   "book_check": {
+    "days": 2632,
+    "first": "2010-06-08",
+    "last": "2020-12-31",
+    "cagr_pct": 19.0,
+    "sharpe": 0.96,
+    "worst_drop_pct": -23.6,
+    "rules_trades": 3825,
+    "days_worst_below_minus5pct_main_book": 4
+   },
+   "results": {
+    "book_as_is": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 45.4,
+      "failed_phase1_pct": 38.2,
+      "failed_phase2_pct": 16.2,
+      "unfinished_pct": 0.1,
+      "funded_of_finished_pct": 45.5,
+      "failures_by_daily_limit_pct": 20.7,
+      "sessions_to_funded": {
+       "median": 99,
+       "p25": 63,
+       "p75": 150
+      },
+      "funded_survive_12m_pct": 17.9,
+      "funded_any_payout_pct": 75.5,
+      "payout_per_funded_usd": 5199,
+      "expected_usd_per_attempt": 2102,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 44.2,
+      "failed_phase1_pct": 37.8,
+      "failed_phase2_pct": 14.3,
+      "unfinished_pct": 3.7,
+      "funded_of_finished_pct": 45.9,
+      "failures_by_daily_limit_pct": 11.8,
+      "sessions_to_funded": {
+       "median": 116,
+       "p25": 71,
+       "p75": 179
+      },
+      "funded_survive_12m_pct": 19.4,
+      "funded_any_payout_pct": 78.2,
+      "payout_per_funded_usd": 4716,
+      "expected_usd_per_attempt": 1824,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 30.2,
+      "failed_phase1_pct": 52.3,
+      "failed_phase2_pct": 17.3,
+      "unfinished_pct": 0.1,
+      "funded_of_finished_pct": 30.3,
+      "failures_by_daily_limit_pct": 16.2,
+      "sessions_to_funded": {
+       "median": 100,
+       "p25": 60,
+       "p75": 155
+      },
+      "funded_survive_12m_pct": 10.8,
+      "funded_any_payout_pct": 64.9,
+      "payout_per_funded_usd": 3496,
+      "expected_usd_per_attempt": 738,
+      "fee_usd": 397
+     }
+    },
+    "book_half": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 50.9,
+      "failed_phase1_pct": 16.4,
+      "failed_phase2_pct": 8.1,
+      "unfinished_pct": 24.6,
+      "funded_of_finished_pct": 67.5,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 272,
+       "p25": 185,
+       "p75": 372
+      },
+      "funded_survive_12m_pct": 77.7,
+      "funded_any_payout_pct": 91.0,
+      "payout_per_funded_usd": 3734,
+      "expected_usd_per_attempt": 1688,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 38.8,
+      "failed_phase1_pct": 18.9,
+      "failed_phase2_pct": 4.4,
+      "unfinished_pct": 37.9,
+      "funded_of_finished_pct": 62.4,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 266,
+       "p25": 168,
+       "p75": 327
+      },
+      "funded_survive_12m_pct": 51.4,
+      "funded_any_payout_pct": 95.7,
+      "payout_per_funded_usd": 4720,
+      "expected_usd_per_attempt": 1580,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 25.7,
+      "failed_phase1_pct": 35.4,
+      "failed_phase2_pct": 10.0,
+      "unfinished_pct": 28.8,
+      "funded_of_finished_pct": 36.1,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 277,
+       "p25": 186,
+       "p75": 376
+      },
+      "funded_survive_12m_pct": 60.5,
+      "funded_any_payout_pct": 82.7,
+      "payout_per_funded_usd": 2605,
+      "expected_usd_per_attempt": 357,
+      "fee_usd": 397
+     }
+    },
+    "book_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 25.8,
+      "failed_phase1_pct": 55.4,
+      "failed_phase2_pct": 18.8,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 25.8,
+      "failures_by_daily_limit_pct": 39.0,
+      "sessions_to_funded": {
+       "median": 49,
+       "p25": 28,
+       "p75": 74
+      },
+      "funded_survive_12m_pct": 0.7,
+      "funded_any_payout_pct": 49.8,
+      "payout_per_funded_usd": 3098,
+      "expected_usd_per_attempt": 454,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 21.9,
+      "failed_phase1_pct": 53.0,
+      "failed_phase2_pct": 23.9,
+      "unfinished_pct": 1.2,
+      "funded_of_finished_pct": 22.2,
+      "failures_by_daily_limit_pct": 37.2,
+      "sessions_to_funded": {
+       "median": 53,
+       "p25": 29,
+       "p75": 95
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 33.7,
+      "payout_per_funded_usd": 1141,
+      "expected_usd_per_attempt": -118,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 20.2,
+      "failed_phase1_pct": 61.4,
+      "failed_phase2_pct": 18.4,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 20.2,
+      "failures_by_daily_limit_pct": 35.8,
+      "sessions_to_funded": {
+       "median": 46,
+       "p25": 26,
+       "p75": 70
+      },
+      "funded_survive_12m_pct": 0.2,
+      "funded_any_payout_pct": 42.7,
+      "payout_per_funded_usd": 2342,
+      "expected_usd_per_attempt": 110,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 20.4,
+      "failed_phase1_pct": 61.0,
+      "failed_phase2_pct": 18.7,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 20.4,
+      "failures_by_daily_limit_pct": 28.7,
+      "sessions_to_funded": {
+       "median": 53,
+       "p25": 29,
+       "p75": 84
+      },
+      "funded_survive_12m_pct": 1.5,
+      "funded_any_payout_pct": 49.7,
+      "payout_per_funded_usd": 2927,
+      "expected_usd_per_attempt": 240,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 13.9,
+      "failed_phase1_pct": 66.4,
+      "failed_phase2_pct": 18.4,
+      "unfinished_pct": 1.3,
+      "funded_of_finished_pct": 14.1,
+      "failures_by_daily_limit_pct": 25.0,
+      "sessions_to_funded": {
+       "median": 46,
+       "p25": 25,
+       "p75": 73
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 36.5,
+      "payout_per_funded_usd": 1630,
+      "expected_usd_per_attempt": -149,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 19.3,
+      "failed_phase1_pct": 62.6,
+      "failed_phase2_pct": 18.1,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 19.3,
+      "failures_by_daily_limit_pct": 27.7,
+      "sessions_to_funded": {
+       "median": 52,
+       "p25": 29,
+       "p75": 83
+      },
+      "funded_survive_12m_pct": 1.3,
+      "funded_any_payout_pct": 49.2,
+      "payout_per_funded_usd": 2854,
+      "expected_usd_per_attempt": 192,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct_pause": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 25.5,
+      "failed_phase1_pct": 52.9,
+      "failed_phase2_pct": 18.0,
+      "unfinished_pct": 3.7,
+      "funded_of_finished_pct": 26.5,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 118,
+       "p25": 52,
+       "p75": 216
+      },
+      "funded_survive_12m_pct": 27.0,
+      "funded_any_payout_pct": 61.9,
+      "payout_per_funded_usd": 2902,
+      "expected_usd_per_attempt": 406,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 23.2,
+      "failed_phase1_pct": 60.8,
+      "failed_phase2_pct": 13.2,
+      "unfinished_pct": 2.8,
+      "funded_of_finished_pct": 23.9,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 102,
+       "p25": 50,
+       "p75": 241
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 72.2,
+      "payout_per_funded_usd": 3617,
+      "expected_usd_per_attempt": 509,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 23.7,
+      "failed_phase1_pct": 55.0,
+      "failed_phase2_pct": 18.1,
+      "unfinished_pct": 3.2,
+      "funded_of_finished_pct": 24.5,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 116,
+       "p25": 50,
+       "p75": 215
+      },
+      "funded_survive_12m_pct": 25.1,
+      "funded_any_payout_pct": 60.8,
+      "payout_per_funded_usd": 2765,
+      "expected_usd_per_attempt": 316,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct_cushion": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 17.5,
+      "failed_phase1_pct": 59.7,
+      "failed_phase2_pct": 19.3,
+      "unfinished_pct": 3.5,
+      "funded_of_finished_pct": 18.2,
+      "failures_by_daily_limit_pct": 22.0,
+      "sessions_to_funded": {
+       "median": 73,
+       "p25": 36,
+       "p75": 143
+      },
+      "funded_survive_12m_pct": 25.9,
+      "funded_any_payout_pct": 45.2,
+      "payout_per_funded_usd": 2121,
+      "expected_usd_per_attempt": 7,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 12.1,
+      "failed_phase1_pct": 61.2,
+      "failed_phase2_pct": 23.5,
+      "unfinished_pct": 3.3,
+      "funded_of_finished_pct": 12.5,
+      "failures_by_daily_limit_pct": 19.5,
+      "sessions_to_funded": {
+       "median": 60,
+       "p25": 28,
+       "p75": 96
+      },
+      "funded_survive_12m_pct": 13.5,
+      "funded_any_payout_pct": 34.0,
+      "payout_per_funded_usd": 1510,
+      "expected_usd_per_attempt": -198,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 16.2,
+      "failed_phase1_pct": 61.8,
+      "failed_phase2_pct": 19.0,
+      "unfinished_pct": 3.0,
+      "funded_of_finished_pct": 16.7,
+      "failures_by_daily_limit_pct": 20.5,
+      "sessions_to_funded": {
+       "median": 71,
+       "p25": 35,
+       "p75": 141
+      },
+      "funded_survive_12m_pct": 23.9,
+      "funded_any_payout_pct": 43.0,
+      "payout_per_funded_usd": 1994,
+      "expected_usd_per_attempt": -47,
+      "fee_usd": 397
+     }
+    },
+    "rules_only_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 18.5,
+      "failed_phase1_pct": 63.3,
+      "failed_phase2_pct": 18.2,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 18.5,
+      "failures_by_daily_limit_pct": 23.7,
+      "sessions_to_funded": {
+       "median": 51,
+       "p25": 28,
+       "p75": 81
+      },
+      "funded_survive_12m_pct": 1.1,
+      "funded_any_payout_pct": 44.1,
+      "payout_per_funded_usd": 2412,
+      "expected_usd_per_attempt": 81,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 13.0,
+      "failed_phase1_pct": 68.1,
+      "failed_phase2_pct": 18.1,
+      "unfinished_pct": 0.8,
+      "funded_of_finished_pct": 13.1,
+      "failures_by_daily_limit_pct": 22.4,
+      "sessions_to_funded": {
+       "median": 41,
+       "p25": 21,
+       "p75": 71
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 33.6,
+      "payout_per_funded_usd": 1367,
+      "expected_usd_per_attempt": -202,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 19.1,
+      "failed_phase1_pct": 62.4,
+      "failed_phase2_pct": 18.4,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 19.1,
+      "failures_by_daily_limit_pct": 23.9,
+      "sessions_to_funded": {
+       "median": 51,
+       "p25": 28,
+       "p75": 81
+      },
+      "funded_survive_12m_pct": 1.1,
+      "funded_any_payout_pct": 45.0,
+      "payout_per_funded_usd": 2504,
+      "expected_usd_per_attempt": 116,
+      "fee_usd": 397
+     }
+    },
+    "nasdaq_1x": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 44.4,
+      "failed_phase1_pct": 39.0,
+      "failed_phase2_pct": 16.7,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 44.4,
+      "failures_by_daily_limit_pct": 46.6,
+      "sessions_to_funded": {
+       "median": 108,
+       "p25": 74,
+       "p75": 152
+      },
+      "funded_survive_12m_pct": 16.8,
+      "funded_any_payout_pct": 75.9,
+      "payout_per_funded_usd": 4433,
+      "expected_usd_per_attempt": 1703,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 45.3,
+      "failed_phase1_pct": 37.3,
+      "failed_phase2_pct": 14.4,
+      "unfinished_pct": 3.0,
+      "funded_of_finished_pct": 46.7,
+      "failures_by_daily_limit_pct": 46.7,
+      "sessions_to_funded": {
+       "median": 156,
+       "p25": 106,
+       "p75": 195
+      },
+      "funded_survive_12m_pct": 24.7,
+      "funded_any_payout_pct": 77.1,
+      "payout_per_funded_usd": 3121,
+      "expected_usd_per_attempt": 1155,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 26.6,
+      "failed_phase1_pct": 54.8,
+      "failed_phase2_pct": 18.4,
+      "unfinished_pct": 0.2,
+      "funded_of_finished_pct": 26.6,
+      "failures_by_daily_limit_pct": 38.6,
+      "sessions_to_funded": {
+       "median": 125,
+       "p25": 84,
+       "p75": 186
+      },
+      "funded_survive_12m_pct": 10.2,
+      "funded_any_payout_pct": 66.4,
+      "payout_per_funded_usd": 2625,
+      "expected_usd_per_attempt": 371,
+      "fee_usd": 397
+     }
+    },
+    "nasdaq_2x": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 22.2,
+      "failed_phase1_pct": 62.1,
+      "failed_phase2_pct": 15.8,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 22.2,
+      "failures_by_daily_limit_pct": 86.9,
+      "sessions_to_funded": {
+       "median": 34,
+       "p25": 23,
+       "p75": 49
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 42.5,
+      "payout_per_funded_usd": 2197,
+      "expected_usd_per_attempt": 128,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 2632,
+      "funded_pct": 23.7,
+      "failed_phase1_pct": 62.5,
+      "failed_phase2_pct": 13.2,
+      "unfinished_pct": 0.5,
+      "funded_of_finished_pct": 23.9,
+      "failures_by_daily_limit_pct": 85.2,
+      "sessions_to_funded": {
+       "median": 42,
+       "p25": 28,
+       "p75": 61
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 53.1,
+      "payout_per_funded_usd": 2080,
+      "expected_usd_per_attempt": 147,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 14.1,
+      "failed_phase1_pct": 70.7,
+      "failed_phase2_pct": 15.2,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 14.1,
+      "failures_by_daily_limit_pct": 82.2,
+      "sessions_to_funded": {
+       "median": 36,
+       "p25": 23,
+       "p75": 54
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 36.1,
+      "payout_per_funded_usd": 1464,
+      "expected_usd_per_attempt": -170,
+      "fee_usd": 397
+     }
+    }
+   },
+   "haircut": {
+    "rules_R_per_trade": -0.007,
+    "core_daily_pct": 0.0837
+   }
+  },
+  "databento": {
+   "book_check": {
+    "days": 1476,
+    "first": "2021-01-05",
+    "last": "2026-12-04",
+    "cagr_pct": 46.2,
+    "sharpe": 1.41,
+    "worst_drop_pct": -20.5,
+    "rules_trades": 3208,
+    "days_worst_below_minus5pct_main_book": 3
+   },
+   "results": {
+    "book_as_is": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 45.0,
+      "failed_phase1_pct": 34.0,
+      "failed_phase2_pct": 21.0,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 45.0,
+      "failures_by_daily_limit_pct": 12.6,
+      "sessions_to_funded": {
+       "median": 56,
+       "p25": 35,
+       "p75": 83
+      },
+      "funded_survive_12m_pct": 7.2,
+      "funded_any_payout_pct": 74.0,
+      "payout_per_funded_usd": 7462,
+      "expected_usd_per_attempt": 3089,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 41.8,
+      "failed_phase1_pct": 28.2,
+      "failed_phase2_pct": 27.4,
+      "unfinished_pct": 2.6,
+      "funded_of_finished_pct": 42.9,
+      "failures_by_daily_limit_pct": 7.8,
+      "sessions_to_funded": {
+       "median": 63,
+       "p25": 39,
+       "p75": 89
+      },
+      "funded_survive_12m_pct": 19.4,
+      "funded_any_payout_pct": 67.7,
+      "payout_per_funded_usd": 6143,
+      "expected_usd_per_attempt": 2283,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 28.9,
+      "failed_phase1_pct": 47.3,
+      "failed_phase2_pct": 23.8,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 28.9,
+      "failures_by_daily_limit_pct": 9.5,
+      "sessions_to_funded": {
+       "median": 54,
+       "p25": 34,
+       "p75": 83
+      },
+      "funded_survive_12m_pct": 2.1,
+      "funded_any_payout_pct": 64.7,
+      "payout_per_funded_usd": 4628,
+      "expected_usd_per_attempt": 1015,
+      "fee_usd": 397
+     }
+    },
+    "book_half": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 76.2,
+      "failed_phase1_pct": 11.5,
+      "failed_phase2_pct": 10.0,
+      "unfinished_pct": 2.3,
+      "funded_of_finished_pct": 78.0,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 168,
+       "p25": 110,
+       "p75": 248
+      },
+      "funded_survive_12m_pct": 69.6,
+      "funded_any_payout_pct": 91.9,
+      "payout_per_funded_usd": 6950,
+      "expected_usd_per_attempt": 5180,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 64.4,
+      "failed_phase1_pct": 5.6,
+      "failed_phase2_pct": 8.8,
+      "unfinished_pct": 21.2,
+      "funded_of_finished_pct": 81.8,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 164,
+       "p25": 115,
+       "p75": 222
+      },
+      "funded_survive_12m_pct": 83.3,
+      "funded_any_payout_pct": 97.4,
+      "payout_per_funded_usd": 6779,
+      "expected_usd_per_attempt": 4220,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 46.1,
+      "failed_phase1_pct": 31.9,
+      "failed_phase2_pct": 16.8,
+      "unfinished_pct": 5.1,
+      "funded_of_finished_pct": 48.6,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 184,
+       "p25": 117,
+       "p75": 276
+      },
+      "funded_survive_12m_pct": 47.5,
+      "funded_any_payout_pct": 83.6,
+      "payout_per_funded_usd": 4212,
+      "expected_usd_per_attempt": 1698,
+      "fee_usd": 397
+     }
+    },
+    "book_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 30.9,
+      "failed_phase1_pct": 48.2,
+      "failed_phase2_pct": 20.9,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 30.9,
+      "failures_by_daily_limit_pct": 35.9,
+      "sessions_to_funded": {
+       "median": 28,
+       "p25": 18,
+       "p75": 41
+      },
+      "funded_survive_12m_pct": 0.1,
+      "funded_any_payout_pct": 49.7,
+      "payout_per_funded_usd": 5173,
+      "expected_usd_per_attempt": 1264,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 32.4,
+      "failed_phase1_pct": 44.6,
+      "failed_phase2_pct": 21.5,
+      "unfinished_pct": 1.5,
+      "funded_of_finished_pct": 32.9,
+      "failures_by_daily_limit_pct": 30.9,
+      "sessions_to_funded": {
+       "median": 29,
+       "p25": 20,
+       "p75": 46
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 44.4,
+      "payout_per_funded_usd": 5831,
+      "expected_usd_per_attempt": 1548,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 21.6,
+      "failed_phase1_pct": 57.0,
+      "failed_phase2_pct": 21.4,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 21.6,
+      "failures_by_daily_limit_pct": 35.5,
+      "sessions_to_funded": {
+       "median": 27,
+       "p25": 17,
+       "p75": 41
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 42.4,
+      "payout_per_funded_usd": 3450,
+      "expected_usd_per_attempt": 383,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 35.8,
+      "failed_phase1_pct": 44.1,
+      "failed_phase2_pct": 20.2,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 35.8,
+      "failures_by_daily_limit_pct": 20.1,
+      "sessions_to_funded": {
+       "median": 32,
+       "p25": 21,
+       "p75": 51
+      },
+      "funded_survive_12m_pct": 0.9,
+      "funded_any_payout_pct": 54.1,
+      "payout_per_funded_usd": 6344,
+      "expected_usd_per_attempt": 1948,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 30.8,
+      "failed_phase1_pct": 42.8,
+      "failed_phase2_pct": 23.6,
+      "unfinished_pct": 2.7,
+      "funded_of_finished_pct": 31.7,
+      "failures_by_daily_limit_pct": 18.8,
+      "sessions_to_funded": {
+       "median": 28,
+       "p25": 19,
+       "p75": 42
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 45.1,
+      "payout_per_funded_usd": 6319,
+      "expected_usd_per_attempt": 1606,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 23.8,
+      "failed_phase1_pct": 55.4,
+      "failed_phase2_pct": 20.9,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 23.8,
+      "failures_by_daily_limit_pct": 21.3,
+      "sessions_to_funded": {
+       "median": 31,
+       "p25": 19,
+       "p75": 49
+      },
+      "funded_survive_12m_pct": 0.1,
+      "funded_any_payout_pct": 47.4,
+      "payout_per_funded_usd": 4071,
+      "expected_usd_per_attempt": 616,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct_pause": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 49.1,
+      "failed_phase1_pct": 29.6,
+      "failed_phase2_pct": 21.1,
+      "unfinished_pct": 0.1,
+      "funded_of_finished_pct": 49.2,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 77,
+       "p25": 38,
+       "p75": 131
+      },
+      "funded_survive_12m_pct": 31.0,
+      "funded_any_payout_pct": 73.9,
+      "payout_per_funded_usd": 8207,
+      "expected_usd_per_attempt": 3778,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 47.4,
+      "failed_phase1_pct": 28.3,
+      "failed_phase2_pct": 20.7,
+      "unfinished_pct": 3.6,
+      "funded_of_finished_pct": 49.2,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 89,
+       "p25": 38,
+       "p75": 176
+      },
+      "funded_survive_12m_pct": 18.9,
+      "funded_any_payout_pct": 90.7,
+      "payout_per_funded_usd": 9933,
+      "expected_usd_per_attempt": 4485,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 29.3,
+      "failed_phase1_pct": 48.3,
+      "failed_phase2_pct": 22.3,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 29.3,
+      "failures_by_daily_limit_pct": 0.0,
+      "sessions_to_funded": {
+       "median": 72,
+       "p25": 33,
+       "p75": 127
+      },
+      "funded_survive_12m_pct": 12.3,
+      "funded_any_payout_pct": 61.9,
+      "payout_per_funded_usd": 4629,
+      "expected_usd_per_attempt": 1032,
+      "fee_usd": 397
+     }
+    },
+    "capped_1pct_cushion": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 46.5,
+      "failed_phase1_pct": 36.0,
+      "failed_phase2_pct": 16.8,
+      "unfinished_pct": 0.7,
+      "funded_of_finished_pct": 46.8,
+      "failures_by_daily_limit_pct": 21.5,
+      "sessions_to_funded": {
+       "median": 70,
+       "p25": 32,
+       "p75": 140
+      },
+      "funded_survive_12m_pct": 31.1,
+      "funded_any_payout_pct": 70.4,
+      "payout_per_funded_usd": 7754,
+      "expected_usd_per_attempt": 3339,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 44.5,
+      "failed_phase1_pct": 29.0,
+      "failed_phase2_pct": 20.9,
+      "unfinished_pct": 5.6,
+      "funded_of_finished_pct": 47.2,
+      "failures_by_daily_limit_pct": 17.5,
+      "sessions_to_funded": {
+       "median": 81,
+       "p25": 32,
+       "p75": 153
+      },
+      "funded_survive_12m_pct": 13.5,
+      "funded_any_payout_pct": 86.6,
+      "payout_per_funded_usd": 6610,
+      "expected_usd_per_attempt": 2699,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 26.3,
+      "failed_phase1_pct": 53.9,
+      "failed_phase2_pct": 19.4,
+      "unfinished_pct": 0.4,
+      "funded_of_finished_pct": 26.4,
+      "failures_by_daily_limit_pct": 18.1,
+      "sessions_to_funded": {
+       "median": 57,
+       "p25": 27,
+       "p75": 114
+      },
+      "funded_survive_12m_pct": 14.1,
+      "funded_any_payout_pct": 56.8,
+      "payout_per_funded_usd": 4091,
+      "expected_usd_per_attempt": 739,
+      "fee_usd": 397
+     }
+    },
+    "rules_only_1pct": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 35.2,
+      "failed_phase1_pct": 44.5,
+      "failed_phase2_pct": 20.3,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 35.2,
+      "failures_by_daily_limit_pct": 16.3,
+      "sessions_to_funded": {
+       "median": 32,
+       "p25": 19,
+       "p75": 51
+      },
+      "funded_survive_12m_pct": 1.1,
+      "funded_any_payout_pct": 56.6,
+      "payout_per_funded_usd": 6545,
+      "expected_usd_per_attempt": 1983,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 32.2,
+      "failed_phase1_pct": 46.5,
+      "failed_phase2_pct": 19.5,
+      "unfinished_pct": 1.7,
+      "funded_of_finished_pct": 32.8,
+      "failures_by_daily_limit_pct": 19.9,
+      "sessions_to_funded": {
+       "median": 29,
+       "p25": 18,
+       "p75": 49
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 59.9,
+      "payout_per_funded_usd": 6079,
+      "expected_usd_per_attempt": 1640,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 25.3,
+      "failed_phase1_pct": 54.1,
+      "failed_phase2_pct": 20.5,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 25.3,
+      "failures_by_daily_limit_pct": 16.3,
+      "sessions_to_funded": {
+       "median": 29,
+       "p25": 18,
+       "p75": 47
+      },
+      "funded_survive_12m_pct": 0.2,
+      "funded_any_payout_pct": 47.3,
+      "payout_per_funded_usd": 4120,
+      "expected_usd_per_attempt": 693,
+      "fee_usd": 397
+     }
+    },
+    "nasdaq_1x": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 30.6,
+      "failed_phase1_pct": 52.6,
+      "failed_phase2_pct": 16.8,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 30.6,
+      "failures_by_daily_limit_pct": 47.1,
+      "sessions_to_funded": {
+       "median": 79,
+       "p25": 52,
+       "p75": 113
+      },
+      "funded_survive_12m_pct": 5.4,
+      "funded_any_payout_pct": 68.2,
+      "payout_per_funded_usd": 3746,
+      "expected_usd_per_attempt": 832,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 36.0,
+      "failed_phase1_pct": 48.0,
+      "failed_phase2_pct": 15.6,
+      "unfinished_pct": 0.5,
+      "funded_of_finished_pct": 36.1,
+      "failures_by_daily_limit_pct": 37.6,
+      "sessions_to_funded": {
+       "median": 103,
+       "p25": 58,
+       "p75": 136
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 57.4,
+      "payout_per_funded_usd": 1971,
+      "expected_usd_per_attempt": 394,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 24.2,
+      "failed_phase1_pct": 59.2,
+      "failed_phase2_pct": 16.6,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 24.2,
+      "failures_by_daily_limit_pct": 43.4,
+      "sessions_to_funded": {
+       "median": 80,
+       "p25": 53,
+       "p75": 118
+      },
+      "funded_survive_12m_pct": 4.0,
+      "funded_any_payout_pct": 62.8,
+      "payout_per_funded_usd": 2935,
+      "expected_usd_per_attempt": 375,
+      "fee_usd": 397
+     }
+    },
+    "nasdaq_2x": {
+     "madeup": {
+      "paths": 10000,
+      "funded_pct": 16.9,
+      "failed_phase1_pct": 69.2,
+      "failed_phase2_pct": 13.9,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 16.9,
+      "failures_by_daily_limit_pct": 87.4,
+      "sessions_to_funded": {
+       "median": 23,
+       "p25": 16,
+       "p75": 33
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 34.3,
+      "payout_per_funded_usd": 1924,
+      "expected_usd_per_attempt": -48,
+      "fee_usd": 397
+     },
+     "real_starts": {
+      "paths": 1476,
+      "funded_pct": 18.2,
+      "failed_phase1_pct": 69.0,
+      "failed_phase2_pct": 12.8,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 18.2,
+      "failures_by_daily_limit_pct": 83.9,
+      "sessions_to_funded": {
+       "median": 24,
+       "p25": 17,
+       "p75": 32
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 48.7,
+      "payout_per_funded_usd": 2163,
+      "expected_usd_per_attempt": 33,
+      "fee_usd": 397
+     },
+     "madeup_half_edge": {
+      "paths": 10000,
+      "funded_pct": 14.6,
+      "failed_phase1_pct": 72.4,
+      "failed_phase2_pct": 13.0,
+      "unfinished_pct": 0.0,
+      "funded_of_finished_pct": 14.6,
+      "failures_by_daily_limit_pct": 86.9,
+      "sessions_to_funded": {
+       "median": 23,
+       "p25": 16,
+       "p75": 33
+      },
+      "funded_survive_12m_pct": 0.0,
+      "funded_any_payout_pct": 31.9,
+      "payout_per_funded_usd": 1589,
+      "expected_usd_per_attempt": -147,
+      "fee_usd": 397
+     }
+    }
+   },
+   "haircut": {
+    "rules_R_per_trade": 0.089,
+    "core_daily_pct": 0.0496
+   }
+  }
+ },
+ "verdict": "Worth paying for: book_as_is, book_half, nasdaq_1x, book_1pct, capped_1pct_pause, capped_1pct, rules_only_1pct, capped_1pct_cushion; best worse-era value: book_as_is (still positive with half the backtest edge)"
+}
