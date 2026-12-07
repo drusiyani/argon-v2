@@ -1,0 +1,305 @@
+{
+ "prereg": "analysis/PORTFOLIO_PREREG.md (test 1)",
+ "proxy_check": {
+  "days": 3849,
+  "daily_corr": 0.736,
+  "real_cagr_pct": 1.47,
+  "yahoo_cagr_pct": 1.43,
+  "gap_pts": -0.04,
+  "passes": false
+ },
+ "era0": {
+  "core": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": -13.6,
+   "cagr_pct": -1.47,
+   "sharpe_excess": 0.023,
+   "worst_drop_pct": -76.4,
+   "longest_under_water_sessions": 2499,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -50.0,
+    "2002": -44.3,
+    "2003": 67.8,
+    "2004": 8.5,
+    "2005": -1.0,
+    "2006": 5.8,
+    "2007": 16.3,
+    "2008": -32.0,
+    "2009": 68.5,
+    "2010": 21.9
+   }
+  },
+  "core_plus_sleeve": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": 41.8,
+   "cagr_pct": 3.58,
+   "sharpe_excess": 0.195,
+   "worst_drop_pct": -75.8,
+   "longest_under_water_sessions": 2212,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -10.47,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.4,
+   "by_year": {
+    "2001": -53.0,
+    "2002": -36.8,
+    "2003": 72.5,
+    "2004": 3.1,
+    "2005": 11.5,
+    "2006": 10.9,
+    "2007": 29.5,
+    "2008": -29.4,
+    "2009": 86.7,
+    "2010": 27.3
+   }
+  },
+  "sleeve_alone": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": 96.8,
+   "cagr_pct": 7.07,
+   "sharpe_excess": 0.671,
+   "worst_drop_pct": -10.7,
+   "longest_under_water_sessions": 564,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -2.59,
+   "worst_week_pct": -3.6,
+   "worst_month_pct": -5.8,
+   "by_year": {
+    "2001": -3.0,
+    "2002": 13.9,
+    "2003": 3.1,
+    "2004": -3.6,
+    "2005": 16.2,
+    "2006": 9.8,
+    "2007": 16.1,
+    "2008": 4.2,
+    "2009": 10.9,
+    "2010": 4.7
+   }
+  }
+ },
+ "dotcom_leg": {
+  "core": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": -76.4,
+   "cagr_pct": -57.37,
+   "sharpe_excess": -1.501,
+   "worst_drop_pct": -76.4,
+   "longest_under_water_sessions": 427,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -50.0,
+    "2002": -52.8
+   }
+  },
+  "core_plus_sleeve": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": -75.8,
+   "cagr_pct": -56.7,
+   "sharpe_excess": -1.484,
+   "worst_drop_pct": -75.8,
+   "longest_under_water_sessions": 427,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -10.47,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.4,
+   "by_year": {
+    "2001": -53.0,
+    "2002": -48.5
+   }
+  },
+  "sleeve_alone": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": 6.5,
+   "cagr_pct": 3.79,
+   "sharpe_excess": 0.212,
+   "worst_drop_pct": -6.3,
+   "longest_under_water_sessions": 211,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -2.59,
+   "worst_week_pct": -3.0,
+   "worst_month_pct": -4.9,
+   "by_year": {
+    "2001": -3.0,
+    "2002": 9.8
+   }
+  }
+ },
+ "crash_2008": {
+  "core": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": -40.8,
+   "cagr_pct": -32.17,
+   "sharpe_excess": -1.547,
+   "worst_drop_pct": -41.3,
+   "longest_under_water_sessions": 339,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -6.06,
+   "worst_week_pct": -9.4,
+   "worst_month_pct": -19.2,
+   "by_year": {
+    "2007": -4.2,
+    "2008": -32.0,
+    "2009": -9.1
+   }
+  },
+  "core_plus_sleeve": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": -35.6,
+   "cagr_pct": -27.83,
+   "sharpe_excess": -1.419,
+   "worst_drop_pct": -38.7,
+   "longest_under_water_sessions": 203,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -4.93,
+   "worst_week_pct": -8.9,
+   "worst_month_pct": -19.6,
+   "by_year": {
+    "2007": -0.3,
+    "2008": -29.4,
+    "2009": -8.5
+   }
+  },
+  "sleeve_alone": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": 9.6,
+   "cagr_pct": 7.04,
+   "sharpe_excess": 0.678,
+   "worst_drop_pct": -8.8,
+   "longest_under_water_sessions": 246,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -2.44,
+   "worst_week_pct": -3.6,
+   "worst_month_pct": -5.7,
+   "by_year": {
+    "2007": 4.5,
+    "2008": 4.2,
+    "2009": 0.6
+   }
+  }
+ },
+ "since_2011": {
+  "core": {
+   "sessions": 4006,
+   "start": "2011-01-03",
+   "end": "2026-12-07",
+   "total_pct": 1044.5,
+   "cagr_pct": 16.57,
+   "sharpe_excess": 0.864,
+   "worst_drop_pct": -35.1,
+   "longest_under_water_sessions": 410,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -5.46,
+   "worst_week_pct": -10.3,
+   "worst_month_pct": -14.1,
+   "by_year": {
+    "2011": -1.3,
+    "2012": 18.6,
+    "2013": 35.7,
+    "2014": 16.9,
+    "2015": 1.3,
+    "2016": 7.0,
+    "2017": 34.4,
+    "2018": 0.7,
+    "2019": 36.4,
+    "2020": 41.4,
+    "2021": 31.0,
+    "2022": -32.0,
+    "2023": 65.6,
+    "2024": 24.1,
+    "2025": 16.3,
+    "2026": 2.3
+   }
+  },
+  "core_plus_sleeve": {
+   "sessions": 4006,
+   "start": "2011-01-03",
+   "end": "2026-12-07",
+   "total_pct": 1470.3,
+   "cagr_pct": 18.91,
+   "sharpe_excess": 0.93,
+   "worst_drop_pct": -30.0,
+   "longest_under_water_sessions": 405,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -5.94,
+   "worst_week_pct": -11.4,
+   "worst_month_pct": -18.9,
+   "by_year": {
+    "2011": 8.4,
+    "2012": 17.0,
+    "2013": 48.2,
+    "2014": 4.8,
+    "2015": 3.0,
+    "2016": -9.9,
+    "2017": 34.1,
+    "2018": -1.7,
+    "2019": 54.9,
+    "2020": 59.8,
+    "2021": 24.2,
+    "2022": -26.3,
+    "2023": 59.6,
+    "2024": 31.1,
+    "2025": 31.2,
+    "2026": 4.8
+   }
+  },
+  "sleeve_alone": {
+   "sessions": 4006,
+   "start": "2011-01-03",
+   "end": "2026-12-07",
+   "total_pct": 73.4,
+   "cagr_pct": 3.52,
+   "sharpe_excess": 0.275,
+   "worst_drop_pct": -25.8,
+   "longest_under_water_sessions": 1554,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -2.75,
+   "worst_week_pct": -5.5,
+   "worst_month_pct": -9.4,
+   "by_year": {
+    "2011": 9.3,
+    "2012": -1.5,
+    "2013": 9.0,
+    "2014": -10.1,
+    "2015": 1.5,
+    "2016": -15.7,
+    "2017": 0.8,
+    "2018": -0.3,
+    "2019": 15.5,
+    "2020": 13.3,
+    "2021": -5.1,
+    "2022": 9.8,
+    "2023": 1.1,
+    "2024": 11.0,
+    "2025": 17.3,
+    "2026": 6.2
+   }
+  }
+ },
+ "verdict": "Does not cushion crashes (by the pre-registered bar) - proxy NOT trusted"
+}
