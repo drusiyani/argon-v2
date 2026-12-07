@@ -9,94 +9,94 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-04",
-  "made_at": "08:49",
+  "date": "2026-12-07",
+  "made_at": "08:46",
   "late": false,
   "ai": {
    "size": 1.0,
-   "trend_probability": 52.0,
+   "trend_probability": 58.0,
    "veto": null,
-   "reason": "Elevated VIX (74th percentile), a jobs-report surprise and a -1.4% overnight drop favor movement, but RSI5 of 92 after a +6% five-day rally (dealers likely long gamma) and a below-average range ratio argue for fading. With signals split and my track record near coin-flip, normal size is the honest call."
+   "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum. But the Fed decision later this week may cap follow-through, and my near-coin-flip track record argues against sizing up, so I am staying at normal size."
   },
-  "dumb_size": 0.5,
+  "dumb_size": 1.0,
   "ai_size_used": 1.0,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 54.8,
+   "trend_probability": 57.8,
    "size": 1.0,
    "members": {
     "claude": {
-     "trend_probability": 55.0,
+     "trend_probability": 57.0,
      "size": 1.0,
-     "reason": "The shock jobs report, elevated VIX (74th percentile) and a -1.41% overnight reversal after a big rally favour a moving day. RSI5 at 92, yesterday's compressed range and conflicting headlines on how markets read the report argue for fading, and my weak calibration also argues for normal size."
+     "reason": "High VIX (86th percentile), neutral RSI and a -1.14% overnight drop led by Nvidia favor momentum, but there is no tracked catalyst today and pre-Fed-week caution could dampen follow-through. My weak recent calibration argues for normal size."
     },
     "gemini": {
-     "trend_probability": 55.0,
+     "trend_probability": 58.0,
      "size": 1.0,
-     "reason": "A major jobs report surprise, tech-specific news, a -1.41% overnight drop, and a 74th-percentile VIX support intraday trend potential. However, an extreme 5-day RSI of 92 after a +5.96% rally points to long-gamma fade risk and yesterday's range was below average, making normal 1x size appropriate for conflicting signals."
+     "reason": "Elevated VIX (86th percentile), neutral 5-day RSI, and a -1.14% overnight selloff driven by heavyweight tech news modestly favor intraday momentum. However, with no scheduled catalyst today, a Fed decision later this week, and a sub-coin-flip recent track record, normal 1x sizing is warranted."
     },
     "gpt": {
-     "trend_probability": 55.0,
+     "trend_probability": 58.0,
      "size": 1.0,
-     "reason": "The jobs release, VIX at its 74th percentile, and sizable overnight move support trend potential, but RSI5 of 92 after a nearly 6% rally and yesterday's below-average range favor fading. These offsetting signals and weak recent forecast calibration warrant normal size rather than a confident trend or chop bet."
+     "reason": "Elevated VIX and the overnight selloff support a modest trend edge, while neutral RSI offers no strong overbought-rally chop signal. Yesterday's near-average range, no tracked catalyst today, and uncertain follow-through from overnight news limit conviction; my weak recent calibration favors normal size."
     },
     "kimi": {
-     "trend_probability": 54.0,
+     "trend_probability": 58.0,
      "size": 1.0,
-     "reason": "The shock jobs report, -1.41% overnight drop, and elevated VIX favor continued movement, but RSI5 at 92 after a +5.96% five-day rally raises mean-reversion risk. With signals mixed and my calibration near coin-flip, normal size is appropriate."
+     "reason": "Elevated VIX and the news-driven overnight selloff modestly favor trend continuation, with neutral RSI offering no strong fade signal. However, much of an average day's range already occurred overnight and no tracked catalyst is scheduled, supporting normal sizing rather than sizing up."
     }
    }
   },
   "random_size": 1.0,
   "headlines": [
-   "[Yahoo Finance, Fri 08:36] Stock Market Today: Dow Rises, Nasdaq Tumbles Amid Jobs Report Stunner; OpenAI News Hits Anthropic, Nvidia; Jobs Report Due (Live Coverage)",
-   "[MarketWatch, Fri 08:31] Bond yields are flashing the warning that preceded the 2008 crash and Japan\u2019s real-estate bust, says Bank of America strategist",
-   "[CNBC (Finnhub), Fri 08:01] Why this venture capitalist is betting on a token for U.S. home prices",
-   "[Reuters (Finnhub), Fri 07:22] How an Omani smugglers' cove became front line in Iran's war on shipping - Reuters",
-   "[Yahoo Finance, Fri 08:36] Shockingly Bad Jobs Report Eases Fed Rate-Hike Fears; Markets Like It (Live Coverage)",
-   "[MarketWatch, Fri 08:15] We have $4 million in a traditional 401(k) after 50 years of marriage. Do we face astronomical taxes?"
+   "[Yahoo Finance, Mon 08:36] Stock Market Today: Dow Flat, Nasdaq Falls As Tesla, SpaceX End Merger Talks; Nvidia Plunges (Live Coverage)",
+   "[MarketWatch, Mon 08:28] Lilly\u2019s newest weight-loss shot helped patients lose more weight than Zepbound",
+   "[CNBC (Finnhub), Mon 06:30] Eli Lilly's next-generation obesity drug is first to beat Zepbound on weight loss in a direct late-stage trial",
+   "[Reuters (Finnhub), Mon 06:29] Anthropic CEO says US should only pause AI development if China does too - Reuters",
+   "[Bloomberg (Finnhub), Sat 23:45] Apple fans wish company went further with new Product(RED) line",
+   "[Yahoo Finance, Mon 08:06] Warren Buffett made 99.9% of his fortune after age 50. Here's the investing lesson for your 2027 New Year's resolutions."
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 52.0,
+     "trend_probability": 58.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX (74th percentile), a jobs-report surprise and a -1.4% overnight drop favor movement, but RSI5 of 92 after a +6% five-day rally (dealers likely long gamma) and a below-average range ratio argue for fading. With signals split and my track record near coin-flip, normal size is the honest call."
+     "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum."
     },
     "gemini": {
-     "trend_probability": 55.0,
+     "trend_probability": 58.0,
      "size": 1.0,
      "veto": null,
-     "reason": "A shock jobs report, AI/Nvidia headlines, and elevated VIX (74th percentile) provide strong catalysts for intraday momentum, but an extreme 5-day rally (RSI 92) and large overnight range (0.8x of the 20-day average) risk post-open mean reversion. Given these offsetting forces and recent under-sizing on trend days, normal 1x size is appropriate."
+     "reason": "Elevated volatility (VIX 22.69, 86th percentile), neutral 5-day RSI (54.5), and a -1.14% overnight selloff in mega-cap tech support intraday momentum. However, with no scheduled macro releases today ahead of this week's Fed decision and over half an average day's range already realized overnight, a normal 1x size is warranted."
     },
     "gpt": {
-     "trend_probability": 56.0,
+     "trend_probability": 58.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Jobs-day repricing, a sizable overnight gap and elevated relative volatility support trend potential, but RSI5 at 92 after a 5.96% rally and yesterday\u2019s below-average range raise mean-reversion risk. Mixed signals and weak recent forecast calibration favor normal size, without assuming the overnight move will continue after the open."
+     "reason": "Elevated VIX and the overnight selloff modestly favor trend conditions, without an overbought multi-day rally signaling strong mean reversion. Yesterday\u2019s ordinary range, no tracked catalyst today, and weak recent forecast calibration warrant normal sizing rather than assuming the overnight move will continue."
     },
     "kimi": {
-     "trend_probability": 56.0,
-     "size": 1.0,
+     "trend_probability": 61.0,
+     "size": 1.5,
      "veto": null,
-     "reason": "The jobs report, relatively elevated VIX, and sizable overnight selloff support trend potential, but RSI 92 after a 5.96% five-day rally and yesterday's compressed range favor fading. Mixed post-report index reactions also suggest rotation, warranting normal rather than increased size."
+     "reason": "Elevated VIX and a sizable overnight selloff favor continuation and short-gamma conditions, while neutral RSI and no strong recent rally argue against chop. The lack of a scheduled catalyst and already-large overnight move cap confidence, so size only moderately above normal."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 54.8,
+   "trend_probability": 58.8,
    "size": 1.0
   },
   "inputs": {
-   "vix": 19.39,
-   "vix_1y_percentile": 74,
-   "range_ratio": 0.77,
-   "rsi5": 92.0,
-   "overnight_change_pct": -1.41,
+   "vix": 22.69,
+   "vix_1y_percentile": 86,
+   "range_ratio": 0.96,
+   "rsi5": 54.5,
+   "overnight_change_pct": -1.14,
    "calendar": [
-    "first Friday: jobs report at 8:30am"
+    "nothing scheduled that Argon tracks"
    ]
   }
  },
@@ -1616,6 +1616,98 @@
      "first Friday: jobs report at 8:30am"
     ]
    }
+  },
+  {
+   "date": "2026-12-07",
+   "made_at": "08:46",
+   "late": false,
+   "ai": {
+    "size": 1.0,
+    "trend_probability": 58.0,
+    "veto": null,
+    "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum. But the Fed decision later this week may cap follow-through, and my near-coin-flip track record argues against sizing up, so I am staying at normal size."
+   },
+   "dumb_size": 1.0,
+   "ai_size_used": 1.0,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 57.8,
+    "size": 1.0,
+    "members": {
+     "claude": {
+      "trend_probability": 57.0,
+      "size": 1.0,
+      "reason": "High VIX (86th percentile), neutral RSI and a -1.14% overnight drop led by Nvidia favor momentum, but there is no tracked catalyst today and pre-Fed-week caution could dampen follow-through. My weak recent calibration argues for normal size."
+     },
+     "gemini": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "reason": "Elevated VIX (86th percentile), neutral 5-day RSI, and a -1.14% overnight selloff driven by heavyweight tech news modestly favor intraday momentum. However, with no scheduled catalyst today, a Fed decision later this week, and a sub-coin-flip recent track record, normal 1x sizing is warranted."
+     },
+     "gpt": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the overnight selloff support a modest trend edge, while neutral RSI offers no strong overbought-rally chop signal. Yesterday's near-average range, no tracked catalyst today, and uncertain follow-through from overnight news limit conviction; my weak recent calibration favors normal size."
+     },
+     "kimi": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the news-driven overnight selloff modestly favor trend continuation, with neutral RSI offering no strong fade signal. However, much of an average day's range already occurred overnight and no tracked catalyst is scheduled, supporting normal sizing rather than sizing up."
+     }
+    }
+   },
+   "random_size": 1.0,
+   "headlines": [
+    "[Yahoo Finance, Mon 08:36] Stock Market Today: Dow Flat, Nasdaq Falls As Tesla, SpaceX End Merger Talks; Nvidia Plunges (Live Coverage)",
+    "[MarketWatch, Mon 08:28] Lilly\u2019s newest weight-loss shot helped patients lose more weight than Zepbound",
+    "[CNBC (Finnhub), Mon 06:30] Eli Lilly's next-generation obesity drug is first to beat Zepbound on weight loss in a direct late-stage trial",
+    "[Reuters (Finnhub), Mon 06:29] Anthropic CEO says US should only pause AI development if China does too - Reuters",
+    "[Bloomberg (Finnhub), Sat 23:45] Apple fans wish company went further with new Product(RED) line",
+    "[Yahoo Finance, Mon 08:06] Warren Buffett made 99.9% of his fortune after age 50. Here's the investing lesson for your 2027 New Year's resolutions."
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum."
+     },
+     "gemini": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated volatility (VIX 22.69, 86th percentile), neutral 5-day RSI (54.5), and a -1.14% overnight selloff in mega-cap tech support intraday momentum. However, with no scheduled macro releases today ahead of this week's Fed decision and over half an average day's range already realized overnight, a normal 1x size is warranted."
+     },
+     "gpt": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX and the overnight selloff modestly favor trend conditions, without an overbought multi-day rally signaling strong mean reversion. Yesterday\u2019s ordinary range, no tracked catalyst today, and weak recent forecast calibration warrant normal sizing rather than assuming the overnight move will continue."
+     },
+     "kimi": {
+      "trend_probability": 61.0,
+      "size": 1.5,
+      "veto": null,
+      "reason": "Elevated VIX and a sizable overnight selloff favor continuation and short-gamma conditions, while neutral RSI and no strong recent rally argue against chop. The lack of a scheduled catalyst and already-large overnight move cap confidence, so size only moderately above normal."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 58.8,
+    "size": 1.0
+   },
+   "inputs": {
+    "vix": 22.69,
+    "vix_1y_percentile": 86,
+    "range_ratio": 0.96,
+    "rsi5": 54.5,
+    "overnight_change_pct": -1.14,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -1713,6 +1805,6 @@
    "updated": "2026-12-07T13:39Z"
   }
  },
- "checked": "2026-12-07 13:30 UTC",
- "updated": "2026-12-07 13:39 UTC"
+ "checked": "2026-12-07 13:45 UTC",
+ "updated": "2026-12-07 13:46 UTC"
 }
