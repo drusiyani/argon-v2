@@ -1,0 +1,175 @@
+{
+ "prereg": "analysis/BATCH71_PREREG.md",
+ "eras": {
+  "lockbox2010": {
+   "days": [
+    "2010-06-08",
+    "2020-12-31"
+   ],
+   "book": {
+    "cagr_pct": 19.0,
+    "sharpe": 0.96,
+    "worst_drop_pct": -23.6
+   },
+   "book_plus_trend": {
+    "cagr_pct": 20.4,
+    "sharpe": 0.98,
+    "worst_drop_pct": -24.8
+   },
+   "trend12": {
+    "cagr_pct": 1.0,
+    "sharpe": 0.16,
+    "worst_drop_pct": -22.8
+   },
+   "results": {
+    "book_as_is": {
+     "edge": {
+      "funded_pct": 45.6,
+      "failed_pct": 54.3,
+      "unfinished_pct": 0.1,
+      "months_to_funded": 4.8,
+      "funded_survive_12m_pct": 17.9,
+      "payout_per_funded_usd": 5277,
+      "expected_usd_per_attempt": 2149
+     },
+     "half_edge": {
+      "funded_pct": 30.5,
+      "failed_pct": 69.4,
+      "unfinished_pct": 0.1,
+      "months_to_funded": 4.8,
+      "funded_survive_12m_pct": 10.0,
+      "payout_per_funded_usd": 3515,
+      "expected_usd_per_attempt": 757
+     }
+    },
+    "book_plus_trend": {
+     "edge": {
+      "funded_pct": 43.0,
+      "failed_pct": 56.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 4.0,
+      "funded_survive_12m_pct": 11.0,
+      "payout_per_funded_usd": 4907,
+      "expected_usd_per_attempt": 1838
+     },
+     "half_edge": {
+      "funded_pct": 29.4,
+      "failed_pct": 70.6,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 4.0,
+      "funded_survive_12m_pct": 6.3,
+      "payout_per_funded_usd": 3324,
+      "expected_usd_per_attempt": 654
+     }
+    },
+    "book_plus_trend_full_then_half": {
+     "edge": {
+      "funded_pct": 43.0,
+      "failed_pct": 56.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 4.0,
+      "funded_survive_12m_pct": 74.1,
+      "payout_per_funded_usd": 3987,
+      "expected_usd_per_attempt": 1474
+     },
+     "half_edge": {
+      "funded_pct": 29.4,
+      "failed_pct": 70.6,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 4.0,
+      "funded_survive_12m_pct": 57.8,
+      "payout_per_funded_usd": 2742,
+      "expected_usd_per_attempt": 506
+     }
+    }
+   }
+  },
+  "databento": {
+   "days": [
+    "2021-01-05",
+    "2026-12-04"
+   ],
+   "book": {
+    "cagr_pct": 46.2,
+    "sharpe": 1.41,
+    "worst_drop_pct": -20.5
+   },
+   "book_plus_trend": {
+    "cagr_pct": 48.1,
+    "sharpe": 1.42,
+    "worst_drop_pct": -22.1
+   },
+   "trend12": {
+    "cagr_pct": 1.1,
+    "sharpe": 0.17,
+    "worst_drop_pct": -23.2
+   },
+   "results": {
+    "book_as_is": {
+     "edge": {
+      "funded_pct": 44.5,
+      "failed_pct": 55.5,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.6,
+      "funded_survive_12m_pct": 6.9,
+      "payout_per_funded_usd": 7267,
+      "expected_usd_per_attempt": 2969
+     },
+     "half_edge": {
+      "funded_pct": 29.3,
+      "failed_pct": 70.7,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.5,
+      "funded_survive_12m_pct": 2.5,
+      "payout_per_funded_usd": 4531,
+      "expected_usd_per_attempt": 1004
+     }
+    },
+    "book_plus_trend": {
+     "edge": {
+      "funded_pct": 38.1,
+      "failed_pct": 61.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.3,
+      "funded_survive_12m_pct": 2.6,
+      "payout_per_funded_usd": 5716,
+      "expected_usd_per_attempt": 1881
+     },
+     "half_edge": {
+      "funded_pct": 25.1,
+      "failed_pct": 74.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.3,
+      "funded_survive_12m_pct": 0.7,
+      "payout_per_funded_usd": 3619,
+      "expected_usd_per_attempt": 572
+     }
+    },
+    "book_plus_trend_full_then_half": {
+     "edge": {
+      "funded_pct": 38.1,
+      "failed_pct": 61.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.3,
+      "funded_survive_12m_pct": 67.8,
+      "payout_per_funded_usd": 6956,
+      "expected_usd_per_attempt": 2392
+     },
+     "half_edge": {
+      "funded_pct": 25.1,
+      "failed_pct": 74.9,
+      "unfinished_pct": 0.0,
+      "months_to_funded": 2.3,
+      "funded_survive_12m_pct": 44.5,
+      "payout_per_funded_usd": 4217,
+      "expected_usd_per_attempt": 748
+     }
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "book_plus_trend": "Not beneficial (by the pre-registered bar)",
+  "book_plus_trend_full_then_half": "Not beneficial (by the pre-registered bar)"
+ }
+}
