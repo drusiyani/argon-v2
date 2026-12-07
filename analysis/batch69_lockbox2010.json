@@ -1,0 +1,31 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "trades": 753,
+ "win_rate": 0.412,
+ "avg_R": 0.013,
+ "own_sharpe": 0.1,
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "book_with_it": {
+  "cagr": 19.5,
+  "sharpe": 0.941,
+  "worst_drop": 28.1
+ },
+ "sharpe_gain": -0.004,
+ "luck": {
+  "share_gain_le_0": 0.5275,
+  "gain_p05": -0.12,
+  "gain_p50": -0.005,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "clean_this_era": false
+}

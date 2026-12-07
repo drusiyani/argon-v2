@@ -1,0 +1,25 @@
+{
+ "era": "databento",
+ "days": 1217,
+ "core_off_share": 0.059,
+ "book": {
+  "cagr": 43.0,
+  "sharpe": 1.3,
+  "worst_drop": 20.5
+ },
+ "book_with_switch": {
+  "cagr": 37.0,
+  "sharpe": 1.183,
+  "worst_drop": 23.6
+ },
+ "sharpe_gain": -0.117,
+ "luck": {
+  "share_gain_le_0": 0.9675,
+  "gain_p05": -0.203,
+  "gain_p50": -0.108,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "clean_this_era": false
+}

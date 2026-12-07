@@ -1,0 +1,25 @@
+{
+ "era": "lockbox2010",
+ "days": 2373,
+ "core_off_share": 0.097,
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "book_with_switch": {
+  "cagr": 14.6,
+  "sharpe": 0.79,
+  "worst_drop": 24.9
+ },
+ "sharpe_gain": -0.155,
+ "luck": {
+  "share_gain_le_0": 0.9555,
+  "gain_p05": -0.304,
+  "gain_p50": -0.157,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "clean_this_era": false
+}

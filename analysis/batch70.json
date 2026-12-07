@@ -1,0 +1,229 @@
+{
+ "proxy_check": {
+  "days": 3750,
+  "daily_corr": 0.811,
+  "real_cagr": 3.53,
+  "yahoo_cagr": -0.36,
+  "markets_yahoo": [
+   "6A",
+   "6B",
+   "6C",
+   "6E",
+   "6J",
+   "CL",
+   "GC",
+   "HE",
+   "HG",
+   "HO",
+   "LE",
+   "NG",
+   "RB",
+   "SI",
+   "ZB",
+   "ZC",
+   "ZL",
+   "ZM",
+   "ZN",
+   "ZS",
+   "ZT",
+   "ZW"
+  ],
+  "passes": false
+ },
+ "era0": {
+  "core": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": -13.6,
+   "cagr_pct": -1.47,
+   "sharpe_excess": 0.023,
+   "worst_drop_pct": -76.4,
+   "longest_under_water_sessions": 2499,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -50.0,
+    "2002": -44.3,
+    "2003": 67.8,
+    "2004": 8.5,
+    "2005": -1.0,
+    "2006": 5.8,
+    "2007": 16.3,
+    "2008": -32.0,
+    "2009": 68.5,
+    "2010": 21.9
+   }
+  },
+  "core_plus_trend": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": 47.3,
+   "cagr_pct": 3.98,
+   "sharpe_excess": 0.214,
+   "worst_drop_pct": -75.6,
+   "longest_under_water_sessions": 2175,
+   "still_under_water_at_end": false,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -51.1,
+    "2002": -41.8,
+    "2003": 77.6,
+    "2004": 8.5,
+    "2005": -9.9,
+    "2006": 7.9,
+    "2007": 49.8,
+    "2008": -7.6,
+    "2009": 45.0,
+    "2010": 37.5
+   }
+  },
+  "trend_alone": {
+   "sessions": 2499,
+   "start": "2001-01-25",
+   "end": "2010-12-31",
+   "total_pct": 103.9,
+   "cagr_pct": 7.45,
+   "sharpe_excess": 0.453,
+   "worst_drop_pct": -27.7,
+   "longest_under_water_sessions": 536,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -4.45,
+   "worst_week_pct": -8.5,
+   "worst_month_pct": -10.3,
+   "by_year": {
+    "2001": 0.7,
+    "2002": 5.5,
+    "2003": 6.0,
+    "2004": 1.4,
+    "2005": -6.2,
+    "2006": 6.7,
+    "2007": 34.4,
+    "2008": 35.6,
+    "2009": -13.8,
+    "2010": 13.7
+   }
+  }
+ },
+ "dotcom_leg": {
+  "core": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": -76.4,
+   "cagr_pct": -57.37,
+   "sharpe_excess": -1.501,
+   "worst_drop_pct": -76.4,
+   "longest_under_water_sessions": 427,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -50.0,
+    "2002": -52.8
+   }
+  },
+  "core_plus_trend": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": -75.6,
+   "cagr_pct": -56.46,
+   "sharpe_excess": -1.456,
+   "worst_drop_pct": -75.6,
+   "longest_under_water_sessions": 427,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -8.21,
+   "worst_week_pct": -19.9,
+   "worst_month_pct": -31.1,
+   "by_year": {
+    "2001": -51.1,
+    "2002": -50.0
+   }
+  },
+  "trend_alone": {
+   "sessions": 427,
+   "start": "2001-01-25",
+   "end": "2002-10-09",
+   "total_pct": 7.6,
+   "cagr_pct": 4.42,
+   "sharpe_excess": 0.25,
+   "worst_drop_pct": -13.8,
+   "longest_under_water_sessions": 169,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -3.21,
+   "worst_week_pct": -6.5,
+   "worst_month_pct": -5.7,
+   "by_year": {
+    "2001": 0.7,
+    "2002": 6.9
+   }
+  }
+ },
+ "crash_2008": {
+  "core": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": -40.8,
+   "cagr_pct": -32.17,
+   "sharpe_excess": -1.547,
+   "worst_drop_pct": -41.3,
+   "longest_under_water_sessions": 339,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -6.06,
+   "worst_week_pct": -9.4,
+   "worst_month_pct": -19.2,
+   "by_year": {
+    "2007": -4.2,
+    "2008": -32.0,
+    "2009": -9.1
+   }
+  },
+  "core_plus_trend": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": -14.1,
+   "cagr_pct": -10.64,
+   "sharpe_excess": -0.358,
+   "worst_drop_pct": -31.4,
+   "longest_under_water_sessions": 190,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -6.71,
+   "worst_week_pct": -11.5,
+   "worst_month_pct": -18.1,
+   "by_year": {
+    "2007": 4.1,
+    "2008": -7.6,
+    "2009": -10.7
+   }
+  },
+  "trend_alone": {
+   "sessions": 340,
+   "start": "2007-10-31",
+   "end": "2009-03-09",
+   "total_pct": 44.8,
+   "cagr_pct": 31.58,
+   "sharpe_excess": 1.42,
+   "worst_drop_pct": -14.0,
+   "longest_under_water_sessions": 73,
+   "still_under_water_at_end": true,
+   "worst_day_pct": -4.45,
+   "worst_week_pct": -8.5,
+   "worst_month_pct": -9.9,
+   "by_year": {
+    "2007": 9.2,
+    "2008": 35.6,
+    "2009": -2.2
+   }
+  }
+ },
+ "verdict": "Does not cushion crashes (by the pre-registered bar) - proxy NOT trusted"
+}
