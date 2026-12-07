@@ -32,5 +32,5 @@ jobs:
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          git add analysis/batch68_*.json analysis/batch69_*.json analysis/batch70.json; git commit -qm "analysis: batches 68-70 results" || exit 0
+          for f in analysis/batch68_*.json analysis/batch69_*.json analysis/batch70.json; do [ -f "$f" ] && git add "$f"; done; git commit -qm "analysis: batches 68-70 results" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

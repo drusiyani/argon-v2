@@ -2,7 +2,17 @@
 import os, sys, json, math, bisect, statistics as stt
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
 import batch66 as T66, era0 as E, batch42 as b42
-from portfolio import yahoo
+
+def yahoo(t, start):
+    import yfinance as yf
+    df = yf.download(t, start=start, auto_adjust=True, actions=False, progress=False, threads=False)
+    if hasattr(df.columns, 'levels'): df.columns = df.columns.get_level_values(0)
+    out = {}
+    for idx, row in df.iterrows():
+        try: v = dict(o=float(row['Open']), l=float(row['Low']), c=float(row['Close']))
+        except (TypeError, ValueError, KeyError): continue
+        if all(x == x and x > 0 for x in v.values()): out[idx.strftime('%Y-%m-%d')] = v
+    print(t, len(out), flush=True); return out
 QQQ_FEE = 0.0020
 def main():
     real = {m: T66.trend(rel) for m, rel in T66.MKTS.items()}
