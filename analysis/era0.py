@@ -13,9 +13,15 @@ ARMS = (('core', lambda w: w), ('plain_1x', lambda w: 1.0), ('const_1.5x', lambd
 
 # ------------------------------------------------------------------ step 1: public downloads
 def fred(series):
-    raw = urllib.request.urlopen(urllib.request.Request(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}',
-                                                        headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read().decode()
+    import time
+    raw = None
+    for k in range(4):
+        try:
+            raw = urllib.request.urlopen(urllib.request.Request(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}',
+                                                                headers={'User-Agent': 'Mozilla/5.0'}), timeout=90).read().decode(); break
+        except Exception as e: print('FRED', series, 'try', k + 1, 'failed:', e); time.sleep(5 * 2 ** k)
     out = {}
+    if raw is None: print('::warning::FRED', series, 'unavailable; the Yahoo fallback is used'); return out
     for r in list(csv.reader(raw.splitlines()))[1:]:
         try: out[r[0]] = float(r[1])
         except (ValueError, IndexError): pass
@@ -33,7 +39,8 @@ def fetch():
             if all(x == x and x > 0 for x in v.values()): out[idx.strftime('%Y-%m-%d')] = v
         return out
     data = dict(qqq=yahoo('QQQ', '1999-03-01'), ndx=yahoo('^NDX', '1999-01-01'),
-                vxn_yahoo={d: v['c'] for d, v in yahoo('^VXN', '2000-01-01').items()}, vxn_fred=fred('VXNCLS'), dtb3=fred('DTB3'))
+                vxn_yahoo={d: v['c'] for d, v in yahoo('^VXN', '2000-01-01').items()},
+                irx={d: v['c'] for d, v in yahoo('^IRX', '1999-01-01').items()}, vxn_fred=fred('VXNCLS'), dtb3=fred('DTB3'))
     json.dump(data, open(f'{TMP}/public.json', 'w'))
     for k, v in data.items(): print(k, len(v), min(v) if v else None, max(v) if v else None)
 
@@ -94,14 +101,15 @@ def by_year(days, x, rf):
 
 def report():
     P = json.load(open(f'{TMP}/public.json')); Q = P['qqq']; qk = sorted(Q)
-    T = P['dtb3']; tk = sorted(T)
+    T, tsrc = (P['dtb3'], 'FRED DTB3') if sum(1 for d in P['dtb3'] if d <= END0) >= 2000 else (P.get('irx', {}), 'Yahoo ^IRX (FRED DTB3 unavailable)')
+    tk = sorted(T)
     vf, vy = P['vxn_fred'], P['vxn_yahoo']
     early = lambda S: sum(1 for d in S if d <= END0)
     if early(vf) >= 2000: V, vsrc = vf, 'FRED VXNCLS'
     else: V, vsrc = vy, 'Yahoo ^VXN (FRED had too few early prints)'
     vk = sorted(V)
     both = [d for d in vk if d in vy and d <= END0]
-    vchk = dict(source=vsrc, first_print=vk[0], fred_vs_yahoo_days=len(both),
+    vchk = dict(source=vsrc, tbill_source=tsrc, first_print=vk[0], fred_vs_yahoo_days=len(both),
                 fred_vs_yahoo_share_off_by_over_0p1=round(sum(abs(vf.get(d, 0) - vy[d]) > 0.1 for d in both) / max(1, len(both)), 3))
     Vcsv = local_csv('vxn.csv', 'vxn'); ck = sorted(Vcsv); ov = [d for d in ck if d in V]
     vchk.update(vs_repo_vxn_csv_days=len(ov), vs_repo_share_off_by_over_0p1=round(sum(abs(V[d] - Vcsv[d]) > 0.1 for d in ov) / max(1, len(ov)), 3))
