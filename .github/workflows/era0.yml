@@ -1,0 +1,37 @@
+name: One-off analysis - Era 0 crash test (core on 2001-2010)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-analysis        # its own lane, so it never holds up the live ledger or the farm
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet yfinance lxml
+      - name: Public data (Yahoo QQQ and VXN, FRED VXNCLS and DTB3)
+        run: python analysis/era0.py fetch
+      - name: Real NQ core day moves, both private eras (kept in /tmp)
+        run: |
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/era0.py real || echo "::warning::lockbox era failed"
+          ARGON_FULL=1 python analysis/era0.py real || echo "::warning::databento era failed"
+      - name: Report
+        run: python analysis/era0.py report
+      - name: Save result
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add analysis/era0.json analysis/ERA0_RESULTS.md; git commit -qm "analysis: Era 0 crash test results"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
