@@ -30,9 +30,9 @@ def main():
         trades.append((k, x, s, F))
     daily, reb = L.leg('ZN', wm, ser)
     idea = L.on_sessions(daily, B['sess'])
-    lo = B['sess'][0]; tr = []; Rs = []
+    lo, hi = B['sess'][0], B['sess'][-1]; tr = []; Rs = []
     for k, x, s, F in trades:
-        if ds[k] < lo: continue
+        if ds[k] < lo or ds[x] > hi: continue
         g = 1.0
         for j in range(k, x + 1): g *= 1 + daily.get(ds[j], 0.0)   # entry cost at k, returns k+1..x, exit cost at x
         tr.append(g - 1); Rs.append((g - 1) / (VOL_T * math.sqrt((x - k) / 252)))
@@ -47,7 +47,7 @@ def main():
                                corr_with_core=L.corr(idea, B['core']), corr_with_sleeve42=L.corr(idea, B['sleeve42']),
                                ret_2022_pct=L.year(days, idea, '2022'),
                                yearly_pct={y: L.year(days, idea, y) for y in sorted({d[:4] for d in days})}),
-               trades=len(tr), longs=sum(1 for t in trades if ds[t[0]] >= lo and t[2] > 0),
+               trades=len(tr), longs=sum(1 for t in trades if ds[t[0]] >= lo and ds[t[1]] <= hi and t[2] > 0),
                hit_rate_pct=round(100 * sum(1 for r in tr if r > 0) / max(1, len(tr)), 1),
                avg_trade_ret_pct=round(100 * stt.mean(tr), 3) if tr else 0.0,
                avg_trade_R=round(stt.mean(Rs), 3) if Rs else 0.0,
