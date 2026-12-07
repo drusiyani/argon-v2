@@ -1,77 +1,39 @@
 {
- "date": "2026-12-04",
- "core_done": true,
- "trades": {
-  "quantlab|NQ|2026-12-04|575|5": {
-   "id": "quantlab|NQ|2026-12-04|575|5",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": 1,
-   "contracts": 4,
-   "entry_time": "09:35",
-   "entry": 27282.85,
-   "stop": 27218.15,
-   "first_seen": "09:36",
-   "desk_size": 1.0,
-   "size_used": 1.0,
-   "offset": 40.85,
-   "stop_cash": 27177.3,
-   "entry_cash": 27242.0,
-   "size": 0.039,
-   "price_at_signal": 27233.7,
-   "status": "closed",
-   "dealId": "00000000-78c2-a23b-04a2-70ba001c241e",
-   "opened_at": "09:36",
-   "late_min": 1,
-   "closed_at": "09:37",
-   "close_reason": "stop hit at Capital.com (or closed elsewhere)"
-  },
-  "noiseband|NQ|2026-12-04|630|1": {
-   "id": "noiseband|NQ|2026-12-04|630|1",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": -1,
-   "contracts": 1,
-   "entry_time": "10:30",
-   "entry": 26945.0,
-   "stop": 27151.6,
-   "first_seen": "12:46",
-   "status": "missed",
-   "reason": "entered and exited between two checks"
-  }
- },
+ "date": "2026-12-07",
+ "core_done": false,
+ "trades": {},
  "carried": [],
- "start_equity": 202.79,
+ "start_equity": 186.7,
  "hedging": true,
  "desk": {
   "size": 1.0,
-  "made_at": "08:49",
+  "made_at": "08:46",
   "late": false,
   "veto": null,
   "ai_size": 1.0,
   "source": "desk"
  },
  "last": {
-  "at": "15:55:03",
-  "last_min": "15:54",
-  "trades": 2,
+  "at": "09:31:09",
+  "last_min": "09:30",
+  "trades": 0,
   "desk": 1.0,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 35.4,
+    "offset": 34.3,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 9.75,
+    "offset": 8.1,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 20.0,
+  "seconds": 17.8,
   "fast": true,
   "fallbacks": 0
  }
