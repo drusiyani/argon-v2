@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: check, probe or history (all read-only)
+        description: check, probe, history or positions (all read-only)
         default: check
 permissions:
   contents: read

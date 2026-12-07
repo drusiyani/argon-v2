@@ -71,21 +71,40 @@ def probe():
 def history(frm='2026-11-30T00:00:00', to=None):
     """Read-only: every money movement (trades, overnight fees, etc.) and deal activity since `frm`, to explain equity changes."""
     import datetime as _dt
-    c = Capital().connect(); to = to or _dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%S')
+    c = Capital().connect(); to = to or _dt.datetime.now(_dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
     _, tx = c.req('GET', f'/history/transactions?from={frm}&to={to}')
     rows = tx.get('transactions', []); tot = {}
     for t in rows:
         typ = t.get('transactionType'); amt = float(t.get('size') or 0); tot[typ] = round(tot.get(typ, 0) + amt, 2)
         print('tx', t.get('dateUtc') or t.get('date'), typ, amt, t.get('currency'), t.get('instrumentName'), t.get('note') or '')
     print('totals by type:', tot, '| count', len(rows))
-    _, act = c.req('GET', f'/history/activity?from={frm}&to={to}&detailed=true')
-    for a in act.get('activities', []):
-        d = a.get('details') or {}
-        print('act', a.get('dateUTC') or a.get('date'), a.get('type'), a.get('status'), a.get('source'), a.get('epic'),
-              'size', d.get('size'), 'level', d.get('level'), 'dir', d.get('direction'), 'stop', d.get('stopLevel'))
+    d0, d1 = _dt.datetime.fromisoformat(frm), _dt.datetime.fromisoformat(to)
+    while d0 < d1:                                               # the activity endpoint takes at most a day at a time
+        e = min(d1, d0 + _dt.timedelta(days=1))
+        try: _, act = c.req('GET', f'/history/activity?from={d0:%Y-%m-%dT%H:%M:%S}&to={e:%Y-%m-%dT%H:%M:%S}&detailed=true')
+        except CapitalError as ex: print('activity', d0.date(), 'unavailable:', ex); act = {}
+        for a in act.get('activities', []):
+            d = a.get('details') or {}
+            print('act', a.get('dateUTC') or a.get('date'), a.get('type'), a.get('status'), a.get('source'), a.get('epic'),
+                  'size', d.get('size'), 'level', d.get('level'), 'dir', d.get('direction'), 'stop', d.get('stopLevel'))
+        d0 = e
+
+def positions_cmd():
+    """Read-only: the account's balance and every open position (size, open level, price now, open profit/loss)."""
+    c = Capital().connect()
+    _, acc = c.req('GET', '/accounts'); a = next(x for x in acc['accounts'] if x.get('preferred')); b = a['balance']
+    print('balance', b.get('balance'), '| deposit', b.get('deposit'), '| open P/L', b.get('profitLoss'), '| available', b.get('available'), '|', a.get('currency'))
+    _, p = c.req('GET', '/positions'); tot = 0.0
+    for x in p.get('positions', []):
+        q, m = x['position'], x['market']; tot += float(q.get('upl') or 0)
+        print('pos', m.get('epic'), q.get('direction'), 'size', q.get('size'), 'contract', q.get('contractSize'), 'open', q.get('level'),
+              'now', m.get('bid'), m.get('offer'), 'upl', q.get('upl'), q.get('currency'), 'since', q.get('createdDateUTC') or q.get('createdDate'),
+              'id ..' + str(q.get('dealId'))[-6:])
+    print('positions', len(p.get('positions', [])), '| sum of upl', round(tot, 2))
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']: check()
     elif sys.argv[1:2] == ['probe']: probe()
     elif sys.argv[1:2] == ['history']: history(*sys.argv[2:4])
-    else: sys.exit('usage: capital.py check|probe|history [from] [to]')
+    elif sys.argv[1:2] == ['positions']: positions_cmd()
+    else: sys.exit('usage: capital.py check|probe|history [from] [to]|positions')
