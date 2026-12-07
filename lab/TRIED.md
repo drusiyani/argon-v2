@@ -78,6 +78,11 @@ Lustig 2018): book gain -0.108 in 2011-20 (luck 0.94, lost 8 of 10 years), +0.00
 **Earnings-surprise drift on stocks (b65, Yahoo EPS vs estimate, 5%+ surprise, hold 20 sessions, 5% vol each):** trades
 make money (+1.1% / +1.4% a trade, 57-61% wins, own Sharpe 0.39 / 0.54) but 83-86% are LONG (most firms beat estimates),
 so it stacks on the core: book Sharpe -0.03 / +0.01, luck 0.55 / 0.48, worst drop 23 -> 31% in 2010-20. Rejected as built.
+**Multi-market trend (b66, 22 futures: rates, FX, metals, energy, grains, meats; 21/63/126/252-day signs, 2% vol each, weekly):**
+weak pass, +0.096 / +0.109 book Sharpe, luck 0.35 / 0.35, corr -0.16 / -0.11, +2.3% / +1.8% in the book's 10 worst months,
+but worst drop 23 -> 28% in 2011-20; on top of the b42 sleeve only +0.025 / +0.059. Same family as b42; waiting for Dru with it.
+**Bitcoin risk gauge on the core (b67, core only while BTC > 50-day average and 20-day return > 0):** +0.28 since 2021 but
+-0.25 in 2014-20 (luck 0.88). One-era idea; no close variants (other averages, lookbacks, BTC as sizing).
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
