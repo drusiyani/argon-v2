@@ -1,0 +1,64 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-12-04"
+ ],
+ "sessions": 1217,
+ "idea": "ZN post-FOMC drift: FOMC-day sign, hold 20 sessions, 5% vol",
+ "book": {
+  "cagr": 43.0,
+  "sharpe": 1.3,
+  "worst_drop": 20.5
+ },
+ "book_with_idea": {
+  "cagr": 43.1,
+  "sharpe": 1.302,
+  "worst_drop": 20.8
+ },
+ "sharpe_gain": 0.002,
+ "passes_this_era": true,
+ "luck": {
+  "share_gain_le_0": 0.498,
+  "gain_p05": -0.092,
+  "gain_p50": 0.001,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "idea_stats": {
+  "own_sharpe": 0.031,
+  "ann_vol_pct": 4.13,
+  "corr_with_core": -0.048,
+  "corr_with_sleeve42": -0.019,
+  "ret_2022_pct": 3.19,
+  "yearly_pct": {
+   "2022": 3.19,
+   "2023": -0.99,
+   "2024": -0.42,
+   "2025": -3.96,
+   "2026": 2.56
+  }
+ },
+ "trades": 39,
+ "longs": 21,
+ "hit_rate_pct": 46.2,
+ "avg_trade_ret_pct": 0.014,
+ "avg_trade_R": -0.018,
+ "worst_trade_pct": -2.64,
+ "best_trade_pct": 2.58,
+ "info_only_vs_book_plus_b42": {
+  "base": {
+   "cagr": 48.4,
+   "sharpe": 1.387,
+   "worst_drop": 19.1
+  },
+  "base_with_idea": {
+   "cagr": 48.6,
+   "sharpe": 1.39,
+   "worst_drop": 20.3
+  },
+  "sharpe_gain": 0.003
+ },
+ "trial_count_approx": 363
+}

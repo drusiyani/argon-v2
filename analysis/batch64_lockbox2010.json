@@ -1,0 +1,69 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "idea": "ZN post-FOMC drift: FOMC-day sign, hold 20 sessions, 5% vol",
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "book_with_idea": {
+  "cagr": 16.6,
+  "sharpe": 0.837,
+  "worst_drop": 29.1
+ },
+ "sharpe_gain": -0.108,
+ "passes_this_era": false,
+ "luck": {
+  "share_gain_le_0": 0.9425,
+  "gain_p05": -0.222,
+  "gain_p50": -0.107,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "idea_stats": {
+  "own_sharpe": -0.485,
+  "ann_vol_pct": 4.33,
+  "corr_with_core": -0.111,
+  "corr_with_sleeve42": 0.199,
+  "ret_2022_pct": 0.0,
+  "yearly_pct": {
+   "2011": 0.01,
+   "2012": -1.33,
+   "2013": -2.33,
+   "2014": -6.74,
+   "2015": -2.03,
+   "2016": -6.85,
+   "2017": -1.24,
+   "2018": -3.87,
+   "2019": -0.19,
+   "2020": 4.66
+  }
+ },
+ "trades": 123,
+ "longs": 69,
+ "hit_rate_pct": 45.5,
+ "avg_trade_ret_pct": -0.153,
+ "avg_trade_R": -0.117,
+ "worst_trade_pct": -5.54,
+ "best_trade_pct": 4.46,
+ "info_only_vs_book_plus_b42": {
+  "base": {
+   "cagr": 22.4,
+   "sharpe": 1.034,
+   "worst_drop": 23.4
+  },
+  "base_with_idea": {
+   "cagr": 19.7,
+   "sharpe": 0.917,
+   "worst_drop": 25.1
+  },
+  "sharpe_gain": -0.117
+ },
+ "trial_count_approx": 363
+}
