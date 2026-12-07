@@ -1,0 +1,139 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "markets": [
+  "6A",
+  "6B",
+  "6C",
+  "6E",
+  "6J",
+  "CL",
+  "GC",
+  "HE",
+  "HG",
+  "HO",
+  "LE",
+  "NG",
+  "RB",
+  "SI",
+  "ZB",
+  "ZC",
+  "ZL",
+  "ZM",
+  "ZN",
+  "ZS",
+  "ZT",
+  "ZW"
+ ],
+ "missing": [],
+ "idea": {
+  "own": {
+   "cagr": 2.8,
+   "sharpe": 0.294,
+   "worst_drop": 32.5
+  },
+  "own_sharpe": 0.294,
+  "corr_with_book": -0.161,
+  "book": {
+   "cagr": 19.1,
+   "sharpe": 0.945,
+   "worst_drop": 23.4
+  },
+  "book_with_it": {
+   "cagr": 22.9,
+   "sharpe": 1.041,
+   "worst_drop": 28.0
+  },
+  "sharpe_gain": 0.096,
+  "luck": {
+   "share_gain_le_0": 0.3475,
+   "gain_p05": -0.207,
+   "gain_p50": 0.07,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "vs_book_plus_b42_sleeve": {
+   "before": {
+    "cagr": 22.4,
+    "sharpe": 1.034,
+    "worst_drop": 23.4
+   },
+   "after": {
+    "cagr": 25.9,
+    "sharpe": 1.059,
+    "worst_drop": 32.9
+   },
+   "gain": 0.025
+  },
+  "book_10_worst_months": [
+   {
+    "month": "2019-05",
+    "book_pct": -12.4,
+    "trend_pct": 2.1
+   },
+   {
+    "month": "2018-12",
+    "book_pct": -10.6,
+    "trend_pct": 1.2
+   },
+   {
+    "month": "2016-01",
+    "book_pct": -10.4,
+    "trend_pct": 1.5
+   },
+   {
+    "month": "2015-08",
+    "book_pct": -10.3,
+    "trend_pct": -5.0
+   },
+   {
+    "month": "2016-06",
+    "book_pct": -8.6,
+    "trend_pct": 3.9
+   },
+   {
+    "month": "2013-08",
+    "book_pct": -8.1,
+    "trend_pct": -0.4
+   },
+   {
+    "month": "2012-05",
+    "book_pct": -7.4,
+    "trend_pct": 5.8
+   },
+   {
+    "month": "2011-09",
+    "book_pct": -6.9,
+    "trend_pct": 3.0
+   },
+   {
+    "month": "2020-09",
+    "book_pct": -6.4,
+    "trend_pct": -0.9
+   },
+   {
+    "month": "2015-01",
+    "book_pct": -6.4,
+    "trend_pct": 11.3
+   }
+  ],
+  "trend_avg_in_book_worst_10_pct": 2.25,
+  "by_year_pct": {
+   "2011": -1.4,
+   "2012": -8.1,
+   "2013": 10.8,
+   "2014": 26.7,
+   "2015": -4.6,
+   "2016": -6.8,
+   "2017": -10.8,
+   "2018": 2.4,
+   "2019": -3.8,
+   "2020": 30.5
+  },
+  "clean_this_era": false
+ }
+}
