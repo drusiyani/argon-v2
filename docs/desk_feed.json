@@ -9,92 +9,92 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-07",
-  "made_at": "08:46",
+  "date": "2026-12-08",
+  "made_at": "08:50",
   "late": false,
   "ai": {
    "size": 1.0,
-   "trend_probability": 58.0,
+   "trend_probability": 55.0,
    "veto": null,
-   "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum. But the Fed decision later this week may cap follow-through, and my near-coin-flip track record argues against sizing up, so I am staying at normal size."
+   "reason": "High VIX (86th percentile) and a post-selloff setup (RSI5 near 35, -2.25% over 5 days, dealers likely short gamma) favor momentum. Against that, yesterday's range was compressed, the overnight range was small, and headlines point to a Fed decision Wednesday, so today may be a wait-and-see pre-FOMC session. With my track record no better than a coin flip, I'm staying at normal size."
   },
   "dumb_size": 1.0,
   "ai_size_used": 1.0,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 57.8,
+   "trend_probability": 54.5,
    "size": 1.0,
    "members": {
     "claude": {
-     "trend_probability": 57.0,
+     "trend_probability": 53.0,
      "size": 1.0,
-     "reason": "High VIX (86th percentile), neutral RSI and a -1.14% overnight drop led by Nvidia favor momentum, but there is no tracked catalyst today and pre-Fed-week caution could dampen follow-through. My weak recent calibration argues for normal size."
+     "reason": "High VIX (86th percentile) and a five-day pullback (RSI5 34.9) favor short-gamma momentum, but small recent and overnight ranges, no tracked catalyst and a likely pre-Fed wait ahead of Wednesday's decision cut against a trend day. My weak recent calibration also argues for normal size."
     },
     "gemini": {
-     "trend_probability": 58.0,
+     "trend_probability": 55.0,
      "size": 1.0,
-     "reason": "Elevated VIX (86th percentile), neutral 5-day RSI, and a -1.14% overnight selloff driven by heavyweight tech news modestly favor intraday momentum. However, with no scheduled catalyst today, a Fed decision later this week, and a sub-coin-flip recent track record, normal 1x sizing is warranted."
+     "reason": "Elevated VIX (86th percentile) and a five-day selloff (RSI5 at 34.9) suggest supportive short-gamma conditions, but compressed recent ranges, quiet overnight action, and the lack of a scheduled catalyst ahead of Wednesday's Fed decision temper conviction. Given mixed signals and poor recent calibration, normal 1x sizing is warranted."
     },
     "gpt": {
-     "trend_probability": 58.0,
+     "trend_probability": 55.0,
      "size": 1.0,
-     "reason": "Elevated VIX and the overnight selloff support a modest trend edge, while neutral RSI offers no strong overbought-rally chop signal. Yesterday's near-average range, no tracked catalyst today, and uncertain follow-through from overnight news limit conviction; my weak recent calibration favors normal size."
+     "reason": "Elevated VIX and the recent five-day selloff favor momentum, but yesterday's below-average range and the lack of a tracked catalyst temper the trend outlook. My weak recent probability calibration warrants a modest-confidence forecast and normal sizing rather than an increase."
     },
     "kimi": {
-     "trend_probability": 58.0,
+     "trend_probability": 55.0,
      "size": 1.0,
-     "reason": "Elevated VIX and the news-driven overnight selloff modestly favor trend continuation, with neutral RSI offering no strong fade signal. However, much of an average day's range already occurred overnight and no tracked catalyst is scheduled, supporting normal sizing rather than sizing up."
+     "reason": "Elevated VIX and the recent five-day selloff favor momentum, but yesterday\u2019s compressed range, quiet overnight trade, and lack of a tracked catalyst today limit conviction to a modest trend lean at normal size."
     }
    }
   },
-  "random_size": 1.0,
+  "random_size": 0.0,
   "headlines": [
-   "[Yahoo Finance, Mon 08:36] Stock Market Today: Dow Flat, Nasdaq Falls As Tesla, SpaceX End Merger Talks; Nvidia Plunges (Live Coverage)",
-   "[MarketWatch, Mon 08:28] Lilly\u2019s newest weight-loss shot helped patients lose more weight than Zepbound",
-   "[CNBC (Finnhub), Mon 06:30] Eli Lilly's next-generation obesity drug is first to beat Zepbound on weight loss in a direct late-stage trial",
-   "[Reuters (Finnhub), Mon 06:29] Anthropic CEO says US should only pause AI development if China does too - Reuters",
-   "[Bloomberg (Finnhub), Sat 23:45] Apple fans wish company went further with new Product(RED) line",
-   "[Yahoo Finance, Mon 08:06] Warren Buffett made 99.9% of his fortune after age 50. Here's the investing lesson for your 2027 New Year's resolutions."
+   "[Yahoo Finance, Tue 08:39] Nasdaq Futures Rise as AI Trade Steadies",
+   "[MarketWatch, Tue 08:28] The U.S. government has aggressively sought rare earths for AI and defense. It\u2019s reportedly now seeking copper.",
+   "[Reuters (Finnhub), Tue 07:43] Airline profits set for extended slide on record jet fuel costs, IATA says - Reuters",
+   "[Yahoo Finance, Tue 08:35] If You\u2019d Bought MP Materials Before the Pentagon Deal, Here\u2019s What You\u2019d Have Today",
+   "[MarketWatch, Tue 08:19] Nvidia\u2019s stock is \u2018a political target,\u2019 claims analyst \u2014 and it\u2019s given back nearly all the gains since Huang\u2019s return",
+   "[Reuters (Finnhub), Tue 06:01] PODCAST: The Musk merger is off - Reuters"
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 58.0,
+     "trend_probability": 55.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX (86th percentile), a news-driven Nasdaq gap down on the Nvidia plunge and Tesla/SpaceX headlines, and neutral RSI all favor momentum."
+     "reason": "High VIX (86th percentile) and a post-selloff setup (RSI5 near 35, -2.25% over 5 days, dealers likely short gamma) favor momentum. Against that, yesterday's range was compressed, the overnight range was small, and headlines point to a Fed decision Wednesday, so today may be a wait-and-see pre-FOMC session. With my track record no better than a coin flip, I'm staying at normal size."
     },
     "gemini": {
-     "trend_probability": 58.0,
+     "trend_probability": 54.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated volatility (VIX 22.69, 86th percentile), neutral 5-day RSI (54.5), and a -1.14% overnight selloff in mega-cap tech support intraday momentum. However, with no scheduled macro releases today ahead of this week's Fed decision and over half an average day's range already realized overnight, a normal 1x size is warranted."
+     "reason": "Elevated volatility (VIX 22.56, 86th percentile) and a low 5-day RSI (34.9 after a -2.25% five-day pullback) point to a supportive short-gamma environment for momentum, though the lack of scheduled macro catalysts today and below-average range yesterday (0.8x) temper conviction to a normal 1x size."
     },
     "gpt": {
-     "trend_probability": 58.0,
+     "trend_probability": 56.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX and the overnight selloff modestly favor trend conditions, without an overbought multi-day rally signaling strong mean reversion. Yesterday\u2019s ordinary range, no tracked catalyst today, and weak recent forecast calibration warrant normal sizing rather than assuming the overnight move will continue."
+     "reason": "Elevated VIX and the recent five-day selloff support momentum potential, but below-average recent ranges and no tracked scheduled catalyst temper expectations for sustained movement. My weak recent forecasting calibration argues for normal size rather than an aggressive increase."
     },
     "kimi": {
-     "trend_probability": 61.0,
+     "trend_probability": 62.0,
      "size": 1.5,
      "veto": null,
-     "reason": "Elevated VIX and a sizable overnight selloff favor continuation and short-gamma conditions, while neutral RSI and no strong recent rally argue against chop. The lack of a scheduled catalyst and already-large overnight move cap confidence, so size only moderately above normal."
+     "reason": "High VIX and the recent five-day selloff favor short-gamma momentum conditions, while the below-average prior-day range and lack of a scheduled catalyst keep conviction moderate."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 58.8,
+   "trend_probability": 56.8,
    "size": 1.0
   },
   "inputs": {
-   "vix": 22.69,
+   "vix": 22.56,
    "vix_1y_percentile": 86,
-   "range_ratio": 0.96,
-   "rsi5": 54.5,
-   "overnight_change_pct": -1.14,
+   "range_ratio": 0.8,
+   "rsi5": 34.9,
+   "overnight_change_pct": 0.46,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
@@ -1708,6 +1708,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-08",
+   "made_at": "08:50",
+   "late": false,
+   "ai": {
+    "size": 1.0,
+    "trend_probability": 55.0,
+    "veto": null,
+    "reason": "High VIX (86th percentile) and a post-selloff setup (RSI5 near 35, -2.25% over 5 days, dealers likely short gamma) favor momentum. Against that, yesterday's range was compressed, the overnight range was small, and headlines point to a Fed decision Wednesday, so today may be a wait-and-see pre-FOMC session. With my track record no better than a coin flip, I'm staying at normal size."
+   },
+   "dumb_size": 1.0,
+   "ai_size_used": 1.0,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 54.5,
+    "size": 1.0,
+    "members": {
+     "claude": {
+      "trend_probability": 53.0,
+      "size": 1.0,
+      "reason": "High VIX (86th percentile) and a five-day pullback (RSI5 34.9) favor short-gamma momentum, but small recent and overnight ranges, no tracked catalyst and a likely pre-Fed wait ahead of Wednesday's decision cut against a trend day. My weak recent calibration also argues for normal size."
+     },
+     "gemini": {
+      "trend_probability": 55.0,
+      "size": 1.0,
+      "reason": "Elevated VIX (86th percentile) and a five-day selloff (RSI5 at 34.9) suggest supportive short-gamma conditions, but compressed recent ranges, quiet overnight action, and the lack of a scheduled catalyst ahead of Wednesday's Fed decision temper conviction. Given mixed signals and poor recent calibration, normal 1x sizing is warranted."
+     },
+     "gpt": {
+      "trend_probability": 55.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the recent five-day selloff favor momentum, but yesterday's below-average range and the lack of a tracked catalyst temper the trend outlook. My weak recent probability calibration warrants a modest-confidence forecast and normal sizing rather than an increase."
+     },
+     "kimi": {
+      "trend_probability": 55.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the recent five-day selloff favor momentum, but yesterday\u2019s compressed range, quiet overnight trade, and lack of a tracked catalyst today limit conviction to a modest trend lean at normal size."
+     }
+    }
+   },
+   "random_size": 0.0,
+   "headlines": [
+    "[Yahoo Finance, Tue 08:39] Nasdaq Futures Rise as AI Trade Steadies",
+    "[MarketWatch, Tue 08:28] The U.S. government has aggressively sought rare earths for AI and defense. It\u2019s reportedly now seeking copper.",
+    "[Reuters (Finnhub), Tue 07:43] Airline profits set for extended slide on record jet fuel costs, IATA says - Reuters",
+    "[Yahoo Finance, Tue 08:35] If You\u2019d Bought MP Materials Before the Pentagon Deal, Here\u2019s What You\u2019d Have Today",
+    "[MarketWatch, Tue 08:19] Nvidia\u2019s stock is \u2018a political target,\u2019 claims analyst \u2014 and it\u2019s given back nearly all the gains since Huang\u2019s return",
+    "[Reuters (Finnhub), Tue 06:01] PODCAST: The Musk merger is off - Reuters"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 55.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "High VIX (86th percentile) and a post-selloff setup (RSI5 near 35, -2.25% over 5 days, dealers likely short gamma) favor momentum. Against that, yesterday's range was compressed, the overnight range was small, and headlines point to a Fed decision Wednesday, so today may be a wait-and-see pre-FOMC session. With my track record no better than a coin flip, I'm staying at normal size."
+     },
+     "gemini": {
+      "trend_probability": 54.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated volatility (VIX 22.56, 86th percentile) and a low 5-day RSI (34.9 after a -2.25% five-day pullback) point to a supportive short-gamma environment for momentum, though the lack of scheduled macro catalysts today and below-average range yesterday (0.8x) temper conviction to a normal 1x size."
+     },
+     "gpt": {
+      "trend_probability": 56.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX and the recent five-day selloff support momentum potential, but below-average recent ranges and no tracked scheduled catalyst temper expectations for sustained movement. My weak recent forecasting calibration argues for normal size rather than an aggressive increase."
+     },
+     "kimi": {
+      "trend_probability": 62.0,
+      "size": 1.5,
+      "veto": null,
+      "reason": "High VIX and the recent five-day selloff favor short-gamma momentum conditions, while the below-average prior-day range and lack of a scheduled catalyst keep conviction moderate."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 56.8,
+    "size": 1.0
+   },
+   "inputs": {
+    "vix": 22.56,
+    "vix_1y_percentile": 86,
+    "range_ratio": 0.8,
+    "rsi5": 34.9,
+    "overnight_change_pct": 0.46,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -1805,6 +1897,6 @@
    "updated": "2026-12-08T13:44Z"
   }
  },
- "checked": "2026-12-08 13:30 UTC",
- "updated": "2026-12-08 13:44 UTC"
+ "checked": "2026-12-08 13:45 UTC",
+ "updated": "2026-12-08 13:50 UTC"
 }
