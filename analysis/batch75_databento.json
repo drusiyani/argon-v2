@@ -1,0 +1,79 @@
+{
+ "era": "databento",
+ "b75": {
+  "days": 1218,
+  "own": {
+   "cagr": 4.6,
+   "sharpe": 0.439,
+   "worst_drop": 21.6
+  },
+  "book": {
+   "cagr": 42.3,
+   "sharpe": 1.285,
+   "worst_drop": 20.5
+  },
+  "book_with_it": {
+   "cagr": 49.1,
+   "sharpe": 1.382,
+   "worst_drop": 26.1
+  },
+  "sharpe_gain": 0.097,
+  "luck": {
+   "share_gain_le_0": 0.425,
+   "gain_p05": -0.219,
+   "gain_p50": 0.032,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "by_year_pct": {
+   "2022": -0.1,
+   "2023": 1.8,
+   "2024": 7.1,
+   "2025": 2.6,
+   "2026": 11.0
+  },
+  "clean_this_era": false,
+  "vs_batch72": {
+   "b72_gain": 0.086,
+   "b75_gain": 0.097,
+   "swap_gain": 0.011,
+   "swap_luck": 0.5545
+  }
+ },
+ "b76": {
+  "days": 1218,
+  "own": {
+   "cagr": -3.5,
+   "sharpe": -0.597,
+   "worst_drop": 18.8
+  },
+  "book": {
+   "cagr": 42.3,
+   "sharpe": 1.285,
+   "worst_drop": 20.5
+  },
+  "book_with_it": {
+   "cagr": 37.1,
+   "sharpe": 1.133,
+   "worst_drop": 22.0
+  },
+  "sharpe_gain": -0.152,
+  "luck": {
+   "share_gain_le_0": 0.95,
+   "gain_p05": -0.282,
+   "gain_p50": -0.137,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "by_year_pct": {
+   "2022": -8.5,
+   "2023": -4.3,
+   "2024": -4.1,
+   "2025": 4.0,
+   "2026": -3.6
+  },
+  "clean_this_era": false
+ }
+}
