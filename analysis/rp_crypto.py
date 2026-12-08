@@ -13,8 +13,16 @@ S = {'risk parity': [(d, risk * daily['T4 parity'].get(d, 0)) for d in days],
      'package (index + half rules)': [(d, idx[d] + 0.5 * risk * daily['today'].get(d, 0)) for d in days],
      'package + crypto': [(d, idx[d] + 0.5 * risk * daily['today'].get(d, 0) + cr[d]) for d in days],
      'crypto alone': [(d, cr[d]) for d in days]}
+def below_start(v, start):
+    eq, lo, when = 1.0, 1.0, None
+    for d, r in v:
+        if d < start: continue
+        eq *= 1 + r
+        if eq < lo: lo, when = eq, d
+    return round(100 * (lo - 1), 1), when
 out = {}
 for k, v in S.items():
+    print('BELOW', ns['ERA'], k, 'from era start', below_start(v, '0'), 'from 2026-01-01', below_start(v, '2026-01-01'))
     a = stats(v); b = stats([x for x in v if x[0] >= '2015-09-01']) if v[0][0] < '2015-09-01' else None
     out[k] = dict(y2026=a['years'].get('2026'), whole=dict(cagr=a['cagr_pct'], sharpe=a['sharpe'], worst=a['worst_drop_pct']),
                   since_2015_09=dict(cagr=b['cagr_pct'], sharpe=b['sharpe'], worst=b['worst_drop_pct']) if b else None)
