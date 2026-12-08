@@ -5,7 +5,7 @@ written_by: the site, automatically
 # Edge report
 
 > [!info]
-> Worked out automatically from 282 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
+> Worked out automatically from 283 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
 
 ## The two strategies
 
@@ -21,7 +21,7 @@ written_by: the site, automatically
 | day | Fri | 61 | 51% | +0.47R | +28.78R |
 | time | 04:00 | 38 | 47% | +0.42R | +16.00R |
 | level | Asia high or low | 16 | 44% | +0.39R | +6.16R |
-| session | London | 131 | 46% | +0.37R | +49.00R |
+| session | London | 132 | 45% | +0.36R | +48.00R |
 
 ## Losing the most
 
@@ -36,7 +36,7 @@ written_by: the site, automatically
 
 ## Is each check helping?
 
-- An important level to target: skipped 32 trades that would have made +7.00R. So this check cost money.
+- An important level to target: skipped 33 trades that would have made +6.00R. So this check cost money.
 - Price swept it and came back: skipped 13 trades that would have made +11.00R. So this check cost money.
 - Matches the day's direction: skipped 47 trades that would have made +4.00R. So this check cost money.
 - The other market disagreed (SMT): skipped 0 trades that would have made 0.00R. Too few to tell.
@@ -46,8 +46,8 @@ written_by: the site, automatically
 ## Things that don't add up
 
 - The [[SMT]] check is earning its place: +0.11R a trade with it (83 trades) vs -0.15R without (113).
-- The "important level" check holds up: important levels +0.04R a trade (214) vs minor ones -0.01R (68).
-- The [[Grades]] work: A+ and A++ +0.06R a trade (40) vs B and C +0.01R (158).
+- The "important level" check holds up: important levels +0.04R a trade (214) vs minor ones -0.02R (69).
+- The [[Grades]] work: A+ and A++ +0.06R a trade (40) vs B and C +0.00R (159).
 
 ## What's missing
 
