@@ -104,6 +104,9 @@ Equity-index trend is dead here; do not retry other index sets or speeds.
 crypto x2-x3 lifts the weaker-era Sharpe (1.23 -> 1.41-1.52) but in 2021-26 only adds return and drop (b79); realistic
 crypto CFD costs (22%/yr on longs) barely matter (b80); in the FTMO simulator only crypto x1 helps, x2/x3 lower funded %
 and survival since 2021 (b81). Bigger futures-trend multiples deepen drops: closed.
+**Fed net liquidity switch (b82A, core off when WALCL - TGA - RRP 13-week change < 0):** +0.01 since 2021, -0.06 in 2010-20
+(luck 0.50 / 0.69). The forum favourite does nothing. **CFTC leveraged-fund positioning (b82B, core off at the 90th
+percentile net long, Nasdaq E-mini):** -0.01 both eras. Positioning and liquidity timing: closed.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
