@@ -24,4 +24,3 @@ jobs:
       - run: pip install --quiet yfinance lxml numpy
       - run: |
           ARGON_FULL=1 python analysis/rp_crypto.py
-          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/rp_crypto.py

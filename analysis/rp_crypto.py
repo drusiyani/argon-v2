@@ -20,6 +20,14 @@ def below_start(v, start):
         eq *= 1 + r
         if eq < lo: lo, when = eq, d
     return round(100 * (lo - 1), 1), when
+def window(v, a, b):
+    eq = 1.0; n = 0
+    for d, r in v:
+        if a <= d <= b: eq *= 1 + r; n += 1
+    return round(100 * (eq - 1), 1), n
+nov = [d for d in days if d >= '2026-11-01'][:20]
+for k, v in S.items():
+    print('WIN', ns['ERA'], k, 'first 20 sessions from 1 Nov', nov[0] if nov else None, nov[-1] if nov else None, window(v, nov[0], nov[-1]) if nov else None, '| 1 Nov to 7 Dec', window(v, '2026-11-01', '2026-12-07'))
 out = {}
 for k, v in S.items():
     print('BELOW', ns['ERA'], k, 'from era start', below_start(v, '0'), 'from 2026-01-01', below_start(v, '2026-01-01'))
