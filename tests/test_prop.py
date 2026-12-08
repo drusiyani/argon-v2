@@ -1,53 +1,72 @@
-"""Offline tests for the prop account bot (prop/bot.py, prop/ctrader.py) against a fake cTrader. No network."""
-import os, sys, json, struct, itertools, datetime as dt
+"""Offline tests for the prop account bot (prop/bot.py, prop/ctrader.py). No network.
+Part 1: the bot against a fake cTrader account. Part 2: the wire client against a fake server on a local socket pair."""
+import os, sys, json, struct, socket, threading, itertools
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'prop')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import pytest
 import bot as P, ctrader as CT
+from ctrader_open_api.messages import OpenApiMessages_pb2 as M, OpenApiModelMessages_pb2 as MM, OpenApiCommonMessages_pb2 as CMSG
 
 SYMS = {'NAS100': 1, 'BTCUSD': 2, 'ETHUSD': 3, 'EURUSD': 4}
-INFO = {1: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**7, swap_long=0, swap_short=0),
-        2: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**6, swap_long=0, swap_short=0),
-        3: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**6, swap_long=0, swap_short=0)}
+INFO = {i: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**7, swap_long=0, swap_short=0) for i in (1, 2, 3)}
 PX = {1: 25000.0, 2: 90000.0, 3: 3000.0}
 
 class Fake:
-    def __init__(self, balance=5000.0, upl=0.0):
-        self.balance = balance; self.upl = upl; self.pos = {}; self.ids = itertools.count(100); self.orders = []
-        self.is_live_host = True; self.login = 123
-    def trader(self): return dict(balance=self.balance, login=123, broker='The5ers', leverage=30, deposit_asset=1, money_digits=2)
+    """Fake cTrader account: balance is realised only; open P/L comes from price moves per position (like cTrader)."""
+    def __init__(self, balance=5000.0):
+        self.balance = balance; self.pos = {}; self.ids = itertools.count(100); self.orders = []; self.px = dict(PX)
+        self.is_live_host = True; self.login = 123; self.broker = 'The5ers'; self.ccy = 'USD'; self.extra_upl = 0.0
+    def trader(self): return dict(balance=self.balance, login=123, broker=self.broker, leverage=30, deposit_asset=1, money_digits=2)
+    def asset_name(self, a): return self.ccy
     def symbols(self): return dict(SYMS)
     def symbol_info(self, ids): return {i: INFO[i] for i in ids}
     def positions(self): return [dict(p) for p in self.pos.values()]
-    def equity(self): return self.balance + self.upl
-    def quote(self, sid, digits=5): return PX[sid] - 1, PX[sid] + 1
+    def unrealized(self):
+        return {p['id']: (self.px[p['symbol']] - p['price']) * p['volume'] / 100 * (1 if p['side'] == 'BUY' else -1) for p in self.pos.values()}
+    def equity(self): b = self.balance; return b + sum(self.unrealized().values()) + self.extra_upl, b
+    def quote(self, sid): return self.px[sid] - 1, self.px[sid] + 1
     def market(self, sid, side, vol, label='', comment=''):
-        i = next(self.ids); self.pos[i] = dict(id=i, symbol=sid, volume=vol, side=side, label=label, price=PX[sid]); self.orders.append(('open', sid, side, vol))
-        return dict(type='ORDER_FILLED', position=i)
+        i = next(self.ids); self.pos[i] = dict(id=i, symbol=sid, volume=vol, side=side, label=label, price=self.px[sid], sl=None)
+        self.orders.append(('open', sid, side, vol)); return dict(type='ORDER_FILLED', position=i)
     def close_position(self, pid, vol):
         p = self.pos[pid]; self.orders.append(('close', p['symbol'], vol))
+        self.balance += (self.px[p['symbol']] - p['price']) * vol / 100 * (1 if p['side'] == 'BUY' else -1)   # realise the P/L
         if vol >= p['volume']: del self.pos[pid]
         else: p['volume'] -= vol
         return 'ORDER_FILLED'
+    def set_stop(self, pid, price): self.pos[pid]['sl'] = price; return 'ORDER_REPLACED'
     def close(self): pass
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(P, 'LOG', str(tmp_path / 'log.jsonl')); monkeypatch.setattr(P, 'STOP', str(tmp_path / 'STOP'))
     monkeypatch.setattr(P, 'STATE', str(tmp_path / 'state.json'))
-    f = Fake(); monkeypatch.setattr(CT, 'connect_from_env', lambda live=None: f)
-    import core; monkeypatch.setattr(core, 'inputs', lambda nxt, today: dict(w=1.2, vxn=20.0))
-    closes = {'BTC-USD': [100 * 1.002 ** k for k in range(400)], 'ETH-USD': [100 * 0.998 ** k for k in range(400)]}
-    monkeypatch.setattr(P, 'yahoo_closes', lambda t: closes[t]); return f, tmp_path
+    f = Fake(); order = []
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (order.append('connect'), f)[1])
+    import core; monkeypatch.setattr(core, 'inputs', lambda nxt, today: (order.append('core'), dict(w=1.2, vxn=20.0))[1])
+    closes = {'BTC-USD': trend(1.002), 'ETH-USD': trend(0.998)}
+    monkeypatch.setattr(P, 'yahoo_closes', lambda t: (order.append('yahoo'), closes[t])[1])
+    f.order = order; return f, tmp_path
 
 def net(f, sid): return sum(p['volume'] if p['side'] == 'BUY' else -p['volume'] for p in f.pos.values() if p['symbol'] == sid)
+def state(tmp): return json.load(open(tmp / 'state.json'))
+def put_state(tmp, **kw):
+    s = state(tmp) if (tmp / 'state.json').exists() else {}; s.update(kw); json.dump(s, open(tmp / 'state.json', 'w'))
+def last_log(tmp): return json.loads(open(tmp / 'log.jsonl').read().strip().split('\n')[-1])
+def crypto_upl(f): return sum(v for k, v in f.unrealized().items() if f.pos[k]['symbol'] != 1)
 
+# ---------------------------------------------------------------- pure helpers
 def test_symbols_matched_by_name():
     assert P.find_symbols({'US Tech 100': 9, 'BTC/USD': 7, 'ETHUSD': 8})['core']['id'] == 9
     assert set(P.find_symbols({'NAS100': 1, 'BTCUSD': 2, 'ETHUSD': 3})) == {'core', 'BTC', 'ETH'}
+    assert 'core' not in P.find_symbols({'US500': 1})                       # never mistakes the S&P for the Nasdaq
+
+import math
+def trend(g): return [100 * g ** k * (1 + 0.01 * math.sin(k)) for k in range(400)]     # drift plus some noise
 
 def test_crypto_weight_sign_and_cap():
-    up = [100 * 1.002 ** k for k in range(400)]; dn = [100 * 0.998 ** k for k in range(400)]
+    up, dn = trend(1.002), trend(0.998)
+    assert P.crypto_weight([100.0] * 400) == 0.0                           # no volatility: no position (no divide-by-zero)
     assert P.crypto_weight(up) > 0 > P.crypto_weight(dn); assert abs(P.crypto_weight(up)) <= 1
     assert P.crypto_weight(up[:100]) == 0.0
 
@@ -55,8 +74,11 @@ def test_volume_rounding():
     info = dict(min_vol=10, step=10, max_vol=10**6)
     assert P.to_volume(0.26, info)[0] == 30
     assert P.to_volume(0.06, info)[0] == 10 and 'minimum' in P.to_volume(0.06, info)[1]
-    assert P.to_volume(0.04, info)[0] == 0
-    assert P.to_volume(0.02, info)[0] == 0
+    assert P.to_volume(0.04, info)[0] == 0 and P.to_volume(-1, info)[0] == 0
+
+# ---------------------------------------------------------------- the bot
+def test_network_reads_happen_before_connecting(env):
+    f, _ = env; P.main('trade', True); assert f.order.index('connect') > max(i for i, x in enumerate(f.order) if x in ('core', 'yahoo'))
 
 def test_challenge_sizes(env):
     f, _ = env; P.main('trade', True)
@@ -65,43 +87,192 @@ def test_challenge_sizes(env):
     assert abs(net(f, 2)) / 100 * 90000 <= 5000 * 1.0 + 900                # capped at 1 x equity (+ one rounding step)
 
 def test_funded_is_half(env):
-    f, tmp = env; json.dump(dict(phase='funded', start_balance=5000.0, day={}), open(tmp / 'state.json', 'w'))
+    f, tmp = env; put_state(tmp, phase='funded', start_balance=5000.0, day={}, login=123)
     P.main('trade', True); assert net(f, 1) == round(0.5 * 1.2 * 5000 / 25000 * 100)
 
 def test_dry_places_nothing(env):
-    f, _ = env; P.main('dry', True); assert f.orders == [] and f.pos == {}
+    f, _ = env; P.main('dry', True); assert f.orders == [] and f.pos == {} and all(p['sl'] is None for p in f.pos.values())
 
-def test_rebalance_reduces_not_doubles(env, monkeypatch):
-    f, _ = env; P.main('trade', True); first = net(f, 1)
+def test_rebalance_moves_to_target_not_adds(env, monkeypatch):
+    f, tmp = env; P.main('trade', True); first = net(f, 1)
     import core; monkeypatch.setattr(core, 'inputs', lambda nxt, today: dict(w=0.6, vxn=40.0))
     P.main('trade', True); assert net(f, 1) == round(0.6 * 5000 / 25000 * 100) < first
-    monkeypatch.setattr(core, 'inputs', lambda nxt, today: dict(w=0.62, vxn=39.0))
-    n = len(f.orders); P.main('trade', True); assert len(f.orders) == n            # under 10% change: no trade
+    monkeypatch.setattr(core, 'inputs', lambda nxt, today: dict(w=0.64, vxn=39.0))
+    n = len(f.orders); P.main('trade', True); assert len(f.orders) == n          # under 10% change: no trade
 
-def test_day_guard_closes_and_halts(env):
-    f, _ = env; P.main('trade', True); assert f.pos
-    f.upl = -0.041 * 5000; P.main('guard', False)
-    assert f.pos == {}; st = json.load(open(env[1] / 'state.json')); assert any(v.get('halted') for v in st['day'].values())
-    n = len(f.orders); P.main('trade', True); assert len(f.orders) == n            # no new trades the same day
+def test_equity_not_double_counted(env):
+    """The Capital.com bug: open P/L counted twice. Equity must be balance + open P/L, once."""
+    f, tmp = env; P.main('trade', True); f.px[1] = 24000.0                     # Nasdaq -4%: core loses 0.24 x 1000 = 240
+    eq, bal = f.equity(); assert bal == 5000.0 and abs(eq - (5000 - 240 + crypto_upl(f))) < 1e-6
+    P.main('guard', False); assert abs(last_log(tmp)['equity'] - round(eq, 2)) < 0.01
 
-def test_total_guard_stops(env):
-    f, tmp = env; P.main('trade', True); f.upl = -0.09 * 5000
-    st = json.load(open(tmp / 'state.json')); st['day'] = {}; json.dump(st, open(tmp / 'state.json', 'w'))
-    f.balance = 5000 - 0.09 * 5000 + 0; f.upl = 0; P.main('guard', False)
-    assert f.pos == {} and os.path.exists(tmp / 'STOP')
+def test_day_reference_is_higher_of_balance_and_equity(env):
+    """Positions down at midnight: the firm measures today's loss from the (higher) balance, so must we."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, day={})
+    f.px[1] = 24600.0                                                          # core -96 at the 'midnight' look
+    P.main('guard', False); day = list(state(tmp)['day'])[0]; d = state(tmp)['day'][day]
+    eq, bal = f.equity(); assert d['ref'] == max(eq, bal) == bal
+    f.extra_upl = bal - 0.04 * 5000 - 0.01 - f.equity()[0]                    # equity now 4% + 1c below the BALANCE
+    P.main('guard', False); assert f.pos == {} and state(tmp)['day'][day].get('halted')
+
+def test_day_guard_closes_and_blocks_new_trades(env):
+    f, tmp = env; P.main('trade', True); assert f.pos
+    f.extra_upl = -0.041 * 5000; P.main('guard', False)
+    assert f.pos == {} and any(v.get('halted') for v in state(tmp)['day'].values())
     n = len(f.orders); P.main('trade', True); assert len(f.orders) == n
 
+def test_total_guard_stops(env):
+    f, tmp = env; P.main('trade', True); put_state(tmp, day={})
+    f.extra_upl = -0.09 * 5000; P.main('guard', False)
+    assert f.pos == {} and os.path.exists(tmp / 'STOP')
+    n = len(f.orders); P.main('trade', True); assert len(f.orders) == n and 'STOP' in last_log(tmp)['skip']
+
+def test_server_side_stops_keep_account_above_the_firm_limits(env):
+    """If every position hit its stop at once, equity must stay above both of the firm's limits."""
+    f, tmp = env; P.main('trade', True)
+    assert f.pos and all(p['sl'] for p in f.pos.values())
+    ref = list(state(tmp)['day'].values())[0]['ref']
+    for p in f.pos.values(): f.px[p['symbol']] = p['sl']                     # everything gaps to its stop
+    eq, _ = f.equity()
+    assert eq >= ref - 0.05 * 5000 and eq >= 0.90 * 5000
+    assert eq <= ref - (0.05 - P.STOP_BUFFER) * 5000 + 5                    # and the stops are not needlessly tight
+
+def test_refuses_other_account_currency_and_balance(env):
+    f, tmp = env; P.main('trade', True); n = len(f.orders)
+    f.login = 999; P.main('trade', True); assert len(f.orders) == n and 'state.json' in last_log(tmp)['refused']
+    f.login = 123; f.ccy = 'GBP'; P.main('trade', True); assert len(f.orders) == n and 'USD' in last_log(tmp)['refused']
+    f.ccy = 'USD'; f.balance = 100000.0; P.main('trade', True); assert len(f.orders) == n and '20%' in last_log(tmp)['refused']
+
+def test_exposure_cap(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P, 'MAX_EXPOSURE', 0.5); P.main('trade', True)
+    assert f.orders == [] and 'exposure' in last_log(tmp)['refused']
+
+def test_errors_are_logged_without_secrets(env, monkeypatch):
+    f, tmp = env; monkeypatch.setenv('CTRADER_CLIENT_SECRET', 'sekrit-xyz')
+    def boom(*a, **k): raise CT.CTraderError('order error: MARKET_CLOSED')
+    f.market = boom
+    with pytest.raises(CT.CTraderError): P.main('trade', True)
+    txt = open(tmp / 'log.jsonl').read(); assert 'MARKET_CLOSED' in txt and 'sekrit-xyz' not in txt
+
+def test_check_mode_never_trades(env):
+    f, _ = env; P.main('check', False); assert f.orders == []
+
+def test_broker_check_refuses_other_brokers(monkeypatch):
+    class C(CT.CTrader):
+        def open(self): return self
+        def auth_app(self, *a): return self
+        def accounts(self, tok): return [dict(id=1, live=True, login=55)]
+        def auth_account(self, *a): self.acc = 1; return self
+        def trader(self): return dict(balance=1000.0, broker='SomeRealBroker Ltd', login=55, leverage=30, deposit_asset=1, money_digits=2)
+    monkeypatch.setattr(CT, 'CTrader', C)
+    for k in ('CTRADER_CLIENT_ID', 'CTRADER_CLIENT_SECRET', 'CTRADER_ACCESS_TOKEN'): monkeypatch.setenv(k, 'x')
+    with pytest.raises(CT.CTraderError, match='refusing'): CT.connect_from_env()
+
+def test_two_accounts_without_pin_refused(monkeypatch):
+    class C(CT.CTrader):
+        def open(self): return self
+        def auth_app(self, *a): return self
+        def accounts(self, tok): return [dict(id=1, live=True, login=55), dict(id=2, live=True, login=56)]
+    monkeypatch.setattr(CT, 'CTrader', C); monkeypatch.delenv('CTRADER_ACCOUNT', raising=False)
+    for k in ('CTRADER_CLIENT_ID', 'CTRADER_CLIENT_SECRET', 'CTRADER_ACCESS_TOKEN'): monkeypatch.setenv(k, 'x')
+    with pytest.raises(CT.CTraderError, match='expected one account'): CT.connect_from_env()
+
+# ---------------------------------------------------------------- the wire client against a fake server
+def frame(msg, mid=''):
+    env = CMSG.ProtoMessage(payloadType=msg.payloadType, payload=msg.SerializeToString(), clientMsgId=mid)
+    b = env.SerializeToString(); return struct.pack('>I', len(b)) + b
+
+def read_frame(s):
+    hdr = b''
+    while len(hdr) < 4: hdr += s.recv(4 - len(hdr))
+    n = struct.unpack('>I', hdr)[0]; body = b''
+    while len(body) < n: body += s.recv(n - len(body))
+    env = CMSG.ProtoMessage(); env.ParseFromString(body); return env
+
+def wired(script):
+    """Client on one end of a socket pair; script(server_socket) plays the server in a thread."""
+    a, b = socket.socketpair(); a.settimeout(3); c = CT.CTrader(live=False, timeout=3); c.sock = a; c.acc = 7
+    th = threading.Thread(target=script, args=(b,), daemon=True); th.start(); return c, th
+
 def test_wire_framing_roundtrip():
-    """A request framed by the client parses back to the same message."""
     sent = []
     class S:
         def sendall(self, b): sent.append(b)
-    c = CT.CTrader(live=False); c.sock = S()
-    c._send(CT.M.ProtoOATraderReq(ctidTraderAccountId=42)); b = sent[0]
-    n = struct.unpack('>I', b[:4])[0]; assert n == len(b) - 4
-    env = CT.CMSG.ProtoMessage(); env.ParseFromString(b[4:]); m = CT.M.ProtoOATraderReq(); m.ParseFromString(env.payload)
+    c = CT.CTrader(live=False); c.sock = S(); c._send(M.ProtoOATraderReq(ctidTraderAccountId=42)); b = sent[0]
+    assert struct.unpack('>I', b[:4])[0] == len(b) - 4
+    env = CMSG.ProtoMessage(); env.ParseFromString(b[4:]); m = M.ProtoOATraderReq(); m.ParseFromString(env.payload)
     assert env.payloadType == m.payloadType == 2121 and m.ctidTraderAccountId == 42
 
-def test_no_secret_in_logs(env, monkeypatch):
-    monkeypatch.setenv('CTRADER_CLIENT_SECRET', 'sekrit-xyz'); f, tmp = env; P.main('trade', True)
-    assert 'sekrit-xyz' not in open(tmp / 'log.jsonl').read()
+def test_wire_heartbeat_answered_and_money_digits():
+    got = []
+    def srv(s):
+        env = read_frame(s); s.sendall(frame(CMSG.ProtoHeartbeatEvent()))
+        got.append(read_frame(s).payloadType)                                 # client must answer the heartbeat
+        t = MM.ProtoOATrader(ctidTraderAccountId=7, balance=512345, depositAssetId=1, moneyDigits=2, brokerName='The5ers')
+        s.sendall(frame(M.ProtoOATraderRes(ctidTraderAccountId=7, trader=t), env.clientMsgId))
+    c, th = wired(srv); t = c.trader(); th.join(2)
+    assert got == [51] and t['balance'] == 5123.45
+
+def test_wire_equity_is_balance_plus_open_pl_once():
+    """The Capital.com bug, at the wire level: equity = balance (realised) + net unrealised P/L, each counted once."""
+    def srv(s):
+        env = read_frame(s); t = MM.ProtoOATrader(ctidTraderAccountId=7, balance=500000, depositAssetId=1, moneyDigits=2)
+        s.sendall(frame(M.ProtoOATraderRes(ctidTraderAccountId=7, trader=t), env.clientMsgId))
+        env = read_frame(s)
+        u = [MM.ProtoOAPositionUnrealizedPnL(positionId=1, grossUnrealizedPnL=-25000, netUnrealizedPnL=-25500),
+             MM.ProtoOAPositionUnrealizedPnL(positionId=2, grossUnrealizedPnL=4000, netUnrealizedPnL=3900)]
+        s.sendall(frame(M.ProtoOAGetPositionUnrealizedPnLRes(ctidTraderAccountId=7, positionUnrealizedPnL=u, moneyDigits=2), env.clientMsgId))
+    c, th = wired(srv); eq, bal = c.equity(); th.join(2)
+    assert bal == 5000.0 and abs(eq - (5000 - 255 + 39)) < 1e-9
+
+def test_stop_prices_rounded_safely(env):
+    """Long stops round down, short stops round up (never tighter than the room allows), to the symbol's digits."""
+    f, tmp = env; P.main('trade', True)
+    for p in f.pos.values():
+        assert p['sl'] == round(p['sl'], 2)
+        assert (p['sl'] < f.px[p['symbol']]) if p['side'] == 'BUY' else (p['sl'] > f.px[p['symbol']])
+
+def test_wire_error_raises():
+    def srv(s):
+        env = read_frame(s); s.sendall(frame(M.ProtoOAErrorRes(errorCode='CH_ACCESS_TOKEN_INVALID', description='expired'), env.clientMsgId))
+    c, th = wired(srv)
+    with pytest.raises(CT.CTraderError, match='CH_ACCESS_TOKEN_INVALID'): c.positions()
+
+def test_wire_order_waits_for_its_own_fill_not_another_positions_event():
+    def srv(s):
+        env = read_frame(s)
+        other = M.ProtoOAExecutionEvent(ctidTraderAccountId=7, executionType=MM.ORDER_FILLED,
+            position=MM.ProtoOAPosition(positionId=1, tradeData=MM.ProtoOATradeData(symbolId=2, volume=5, tradeSide=MM.SELL), positionStatus=MM.POSITION_STATUS_CLOSED, swap=0),
+            order=MM.ProtoOAOrder(orderId=9, tradeData=MM.ProtoOATradeData(symbolId=2, volume=5, tradeSide=MM.SELL, label='stop'), orderType=MM.STOP_LOSS_TAKE_PROFIT, orderStatus=MM.ORDER_STATUS_FILLED, closingOrder=True))
+        s.sendall(frame(other))                                                # a stop-out elsewhere, no clientMsgId
+        mine = lambda et: M.ProtoOAExecutionEvent(ctidTraderAccountId=7, executionType=et,
+            position=MM.ProtoOAPosition(positionId=50, tradeData=MM.ProtoOATradeData(symbolId=1, volume=24, tradeSide=MM.BUY), positionStatus=MM.POSITION_STATUS_OPEN, swap=0),
+            order=MM.ProtoOAOrder(orderId=10, tradeData=MM.ProtoOATradeData(symbolId=1, volume=24, tradeSide=MM.BUY, label='argon-core'), orderType=MM.MARKET, orderStatus=MM.ORDER_STATUS_ACCEPTED))
+        s.sendall(frame(mine(MM.ORDER_ACCEPTED), env.clientMsgId)); s.sendall(frame(mine(MM.ORDER_FILLED), env.clientMsgId))
+    c, th = wired(srv); r = c.market(1, 'BUY', 24, label='argon-core'); th.join(2)
+    assert r == dict(type='ORDER_FILLED', position=50) and len(c.events) == 1
+
+def test_wire_rejected_order_raises():
+    def srv(s):
+        env = read_frame(s); s.sendall(frame(M.ProtoOAOrderErrorEvent(ctidTraderAccountId=7, errorCode='NOT_ENOUGH_MONEY', description='margin'), env.clientMsgId))
+    c, th = wired(srv)
+    with pytest.raises(CT.CTraderError, match='NOT_ENOUGH_MONEY'): c.market(1, 'BUY', 24)
+
+def test_wire_refuses_zero_volume():
+    c = CT.CTrader(live=False)
+    with pytest.raises(CT.CTraderError): c.market(1, 'BUY', 0)
+    with pytest.raises(CT.CTraderError): c.close_position(1, 0)
+
+def test_wire_quote_uses_spot_that_arrived_before_the_answer():
+    def srv(s):
+        env = read_frame(s)
+        s.sendall(frame(M.ProtoOASpotEvent(ctidTraderAccountId=7, symbolId=1, bid=2500012345, ask=2500112345)))   # before the Res
+        s.sendall(frame(M.ProtoOASubscribeSpotsRes(ctidTraderAccountId=7), env.clientMsgId))
+        env2 = read_frame(s); s.sendall(frame(M.ProtoOAUnsubscribeSpotsRes(ctidTraderAccountId=7), env2.clientMsgId))
+    c, th = wired(srv); b, a = c.quote(1); th.join(2)
+    assert (round(b, 5), round(a, 5)) == (25000.12345, 25001.12345)
+
+def test_wire_timeout_when_server_silent():
+    def srv(s): read_frame(s)
+    c, th = wired(srv); c.timeout = 0.5; c.sock.settimeout(0.5)
+    with pytest.raises((CT.CTraderError, socket.timeout, TimeoutError)): c.positions()
