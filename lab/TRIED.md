@@ -96,6 +96,10 @@ every year: CLEAN 2015-20 (+0.467, luck 0.00, own Sharpe 1.89) but weak 2021-26 
 as crypto matured. Weak pass overall; best trend-family result so far. Waiting for Dru (shadow it / FTMO check).
 **Hedged earnings drift (b73, b65 minus beta x QQQ):** clean 2010-20 (+0.069, luck 0.10) but -0.113 since 2021 (avg -0.8% a
 trade). One-era; earnings drift is closed.
+**Wider crypto trend (b75, 8 coins at 2.5% vol each):** no better than b72's BTC + ETH (swap vs b72 +0.011 since 2021, -0.144 in
+2015-20) and a deeper book drop since 2021 (20.5 -> 26.1%). Keep b72 as is; no coin-list variants.
+**World index trend (b76, DAX FTSE Nikkei HSI ASX Stoxx50, b66 rules):** loses in both eras (-0.152 / -0.188, luck 0.95 / 0.98).
+Equity-index trend is dead here; do not retry other index sets or speeds.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
