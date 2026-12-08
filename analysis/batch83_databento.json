@@ -1,0 +1,43 @@
+{
+ "era": "databento",
+ "range": [
+  "2021-01-27",
+  "2026-12-07"
+ ],
+ "results": {
+  "b83_putwrite": {
+   "name": "putwrite",
+   "own": {
+    "cagr": 3.9,
+    "sharpe": 0.69,
+    "worst": -8.4,
+    "y2026": 1.9
+   },
+   "sharpe": 1.47,
+   "sharpe_with": 1.51,
+   "gain": 0.04,
+   "luck": 0.2345,
+   "worst": -30.4,
+   "worst_with": -30.1,
+   "y2026_with": 31.8,
+   "clean": false
+  },
+  "b84_industry_momentum": {
+   "name": "industry momentum L/S",
+   "own": {
+    "cagr": 0.4,
+    "sharpe": 0.1,
+    "worst": -7.0,
+    "y2026": -1.0
+   },
+   "sharpe": 1.47,
+   "sharpe_with": 1.45,
+   "gain": -0.02,
+   "luck": 0.6415,
+   "worst": -30.4,
+   "worst_with": -33.1,
+   "y2026_with": 28.0,
+   "clean": false
+  }
+ }
+}
