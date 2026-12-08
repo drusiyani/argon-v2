@@ -1,0 +1,45 @@
+name: Prop account - Argon on The5ers (cTrader), manual only until Dru switches it on
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check (read the account, no orders), dry (log what it would do), trade, guard
+        default: check
+      force:
+        description: run outside the 15:35-16:30 New York window (yes/no)
+        default: 'no'
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-prop
+  cancel-in-progress: false
+jobs:
+  prop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ctrader-open-api yfinance
+      - name: Run
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: |
+          MODE="${{ inputs.mode || 'check' }}"
+          FORCE="${{ inputs.force == 'yes' && '--force' || '' }}"
+          python prop/bot.py "$MODE" $FORCE
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/log.jsonl prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
