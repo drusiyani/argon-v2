@@ -121,3 +121,9 @@ dealer gamma regime (b18).
 3. Anything long-Nasdaq stacks onto the core's risk and fails the "both eras" bar.
 4. Ideas tuned on 2021-26 fail on 2011-20. Discover on 2011-20 only.
 5. Social-media patterns had no edge after costs.
+
+**The5ers High Stakes $5K (b85):** same simulator, The5ers rules (8%/5% Classic or 10%/5% New, 3 profitable days, 80%
+split every 14 days with $150 minimum, 70% fee refund, account doubles per 10%). All configs worth the $35-39 fee in both
+eras even at half edge and 6% carry. Planned crypto x1 then half, Classic, 6% carry, 2021-26: 45% funded in ~2 months,
+61% of funded survive 12 months, median $755 paid per funded, +$506 per attempt (+$136 at half edge). Full size throughout
+pays more on average but blows ~97% of funded accounts. Classic slightly beats New. Verdict: buy Classic, crypto x1 then half.
