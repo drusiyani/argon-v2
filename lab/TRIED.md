@@ -91,6 +91,11 @@ nothing in 2011-20 (-0.004, avg +0.013R). One-era; do not retry thresholds/exits
 +7.5% a year, +45% in the 2008 leg (core + trend -14% vs core -41%), but only +7.6% in 2001-02: too small to offset the core.
 **Trend in the FTMO simulator (b71, the 12 b66 markets FTMO lists: FX, metals, energy):** own Sharpe only 0.16 / 0.17 (bonds and
 grains carried b66); lowers $ per attempt in both eras, with and without full-then-half. Not for the prop account.
+**Crypto trend sleeve (b72, BTC + ETH, 21/63/126/252-day signs, 5% vol each, 5%/yr financing):** positive in BOTH eras and
+every year: CLEAN 2015-20 (+0.467, luck 0.00, own Sharpe 1.89) but weak 2021-26 (+0.091, luck 0.36, own 0.50); edge shrinking
+as crypto matured. Weak pass overall; best trend-family result so far. Waiting for Dru (shadow it / FTMO check).
+**Hedged earnings drift (b73, b65 minus beta x QQQ):** clean 2010-20 (+0.069, luck 0.10) but -0.113 since 2021 (avg -0.8% a
+trade). One-era; earnings drift is closed.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
