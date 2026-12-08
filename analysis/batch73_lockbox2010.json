@@ -1,0 +1,56 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "stocks": [
+  "AAPL",
+  "MSFT",
+  "GOOG",
+  "ORCL",
+  "QCOM",
+  "INTC",
+  "CSCO",
+  "AMZN"
+ ],
+ "corr_x_book": -0.046,
+ "events_with_estimates": {
+  "AAPL": 88,
+  "MSFT": 99,
+  "GOOG": 67,
+  "ORCL": 99,
+  "QCOM": 99,
+  "INTC": 98,
+  "CSCO": 99,
+  "AMZN": 83
+ },
+ "idea": {
+  "trades": 176,
+  "longs": 151,
+  "win_rate": 0.511,
+  "avg_trade_pct": 0.285,
+  "own_sharpe": 0.428,
+  "own_sharpe_no_costs": 0.668,
+  "book": {
+   "cagr": 22.4,
+   "sharpe": 1.034,
+   "worst_drop": 23.4
+  },
+  "book_with_it": {
+   "cagr": 24.4,
+   "sharpe": 1.103,
+   "worst_drop": 20.9
+  },
+  "sharpe_gain": 0.069,
+  "luck": {
+   "share_gain_le_0": 0.1,
+   "gain_p05": -0.019,
+   "gain_p50": 0.071,
+   "draws": 2000,
+   "block_days": 21,
+   "seed": 42
+  },
+  "clean_this_era": true
+ }
+}
