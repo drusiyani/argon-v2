@@ -5,7 +5,17 @@
   "2026-12-07"
  ],
  "results": {
-  "A_net_liquidity": "failed: '2002-12-18'",
+  "A_net_liquidity": {
+   "days": 1462,
+   "off_share": 0.575,
+   "sharpe": 1.52,
+   "sharpe_with": 1.53,
+   "gain": 0.01,
+   "luck": 0.4975,
+   "worst": -30.2,
+   "worst_with": -28.9,
+   "clean": false
+  },
   "B_cftc_positioning": {
    "days": 1462,
    "off_share": 0.119,
