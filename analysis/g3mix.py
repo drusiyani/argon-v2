@@ -26,4 +26,11 @@ for n, ser in V.items():
     yr = {}
     for k in ks: yr[k[:4]] = yr.get(k[:4], 1.0) * (1 + mix[k])
     out[n] = dict(alone=st(base), with_g3=st(mix), with_g3_years={y: round(100 * (v - 1), 1) for y, v in sorted(yr.items())})
+mm = {n: monthly(ser) for n, ser in V.items()}
+ks = [k for k in mm['main'] if k in edge and k <= '2026-11']
+for a in (0.25, 0.5, 0.75):                                  # share in risk parity + crypto + G3; the rest in main + G3
+    mix = {k: (1 - a) * (mm['main'][k] + edge[k]) + a * (mm['shadow1_rp_crypto'][k] + edge[k]) for k in ks}
+    yr = {}
+    for k in ks: yr[k[:4]] = yr.get(k[:4], 1.0) * (1 + mix[k])
+    out[f'blend_rp{a}'] = dict(with_g3=st(mix), with_g3_years={y: round(100 * (v - 1), 1) for y, v in sorted(yr.items())})
 print('RESULT', ERA, json.dumps(out))
