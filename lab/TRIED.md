@@ -107,6 +107,9 @@ and survival since 2021 (b81). Bigger futures-trend multiples deepen drops: clos
 **Fed net liquidity switch (b82A, core off when WALCL - TGA - RRP 13-week change < 0):** +0.01 since 2021, -0.06 in 2010-20
 (luck 0.50 / 0.69). The forum favourite does nothing. **CFTC leveraged-fund positioning (b82B, core off at the 90th
 percentile net long, Nasdaq E-mini):** -0.01 both eras. Positioning and liquidity timing: closed.
+**PutWrite sleeve (b83, Cboe PUT minus T-bill, 5% vol):** own Sharpe 0.63 / 0.69 but adds only +0.02 / +0.04 (luck 0.37 / 0.23):
+it moves with the core. **Industry momentum long-short (b84, 20 ETFs, 12-1 month, top 4 vs bottom 4):** +0.03 in 2010-20,
+-0.02 since 2021 (own Sharpe 0.48 -> 0.10). Neither passes; closed.
 **Options sentiment:** Cboe put/call ratio tilt on the core, equity/total, fear/complacency (b56: fails both eras;
 ~80% of fear days already have high VXN). Data saved in argon-data/putcall.
 **Other:** European-session noise band (b9); front-running the noise band's clock (b29); news-candle trades (b29);
