@@ -1,0 +1,19 @@
+"""Quick look (no trial): an FTMO 2-Step challenge started 1 Nov 2026, daily closes only (no intraday check)."""
+import os, sys, json
+A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
+src = open(os.path.join(A, 'batch83.py')).read().split("out = {}\ntry:                                                          # batch 83")[0]
+exec(src)
+V = {'FTMO version: book + crypto x1': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + cx[d] for d in days},
+     'book + crypto x2': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + 2 * cx[d] for d in days},
+     'risk parity + crypto x1': {d: risk * daily['T4 parity'].get(d, 0) + cx[d] for d in days},
+     'book alone': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) for d in days}}
+for n, s in V.items():
+    eq, ph, nd, log, path = 1.0, 1, 0, [], []
+    for d in [x for x in days if x >= '2026-11-01']:
+        r = s[d]
+        if r < -0.05: log.append(f'{d} phase {ph} FAILED: daily loss {r:.1%}'); break
+        eq *= 1 + r; nd += 1; path.append(f'{d[5:]} {100 * (eq - 1):+.1f}%')
+        if eq < 0.90: log.append(f'{d} phase {ph} FAILED: max loss'); break
+        if ph == 1 and eq >= 1.10 and nd >= 4: log.append(f'{d} PHASE 1 PASSED (+{100 * (eq - 1):.1f}% in {nd} sessions)'); ph, eq, nd = 2, 1.0, 0
+        elif ph == 2 and eq >= 1.05 and nd >= 4: log.append(f'{d} PHASE 2 PASSED: FUNDED'); ph, eq, nd = 3, 1.0, 0
+    print('NOV', n, '|', '; '.join(log) or 'still in phase 1', '| now', f'{100 * (eq - 1):+.1f}%', '| low', f"{min([float(p.split()[1][:-1]) for p in path] or [0]):+.1f}%", '| path', ', '.join(path[::3]))
