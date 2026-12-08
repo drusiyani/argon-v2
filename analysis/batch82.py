@@ -51,7 +51,11 @@ out = {}
 prev = dict(zip(days, [dl[dl.index(days[0]) - 1]] + days[:-1]))
 try:
     W, T, R = fred('WALCL'), fred('WTREGEN'), fred('RRPONTSYD'); wk = sorted(d for d in W if d in T)
-    NL = {d: W[d] - T[d] - (R.get(d) or R[max([x for x in R if x <= d], default=d)] if R else 0) for d in wk}
+    rk = sorted(R)
+    def rrp(d):
+        j = bisect.bisect_right(rk, d) - 1
+        return R[rk[j]] if j >= 0 else 0.0
+    NL = {d: W[d] - T[d] - rrp(d) for d in wk}
     nk = sorted(NL); offA = {}
     for d in days:
         cut = (_dt.date.fromisoformat(prev[d]) - _dt.timedelta(days=7)).isoformat(); j = bisect.bisect_right(nk, cut) - 1
