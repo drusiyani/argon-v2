@@ -55,9 +55,26 @@ def build():
     vk = sorted(V)
     tr = (c.walkforward(c.quantlab('NQ', **KW['quantlab']), 1.0) + c.walkforward(c.noiseband('NQ', **KW['noiseband']), 1.0)
           + c.atrband('NQ', **KW['atrband']) + c.opex('NQ', **KW['expiry']) + c.opex('ES', **KW['expiry']))
+    import collections as _co; print('strategies:', dict(_co.Counter(t['strat'] for t in tr)))
+    # CHAL_VARIANTS (batch 89): ';'-separated name:filters, filters 'hold=N' (drop trades held under N minutes) and
+    # 'drop=a+b' (drop those strategies). Each variant writes days_<era>_<name>.json; no variable = the usual single file.
+    variants = [('', {})]
+    if os.environ.get('CHAL_VARIANTS'):
+        variants = []
+        for v in os.environ['CHAL_VARIANTS'].split(';'):
+            name, _, spec = v.partition(':'); f = {}
+            for kv in filter(None, spec.split(',')):
+                k, _, x = kv.partition('='); f[k] = x
+            variants.append(('_' + name, f))
+    for suffix, flt in variants:
+        hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+')))
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix)
+
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix):
     byday = collections.defaultdict(list); kept = 0
     for t in tr:
-        if t['cost'] <= CAP and 'entry' in t: byday[t['date']].append(t); kept += 1
+        if t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold:
+            byday[t['date']].append(t); kept += 1
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
@@ -88,13 +105,13 @@ def build():
                 if T[i] - T[i - 1] > 1800: gp = min(gp, O[i] / cp - 1)
         pts.append((cr, Rn - Rx)); hull = lower_hull(pts); maxh = max(maxh, len(hull))
         rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull])
-    json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}.json', 'w'))
-    print(c.DATA, len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
+    json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
+    print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
 
 # ------------------------------------------------------------------ step 2: the simulator
-def load(era):
-    J = json.load(open(f'{TMP}/days_{era}.json')); R = J['rows']
+def load(era, suffix=''):
+    J = json.load(open(f'{TMP}/days_{era}{suffix}.json')); R = J['rows']
     f = lambda i: np.array([r[i] for r in R], float); Hm = max(len(r[7]) for r in R)
     HA = np.array([[v[0] for v in r[7]] + [r[7][-1][0]] * (Hm - len(r[7])) for r in R])
     HB = np.array([[v[1] for v in r[7]] + [r[7][-1][1]] * (Hm - len(r[7])) for r in R])

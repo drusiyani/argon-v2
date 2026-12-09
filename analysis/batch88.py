@@ -8,6 +8,8 @@ b.RUNS = [('B91 close-only', B1, dict(G, honest=0)), ('B91 honest', B1, G), ('C9
           ('B91 honest + step2 0.6', B1, dict(G, step2=0.6)), ('C91 honest + step2 0.6', C2, dict(G, step2=0.6))]
 HONEST = [n for n, _, o in b.RUNS if o.get('honest', 1)]
 
+import functools
+@functools.lru_cache(maxsize=None)
 def coin(t, long_fin=0.22):
     """Per calendar day: (return, worst) of the batch 81 crypto trend rule, worst from the day's high/low."""
     import yfinance as yf

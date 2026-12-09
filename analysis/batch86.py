@@ -42,7 +42,9 @@ def simulate(day, cfg, idx, opt):
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - MAXLOSS)) / MAXLOSS, 0.25, 1.0)
         if opt.get('lockin'): m *= np.where(((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2)), 0.3, 1.0)
         if opt.get('step2'): m *= np.where(ph == 2, opt['step2'], 1.0)
-        e = m * pick('c') * day['w'][j]; kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
+        e = m * pick('c') * day['w'][j]
+        if opt.get('weekend') and 'wk' in day: e = e * np.where(day['wk'][j], opt['weekend'], 1.0)
+        kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
         carry = e * (MARKUP / 252 + ch.SPREAD)
         ret = e * day['cr'][j] + kk * day['R'][j] + ss * day['sl'][j] + tt * day['tl'][j] + pp * day['rp'][j] - carry
         worst = ((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry
@@ -74,14 +76,17 @@ def simulate(day, cfg, idx, opt):
                 scaled_pct_of_funded=r1(100 * (macc[fu] > 1).mean()) if fu.any() else 0.0,
                 expected_usd_per_attempt=r1(net.mean()))
 
-def run_era(prefix='batch86', hook=None):
+_NS = {}
+def run_era(prefix='batch86', hook=None, suffix=''):
     import challenge as ch, bisect
-    ns = {'__file__': os.path.join(A, 'batch83.py'), '__name__': 'b83prefix'}
-    src = open(os.path.join(A, 'batch83.py')).read().split("out = {}\ntry:")[0]
-    exec(compile(src, os.path.join(A, 'batch83.py'), 'exec'), ns)
+    if not _NS:                                     # the slow part (all tests, sleeves, downloads): once per process
+        _NS.update({'__file__': os.path.join(A, 'batch83.py'), '__name__': 'b83prefix'})
+        src = open(os.path.join(A, 'batch83.py')).read().split("out = {}\ntry:")[0]
+        exec(compile(src, os.path.join(A, 'batch83.py'), 'exec'), _NS)
+    ns = _NS
     cx, tr, daily, risk, ERA = ns['cx'], ns['tr'], ns['daily'], ns['risk'], ns['ERA']
     rpd = {d: risk * daily['T4 parity'].get(d, 0.0) for d in ns['days']}
-    day = ch.load(ERA); keep = np.array([d >= '2015-09-01' for d in day['d']])
+    day = ch.load(ERA, suffix); keep = np.array([d >= '2015-09-01' for d in day['d']])
     for kk in ('w', 'cr', 'gp', 'Rn', 'R', 'n', 'HA', 'HB'): day[kk] = day[kk][keep]
     ds = [d for d, k in zip(day['d'], keep) if k]; day['d'] = ds
     miss = {n: sum(d not in s for d in ds) for n, s in (('crypto', cx), ('trend', tr), ('parity', rpd))}
