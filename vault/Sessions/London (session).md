@@ -1,6 +1,6 @@
 ---
 type: session
-updated: 2026-12-08
+updated: 2026-12-09
 built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # London (session)
