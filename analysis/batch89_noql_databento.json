@@ -1,0 +1,36 @@
+{
+ "era": "databento",
+ "days": [
+  "2021-01-05",
+  "2026-12-08"
+ ],
+ "missing_days": {
+  "crypto": 15,
+  "trend": 15,
+  "parity": 15
+ },
+ "results": {
+  "L": {
+   "edge": {
+    "funded_pct": 53.9,
+    "months_to_funded": 5.7,
+    "funded_survive_12m_pct": 92.5,
+    "any_payout_pct": 42.2,
+    "paid_per_funded_usd": 467,
+    "median_paid_per_funded_usd": 357,
+    "scaled_pct_of_funded": 45.7,
+    "expected_usd_per_attempt": 217.3
+   },
+   "half_edge": {
+    "funded_pct": 30.8,
+    "months_to_funded": 5.5,
+    "funded_survive_12m_pct": 80.0,
+    "any_payout_pct": 18.7,
+    "paid_per_funded_usd": 256,
+    "median_paid_per_funded_usd": 179,
+    "scaled_pct_of_funded": 24.3,
+    "expected_usd_per_attempt": 38.5
+   }
+  }
+ }
+}
