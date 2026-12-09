@@ -43,6 +43,9 @@ def rule_symbols(syms):
         if hit: out[fut] = dict(name=hit[0], id=hit[1])
     return out
 def in_news(m): return any(a <= m <= b for a, b in NEWS)
+def fomc_day(d):
+    import calendar_us
+    return d.isoformat() in set(calendar_us.FOMC)                       # batch 91: no rule trades on Fed decision days
 def hm(m): return MI.hm(m)
 
 def load_state(day):
@@ -177,6 +180,7 @@ def loop(until, place=True):
     from run_days import trading
     today = dt.datetime.now(NY).date()
     if not trading(today): return print('not a US trading day')
+    if fomc_day(today): return print('Fed decision day: no rule trades today (batch 91); the daily legs run as usual')
     if os.path.exists(B.STOP): return print('prop/STOP exists: not trading')
     end = dt.datetime.combine(today, dt.time.fromisoformat(until), NY)
     bst = B.load_state(); state = load_state(today)

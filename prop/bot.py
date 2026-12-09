@@ -15,6 +15,8 @@ and The5ers forbids executing orders from 2 minutes before to 2 minutes after hi
   - every position gets a server-side stop, set so that all of them stopping together still leaves the account above
     the firm's limits less a buffer (a backstop for moves between guard runs).
 The firm's own limits are 5% a day and 10% in total; the guards trip first.
+Sizing on top (batches 86-91): throttle, lock-in, Step 2 x0.6, and a volatility brake (size x clip(1% / the account's
+recent daily swing, 0.5, 1)), shared with the intraday rules (prop/rules.py), which also skip Fed decision days.
 Refuses to trade if: the account is not the one in state.json, the balance is far from the start balance, the account
 currency is not USD, total exposure would pass MAX_EXPOSURE x equity, or prop/STOP exists.
 Usage: python prop/bot.py check|dry|trade|guard [--force]     check = read the account, print, place nothing."""
@@ -29,6 +31,15 @@ SIZES = {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.0
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
+VOL_TARGET = 0.01                                     # batch 91: size x clip(1% / the account's recent daily swing, 0.5, 1)
+
+def update_swing(st, eq):
+    """Once a day (the daily run): fold today's account return into the exponentially weighted (0.94) daily swing."""
+    last = st.get('last_close_equity'); st.setdefault('ewv', VOL_TARGET ** 2)
+    if last and st.get('last_close_day') != dt.datetime.now(NY).date().isoformat():
+        r = eq / last - 1; st['ewv'] = 0.94 * st['ewv'] + 0.06 * r * r
+    st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
+
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
 def size_mult(st, eq):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
@@ -38,6 +49,8 @@ def size_mult(st, eq):
     if m < 1: notes.append(f'throttle x{m:.2f}')
     if ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: m *= 0.3; notes.append('lock-in x0.3')
     if ph == 'step2': m *= 0.6; notes.append('step 2 x0.6')
+    vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
+    if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
 GUARD_DAY = 0.04; GUARD_TOTAL = 0.915                  # our trip points (firm: 5% a day, 10% total)
@@ -214,6 +227,7 @@ def main(mode, force):
             save_state(st); return log(rec)
         missing = [k for k in NAMES if k not in syms]
         if missing: raise Refuse(f'symbols not found: {missing}')
+        if mode == 'trade': update_swing(st, eq)
         sz = SIZES[phase_of(st)]; mlt, mnotes = size_mult(st, eq); rec.update(size_mult=round(mlt, 3), size_notes=mnotes)
         pos = own_positions(c); rec['legs'] = []
         bid, ask = c.quote(syms['core']['id']); px = {'core': (bid + ask) / 2}

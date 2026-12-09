@@ -142,3 +142,8 @@ every rule trade 1 minute late (next minute's open; already over / past stop = s
 estimate and BETTER than the backtest's own entries: 2021-26 66% funded, 93% survive, 59% any payout, +$549 per attempt
 (+$113 half edge); 2015-20 84%, +$848 (+$201). Waiting 2-3 minutes is worse than 1 (not adopted). Prop bot now waits
 for the minute after the signal (ENTRY_WAIT_MIN = 1).
+
+**b91 (on L with 1-minute-late rule entries):** account volatility brake (size x clip(1% / EWMA daily swing, 0.5, 1))
+ADOPTED - 2021-26 73% funded, 66% any payout, +$622 per attempt (+$150 half edge); 2015-20 89%, +$905. No rule trades
+on FOMC days ADOPTED (small gain, also The5ers' news rule). Confirmation filter (skip if 0.25R against after 1 min) and
+paying every 28 days instead of 14: not adopted. Combination tested in b92.

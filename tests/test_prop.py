@@ -299,3 +299,14 @@ def test_crypto_capped_at_one_x_equity(env, monkeypatch):
     P.main('trade', True)
     notional = sum(abs(net(f, s)) / 100 * f.px[s] for s in (2, 3))
     assert notional <= 5000 * P.MAX_CRYPTO * 1.05 and 'crypto_cap' in last_log(tmp)
+
+def test_vol_brake():
+    st = dict(phase='step1', start_balance=5000.0, ewv=0.02 ** 2)               # swinging 2% a day: half size
+    assert abs(P.size_mult(st, 5000.0)[0] - 0.5) < 1e-9
+    st['ewv'] = 0.0125 ** 2; assert abs(P.size_mult(st, 5000.0)[0] - 0.8) < 1e-9
+    st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5000.0)[0] == 1.0                 # calm: never above 1
+
+def test_swing_updates_once_a_day():
+    st = dict(last_close_equity=5000.0, last_close_day='2000-01-01', ewv=0.01 ** 2)
+    P.update_swing(st, 5100.0); assert abs(st['ewv'] - (0.94 * 1e-4 + 0.06 * 0.02 ** 2)) < 1e-12
+    v = st['ewv']; P.update_swing(st, 4000.0); assert st['ewv'] == v                  # same day again: no change

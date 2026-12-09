@@ -143,3 +143,8 @@ def test_waits_one_minute_after_the_signal(f):
     assert f.pos == {} and s['trades'] == {}
     R.reconcile(f, [trade(entry_min=616)], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['t1']['status'] == 'open'
+
+def test_fomc_days_skipped():
+    import calendar_us, datetime as dt
+    d = sorted(calendar_us.FOMC)[-1]; assert R.fomc_day(dt.date.fromisoformat(d))
+    assert not R.fomc_day(dt.date(2026, 12, 8)) or '2026-12-08' in calendar_us.FOMC
