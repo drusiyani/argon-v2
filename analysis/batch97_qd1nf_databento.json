@@ -1,0 +1,102 @@
+{
+ "era": "databento",
+ "days": [
+  "2021-01-05",
+  "2026-12-08"
+ ],
+ "missing_days": {
+  "crypto": 15,
+  "trend": 15,
+  "parity": 15
+ },
+ "results": {
+  "B3": {
+   "edge": {
+    "funded_pct": 74.0,
+    "months_to_funded": 4.6,
+    "funded_survive_12m_pct": 65.0,
+    "any_payout_pct": 64.4,
+    "paid_per_funded_usd": 1241,
+    "median_paid_per_funded_usd": 1015,
+    "scaled_pct_of_funded": 74.7,
+    "expected_usd_per_attempt": 888.7
+   },
+   "half_edge": {
+    "funded_pct": 46.4,
+    "months_to_funded": 5.0,
+    "funded_survive_12m_pct": 34.3,
+    "any_payout_pct": 32.2,
+    "paid_per_funded_usd": 555,
+    "median_paid_per_funded_usd": 342,
+    "scaled_pct_of_funded": 46.4,
+    "expected_usd_per_attempt": 220.4
+   }
+  },
+  "B3 rules as risk parity": {
+   "edge": {
+    "funded_pct": 68.6,
+    "months_to_funded": 4.3,
+    "funded_survive_12m_pct": 53.3,
+    "any_payout_pct": 58.3,
+    "paid_per_funded_usd": 1270,
+    "median_paid_per_funded_usd": 974,
+    "scaled_pct_of_funded": 71.3,
+    "expected_usd_per_attempt": 840.3
+   },
+   "half_edge": {
+    "funded_pct": 40.4,
+    "months_to_funded": 4.8,
+    "funded_survive_12m_pct": 26.5,
+    "any_payout_pct": 27.0,
+    "paid_per_funded_usd": 548,
+    "median_paid_per_funded_usd": 291,
+    "scaled_pct_of_funded": 43.7,
+    "expected_usd_per_attempt": 183.1
+   }
+  },
+  "B3 half core + risk parity": {
+   "edge": {
+    "funded_pct": 77.3,
+    "months_to_funded": 4.8,
+    "funded_survive_12m_pct": 69.7,
+    "any_payout_pct": 69.3,
+    "paid_per_funded_usd": 1437,
+    "median_paid_per_funded_usd": 1178,
+    "scaled_pct_of_funded": 77.9,
+    "expected_usd_per_attempt": 1082.0
+   },
+   "half_edge": {
+    "funded_pct": 48.0,
+    "months_to_funded": 5.3,
+    "funded_survive_12m_pct": 40.5,
+    "any_payout_pct": 35.3,
+    "paid_per_funded_usd": 671,
+    "median_paid_per_funded_usd": 422,
+    "scaled_pct_of_funded": 52.5,
+    "expected_usd_per_attempt": 285.6
+   }
+  },
+  "risk parity + crypto x2, no core": {
+   "edge": {
+    "funded_pct": 77.7,
+    "months_to_funded": 5.0,
+    "funded_survive_12m_pct": 72.9,
+    "any_payout_pct": 69.3,
+    "paid_per_funded_usd": 1439,
+    "median_paid_per_funded_usd": 1142,
+    "scaled_pct_of_funded": 77.6,
+    "expected_usd_per_attempt": 1089.4
+   },
+   "half_edge": {
+    "funded_pct": 51.5,
+    "months_to_funded": 5.2,
+    "funded_survive_12m_pct": 45.7,
+    "any_payout_pct": 38.5,
+    "paid_per_funded_usd": 756,
+    "median_paid_per_funded_usd": 482,
+    "scaled_pct_of_funded": 55.4,
+    "expected_usd_per_attempt": 354.2
+   }
+  }
+ }
+}
