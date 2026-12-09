@@ -157,3 +157,51 @@ def test_other_rules_enter_without_waiting(f):
 def test_vxn_multiplier():
     assert R.vxn_mult(1.0) == 1.0 and R.vxn_mult(0.4) == 2.0 and R.vxn_mult(0.8) == 1.25
     assert abs(R.vxn_mult(1.5) - 1 / 1.5) < 1e-9 and R.vxn_mult(0.0) == 2.0
+
+# ---------------------------------------------------------------- the minute cycle and the loop's start, end to end on fakes
+class FakeC(FakeR):
+    def trendbars(self, sid, a, b): return []
+    def symbol_info(self, ids): return {i: dict(INFO[1]) for i in ids}
+
+@pytest.fixture
+def loopenv(f, tmp_path, monkeypatch):
+    fc = FakeC(); fc.px[1] = 25000.0
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: fc)
+    calls = []
+    def compute(day, now_ep, c, eq, replay=False, fast=None):
+        calls.append(now_ep); return [trade(entry_min=630, strategy='noiseband')], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=631)
+    monkeypatch.setattr(R.MI, 'compute', compute)
+    return fc, calls
+
+def test_cycle_opens_then_closes_at_end_of_day(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
+    assert R.cycle(CT.connect_from_env, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True) is False
+    assert s['trades']['t1']['status'] == 'open' and s['sizing']['risk_pct'] > 0 and calls
+    fc.market(1, 'BUY', 24, label='argon-core')
+    assert R.cycle(CT.connect_from_env, s, bst, R.EOD_MIN, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True) is True
+    assert s['done'] and [p['label'] for p in fc.pos.values()] == ['argon-core']           # rule closed, core kept
+
+def test_cycle_guard_halts(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
+    R.cycle(CT.connect_from_env, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1}, True)
+    fc.extra_upl = -0.045 * 5000
+    assert R.cycle(CT.connect_from_env, s, bst, 640, dt.date(2026, 12, 10), {'US100': 1}, True) is True
+    assert s.get('halted') and fc.pos == {}
+
+def test_loop_start_refuses_netting_accounts(loopenv, monkeypatch):
+    fc, calls = loopenv; fc.acct = 'NETTED'
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
+    with pytest.raises(B.Refuse, match='hedging'): R.loop('00:00', place=True)
+
+def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
+    import datetime as dt
+    fc, calls = loopenv
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
+    monkeypatch.setattr(B, 'main', lambda *a, **k: None)
+    r = fc.market(1, 'SELL', 50, label=B.RULE_LABEL)
+    json.dump(dict(date='2000-01-01', trades={'old': dict(id='old', status='open', position=r['position'])}), open(R.STATE, 'w'))
+    R.loop('00:00', place=True)
+    assert fc.pos == {} and json.load(open(R.STATE))['carried'] == []

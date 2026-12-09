@@ -19,7 +19,8 @@ Sizing on top (batches 86-91): throttle, lock-in, Step 2 x0.6, and a volatility 
 recent daily swing, 0.5, 1)), shared with the intraday rules (prop/rules.py), which also skip Fed decision days.
 Refuses to trade if: the account is not the one in state.json, the balance is far from the start balance, the account
 currency is not USD, total exposure would pass MAX_EXPOSURE x equity, or prop/STOP exists.
-Usage: python prop/bot.py check|dry|trade|guard [--force]     check = read the account, print, place nothing."""
+Usage: python prop/bot.py check|dry|trade|guard [--force] [--crypto]     check = read the account, print, place nothing;
+--force = outside the 15:35-16:30 window; --crypto = refresh the crypto signal now instead of once a week."""
 import os, sys, json, math, traceback, datetime as dt, statistics as stt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -191,7 +192,7 @@ def safety(c, st, t, ccy):
     if abs(t['balance'] / st['start_balance'] - 1) > 0.20:
         raise Refuse(f'balance {t["balance"]} is more than 20% from start_balance {st["start_balance"]}: wrong account or state')
 
-def main(mode, force):
+def main(mode, force, crypto_refresh=False):
     import ctrader
     now = dt.datetime.now(NY); today = now.date(); rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
     if os.path.exists(STOP) and mode != 'check': rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
@@ -205,9 +206,11 @@ def main(mode, force):
                 return print('already done today')
         import core                                              # all slow network reads BEFORE the cTrader session opens
         inp = core.inputs(next_session(today).isoformat(), today.isoformat()); w = min(WMAX, max(0.0, float(inp['w'])))
-        week = list(today.isocalendar()[:2]); do_crypto = force or st.get('crypto_week') != week
-        wts = {leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if do_crypto else {}
-        rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()})
+        # crypto: the trend signal is refreshed once a week (as tested: every 5 days); the SIZE follows today's multiplier
+        # every day, like every other leg in the simulator. --crypto forces a refresh.
+        week = list(today.isocalendar()[:2]); fresh = st.get('crypto_week') != week or not st.get('crypto_w') or crypto_refresh
+        wts = {leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if fresh else dict(st['crypto_w'])
+        rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()}, crypto_signal='refreshed' if fresh else 'this week\'s')
     c = ctrader.connect_from_env()
     try:
         t = c.trader(); ccy = c.asset_name(t['deposit_asset']); allsyms = c.symbols(); syms = find_symbols(allsyms)
@@ -236,24 +239,19 @@ def main(mode, force):
         cur = net_volume(pos, syms['core']['id'])
         if cur and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur                      # small change: leave it
         targets['core'] = vol
+        cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
+        if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
         for leg in ('BTC', 'ETH'):
-            sid = syms[leg]['id']
-            if leg in wts:
-                b, a = c.quote(sid); px[leg] = (b + a) / 2
-                cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
-                if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
-                v, nt = to_volume(abs(cap * mlt * sz['S'] * wts[leg] * eq) / px[leg], info[sid]); targets[leg] = int(math.copysign(v, wts[leg])) if wts[leg] else 0
-                rec[f'{leg}_note'] = nt
-            else:
-                targets[leg] = net_volume(pos, sid)
-                if targets[leg]: b, a = c.quote(sid); px[leg] = (b + a) / 2
+            sid = syms[leg]['id']; b, a = c.quote(sid); px[leg] = (b + a) / 2
+            v, nt = to_volume(abs(cap * mlt * sz['S'] * wts.get(leg, 0.0) * eq) / px[leg], info[sid])
+            v = int(math.copysign(v, wts[leg])) if wts.get(leg) else 0; cur = net_volume(pos, sid)
+            if cur and v and (cur > 0) == (v > 0) and abs(v - cur) < MIN_CHANGE * abs(cur): v = cur   # small change: leave it
+            targets[leg] = v; rec[f'{leg}_note'] = nt
         expo = sum(abs(targets[k]) / 100 * px.get(k, 0) for k in targets) / eq
         rec['exposure_x_equity'] = round(expo, 2)
         if expo > MAX_EXPOSURE: raise Refuse(f'exposure {expo:.2f} x equity would pass the cap {MAX_EXPOSURE}')
-        for leg in ('core', 'BTC', 'ETH'):
-            if leg == 'core' or leg in wts: set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec)
-        if not wts: rec['crypto'] = 'kept (re-set on the first run of each week)'
-        elif mode == 'trade': st['crypto_week'] = week
+        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec)
+        if mode == 'trade' and fresh: st['crypto_week'] = week; st['crypto_w'] = wts
         eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode)
         save_state(st); log(rec)
     except Refuse as e:
@@ -264,4 +262,4 @@ def main(mode, force):
 
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('check', 'dry', 'trade', 'guard') else 'check'
-    main(mode, '--force' in sys.argv)
+    main(mode, '--force' in sys.argv, '--crypto' in sys.argv)

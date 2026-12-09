@@ -58,7 +58,7 @@ def load_state(day):
     return s
 def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
 def event(rec):
-    rec = dict(at=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **rec)
+    rec = {'at': dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **{k: v for k, v in rec.items() if k != 'at'}}
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print('EVENT', json.dumps(rec, default=str))
 
@@ -158,7 +158,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         rec = dict(ts_ny=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M'), mode='rules')
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
         if stop_now:
-            state['halted'] = dict(at=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
+            state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
         if now_min >= EOD_MIN:
             if in_news(now_min): return False
             if place: close_rules(c, state, now_min, 'end of day (15:56)')
@@ -227,7 +227,7 @@ def loop(until, place=True):
                 try:
                     c = ctrader.connect_from_env(); close_rules(c, state, mins, f'{errors} failed cycles in a row'); c.close()
                 except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400]))
-                state['halted'] = dict(at=hm(mins), why=f'{errors} failed cycles in a row'); break
+                state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); break
         save_state(state)
         took = time.time() - t0                       # start each check 1s after the minute closes (its bar is then final)
         time.sleep(0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))

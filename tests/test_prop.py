@@ -310,3 +310,11 @@ def test_swing_updates_once_a_day():
     st = dict(last_close_equity=5000.0, last_close_day='2000-01-01', ewv=0.01 ** 2)
     P.update_swing(st, 5100.0); assert abs(st['ewv'] - (0.94 * 1e-4 + 0.06 * 0.02 ** 2)) < 1e-12
     v = st['ewv']; P.update_swing(st, 4000.0); assert st['ewv'] == v                  # same day again: no change
+
+def test_crypto_signal_weekly_size_daily(env):
+    """The crypto signal is fetched once a week, but its size follows the day's multiplier (like the simulator)."""
+    f, tmp = env; P.main('trade', True); btc0 = net(f, 2); n_yahoo = f.order.count('yahoo')
+    st = state(tmp); st['ewv'] = 0.02 ** 2; json.dump(st, open(tmp / 'state.json', 'w'))   # account swinging 2%/day: brake x0.5
+    P.main('trade', True)
+    assert f.order.count('yahoo') == n_yahoo                                    # no new download the same week
+    assert abs(net(f, 2)) < abs(btc0) and abs(abs(net(f, 2)) - abs(btc0) / 2) <= 1  # but the size halved

@@ -16,6 +16,9 @@ optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at
 **Switching on, in order:** run `check` (account, symbols, minimum sizes) -> `dry` -> one `trade` by hand -> add the
 schedule (15:50 NY daily + guard every 30 min) only with Dru's explicit OK.
 
+**Everything in, as of 9 Dec (batches 85-96):** crypto x2 (signal weekly, size daily), guard 4% / 8.5%, throttle,
+lock-in, Step 2 x0.6, vol brake, funded legs x1.5, rule risk x VXN multiplier (0.5-2), quantlab enters a minute late,
+no rule trades on Fed days, no orders in the 10:00 / 14:00 news windows.
 **Sizing (batch 88 lead, pre-registered):** core 1x Argon's w, crypto trend x2 (capped at 1x equity), rules 0.5% risk;
 funded: core 0.5, crypto x1, rules 0.25%. On top, for every leg: throttle (x0.25..1 as equity nears the 10% floor),
 lock-in (x0.3 once 75% of the step's target is made), Step 2 x0.6.
