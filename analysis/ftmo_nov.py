@@ -6,8 +6,12 @@ exec(src)
 V = {'FTMO version: book + crypto x1': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + cx[d] for d in days},
      'book + crypto x2': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + 2 * cx[d] for d in days},
      'risk parity + crypto x1': {d: risk * daily['T4 parity'].get(d, 0) + cx[d] for d in days},
+     'bot as built now: core + crypto x1, no rules': {d: core.get(d, 0.0) + cx[d] for d in days},
      'book alone': {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) for d in days}}
 for n, s in V.items():
+    nov = [x for x in days if x >= '2026-11-01']; c, pk, dd = 1.0, 1.0, 0.0
+    for d in nov: c *= 1 + s[d]; pk = max(pk, c); dd = min(dd, c / pk - 1)
+    print('SINCE1NOV', n, f'| {100 * (c - 1):+.1f}% over {len(nov)} sessions to {nov[-1]} | worst drop {100 * dd:.1f}% | worst day {100 * min(s[d] for d in nov):+.1f}%')
     eq, ph, nd, log, path = 1.0, 1, 0, [], []
     for d in [x for x in days if x >= '2026-11-01']:
         r = s[d]
