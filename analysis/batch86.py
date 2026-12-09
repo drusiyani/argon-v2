@@ -32,6 +32,7 @@ def simulate(day, cfg, idx, opt):
     import challenge as ch
     N, TT = idx.shape; fu_cfg = cfg['fund']
     ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
+    ewv = np.full(N, opt.get('volt', 0.01) ** 2)
     t_fund = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
@@ -42,6 +43,7 @@ def simulate(day, cfg, idx, opt):
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - MAXLOSS)) / MAXLOSS, 0.25, 1.0)
         if opt.get('lockin'): m *= np.where(((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2)), 0.3, 1.0)
         if opt.get('step2'): m *= np.where(ph == 2, opt['step2'], 1.0)
+        if opt.get('volt'): m *= np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)          # batch 91: cut size when the account is swinging hard
         e = m * pick('c') * day['w'][j]
         if opt.get('weekend') and 'wk' in day: e = e * np.where(day['wk'][j], opt['weekend'], 1.0)
         kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
@@ -56,10 +58,11 @@ def simulate(day, cfg, idx, opt):
         br = act & ((eq * worst < -DAILY) | (eq * (1 + worst) < 1 - MAXLOSS))
         lost |= br & f3; ph[br] = np.where(f3[br], 5, 4)
         ok = act & ~br
+        ewv = np.where(ok, 0.94 * ewv + 0.06 * ret ** 2, ewv)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & (ret > 0), prof + 1, prof)
         f = ok & (ph == 3); fdays[f] += 1
         share = SPLIT * (eq - 1) * SIZE * macc
-        pay = f & (fdays % PAY_EVERY == 0) & (share >= MIN_PAY)
+        pay = f & (fdays % opt.get('pay_every', PAY_EVERY) == 0) & (share >= MIN_PAY)
         paid[pay] += share[pay] * (1 - WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1; eq[pay] = 1.0
         sc = pay & (cum >= SCALE_AT); macc[sc] += SCALE_STEP; cum[sc] = 0.0
         ph[f & (fdays >= T_FUND)] = 5

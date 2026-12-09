@@ -68,9 +68,10 @@ def build():
             variants.append(('_' + name, f))
     for suffix, flt in variants:
         hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+'))); delay = int(flt.get('delay', 0))
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE)
+        confirm = float(flt['confirm']) if 'confirm' in flt else None; nofomc = flt.get('nofomc') == '1'
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc)
 
-def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None):
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False):
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
@@ -79,11 +80,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
     byday = collections.defaultdict(list); kept = 0; gone = 0
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
+        if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if delay:                                   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
             if i is None or t['exit_min'] <= em: gone += 1; continue          # over before we could get in
             e2 = (O if t['sym'] == 'NQ' else OE)[i]
             if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
+            if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
