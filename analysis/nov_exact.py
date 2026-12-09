@@ -5,7 +5,7 @@ import os, sys, json
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
 import challenge as ch, batch86 as b, batch88 as b8
-day = ch.load('databento', '_qd1nf'); b8.hook(day)
+day = ch.load('databento', '_qd1nf'); day['sl'] = np.zeros(len(day['d'])); b8.hook(day)
 ds = day['d']; i0 = next(i for i, d in enumerate(ds) if d >= '2026-11-02')
 def run(i_from, i_to, label):
     eq, ewv, ph, prof, log = 1.0, 1e-4, 1, 0, []
