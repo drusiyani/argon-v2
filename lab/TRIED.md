@@ -127,3 +127,11 @@ split every 14 days with $150 minimum, 70% fee refund, account doubles per 10%).
 eras even at half edge and 6% carry. Planned crypto x1 then half, Classic, 6% carry, 2021-26: 45% funded in ~2 months,
 61% of funded survive 12 months, median $755 paid per funded, +$506 per attempt (+$136 at half edge). Full size throughout
 pays more on average but blows ~97% of funded accounts. Classic slightly beats New. Verdict: buy Classic, crypto x1 then half.
+
+**b86-b88 (The5ers $5K High Stakes 10%, real scaling ladder, $45 fee, 3.5% withdrawal fee):** the guard (-4% day
+cut) makes crypto x2 viable; lock-in (x0.3 once 75% of a step's target is made) is a small free gain; throttle (smaller
+near the 10% floor) lifts funded % ~9 pts and 12-month survival 62% -> 91% (2021-26). Honest crypto intraday risk
+(daily high/low) costs ~2 pts of funded %. Step 2 at 0.6 size lifts funded % ~10 pts (slower: ~4-5 months).
+Pre-registered lead (b88): crypto x2 + guard + throttle + lock-in + Step 2 at 0.6 - 2021-26: 57% funded, 86% survive,
+48% any payout, +$393 per attempt (+$91 half edge); 2015-20: 80% funded, +$698 (+$158). The x1 version is close in
+2021-26 (62.5% funded, +$399) but loses 2015-20 (+$448). Risk parity + crypto great 2021-26, poor 2015-20 (not used).
