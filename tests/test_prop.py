@@ -276,3 +276,26 @@ def test_wire_timeout_when_server_silent():
     def srv(s): read_frame(s)
     c, th = wired(srv); c.timeout = 0.5; c.sock.settimeout(0.5)
     with pytest.raises((CT.CTraderError, socket.timeout, TimeoutError)): c.positions()
+
+# ---------------------------------------------------------------- batch 88 lead sizing
+def test_size_mult_throttle_lockin_step2():
+    st = dict(phase='step1', start_balance=5000.0)
+    assert P.size_mult(st, 5000.0)[0] == 1.0
+    assert abs(P.size_mult(st, 4750.0)[0] - 0.625) < 1e-9                 # halfway to the floor
+    assert P.size_mult(st, 4500.0)[0] == 0.25 and P.size_mult(st, 4000.0)[0] == 0.25
+    assert abs(P.size_mult(st, 5380.0)[0] - 0.3) < 1e-9                   # +7.6% >= 75% of the 10% target: lock-in
+    assert P.size_mult(st, 5370.0)[0] == 1.0
+    st2 = dict(phase='step2', start_balance=5000.0)
+    assert abs(P.size_mult(st2, 5000.0)[0] - 0.6) < 1e-9 and abs(P.size_mult(st2, 5190.0)[0] - 0.18) < 1e-9
+    assert P.size_mult(dict(phase='challenge', start_balance=5000.0), 5000.0)[0] == 1.0   # old name = step 1
+
+def test_throttle_shrinks_the_daily_legs(env):
+    f, tmp = env; put_state(tmp, phase='step1', start_balance=5000.0, day={}, login=123)
+    f.balance = 4750.0; P.main('trade', True)
+    assert net(f, 1) == round(0.625 * 1.2 * 4750 / 25000 * 100)
+
+def test_crypto_capped_at_one_x_equity(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P, 'crypto_weight', lambda closes: 0.9)        # very low vol: big weights
+    P.main('trade', True)
+    notional = sum(abs(net(f, s)) / 100 * f.px[s] for s in (2, 3))
+    assert notional <= 5000 * P.MAX_CRYPTO * 1.05 and 'crypto_cap' in last_log(tmp)

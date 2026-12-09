@@ -24,8 +24,22 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York'); SERVER = ZoneInfo('Europe/Athens')    # prop servers reset the daily loss at midnight GMT+2/3
 LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE = os.path.join(HERE, 'state.json')
-SIZES = {'challenge': dict(C=1.0, S=1.0), 'funded': dict(C=0.5, S=0.5)}
-WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 2.5
+# Lead setup from batch 88 (pre-registered): crypto x2, guard, throttle, lock-in, Step 2 at 0.6; funded at half.
+SIZES = {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.5, S=1.0, K=0.0025)}
+TARGET = {'step1': 0.10, 'step2': 0.05}
+MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
+
+def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
+def size_mult(st, eq):
+    """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
+    target is made), Step 2 x0.6. All relative to this account's start balance."""
+    ph = phase_of(st); x = eq / st['start_balance']; notes = []
+    m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
+    if m < 1: notes.append(f'throttle x{m:.2f}')
+    if ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: m *= 0.3; notes.append('lock-in x0.3')
+    if ph == 'step2': m *= 0.6; notes.append('step 2 x0.6')
+    return m, notes
+WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
 GUARD_DAY = 0.04; GUARD_TOTAL = 0.915                  # our trip points (firm: 5% a day, 10% total)
 FIRM_DAY = 0.05; FIRM_TOTAL = 0.10; STOP_BUFFER = 0.004 # server-side stops keep 0.4% of the start balance in hand
 NAMES = {'core': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100', 'NAS100CASH', 'US100CASH', 'USTECH'),
@@ -47,7 +61,7 @@ def find_symbols(syms):
 
 def load_state():
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    s.setdefault('phase', 'challenge'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); s.setdefault('login', None); return s
+    s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); s.setdefault('login', None); return s
 def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
@@ -200,10 +214,11 @@ def main(mode, force):
             save_state(st); return log(rec)
         missing = [k for k in NAMES if k not in syms]
         if missing: raise Refuse(f'symbols not found: {missing}')
-        sz = SIZES[st['phase']]; pos = own_positions(c); rec['legs'] = []
+        sz = SIZES[phase_of(st)]; mlt, mnotes = size_mult(st, eq); rec.update(size_mult=round(mlt, 3), size_notes=mnotes)
+        pos = own_positions(c); rec['legs'] = []
         bid, ask = c.quote(syms['core']['id']); px = {'core': (bid + ask) / 2}
         targets = {}
-        vol, note = to_volume(sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
+        vol, note = to_volume(mlt * sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
         cur = net_volume(pos, syms['core']['id'])
         if cur and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur                      # small change: leave it
         targets['core'] = vol
@@ -211,7 +226,9 @@ def main(mode, force):
             sid = syms[leg]['id']
             if leg in wts:
                 b, a = c.quote(sid); px[leg] = (b + a) / 2
-                v, nt = to_volume(abs(sz['S'] * wts[leg] * eq) / px[leg], info[sid]); targets[leg] = int(math.copysign(v, wts[leg])) if wts[leg] else 0
+                cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
+                if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
+                v, nt = to_volume(abs(cap * mlt * sz['S'] * wts[leg] * eq) / px[leg], info[sid]); targets[leg] = int(math.copysign(v, wts[leg])) if wts[leg] else 0
                 rec[f'{leg}_note'] = nt
             else:
                 targets[leg] = net_volume(pos, sid)

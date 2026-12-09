@@ -42,7 +42,7 @@ def test_size_is_half_percent_risk_and_stop_goes_with_the_order(f):
 
 def test_funded_risk_is_quarter_percent(f):
     s = st(); f.px[1] = 25000.0
-    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, R.RISK['funded'], SY, SI)
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, B.SIZES['funded']['K'], SY, SI)
     assert list(f.pos.values())[0]['volume'] == round(0.0025 * 5000 / 30 * 100)
 
 def test_short_trade_is_its_own_position_and_core_untouched(f):

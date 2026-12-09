@@ -16,7 +16,11 @@ optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at
 **Switching on, in order:** run `check` (account, symbols, minimum sizes) -> `dry` -> one `trade` by hand -> add the
 schedule (15:50 NY daily + guard every 30 min) only with Dru's explicit OK.
 
-**Phase:** `state.json` -> `"phase": "challenge"` or `"funded"` (set by hand when funded; funded = half size).
+**Sizing (batch 88 lead, pre-registered):** core 1x Argon's w, crypto trend x2 (capped at 1x equity), rules 0.5% risk;
+funded: core 0.5, crypto x1, rules 0.25%. On top, for every leg: throttle (x0.25..1 as equity nears the 10% floor),
+lock-in (x0.3 once 75% of the step's target is made), Step 2 x0.6.
+**Phase:** `state.json` -> `"phase": "step1"`, `"step2"` or `"funded"` (set by hand at each new account, with its login
+and start balance; the old name "challenge" means step 1).
 `STOP` = kill switch (written by the total guard; delete by hand to restart).
 
 **Safety (each one has a test that fails if it is removed - checked by breaking each in turn, 8 Dec 2026):**

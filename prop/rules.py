@@ -4,8 +4,9 @@ Signals: the EXACT official book code, through the same machinery as the Capital
 Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
 by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
 
-Sizing (tested in analysis/batch85/86): each rule trade risks RISK[phase] of equity - 0.5% in the challenge, 0.25% once
-funded - so units = RISK x equity / the trade's risk in points (1 CFD unit = $1 a point). No AI-desk multiplier.
+Sizing (batch 88 lead): each rule trade risks K of equity (prop/bot.py SIZES: 0.5% in the steps, 0.25% funded) x the
+same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x equity / the trade's risk in points
+(1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
 Safety, in order, every minute:
   - the daily bot's guard (prop/bot.py): today's loss >= 4% of the start balance or equity under 91.5% -> close everything;
@@ -25,7 +26,7 @@ NY = ZoneInfo('America/New_York')
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 
-RISK = {'challenge': 0.005, 'funded': 0.0025}
+MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
 NEWS = ((9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))
@@ -103,8 +104,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         entry_cash = t['entry'] - off; stop_cash = t['stop'] - off
         units = risk * equity / t['risk_pts']; vol, note = B.to_volume(units, inf)
         rec.update(offset=off, entry_cash=round(entry_cash, 2), stop_cash=round(stop_cash, 2), units=round(units, 4), volume=vol, price_at_signal=round(px, 2), size_note=note)
-        moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None
+        moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None; spread = ask - bid
         if vol <= 0: why = f'size {units:.4f} units under the minimum'
+        elif abs(px - stop_cash) < MIN_STOP_SPREADS * spread: why = f'stop only {abs(px - stop_cash):.1f} points away with a {spread:.1f}-point spread'
         elif moved > SLIP_MAX_R: why = f'price already {moved:.2f}R past the entry'
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
@@ -160,7 +162,9 @@ def cycle(connect, state, bst, now_min, today, ids, place):
     c = connect()                                                                 # fresh session: the book run above can take a while
     try:
         eq, _ = c.equity()
-        changed = reconcile(c, trades, state, now_min, info, eq, RISK[bst['phase']], syms, sinfo, place)
+        mlt, notes = B.size_mult(bst, eq); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt
+        state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
+        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place)
     finally: c.close()
     state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
                          trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed)
@@ -186,10 +190,17 @@ def loop(until, place=True):
         state['carried'] = []
     finally: c.close()
     save_state(state); errors = 0
-    print(f'rules loop until {until} NY | phase {bst["phase"]} | risk {RISK[bst["phase"]]:.2%} | {"ORDERS" if place else "dry"}')
+    print(f'rules loop until {until} NY | phase {B.phase_of(bst)} | base risk {B.SIZES[B.phase_of(bst)]["K"]:.2%} | {"ORDERS" if place else "dry"}')
+    warmed = False
     while dt.datetime.now(NY) < end and not state.get('done') and not state.get('halted'):
         now = dt.datetime.now(NY); mins = now.hour * 60 + now.minute
-        if mins < 9 * 60 + 31: time.sleep(min(60, max(5, (9 * 60 + 31 - mins) * 60))); continue
+        if mins < 9 * 60 + 31:
+            if os.environ.get('MIRROR_FAST') == '1' and mins >= 9 * 60 + 15 and not warmed:   # parse the history once before the
+                warmed = True                                                               # open, so 9:35 takes seconds, not a minute
+                try: MI.warm_up(today, 100000.0)
+                except Exception as e: print('warm-up failed (checks fall back to the slow path):', str(e)[:300])
+                continue
+            time.sleep(min(30, max(1, (9 * 60 + 31) * 60 - (mins * 60 + now.second) + 1))); continue
         t0 = time.time()
         try:
             if cycle(ctrader.connect_from_env, state, bst, mins, today, ids, place): break
@@ -202,7 +213,8 @@ def loop(until, place=True):
                 except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400]))
                 state['halted'] = dict(at=hm(mins), why=f'{errors} failed cycles in a row'); break
         save_state(state)
-        took = time.time() - t0; time.sleep(2 if took > 50 else max(5, 60 - (time.time() % 60) + 3))
+        took = time.time() - t0                       # start each check 1s after the minute closes (its bar is then final)
+        time.sleep(0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))
     MI.close_roots(); save_state(state)
     if state.get('done') and place:                                                # rules flat: re-set the daily legs now
         try: B.main('trade', True)
