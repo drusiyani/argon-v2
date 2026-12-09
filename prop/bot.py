@@ -28,7 +28,9 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York'); SERVER = ZoneInfo('Europe/Athens')    # prop servers reset the daily loss at midnight GMT+2/3
 LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE = os.path.join(HERE, 'state.json')
 # Lead setup from batch 88 (pre-registered): crypto x2, guard, throttle, lock-in, Step 2 at 0.6; funded at half.
-SIZES = {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)}   # funded x1.5: batch 94
+# Crypto S = 0 since batch 98: at The5ers' real swaps (BTC ~50%/yr, ETH ~100%/yr) no crypto won 2021-26 (the
+# pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.005), 'step2': dict(C=1.0, S=0.0, K=0.005), 'funded': dict(C=0.75, S=0.0, K=0.00375)}   # funded x1.5: batch 94
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
@@ -216,7 +218,8 @@ def main(mode, force, crypto_refresh=False):
         # crypto: the trend signal is refreshed once a week (as tested: every 5 days); the SIZE follows today's multiplier
         # every day, like every other leg in the simulator. --crypto forces a refresh.
         week = list(today.isocalendar()[:2]); fresh = st.get('crypto_week') != week or not st.get('crypto_w') or crypto_refresh
-        wts = {leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if fresh else dict(st['crypto_w'])
+        no_crypto = all(v['S'] == 0 for v in SIZES.values())
+        wts = {'BTC': 0.0, 'ETH': 0.0} if no_crypto else ({leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if fresh else dict(st['crypto_w']))
         rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()}, crypto_signal='refreshed' if fresh else 'this week\'s')
     c = ctrader.connect_from_env()
     try:

@@ -80,7 +80,12 @@ def test_volume_rounding():
 def test_network_reads_happen_before_connecting(env):
     f, _ = env; P.main('trade', True); assert f.order.index('connect') > max(i for i, x in enumerate(f.order) if x in ('core', 'yahoo'))
 
-def test_challenge_sizes(env):
+def test_no_crypto_by_default(env):
+    f, _ = env; P.main('trade', True)
+    assert net(f, 2) == 0 and net(f, 3) == 0 and 'yahoo' not in f.order and net(f, 1) == round(1.2 * 5000 / 25000 * 100)
+
+def test_challenge_sizes(env, monkeypatch):
+    monkeypatch.setattr(P, 'SIZES', {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)})   # crypto machinery, if ever switched back on
     f, _ = env; P.main('trade', True)
     assert net(f, 1) == round(1.0 * 1.2 * 5000 / 25000 * 100)            # 0.24 units of NAS100
     assert net(f, 2) > 0 and net(f, 3) < 0                                 # BTC trend up, ETH trend down
@@ -295,6 +300,7 @@ def test_throttle_shrinks_the_daily_legs(env):
     assert net(f, 1) == round(0.625 * 1.2 * 4750 / 25000 * 100)
 
 def test_crypto_capped_at_one_x_equity(env, monkeypatch):
+    monkeypatch.setattr(P, 'SIZES', {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)})   # crypto machinery, if ever switched back on
     f, tmp = env; monkeypatch.setattr(P, 'crypto_weight', lambda closes: 0.9)        # very low vol: big weights
     P.main('trade', True)
     notional = sum(abs(net(f, s)) / 100 * f.px[s] for s in (2, 3))
@@ -311,7 +317,8 @@ def test_swing_updates_once_a_day():
     P.update_swing(st, 5100.0); assert abs(st['ewv'] - (0.94 * 1e-4 + 0.06 * 0.02 ** 2)) < 1e-12
     v = st['ewv']; P.update_swing(st, 4000.0); assert st['ewv'] == v                  # same day again: no change
 
-def test_crypto_signal_weekly_size_daily(env):
+def test_crypto_signal_weekly_size_daily(env, monkeypatch):
+    monkeypatch.setattr(P, 'SIZES', {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)})   # crypto machinery, if ever switched back on
     """The crypto signal is fetched once a week, but its size follows the day's multiplier (like the simulator)."""
     f, tmp = env; P.main('trade', True); btc0 = net(f, 2); n_yahoo = f.order.count('yahoo')
     st = state(tmp); st['ewv'] = 0.02 ** 2; json.dump(st, open(tmp / 'state.json', 'w'))   # account swinging 2%/day: brake x0.5

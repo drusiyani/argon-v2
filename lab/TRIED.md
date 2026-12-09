@@ -165,3 +165,8 @@ silver, oil) hurt both eras at x1 and x2: rejected. Rule risk x clip(VXN / its 1
 2021-26 +$1,089 (78%) but 2015-20 +$456 (66%). Rules weighted by risk parity with the core kept: worse in both. (Risk
 parity's intraday worst not modelled - flattering.) Same pattern as every 2022 fix: dropping the core helps 2021-26,
 costs 2015-20.
+
+**b98 (crypto at The5ers' real swaps, read by prop check 9 Dec: BTC ~50.5%/yr long, 44% short; ETH ~101%/yr both):**
+2021-26: no crypto +$892 per attempt (82% funded, 81% survive) vs crypto x1 +$723 vs x2 +$491; 2015-20: x2 +$1,119 vs x1
++$931 vs none +$671. No config won both eras -> pre-registered tie-break (2021-26 half-edge $) -> NO CRYPTO on The5ers.
+Every crypto result since b81 assumed 22%/yr on longs and nothing on shorts.
