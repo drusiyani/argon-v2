@@ -73,7 +73,7 @@ def simulate(day, cfg, idx, opt):
                 scaled_pct_of_funded=r1(100 * (macc[fu] > 1).mean()) if fu.any() else 0.0,
                 expected_usd_per_attempt=r1(net.mean()))
 
-def run_era():
+def run_era(prefix='batch86'):
     import challenge as ch, bisect
     ns = {'__file__': os.path.join(A, 'batch83.py'), '__name__': 'b83prefix'}
     src = open(os.path.join(A, 'batch83.py')).read().split("out = {}\ntry:")[0]
@@ -94,7 +94,7 @@ def run_era():
     for name, cfg, opt in RUNS:
         E['results'][name] = dict(edge=simulate(day, cfg, bi, opt), half_edge=simulate(dh, cfg, bi, opt))
         print(ERA, name, E['results'][name], flush=True)
-    json.dump(E, open(f'{A}/batch86_{ERA}.json', 'w'), indent=1)
+    json.dump(E, open(f'{A}/{prefix}_{ERA}.json', 'w'), indent=1)
 
 def combine():
     import challenge as ch
