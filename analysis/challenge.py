@@ -67,19 +67,26 @@ def build():
                 k, _, x = kv.partition('='); f[k] = x
             variants.append(('_' + name, f))
     for suffix, flt in variants:
-        hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+')))
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix)
+        hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+'))); delay = int(flt.get('delay', 0))
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE)
 
-def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix):
-    byday = collections.defaultdict(list); kept = 0
-    for t in tr:
-        if t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold:
-            byday[t['date']].append(t); kept += 1
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None):
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
+    byday = collections.defaultdict(list); kept = 0; gone = 0
+    for t in tr:
+        if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
+        if delay:                                   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
+            em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
+            if i is None or t['exit_min'] <= em: gone += 1; continue          # over before we could get in
+            e2 = (O if t['sym'] == 'NQ' else OE)[i]
+            if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
+            t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
+        byday[t['date']].append(t); kept += 1
+    if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
     rows = []; maxh = 0
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
