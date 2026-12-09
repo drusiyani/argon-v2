@@ -21,3 +21,21 @@ for n, s in V.items():
         if ph == 1 and eq >= 1.10 and nd >= 4: log.append(f'{d} PHASE 1 PASSED (+{100 * (eq - 1):.1f}% in {nd} sessions)'); ph, eq, nd = 2, 1.0, 0
         elif ph == 2 and eq >= 1.05 and nd >= 4: log.append(f'{d} PHASE 2 PASSED: FUNDED'); ph, eq, nd = 3, 1.0, 0
     print('NOV', n, '|', '; '.join(log) or 'still in phase 1', '| now', f'{100 * (eq - 1):+.1f}%', '| low', f"{min([float(p.split()[1][:-1]) for p in path] or [0]):+.1f}%", '| path', ', '.join(path[::3]))
+
+# The5ers $5K High Stakes 10% from 1 Nov, plan with and without throttle + lock-in (daily closes; guard at -4%)
+def five(s, throttle, lockin):
+    eq, ph, prof, log, tot = 1.0, 1, 0, [], 1.0
+    for d in [x for x in days if x >= '2026-11-01']:
+        tgt = 0.10 if ph == 1 else 0.05; m = 1.0
+        if throttle: m *= min(1.0, max(0.25, 0.25 + 0.75 * (eq - 0.90) / 0.10))
+        if lockin and ph in (1, 2) and eq >= 1 + 0.75 * tgt: m *= 0.3
+        if ph == 3: m *= 0.5
+        r = m * s[d]
+        if eq * r < -0.04: r = -0.043 / eq; log.append(f'{d} guard')
+        eq *= 1 + r; tot *= 1 + r; prof += r > 0
+        if eq < 0.90: log.append(f'{d} FAILED max loss'); break
+        if ph in (1, 2) and eq >= 1 + tgt and prof >= 3: log.append(f'{d} STEP {ph} PASSED'); ph += 1; eq, prof = 1.0, 0
+    return f'step {ph if ph < 3 else "funded"}, account now {100 * (eq - 1):+.1f}% | ' + '; '.join(log)
+plan = V['FTMO version: book + crypto x1']
+print('FIVE plan                  |', five(plan, False, False))
+print('FIVE plan + throttle+lockin|', five(plan, True, True))
