@@ -33,6 +33,9 @@ NAMES = {'core': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100', 'NAS100CASH
 YAHOO = {'BTC': 'BTC-USD', 'ETH': 'ETH-USD'}
 
 class Refuse(Exception): pass
+RULE_LABEL = 'argon-rule'                              # positions of the intraday rules (prop/rules.py): never part of the daily legs
+def is_rule(p): return (p.get('label') or '').startswith(RULE_LABEL)
+def own_positions(c): return [p for p in c.positions() if not is_rule(p)]
 
 def norm(s): return ''.join(ch for ch in s.upper() if ch.isalnum())
 def find_symbols(syms):
@@ -106,17 +109,22 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     """Server-side backstop: one adverse move f (the same % for every position) that takes equity down to the firm's
     nearest limit plus a buffer. f = room / total notional, capped at 50%."""
     start = st['start_balance']; floor = max(day_ref - (FIRM_DAY - STOP_BUFFER) * start, start * (1 - FIRM_TOTAL + STOP_BUFFER))
-    pos = c.positions(); rec['stops'] = []
+    allp = c.positions(); pos = [p for p in allp if not is_rule(p)]; rec['stops'] = []
     if not pos: return
-    px = {}; notional = 0.0
+    px = {}; notional = 0.0; rule_risk = 0.0
+    for p in [q for q in allp if is_rule(q)]:                 # rule trades carry their own stops: their worst case comes off the room
+        try: b, a = c.quote(p['symbol']); m = (b + a) / 2
+        except Exception: m = p['price']
+        rule_risk += p['volume'] / 100 * (abs(m - p['sl']) if p.get('sl') else 0.05 * m)
+    rec['rule_risk'] = round(rule_risk, 2)
     for p in pos:
         if p['symbol'] not in px:
             try: px[p['symbol']] = c.quote(p['symbol'])
             except Exception as e: px[p['symbol']] = None; rec.setdefault('stop_notes', []).append(f'no quote for {p["symbol"]}: {e}')
         q = px[p['symbol']]; notional += p['volume'] / 100 * (sum(q) / 2 if q else p['price'])
-    room = eq - floor; f = min(0.5, room / notional) if notional else 0.5
+    room = eq - floor - rule_risk; f = min(0.5, room / notional) if notional else 0.5
     rec['stop_move_pct'] = round(100 * f, 2)
-    if f <= 0: return
+    if f <= 0: rec.setdefault('stop_notes', []).append(f'no room left for stops (room {room:.2f}): the guard is the only protection'); return
     if digits is None:
         try: digits = {k: v['digits'] for k, v in c.symbol_info(sorted({p['symbol'] for p in pos})).items()}
         except Exception: digits = {}
@@ -175,11 +183,13 @@ def main(mode, force):
         rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()})
     c = ctrader.connect_from_env()
     try:
-        t = c.trader(); ccy = c.asset_name(t['deposit_asset']); syms = find_symbols(c.symbols())
+        t = c.trader(); ccy = c.asset_name(t['deposit_asset']); allsyms = c.symbols(); syms = find_symbols(allsyms)
         info = c.symbol_info([s['id'] for s in syms.values()]) if syms else {}
         if mode == 'check':
             eq, bal = c.equity()
-            print(json.dumps(dict(login=c.login, broker=c.broker, live_host=c.is_live_host, currency=ccy, balance=bal, equity=round(eq, 2),
+            import rules as RL
+            print(json.dumps(dict(login=c.login, broker=c.broker, live_host=c.is_live_host, currency=ccy, account_type=t.get('account_type'),
+                                  rule_symbols=RL.rule_symbols(allsyms), balance=bal, equity=round(eq, 2),
                                   leverage=t['leverage'], matched=syms, missing=[k for k in NAMES if k not in syms],
                                   sizes={k: dict(info[v['id']], min_units=info[v['id']]['min_vol'] / 100, step_units=info[v['id']]['step'] / 100) for k, v in syms.items()},
                                   positions=c.positions(), state=st), indent=1, default=str)); return
@@ -190,7 +200,7 @@ def main(mode, force):
             save_state(st); return log(rec)
         missing = [k for k in NAMES if k not in syms]
         if missing: raise Refuse(f'symbols not found: {missing}')
-        sz = SIZES[st['phase']]; pos = c.positions(); rec['legs'] = []
+        sz = SIZES[st['phase']]; pos = own_positions(c); rec['legs'] = []
         bid, ask = c.quote(syms['core']['id']); px = {'core': (bid + ask) / 2}
         targets = {}
         vol, note = to_volume(sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
@@ -210,7 +220,7 @@ def main(mode, force):
         rec['exposure_x_equity'] = round(expo, 2)
         if expo > MAX_EXPOSURE: raise Refuse(f'exposure {expo:.2f} x equity would pass the cap {MAX_EXPOSURE}')
         for leg in ('core', 'BTC', 'ETH'):
-            if leg == 'core' or leg in wts: set_leg(c, leg, syms[leg], targets[leg], c.positions(), mode, rec)
+            if leg == 'core' or leg in wts: set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec)
         if not wts: rec['crypto'] = 'kept (re-set on the first run of each week)'
         elif mode == 'trade': st['crypto_week'] = week
         eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode)

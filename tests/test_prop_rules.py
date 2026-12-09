@@ -1,0 +1,138 @@
+"""Offline tests for the intraday rules on the prop account (prop/rules.py) against a fake cTrader. No network."""
+import os, sys, json
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'prop')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import pytest
+import rules as R, bot as B, ctrader as CT
+from test_prop import Fake, SYMS, INFO
+from ctrader_open_api.messages import OpenApiModelMessages_pb2 as MM
+
+class FakeR(Fake):
+    def __init__(self):
+        super().__init__(); self.px[5] = 6000.0; self.acct = 'HEDGED'
+    def symbols(self): return dict(SYMS, SP500=5)
+    def symbol_info(self, ids): return {i: dict(INFO.get(i, INFO[1])) for i in ids}
+    def trader(self): return dict(super().trader(), account_type=self.acct)
+    def market(self, sid, side, vol, label='', comment='', rel_stop=None):
+        r = super().market(sid, side, vol, label, comment); p = self.pos[r['position']]
+        if rel_stop: p['sl'] = p['price'] - rel_stop / 1e5 if side == 'BUY' else p['price'] + rel_stop / 1e5
+        p['rel_stop'] = rel_stop; return r
+
+def trade(id='t1', side=1, entry=25100.0, stop=25070.0, entry_min=615, state='open', exit_min=None, exit=None, sym='NQ'):
+    return dict(id=id, strategy='x', sym=sym, side=side, contracts=1, entry_min=entry_min, entry=entry, stop=stop, risk_pts=abs(entry - stop),
+                exit_min=exit_min, exit=exit, state=state)
+INFO_FEEDS = dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=601)
+SY = {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}
+SI = {1: INFO[1], 5: INFO[1]}
+
+@pytest.fixture
+def f(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json'))
+    return FakeR()
+
+def st(): return dict(date='2026-12-10', trades={}, carried=[])
+
+def test_size_is_half_percent_risk_and_stop_goes_with_the_order(f):
+    s = st(); f.px[1] = 25000.0                                   # futures entry 25100, offset 100 -> cash entry 25000
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    p = list(f.pos.values())[0]; v = s['trades']['t1']
+    assert v['status'] == 'open' and p['label'] == B.RULE_LABEL and p['side'] == 'BUY'
+    assert p['volume'] == round(0.005 * 5000 / 30 * 100)          # $25 risk / 30 points = 0.83 units
+    assert abs(p['sl'] - (25070 - 100)) <= 1.01                    # stop at the cash level (rounded out, never tighter)
+
+def test_funded_risk_is_quarter_percent(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, R.RISK['funded'], SY, SI)
+    assert list(f.pos.values())[0]['volume'] == round(0.0025 * 5000 / 30 * 100)
+
+def test_short_trade_is_its_own_position_and_core_untouched(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
+    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    sides = sorted((p['label'], p['side']) for p in f.pos.values())
+    assert sides == [('argon-core', 'BUY'), (B.RULE_LABEL, 'SELL')]
+
+def test_late_and_slipped_and_wrong_side_are_skipped(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(id='late', entry_min=605)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    f.px[1] = 25020.0                                              # 20 of 30 points past the entry = 0.67R
+    R.reconcile(f, [trade(id='slip')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    f.px[1] = 24960.0                                              # under the cash stop 24970
+    R.reconcile(f, [trade(id='beyond')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert f.pos == {} and [s['trades'][k]['status'] for k in ('late', 'slip', 'beyond')] == ['skipped'] * 3
+
+def test_news_window_waits_then_trades(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=599)], s, 600, INFO_FEEDS, 5000.0, 0.005, SY, SI)     # 10:00 = news window
+    assert f.pos == {} and 't1' not in s['trades']
+    R.reconcile(f, [trade(entry_min=599)], s, 603, INFO_FEEDS, 5000.0, 0.005, SY, SI)     # 10:03, 4 min late: allowed
+    assert s['trades']['t1']['status'] == 'open'
+
+def test_exit_waits_for_news_window_to_pass(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    R.reconcile(f, [trade(entry_min=590, state='closed', exit_min=599, exit=25120.0)], s, 600, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'open' and f.pos
+    R.reconcile(f, [trade(entry_min=590, state='closed', exit_min=599, exit=25120.0)], s, 603, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'closed' and f.pos == {}
+
+def test_server_stop_out_is_noticed(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); f.pos.clear()
+    R.reconcile(f, [trade()], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'closed' and 'stop' in s['trades']['t1']['close_reason'] and f.orders.count(('open', 1, 'BUY', 83)) == 1
+
+def test_no_gap_measurement_means_wait(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, dict(feeds={'NQ': dict(offset=None)}, last_min=601), 5000.0, 0.005, SY, SI)
+    assert f.pos == {} and s['trades'] == {}
+
+def test_exposure_cap(f, monkeypatch):
+    s = st(); f.px[1] = 25000.0; monkeypatch.setattr(R, 'RULE_EXPO_MAX', 1.0)
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert f.pos == {} and 'exposure' in s['trades']['t1']['reason']
+
+def test_dry_places_nothing(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, place=False)
+    assert f.pos == {} and s['trades']['t1']['status'] == 'would_open'
+
+def test_close_rules_leaves_core_and_crypto(f):
+    s = st(); f.market(1, 'BUY', 24, label='argon-core'); f.market(2, 'BUY', 2, label='argon-btc'); f.market(1, 'SELL', 50, label=B.RULE_LABEL)
+    R.close_rules(f, s, 956, 'end of day')
+    assert sorted(p['label'] for p in f.pos.values()) == ['argon-btc', 'argon-core']
+
+def test_daily_bot_ignores_rule_positions(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: f)
+    import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
+    from test_prop import trend
+    monkeypatch.setattr(B, 'yahoo_closes', lambda t: trend(1.002) if 'BTC' in t else trend(0.998))
+    f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 25030.0
+    B.main('trade', True)
+    core_net = sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core')
+    rule = [p for p in f.pos.values() if p['label'] == B.RULE_LABEL][0]
+    assert core_net == round(1.2 * 5000 / 25000 * 100) and rule['volume'] == 80 and rule['sl'] == 25030.0   # rule untouched, its stop kept
+
+def test_stops_leave_room_for_rule_trades(f, tmp_path, monkeypatch):
+    """Daily legs' stops + every rule stop hit together must still stay above the firm's day limit."""
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: f)
+    import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
+    from test_prop import trend
+    monkeypatch.setattr(B, 'yahoo_closes', lambda t: trend(1.002) if 'BTC' in t else trend(0.998))
+    f.market(5, 'BUY', 400, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 5990.0      # 4 units x 10 points = $40 at risk (0.8%)
+    B.main('trade', True)
+    ref = list(json.load(open(tmp_path / 's.json'))['day'].values())[0]['ref']
+    assert all(p['sl'] for p in f.pos.values()), [(p['label'], p['sl']) for p in f.pos.values()]
+    for p in f.pos.values(): f.px[p['symbol']] = p['sl']
+    assert f.equity()[0] >= ref - 0.05 * 5000
+
+def test_rel_stop_rounds_out():
+    assert R.rel_stop(30.004, 2) == 3001000 and R.rel_stop(30.0, 2) == 3000000
+
+def test_bars_from_trendbars():
+    tb = [MM.ProtoOATrendbar(period=MM.M1, low=2500000000, deltaOpen=1000, deltaHigh=5000, deltaClose=2000, utcTimestampInMinutes=29000000, volume=1)]
+    assert CT.bars_from(tb) == [(29000000 * 60, 25000.01, 25000.05, 25000.0, 25000.02)]
+
+def test_rule_symbols():
+    assert R.rule_symbols({'NAS100': 1, 'SP500': 5, 'US30': 9}) == {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}

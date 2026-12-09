@@ -8,7 +8,7 @@ Plan from `analysis/batch85.py` (Classic $39, `crypto1_then_half`): during the c
 | cTrader connection | `ctrader.py` | built, offline-tested; not yet run against a real account |
 | Core + crypto, daily at ~15:50 New York | `bot.py` (`trade`) | built; manual runs only |
 | Loss guards (4% day, 8.5% total; the firm's are 5% / 10%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
-| Intraday rules at 0.5% risk | - | not built yet (port of `mirror/intraday.py`) |
+| Intraday rules at 0.5% risk (0.25% funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
 
 **Secrets** (GitHub only, never in chat or files): `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN`,
 optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at openapi.ctrader.com by the account holder.
@@ -27,6 +27,13 @@ a different account than `state.json`, a non-USD account, a balance >20% from th
 broker whose name lacks "5ers" (so a real-money account on the same cTrader ID is never touched); waits for its own fill
 (not another position's stop-out); answers heartbeats; reads Yahoo/VXN before opening the session; logs every error
 (never a secret). Offline tests: `tests/test_prop.py` (29, incl. the wire protocol against a fake server).
+
+**Rules safety:** signals from the official book code via the demo mirror's machinery (only the broker side is new);
+hedging accounts only; no order 09:58-10:02 or 13:58-14:02 New York (The5ers' news rule); lateness and slippage limits as
+the demo; exposure <= 8x equity; rule positions carry label `argon-rule`, and the daily bot leaves them alone (never nets
+them, never moves their stops, and leaves room for their worst case in its own stops); all rule positions closed at
+15:56, then the daily legs re-set; the bot's guard runs every minute of the loop; 5 failed cycles in a row -> rules
+closed and the loop stops.
 
 **Schedule when switched on:** trade at 15:50 New York; guard at :15 and :45 (never on the hour/half hour - US news
 times, when The5ers forbids executing orders), plus one run just after server midnight to set the day reference.

@@ -95,7 +95,8 @@ class CTrader:
         t = self.call(M.ProtoOATraderReq(ctidTraderAccountId=self.acc)).trader
         self.digits = t.moneyDigits if t.HasField('moneyDigits') else 2
         return dict(balance=_money(t.balance, self.digits), login=t.traderLogin, broker=t.brokerName,
-                    leverage=t.leverageInCents / 100, deposit_asset=t.depositAssetId, money_digits=self.digits)
+                    leverage=t.leverageInCents / 100, deposit_asset=t.depositAssetId, money_digits=self.digits,
+                    account_type=MM.ProtoOAAccountType.Name(t.accountType) if t.HasField('accountType') else None)
 
     def asset_name(self, asset_id):
         r = self.call(M.ProtoOAAssetListReq(ctidTraderAccountId=self.acc))
@@ -150,13 +151,23 @@ class CTrader:
         if ask < bid or bid <= 0: raise CTraderError(f'bad quote for symbol {symbol_id}: {bid} / {ask}')
         return bid, ask
 
+    def trendbars(self, symbol_id, from_ms, to_ms):
+        """1-minute bid bars: [(start_epoch_s, o, h, l, c)], oldest first."""
+        r = self.call(M.ProtoOAGetTrendbarsReq(ctidTraderAccountId=self.acc, symbolId=symbol_id, period=MM.M1,
+                                               fromTimestamp=int(from_ms), toTimestamp=int(to_ms)))
+        return bars_from(r.trendbar)
+
     # ---------------------------------------------------------------- orders
-    def market(self, symbol_id, side, volume, label='argon', comment=''):
-        """Market order; volume in cTrader units (units x 100). Waits for this order's fill."""
+    def market(self, symbol_id, side, volume, label='argon', comment='', rel_stop=None):
+        """Market order; volume in cTrader units (units x 100). rel_stop: stop distance from the fill in 1/100000 of a
+        price unit, sent with the order so the stop exists on the server from the first moment. Waits for this order's fill."""
         if int(volume) <= 0: raise CTraderError(f'refusing order volume {volume}')
         tside = MM.BUY if side == 'BUY' else MM.SELL
         req = M.ProtoOANewOrderReq(ctidTraderAccountId=self.acc, symbolId=symbol_id, orderType=MM.MARKET,
-                                   tradeSide=tside, volume=int(volume), label=label, comment=comment)
+                                   tradeSide=tside, volume=int(volume), label=label, comment=comment[:100])
+        if rel_stop is not None:
+            if int(rel_stop) <= 0: raise CTraderError(f'refusing stop distance {rel_stop}')
+            req.relativeStopLoss = int(rel_stop)
         def match(ev): return (ev.HasField('order') and ev.order.tradeData.symbolId == symbol_id and ev.order.tradeData.label == label
                                and not ev.order.closingOrder)
         ev = self.call(req, want=EXEC_EVENT, match=match, until=_done)
@@ -175,6 +186,13 @@ class CTrader:
         ev = self.call(M.ProtoOAAmendPositionSLTPReq(ctidTraderAccountId=self.acc, positionId=pos_id, stopLoss=float(price)),
                        want=EXEC_EVENT, match=match)
         return MM.ProtoOAExecutionType.Name(ev.executionType)
+
+def bars_from(trendbars):
+    """cTrader trendbars (low + deltas, integers x 1e5) -> [(start_epoch_s, o, h, l, c)], oldest first."""
+    out = []
+    for b in trendbars:
+        lo = b.low; out.append((b.utcTimestampInMinutes * 60, (lo + b.deltaOpen) / 1e5, (lo + b.deltaHigh) / 1e5, lo / 1e5, (lo + b.deltaClose) / 1e5))
+    return sorted(out)
 
 def _done(ev):
     """An order is finished when it is filled, rejected, cancelled or expired."""

@@ -1,0 +1,216 @@
+"""Argon's four intraday rules on the prop account (The5ers, cTrader), minute by minute through the New York session.
+
+Signals: the EXACT official book code, through the same machinery as the Capital.com demo mirror (mirror/intraday.py:
+Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
+by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
+
+Sizing (tested in analysis/batch85/86): each rule trade risks RISK[phase] of equity - 0.5% in the challenge, 0.25% once
+funded - so units = RISK x equity / the trade's risk in points (1 CFD unit = $1 a point). No AI-desk multiplier.
+Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
+Safety, in order, every minute:
+  - the daily bot's guard (prop/bot.py): today's loss >= 4% of the start balance or equity under 91.5% -> close everything;
+  - no new trade first seen more than LATE_MAX_MIN after its signal, or once price has moved SLIP_MAX_R of the risk;
+  - stop must be on the right side of the price; total open notional <= RULE_EXPO_MAX x equity; hedging accounts only
+    (a short rule trade must never net against the core's long);
+  - no order inside the news windows (The5ers High Stakes forbids executing orders 2 min either side of high-impact
+    news): 09:58-10:02 and 13:58-14:02 New York every day - entries wait (the lateness rules still apply), exits wait;
+  - every rule position is closed from 15:56 New York (rules never hold overnight), then the daily legs are re-set
+    (prop/bot.py trade) so the 15:50 job has nothing left to do.
+Usage: python prop/rules.py loop --until 16:05 [--dry]     (--dry: everything except orders)"""
+import os, sys, json, time, traceback, datetime as dt, importlib.util
+from zoneinfo import ZoneInfo
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
+NY = ZoneInfo('America/New_York')
+_spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
+MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
+
+RISK = {'challenge': 0.005, 'funded': 0.0025}
+LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
+RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
+NEWS = ((9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))
+NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
+EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
+STATE = os.path.join(HERE, 'rules_state.json'); LOG = os.path.join(HERE, 'rules_log.jsonl')
+
+def norm(s): return ''.join(ch for ch in s.upper() if ch.isalnum())
+def rule_symbols(syms):
+    by = {norm(k): (k, v) for k, v in syms.items()}; out = {}
+    for fut, names in NAMES.items():
+        hit = next((by[n] for n in names if n in by), None)
+        if hit: out[fut] = dict(name=hit[0], id=hit[1])
+    return out
+def in_news(m): return any(a <= m <= b for a, b in NEWS)
+def hm(m): return MI.hm(m)
+
+def load_state(day):
+    s = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    if s.get('date') != day.isoformat():
+        s = dict(date=day.isoformat(), done=False, trades={}, carried=[v for v in s.get('trades', {}).values() if v.get('status') == 'open'])
+    return s
+def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
+def event(rec):
+    rec = dict(at=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **rec)
+    with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
+    print('EVENT', json.dumps(rec, default=str))
+
+def ct_bars(connect, ids, epic, day, upto):
+    """The mirror's cfd_bars(), from cTrader: finished 1-minute bars from 08:00 New York, {start: (o, h, l, c)}."""
+    if epic not in ids: return {}
+    a = dt.datetime.combine(day, dt.time(8, 0), NY).timestamp()
+    c = connect()
+    try: bars = c.trendbars(ids[epic], a * 1000, upto * 1000)
+    finally: c.close()
+    return {t: (o, h, l, cl) for t, o, h, l, cl in bars if t + 60 <= upto}
+
+def rel_stop(dist, digits):
+    """Stop distance in cTrader's 1/100000 units, rounded OUT to the symbol's price step (never tighter than asked)."""
+    import math
+    step = 10 ** (5 - digits); return int(math.ceil(dist * 1e5 / step)) * step
+
+def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True):
+    """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
+    import bot as B
+    changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
+    pos = c.positions(); live = {p['id']: p for p in pos}
+    for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
+        if v.get('status') == 'open' and v.get('position') not in live:
+            v.update(status='closed', closed_at=hm(now_min), close_reason='stop hit on the server (or closed elsewhere)'); changed += 1; event(dict(kind='gone', id=tid))
+    seen = {t['id'] for t in trades}
+    for tid, v in state['trades'].items():                                       # vanished from the official book (data revision)
+        if v.get('status') == 'open' and tid not in seen:
+            v['vanished'] = v.get('vanished', 0) + 1
+            if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1
+    for t in sorted(trades, key=lambda x: x['entry_min']):
+        tid = t['id']; v = state['trades'].get(tid); sym = syms.get(t['sym'])
+        if v and v.get('status') == 'open':
+            v['vanished'] = 0
+            if t['state'] == 'closed' and place and not news:
+                close_one(c, tid, v, live, now_min, f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}"); changed += 1
+            continue
+        if v: continue
+        rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),
+                   risk_pts=round(t['risk_pts'], 2), first_seen=hm(now_min))
+        def done(status, why=None, kind='skip'):
+            rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
+        if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
+        if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
+        late = now_min - t['entry_min']
+        if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
+        if news or offs.get(t['sym']) is None: continue                         # wait (news window / no gap measured yet); lateness still applies
+        off = offs[t['sym']]; inf = sinfo[sym['id']]
+        bid, ask = c.quote(sym['id']); px = (bid + ask) / 2
+        entry_cash = t['entry'] - off; stop_cash = t['stop'] - off
+        units = risk * equity / t['risk_pts']; vol, note = B.to_volume(units, inf)
+        rec.update(offset=off, entry_cash=round(entry_cash, 2), stop_cash=round(stop_cash, 2), units=round(units, 4), volume=vol, price_at_signal=round(px, 2), size_note=note)
+        moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None
+        if vol <= 0: why = f'size {units:.4f} units under the minimum'
+        elif moved > SLIP_MAX_R: why = f'price already {moved:.2f}R past the entry'
+        elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
+        else:
+            notional = 0.0
+            for p in pos:
+                try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
+                except Exception: notional += p['volume'] / 100 * p['price']
+            if notional + vol / 100 * px > RULE_EXPO_MAX * equity: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
+        if why: done('skipped', why); changed += 1; continue
+        if not place: done('would_open', None, 'would_open'); changed += 1; continue
+        fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']
+        try:
+            r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
+        except Exception as e:
+            done('rejected', str(e)[:300], 'rejected'); changed += 1; continue
+        rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
+        pos = c.positions(); event(dict(kind='open', **rec))
+    return changed
+
+def close_one(c, tid, v, live, now_min, why):
+    p = live.get(v.get('position'))
+    if p is None: v.update(status='closed', closed_at=hm(now_min), close_reason=why + ' (already gone)')
+    else:
+        try: c.close_position(p['id'], p['volume']); v.update(status='closed', closed_at=hm(now_min), close_reason=why)
+        except Exception as e: v.update(status='close_failed', close_reason=f'{why}; {e}'[:300])
+    event(dict(kind='close', id=tid, status=v['status'], reason=v.get('close_reason')))
+
+def close_rules(c, state, now_min, why):
+    """Close every rule position on the account (by label, so nothing is left even if the state file lost one)."""
+    import bot as B
+    for p in [p for p in c.positions() if B.is_rule(p)]:
+        tid = next((k for k, v in state['trades'].items() if v.get('position') == p['id']), f"position {p['id']}")
+        v = state['trades'].setdefault(tid, dict(id=tid, position=p['id'], status='open'))
+        close_one(c, tid, v, {p['id']: p}, now_min, why)
+
+def cycle(connect, state, bst, now_min, today, ids, place):
+    """One minute. Returns True when the session is finished for this account (end of day or a guard stop)."""
+    import bot as B
+    c = connect()
+    try:
+        rec = dict(ts_ny=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M'), mode='rules')
+        stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
+        if stop_now:
+            state['halted'] = dict(at=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
+        if now_min >= EOD_MIN:
+            if in_news(now_min): return False
+            if place: close_rules(c, state, now_min, 'end of day (15:56)')
+            state['done'] = True; return True
+        syms = rule_symbols(c.symbols()); sinfo = c.symbol_info([s['id'] for s in syms.values()])
+    finally: c.close()
+    MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
+    trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0)
+    c = connect()                                                                 # fresh session: the book run above can take a while
+    try:
+        eq, _ = c.equity()
+        changed = reconcile(c, trades, state, now_min, info, eq, RISK[bst['phase']], syms, sinfo, place)
+    finally: c.close()
+    state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
+                         trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed)
+    print(json.dumps(state['last'])); return False
+
+def loop(until, place=True):
+    import ctrader, bot as B
+    from run_days import trading
+    today = dt.datetime.now(NY).date()
+    if not trading(today): return print('not a US trading day')
+    if os.path.exists(B.STOP): return print('prop/STOP exists: not trading')
+    end = dt.datetime.combine(today, dt.time.fromisoformat(until), NY)
+    bst = B.load_state(); state = load_state(today)
+    c = ctrader.connect_from_env()
+    try:
+        t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
+        if t.get('account_type') != 'HEDGED': raise B.Refuse(f"account type is {t.get('account_type')}: rule shorts would net against the core; hedging accounts only")
+        syms = rule_symbols(c.symbols())
+        if 'NQ' not in syms: raise B.Refuse('no Nasdaq symbol on this account')
+        ids = {EPIC[f]: s['id'] for f, s in syms.items()}
+        for v in state.get('carried', []):                                        # rules never hold overnight
+            if place: close_one(c, v['id'], v, {p['id']: p for p in c.positions()}, -1, 'left open from an earlier day')
+        state['carried'] = []
+    finally: c.close()
+    save_state(state); errors = 0
+    print(f'rules loop until {until} NY | phase {bst["phase"]} | risk {RISK[bst["phase"]]:.2%} | {"ORDERS" if place else "dry"}')
+    while dt.datetime.now(NY) < end and not state.get('done') and not state.get('halted'):
+        now = dt.datetime.now(NY); mins = now.hour * 60 + now.minute
+        if mins < 9 * 60 + 31: time.sleep(min(60, max(5, (9 * 60 + 31 - mins) * 60))); continue
+        t0 = time.time()
+        try:
+            if cycle(ctrader.connect_from_env, state, bst, mins, today, ids, place): break
+            errors = 0
+        except Exception as e:
+            errors += 1; traceback.print_exc(); event(dict(kind='error', error=str(e)[:400]))
+            if errors >= 5 and place:                                               # something is badly wrong: flatten the rules and stop
+                try:
+                    c = ctrader.connect_from_env(); close_rules(c, state, mins, f'{errors} failed cycles in a row'); c.close()
+                except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400]))
+                state['halted'] = dict(at=hm(mins), why=f'{errors} failed cycles in a row'); break
+        save_state(state)
+        took = time.time() - t0; time.sleep(2 if took > 50 else max(5, 60 - (time.time() % 60) + 3))
+    MI.close_roots(); save_state(state)
+    if state.get('done') and place:                                                # rules flat: re-set the daily legs now
+        try: B.main('trade', True)
+        except Exception as e: event(dict(kind='error', error=f'daily legs after the close failed: {e}'[:400]))
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['loop']:
+        until = a[a.index('--until') + 1] if '--until' in a else '16:05'
+        loop(until, place='--dry' not in a)
+    else: print(__doc__)

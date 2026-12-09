@@ -1,0 +1,89 @@
+name: Prop account - Argon's intraday rules on The5ers (cTrader), manual only until Dru switches it on
+# Two jobs (one may run at most 6h): the morning loop to 12:45 New York, the afternoon loop to 16:05 (closes the rules
+# at 15:56, then re-sets the daily legs). --dry: everything except orders.
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: dry run, no orders (yes/no)
+        default: 'yes'
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-prop
+  cancel-in-progress: false
+jobs:
+  morning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance ctrader-open-api
+      - name: Run
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          MIRROR_FAST: '1'
+          JOB: ${{ github.job }}
+          DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
+        run: |
+          if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:45 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: rules log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
+  afternoon:
+    needs: morning
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance ctrader-open-api
+      - name: Run
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          MIRROR_FAST: '1'
+          JOB: ${{ github.job }}
+          DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
+        run: |
+          if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:45 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: rules log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
