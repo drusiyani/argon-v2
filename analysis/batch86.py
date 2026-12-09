@@ -41,11 +41,12 @@ def simulate(day, cfg, idx, opt):
         m = np.ones(N)
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - MAXLOSS)) / MAXLOSS, 0.25, 1.0)
         if opt.get('lockin'): m *= np.where(((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2)), 0.3, 1.0)
+        if opt.get('step2'): m *= np.where(ph == 2, opt['step2'], 1.0)
         e = m * pick('c') * day['w'][j]; kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
         carry = e * (MARKUP / 252 + ch.SPREAD)
         ret = e * day['cr'][j] + kk * day['R'][j] + ss * day['sl'][j] + tt * day['tl'][j] + pp * day['rp'][j] - carry
         worst = ((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry
-                 + ss * np.minimum(0, day['sl'][j]) + tt * np.minimum(0, day['tl'][j]) + pp * np.minimum(0, day['rp'][j]))
+                 + ss * np.minimum(0, (day['slw'] if 'slw' in day else day['sl'])[j]) + tt * np.minimum(0, day['tl'][j]) + pp * np.minimum(0, day['rp'][j]))
         worst = np.minimum(worst, ret)
         if opt.get('guard'):
             hit = act & (eq * worst < -GUARD)
@@ -73,7 +74,7 @@ def simulate(day, cfg, idx, opt):
                 scaled_pct_of_funded=r1(100 * (macc[fu] > 1).mean()) if fu.any() else 0.0,
                 expected_usd_per_attempt=r1(net.mean()))
 
-def run_era(prefix='batch86'):
+def run_era(prefix='batch86', hook=None):
     import challenge as ch, bisect
     ns = {'__file__': os.path.join(A, 'batch83.py'), '__name__': 'b83prefix'}
     src = open(os.path.join(A, 'batch83.py')).read().split("out = {}\ntry:")[0]
@@ -85,11 +86,13 @@ def run_era(prefix='batch86'):
     ds = [d for d, k in zip(day['d'], keep) if k]; day['d'] = ds
     miss = {n: sum(d not in s for d in ds) for n, s in (('crypto', cx), ('trend', tr), ('parity', rpd))}
     day['sl'] = np.array([cx.get(d, 0.0) for d in ds]); day['tl'] = np.array([tr.get(d, 0.0) for d in ds]); day['rp'] = np.array([rpd.get(d, 0.0) for d in ds])
+    if hook: hook(day)
     rng = np.random.default_rng(20261209); bi = ch.boot_idx(len(ds), ch.N_BOOT, T_CH + T_FUND, rng)
     muR = float(day['R'].sum() / max(1, day['n'].sum())); mucr = float(day['cr'].mean())
     dh = dict(day, R=day['R'] - 0.5 * muR * day['n'], cr=day['cr'] - 0.5 * mucr, HA=day['HA'] - 0.5 * mucr,
               HB=day['HB'] - 0.5 * muR * day['n'][:, None], sl=day['sl'] - 0.5 * day['sl'].mean(),
               tl=day['tl'] - 0.5 * day['tl'].mean(), rp=day['rp'] - 0.5 * day['rp'].mean())
+    if 'slw' in day: dh['slw'] = day['slw'] - 0.5 * day['sl'].mean()
     E = dict(era=ERA, days=[ds[0], ds[-1]], missing_days=miss, results={})
     for name, cfg, opt in RUNS:
         E['results'][name] = dict(edge=simulate(day, cfg, bi, opt), half_edge=simulate(dh, cfg, bi, opt))

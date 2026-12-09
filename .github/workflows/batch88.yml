@@ -1,0 +1,39 @@
+name: One-off analysis - batch 88 (honest crypto risk + Step 2 at 0.6)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-analysis
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml
+      - name: Per-day records, both private eras (kept in /tmp)
+        run: |
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build
+          ARGON_FULL=1 python analysis/challenge.py build
+      - name: Simulate (one process per era) and combine
+        run: |
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch88.py
+          ARGON_FULL=1 python analysis/batch88.py
+          python analysis/batch88.py combine
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in analysis/batch88.json analysis/batch88_lockbox2010.json analysis/batch88_databento.json; do [ -e "$f" ] && git add "$f"; done; git commit -qm "analysis: batch 88 results" || exit 0; git stash -q -u || true
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
