@@ -18,8 +18,8 @@ class FakeR(Fake):
         if rel_stop: p['sl'] = p['price'] - rel_stop / 1e5 if side == 'BUY' else p['price'] + rel_stop / 1e5
         p['rel_stop'] = rel_stop; return r
 
-def trade(id='t1', side=1, entry=25100.0, stop=25070.0, entry_min=615, state='open', exit_min=None, exit=None, sym='NQ'):
-    return dict(id=id, strategy='x', sym=sym, side=side, contracts=1, entry_min=entry_min, entry=entry, stop=stop, risk_pts=abs(entry - stop),
+def trade(id='t1', side=1, entry=25100.0, stop=25070.0, entry_min=615, state='open', exit_min=None, exit=None, sym='NQ', strategy='quantlab'):
+    return dict(id=id, strategy=strategy, sym=sym, side=side, contracts=1, entry_min=entry_min, entry=entry, stop=stop, risk_pts=abs(entry - stop),
                 exit_min=exit_min, exit=exit, state=state)
 INFO_FEEDS = dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=601)
 SY = {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}
@@ -43,7 +43,7 @@ def test_size_is_half_percent_risk_and_stop_goes_with_the_order(f):
 def test_funded_risk_is_quarter_percent(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, B.SIZES['funded']['K'], SY, SI)
-    assert list(f.pos.values())[0]['volume'] == round(0.0025 * 5000 / 30 * 100)
+    assert list(f.pos.values())[0]['volume'] == round(B.SIZES['funded']['K'] * 5000 / 30 * 100)
 
 def test_short_trade_is_its_own_position_and_core_untouched(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
@@ -148,3 +148,8 @@ def test_fomc_days_skipped():
     import calendar_us, datetime as dt
     d = sorted(calendar_us.FOMC)[-1]; assert R.fomc_day(dt.date.fromisoformat(d))
     assert not R.fomc_day(dt.date(2026, 12, 8)) or '2026-12-08' in calendar_us.FOMC
+
+def test_other_rules_enter_without_waiting(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=616, strategy='noiseband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'open'

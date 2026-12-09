@@ -88,7 +88,7 @@ def test_challenge_sizes(env):
 
 def test_funded_is_half(env):
     f, tmp = env; put_state(tmp, phase='funded', start_balance=5000.0, day={}, login=123)
-    P.main('trade', True); assert net(f, 1) == round(0.5 * 1.2 * 5000 / 25000 * 100)
+    P.main('trade', True); assert net(f, 1) == round(0.75 * 1.2 * 5000 / 25000 * 100)
 
 def test_dry_places_nothing(env):
     f, _ = env; P.main('dry', True); assert f.orders == [] and f.pos == {} and all(p['sl'] is None for p in f.pos.values())

@@ -27,7 +27,7 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York'); SERVER = ZoneInfo('Europe/Athens')    # prop servers reset the daily loss at midnight GMT+2/3
 LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE = os.path.join(HERE, 'state.json')
 # Lead setup from batch 88 (pre-registered): crypto x2, guard, throttle, lock-in, Step 2 at 0.6; funded at half.
-SIZES = {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.5, S=1.0, K=0.0025)}
+SIZES = {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)}   # funded x1.5: batch 94
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 

@@ -147,3 +147,10 @@ for the minute after the signal (ENTRY_WAIT_MIN = 1).
 ADOPTED - 2021-26 73% funded, 66% any payout, +$622 per attempt (+$150 half edge); 2015-20 89%, +$905. No rule trades
 on FOMC days ADOPTED (small gain, also The5ers' news rule). Confirmation filter (skip if 0.25R against after 1 min) and
 paying every 28 days instead of 14: not adopted. Combination tested in b92.
+
+**b92-b94:** vol brake + Fed-day skip together kept (b92). b93 on that base: quantlab-only 1-minute delay, two-sided
+brake (to 1.25x) and funded x1.5 each passed; peak brake and a 3% guard failed. b94 combined: by the pre-registered rule
+funded x1.5 adopted (2021-26 74% funded, +$851 per attempt / +$199 half edge, but 12-month funded survival 94% -> 66%;
+2015-20 90%, +$1,409). Year-by-year (diag_years): all four rules profitable every year 2021-26; the 2021-26 weak spot is
+the core in 2022 (-28.8%); quantlab's < 2-minute stop-outs cost 24-57R a year. 200-day trend filter on the core improved
+2021-26 (+$702 vs +$650) but lowered 2015-20 (+$854 vs +$957): rejected (Dru's bar: no lowering 2015-20).
