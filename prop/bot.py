@@ -75,7 +75,7 @@ def find_symbols(syms):
 
 def load_state():
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
-    s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); s.setdefault('login', None); return s
+    s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); return s
 def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
@@ -184,10 +184,17 @@ def guard(c, st, rec, mode):
         rec['halted_today'] = True; return True, eq, d['ref']
     return False, eq, d['ref']
 
+def login_tag(login):
+    """The repo is public: state.json keeps a short hash of the account login, never the number itself."""
+    import hashlib
+    return hashlib.sha256(str(login).encode()).hexdigest()[:12]
+
 def safety(c, st, t, ccy):
-    if st['login'] is None: st['login'] = c.login
-    if str(st['login']) != str(c.login):
-        raise Refuse(f'connected to account {c.login} but state.json is for {st["login"]}: new phase? update state.json (login, start_balance, phase) first')
+    st.pop('login', None) if st.get('login') is None else None
+    tag = login_tag(c.login)
+    if st.get('login_tag') is None: st['login_tag'] = tag
+    if st['login_tag'] != tag:
+        raise Refuse('connected to a different account than state.json is for: new phase? reset state.json (login_tag, start_balance, phase) first')
     if ccy != 'USD': raise Refuse(f'account currency is {ccy}, the bot only sizes in USD')
     if abs(t['balance'] / st['start_balance'] - 1) > 0.20:
         raise Refuse(f'balance {t["balance"]} is more than 20% from start_balance {st["start_balance"]}: wrong account or state')
@@ -218,7 +225,7 @@ def main(mode, force, crypto_refresh=False):
         if mode == 'check':
             eq, bal = c.equity()
             import rules as RL
-            print(json.dumps(dict(login=c.login, broker=c.broker, live_host=c.is_live_host, currency=ccy, account_type=t.get('account_type'),
+            print(json.dumps(dict(login_tag=login_tag(c.login), broker=c.broker, live_host=c.is_live_host, currency=ccy, account_type=t.get('account_type'),
                                   rule_symbols=RL.rule_symbols(allsyms), balance=bal, equity=round(eq, 2),
                                   leverage=t['leverage'], matched=syms, missing=[k for k in NAMES if k not in syms],
                                   sizes={k: dict(info[v['id']], min_units=info[v['id']]['min_vol'] / 100, step_units=info[v['id']]['step'] / 100) for k, v in syms.items()},

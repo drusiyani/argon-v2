@@ -87,7 +87,7 @@ def test_challenge_sizes(env):
     assert abs(net(f, 2)) / 100 * 90000 <= 5000 * 1.0 + 900                # capped at 1 x equity (+ one rounding step)
 
 def test_funded_is_half(env):
-    f, tmp = env; put_state(tmp, phase='funded', start_balance=5000.0, day={}, login=123)
+    f, tmp = env; put_state(tmp, phase='funded', start_balance=5000.0, day={})
     P.main('trade', True); assert net(f, 1) == round(0.75 * 1.2 * 5000 / 25000 * 100)
 
 def test_dry_places_nothing(env):
@@ -290,7 +290,7 @@ def test_size_mult_throttle_lockin_step2():
     assert P.size_mult(dict(phase='challenge', start_balance=5000.0), 5000.0)[0] == 1.0   # old name = step 1
 
 def test_throttle_shrinks_the_daily_legs(env):
-    f, tmp = env; put_state(tmp, phase='step1', start_balance=5000.0, day={}, login=123)
+    f, tmp = env; put_state(tmp, phase='step1', start_balance=5000.0, day={})
     f.balance = 4750.0; P.main('trade', True)
     assert net(f, 1) == round(0.625 * 1.2 * 4750 / 25000 * 100)
 
@@ -318,3 +318,8 @@ def test_crypto_signal_weekly_size_daily(env):
     P.main('trade', True)
     assert f.order.count('yahoo') == n_yahoo                                    # no new download the same week
     assert abs(net(f, 2)) < abs(btc0) and abs(abs(net(f, 2)) - abs(btc0) / 2) <= 1  # but the size halved
+
+def test_state_never_holds_the_login_number(env):
+    f, tmp = env; f.login = 98765432; P.main('trade', True)
+    txt = open(tmp / 'state.json').read() + open(tmp / 'log.jsonl').read()
+    assert '98765432' not in txt and state(tmp)['login_tag'] == P.login_tag(98765432)
