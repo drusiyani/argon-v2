@@ -32,7 +32,7 @@ def simulate(day, cfg, idx, opt):
     import challenge as ch
     N, TT = idx.shape; fu_cfg = cfg['fund']
     ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
-    ewv = np.full(N, opt.get('volt', 0.01) ** 2)
+    ewv = np.full(N, opt.get('volt', 0.01) ** 2); pk = np.ones(N)
     t_fund = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
@@ -43,7 +43,9 @@ def simulate(day, cfg, idx, opt):
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - MAXLOSS)) / MAXLOSS, 0.25, 1.0)
         if opt.get('lockin'): m *= np.where(((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2)), 0.3, 1.0)
         if opt.get('step2'): m *= np.where(ph == 2, opt['step2'], 1.0)
-        if opt.get('volt'): m *= np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)          # batch 91: cut size when the account is swinging hard
+        if opt.get('volt'): m *= np.clip(opt['volt'] / np.sqrt(ewv), 0.5, opt.get('volt_cap', 1.0))   # batch 91 (cap > 1: batch 93)
+        if opt.get('fund_x'): m *= np.where(f3, opt['fund_x'], 1.0)                                    # batch 93: funded size x
+        if opt.get('peak'): m *= np.where(eq < pk * (1 - opt['peak']), 0.5, 1.0)                       # batch 93: half after a 3% drop from the peak
         e = m * pick('c') * day['w'][j]
         if opt.get('weekend') and 'wk' in day: e = e * np.where(day['wk'][j], opt['weekend'], 1.0)
         kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
@@ -53,21 +55,21 @@ def simulate(day, cfg, idx, opt):
                  + ss * np.minimum(0, (day['slw'] if 'slw' in day else day['sl'])[j]) + tt * np.minimum(0, day['tl'][j]) + pp * np.minimum(0, day['rp'][j]))
         worst = np.minimum(worst, ret)
         if opt.get('guard'):
-            hit = act & (eq * worst < -GUARD)
-            ret = np.where(hit, -(GUARD + GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
+            gl = opt.get('guard_level', GUARD); hit = act & (eq * worst < -gl)
+            ret = np.where(hit, -(gl + GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -DAILY) | (eq * (1 + worst) < 1 - MAXLOSS))
         lost |= br & f3; ph[br] = np.where(f3[br], 5, 4)
         ok = act & ~br
         ewv = np.where(ok, 0.94 * ewv + 0.06 * ret ** 2, ewv)
-        eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & (ret > 0), prof + 1, prof)
+        eq = np.where(ok, eq * (1 + ret), eq); pk = np.maximum(pk, eq); prof = np.where(ok & (ret > 0), prof + 1, prof)
         f = ok & (ph == 3); fdays[f] += 1
         share = SPLIT * (eq - 1) * SIZE * macc
         pay = f & (fdays % opt.get('pay_every', PAY_EVERY) == 0) & (share >= MIN_PAY)
-        paid[pay] += share[pay] * (1 - WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1; eq[pay] = 1.0
+        paid[pay] += share[pay] * (1 - WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1; eq[pay] = 1.0; pk[pay] = 1.0
         sc = pay & (cum >= SCALE_AT); macc[sc] += SCALE_STEP; cum[sc] = 0.0
         ph[f & (fdays >= T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= MIN_PROF)
-        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; pk[rs] = 1.0
         if t + 1 == T_CH: ph[(ph == 1) | (ph == 2)] = 0
     fu = t_fund >= 0; got = npay > 0
     net = paid + np.where(got, REFUND_CASH, 0.0) - FEE
