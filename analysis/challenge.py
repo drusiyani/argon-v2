@@ -115,7 +115,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 pts.append((L[i] / cp - 1, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
                 if T[i] - T[i - 1] > 1800: gp = min(gp, O[i] / cp - 1)
         pts.append((cr, Rn - Rx)); hull = lower_hull(pts); maxh = max(maxh, len(hull))
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull])
+        up = 1 if k < 200 else int(cp >= sum(D[x]['c'] for x in dl[k - 200:k]) / 200)     # batch 94: yesterday's close vs its 200-day average (incl. it)
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
@@ -126,7 +127,8 @@ def load(era, suffix=''):
     f = lambda i: np.array([r[i] for r in R], float); Hm = max(len(r[7]) for r in R)
     HA = np.array([[v[0] for v in r[7]] + [r[7][-1][0]] * (Hm - len(r[7])) for r in R])
     HB = np.array([[v[1] for v in r[7]] + [r[7][-1][1]] * (Hm - len(r[7])) for r in R])
-    return dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, trades=J['trades'])
+    up = np.array([r[8] if len(r) > 8 else 1 for r in R], float)
+    return dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, up=up, trades=J['trades'])
 
 def boot_idx(n, N, TT, rng):
     """Stationary bootstrap of day indices: each step starts a new block with probability 1/BLOCK, otherwise the next day."""

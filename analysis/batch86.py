@@ -47,6 +47,7 @@ def simulate(day, cfg, idx, opt):
         if opt.get('fund_x'): m *= np.where(f3, opt['fund_x'], 1.0)                                    # batch 93: funded size x
         if opt.get('peak'): m *= np.where(eq < pk * (1 - opt['peak']), 0.5, 1.0)                       # batch 93: half after a 3% drop from the peak
         e = m * pick('c') * day['w'][j]
+        if 'trend_core' in opt: e = e * np.where(day['up'][j] > 0, 1.0, opt['trend_core'])           # batch 94: core under its 200-day average
         if opt.get('weekend') and 'wk' in day: e = e * np.where(day['wk'][j], opt['weekend'], 1.0)
         kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
         carry = e * (MARKUP / 252 + ch.SPREAD)
@@ -92,7 +93,7 @@ def run_era(prefix='batch86', hook=None, suffix=''):
     cx, tr, daily, risk, ERA = ns['cx'], ns['tr'], ns['daily'], ns['risk'], ns['ERA']
     rpd = {d: risk * daily['T4 parity'].get(d, 0.0) for d in ns['days']}
     day = ch.load(ERA, suffix); keep = np.array([d >= '2015-09-01' for d in day['d']])
-    for kk in ('w', 'cr', 'gp', 'Rn', 'R', 'n', 'HA', 'HB'): day[kk] = day[kk][keep]
+    for kk in ('w', 'cr', 'gp', 'Rn', 'R', 'n', 'HA', 'HB', 'up'): day[kk] = day[kk][keep]
     ds = [d for d, k in zip(day['d'], keep) if k]; day['d'] = ds
     miss = {n: sum(d not in s for d in ds) for n, s in (('crypto', cx), ('trend', tr), ('parity', rpd))}
     day['sl'] = np.array([cx.get(d, 0.0) for d in ds]); day['tl'] = np.array([tr.get(d, 0.0) for d in ds]); day['rp'] = np.array([rpd.get(d, 0.0) for d in ds])
