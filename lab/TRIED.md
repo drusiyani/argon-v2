@@ -154,3 +154,8 @@ funded x1.5 adopted (2021-26 74% funded, +$851 per attempt / +$199 half edge, bu
 2015-20 90%, +$1,409). Year-by-year (diag_years): all four rules profitable every year 2021-26; the 2021-26 weak spot is
 the core in 2022 (-28.8%); quantlab's < 2-minute stop-outs cost 24-57R a year. 200-day trend filter on the core improved
 2021-26 (+$702 vs +$650) but lowered 2015-20 (+$854 vs +$957): rejected (Dru's bar: no lowering 2015-20).
+
+**b95-b96 (on the bot as it stood, funded x1.5):** trend sleeve on the 8 batch-66 markets The5ers offers (FX, gold,
+silver, oil) hurt both eras at x1 and x2: rejected. Rule risk x clip(VXN / its 1-year median, 0.5, 2) passed Dru's bar
+(better 2021-26, no lower 2015-20): 2021-26 +$889 per attempt (+$220 half edge) vs +$851 (+$199); 2015-20 +$1,441
+(+$374) vs +$1,409 (+$337); funded % unchanged. Adopted in the prop bot.

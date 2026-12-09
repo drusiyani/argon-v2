@@ -153,3 +153,7 @@ def test_other_rules_enter_without_waiting(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade(entry_min=616, strategy='noiseband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['t1']['status'] == 'open'
+
+def test_vxn_multiplier():
+    assert R.vxn_mult(1.0) == 1.0 and R.vxn_mult(0.4) == 2.0 and R.vxn_mult(0.8) == 1.25
+    assert abs(R.vxn_mult(1.5) - 1 / 1.5) < 1e-9 and R.vxn_mult(0.0) == 2.0

@@ -5,3 +5,7 @@ def next_session(d):
     d += dt.timedelta(days=1)
     while not trading(d): d += dt.timedelta(days=1)
     return d
+def prev_session(d):
+    d -= dt.timedelta(days=1)
+    while not trading(d): d -= dt.timedelta(days=1)
+    return d

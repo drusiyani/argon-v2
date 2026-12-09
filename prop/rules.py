@@ -28,6 +28,8 @@ MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)       
 
 ENTRY_WAIT_MIN = 1                                      # batch 90: entering 1 minute late (as `delay1`) was the tested live case
 WAIT_STRATS = {'quantlab'}                              # batch 93: only quantlab waits; the other rules enter as soon as seen
+RULES_VXN = (0.5, 2.0)                                  # batch 96: rule risk x clip(VXN / its 1-year median = 1 / core w, 0.5, 2)
+def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
@@ -168,7 +170,8 @@ def cycle(connect, state, bst, now_min, today, ids, place):
     c = connect()                                                                 # fresh session: the book run above can take a while
     try:
         eq, _ = c.equity()
-        mlt, notes = B.size_mult(bst, eq); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt
+        mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
+        if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
         changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place)
     finally: c.close()
@@ -185,6 +188,12 @@ def loop(until, place=True):
     if os.path.exists(B.STOP): return print('prop/STOP exists: not trading')
     end = dt.datetime.combine(today, dt.time.fromisoformat(until), NY)
     bst = B.load_state(); state = load_state(today)
+    try:                                                                             # today's core weight -> the rules' VXN multiplier
+        import core
+        from run_days import prev_session
+        w = float(core.inputs(today.isoformat(), prev_session(today).isoformat())['w']); state['vxn_mult'] = round(vxn_mult(w), 4); state['core_w'] = w
+    except Exception as e:
+        state['vxn_mult'] = 1.0; print('VXN multiplier unavailable, using 1:', str(e)[:200])
     c = ctrader.connect_from_env()
     try:
         t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
