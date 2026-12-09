@@ -135,3 +135,10 @@ near the 10% floor) lifts funded % ~9 pts and 12-month survival 62% -> 91% (2021
 Pre-registered lead (b88): crypto x2 + guard + throttle + lock-in + Step 2 at 0.6 - 2021-26: 57% funded, 86% survive,
 48% any payout, +$393 per attempt (+$91 half edge); 2015-20: 80% funded, +$698 (+$158). The x1 version is close in
 2021-26 (62.5% funded, +$399) but loses 2015-20 (+$448). Risk parity + crypto great 2021-26, poor 2015-20 (not used).
+
+**b89-b90 (lead L = crypto x2 + guard + throttle + lock-in + Step 2 x0.6):** every rule earns its place (quantlab most
+in 2021-26); weekend core at half not adopted (-8% profit). Trades held < 2 min are mostly instant stop-outs. Entering
+every rule trade 1 minute late (next minute's open; already over / past stop = skipped) is the best realistic live
+estimate and BETTER than the backtest's own entries: 2021-26 66% funded, 93% survive, 59% any payout, +$549 per attempt
+(+$113 half edge); 2015-20 84%, +$848 (+$201). Waiting 2-3 minutes is worse than 1 (not adopted). Prop bot now waits
+for the minute after the signal (ENTRY_WAIT_MIN = 1).

@@ -26,6 +26,7 @@ NY = ZoneInfo('America/New_York')
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 
+ENTRY_WAIT_MIN = 1                                      # batch 90: entering 1 minute late (as `delay1`) was the tested live case
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
@@ -97,6 +98,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
         late = now_min - t['entry_min']
+        if late < ENTRY_WAIT_MIN: continue                                      # batch 90: enter from the next minute, as tested
         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
         if news or offs.get(t['sym']) is None: continue                         # wait (news window / no gap measured yet); lateness still applies
         off = offs[t['sym']]; inf = sinfo[sym['id']]
