@@ -1,3 +1,4 @@
+import math
 """Quick look (no trial): an FTMO 2-Step challenge started 1 Nov 2026, daily closes only (no intraday check)."""
 import os, sys, json
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
@@ -39,3 +40,23 @@ def five(s, throttle, lockin):
 plan = V['FTMO version: book + crypto x1']
 print('FIVE plan                  |', five(plan, False, False))
 print('FIVE plan + throttle+lockin|', five(plan, True, True))
+
+# November 2026 for the bot as it stands (9 Dec): core + rules at 0.5% + crypto x2, throttle, lock-in, vol brake, guard.
+# Not modelled here: the rules' VXN multiplier, quantlab's 1-minute wait, the Fed-day skip (daily series only).
+def bot_now(start, end):
+    s = {d: 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + 2 * cx[d] for d in days}
+    eq, ewv, lines, ph, prof = 1.0, 0.0001, [], 1, 0
+    for d in [x for x in days if start <= x <= end]:
+        tgt = 0.10 if ph == 1 else 0.05
+        m = min(1.0, max(0.25, 0.25 + 0.75 * (eq - 0.90) / 0.10))
+        if eq >= 1 + 0.75 * tgt: m *= 0.3
+        if ph == 2: m *= 0.6
+        m *= min(1.0, max(0.5, 0.01 / ewv ** 0.5))
+        r = m * s[d]
+        if eq * r < -0.04: r = -0.043 / eq; lines.append(f'{d} guard')
+        ewv = 0.94 * ewv + 0.06 * r * r; eq *= 1 + r; prof += r > 0
+        if eq >= 1 + tgt and prof >= 3: lines.append(f'{d} STEP {ph} PASSED'); ph += 1; eq, prof = 1.0, 0
+    return f'{100 * (eq - 1):+.1f}% (step {ph}) ' + '; '.join(lines)
+print('BOTNOW November  |', bot_now('2026-11-02', '2026-11-30'))
+print('BOTNOW 1 Nov-now |', bot_now('2026-11-02', '2026-12-31'))
+print('BOTNOW raw November, no sizing rules |', f"{100 * (math.prod(1 + 0.5 * risk * daily['today'].get(d, 0) + core.get(d, 0.0) + 2 * cx[d] for d in days if '2026-11-02' <= d <= '2026-11-30') - 1):+.1f}%")
