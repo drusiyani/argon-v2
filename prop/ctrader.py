@@ -108,8 +108,15 @@ class CTrader:
 
     def symbol_info(self, ids):
         r = self.call(M.ProtoOASymbolByIdReq(ctidTraderAccountId=self.acc, symbolId=list(ids)))
+        def opt(s, f, enum=None):
+            if not s.HasField(f): return None
+            v = getattr(s, f); return enum.Name(v) if enum else v
         return {s.symbolId: dict(digits=s.digits, lot=s.lotSize, min_vol=s.minVolume, step=s.stepVolume, max_vol=s.maxVolume,
-                                 swap_long=s.swapLong, swap_short=s.swapShort) for s in r.symbol}
+                                 swap_long=s.swapLong, swap_short=s.swapShort,
+                                 swap_type=opt(s, 'swapCalculationType', MM.ProtoOASwapCalculationType),
+                                 swap_3day=opt(s, 'swapRollover3Days', MM.ProtoOADayOfWeek), swap_weekends=opt(s, 'chargeSwapAtWeekends'),
+                                 commission=opt(s, 'preciseTradingCommissionRate'), commission_type=opt(s, 'commissionType', MM.ProtoOACommissionType),
+                                 pip_position=s.pipPosition if s.HasField('pipPosition') else None) for s in r.symbol}
 
     def positions(self):
         r = self.call(M.ProtoOAReconcileReq(ctidTraderAccountId=self.acc))
