@@ -47,9 +47,10 @@ def simulate(day, cfg, idx, opt):
         if opt.get('fund_x'): m *= np.where(f3, opt['fund_x'], 1.0)                                    # batch 93: funded size x
         if opt.get('peak'): m *= np.where(eq < pk * (1 - opt['peak']), 0.5, 1.0)                       # batch 93: half after a 3% drop from the peak
         e = m * pick('c') * day['w'][j]
+        rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn']) if opt.get('rules_vxn') else 1.0   # batch 96
         if 'trend_core' in opt: e = e * np.where(day['up'][j] > 0, 1.0, opt['trend_core'])           # batch 94: core under its 200-day average
         if opt.get('weekend') and 'wk' in day: e = e * np.where(day['wk'][j], opt['weekend'], 1.0)
-        kk = m * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
+        kk = m * rv * pick('k') / 100; ss = m * pick('s'); tt = m * pick('t'); pp = m * pick('p')
         carry = e * (MARKUP / 252 + ch.SPREAD)
         ret = e * day['cr'][j] + kk * day['R'][j] + ss * day['sl'][j] + tt * day['tl'][j] + pp * day['rp'][j] - carry
         worst = ((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry
