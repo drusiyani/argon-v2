@@ -159,3 +159,9 @@ the core in 2022 (-28.8%); quantlab's < 2-minute stop-outs cost 24-57R a year. 2
 silver, oil) hurt both eras at x1 and x2: rejected. Rule risk x clip(VXN / its 1-year median, 0.5, 2) passed Dru's bar
 (better 2021-26, no lower 2015-20): 2021-26 +$889 per attempt (+$220 half edge) vs +$851 (+$199); 2015-20 +$1,441
 (+$374) vs +$1,409 (+$337); funded % unchanged. Adopted in the prop bot.
+
+**b97 (current setup + risk parity + crypto):** rejected by Dru's bar. Half core + risk-parity rules + crypto x2:
+2021-26 +$1,082 (77% funded) but 2015-20 +$620 (71%) vs the setup's +$1,441 (88%). No core + risk parity + crypto x2:
+2021-26 +$1,089 (78%) but 2015-20 +$456 (66%). Rules weighted by risk parity with the core kept: worse in both. (Risk
+parity's intraday worst not modelled - flattering.) Same pattern as every 2022 fix: dropping the core helps 2021-26,
+costs 2015-20.
