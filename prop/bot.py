@@ -36,6 +36,12 @@ MAX_CRYPTO = 1.0                                       # crypto notional <= 1x e
 
 THROTTLE = False                                       # batch 99
 VOL_TARGET = 0.01                                     # batch 91: size x clip(1% / the account's recent daily swing, 0.5, 1)
+# The5ers counts a step's profitable day from CLOSED positions: min(midnight balance, midnight equity) - the previous
+# day's balance >= 0.5% of the start balance (3 such days per step). A core held open for weeks books nothing, and a core
+# that is under water drags every day down. So the daily run closes the core and re-opens it at the new size: each day's
+# result is booked (batch 103; the simulator already charged a full spread on the whole core every day).
+REALIZE_DAILY = True
+PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 
 def update_swing(st, eq):
     """Once a day (the daily run): fold today's account return into the exponentially weighted (0.94) daily swing."""
@@ -117,13 +123,20 @@ def to_volume(units, info):
 def net_volume(pos, sid):
     return sum(p['volume'] if p['side'] == 'BUY' else -p['volume'] for p in pos if p['symbol'] == sid)
 
-def set_leg(c, leg, sym, target_vol, pos, mode, rec):
-    """Move the net position in this symbol to target_vol (signed). Closes opposite / excess positions, then opens the rest."""
+def set_leg(c, leg, sym, target_vol, pos, mode, rec, realize=False):
+    """Move the net position in this symbol to target_vol (signed). Closes opposite / excess positions, then opens the rest.
+    realize: close every position of the leg first and open target_vol fresh, so the day's result is booked."""
     sid = sym['id']; cur = net_volume(pos, sid); diff = target_vol - cur; a = dict(leg=leg, symbol=sym['name'], before=cur, target=target_vol)
-    rec['legs'].append(a)
+    rec['legs'].append(a); mine = [p for p in pos if p['symbol'] == sid]
+    if realize and mine:
+        if mode != 'trade': a['would'] = f'close {len(mine)} position(s) ({cur / 100} units) to book the day, then open {target_vol / 100} units'; return
+        done = []; a['actions'] = done; a['booked'] = True
+        for p in mine: done.append(['close', p['id'], p['volume'], c.close_position(p['id'], p['volume'])])
+        if target_vol: done.append(['open', target_vol, c.market(sid, 'BUY' if target_vol > 0 else 'SELL', abs(target_vol), label=f'argon-{leg}'.lower())])
+        return
     if diff == 0: a['action'] = 'none'; return
     if mode != 'trade': a['would'] = f'{"buy" if diff > 0 else "sell"} {abs(diff) / 100} units'; return
-    mine = [p for p in pos if p['symbol'] == sid]; done = []; a['actions'] = done
+    done = []; a['actions'] = done
     for p in sorted(mine, key=lambda p: -p['volume']):            # reduce positions on the wrong side of the change first
         if diff == 0: break
         if (p['side'] == 'BUY') == (diff < 0):
@@ -174,9 +187,12 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
 def guard(c, st, rec, mode):
     """Day and total loss guards. Returns (stop trading now?, equity, day reference)."""
     now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']
-    d = st['day'].setdefault(day, dict(ref=max(eq, bal), first_seen=now.strftime('%H:%M')))
+    new_day = day not in st['day']
+    d = st['day'].setdefault(day, dict(ref=max(eq, bal), first_seen=now.strftime('%H:%M'), bal0=round(bal, 2)))
+    if new_day: score_day(st, day, eq, bal, mode)
     st['day'] = {k: v for k, v in st['day'].items() if k >= (now.date() - dt.timedelta(days=10)).isoformat()}
-    rec.update(equity=round(eq, 2), balance=round(bal, 2), day_ref=round(d['ref'], 2), server_day=day)
+    rec.update(equity=round(eq, 2), balance=round(bal, 2), day_ref=round(d['ref'], 2), server_day=day,
+               profitable_days=len(st.get('prof_days', [])))
     pos = c.positions()
     if eq < start * GUARD_TOTAL:
         if mode in ('trade', 'guard'):
@@ -188,6 +204,16 @@ def guard(c, st, rec, mode):
         if mode in ('trade', 'guard'): d['halted'] = True
         rec['halted_today'] = True; return True, eq, d['ref']
     return False, eq, d['ref']
+
+def score_day(st, day, eq, bal, mode):
+    """At the first look of a server day (the guard runs just after server midnight): did the day that just ended count
+    as a profitable day the way The5ers counts it - min(balance, equity) now minus the balance at the previous day's
+    first look, at least PROF_DAY of the start balance? Counted per phase; a new phase starts a new count."""
+    if st.get('prof_phase') != phase_of(st): st['prof_phase'] = phase_of(st); st['prof_days'] = []
+    prev = max((k for k in st['day'] if k < day and 'bal0' in st['day'][k]), default=None)
+    if prev is None or mode not in ('trade', 'guard'): return
+    v = min(bal, eq) - st['day'][prev]['bal0']; st['day'][prev]['booked'] = round(v, 2)
+    if v >= PROF_DAY * st['start_balance'] and prev not in st['prof_days']: st['prof_days'].append(prev)
 
 def login_tag(login):
     """The repo is public: state.json keeps a short hash of the account login, never the number itself."""
@@ -250,7 +276,7 @@ def main(mode, force, crypto_refresh=False):
         targets = {}
         vol, note = to_volume(mlt * sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
         cur = net_volume(pos, syms['core']['id'])
-        if cur and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur                      # small change: leave it
+        if cur and not REALIZE_DAILY and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur   # small change: leave it
         targets['core'] = vol
         cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
         if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
@@ -263,7 +289,11 @@ def main(mode, force, crypto_refresh=False):
         expo = sum(abs(targets[k]) / 100 * px.get(k, 0) for k in targets) / eq
         rec['exposure_x_equity'] = round(expo, 2)
         if expo > MAX_EXPOSURE: raise Refuse(f'exposure {expo:.2f} x equity would pass the cap {MAX_EXPOSURE}')
-        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec)
+        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec, realize=REALIZE_DAILY and leg == 'core')
+        ph = phase_of(st); bal_now = c.equity()[1]
+        if ph in TARGET and bal_now >= st['start_balance'] * (1 + TARGET[ph]):
+            rec['target'] = (f'{ph} target booked ({bal_now:.2f}); profitable days so far {len(st.get("prof_days", []))} of {MIN_PROF_DAYS}'
+                             ' - The5ers should move the account on once both are met')
         if mode == 'trade' and fresh: st['crypto_week'] = week; st['crypto_w'] = wts
         eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode)
         save_state(st); log(rec)

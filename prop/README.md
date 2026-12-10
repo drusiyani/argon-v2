@@ -42,6 +42,13 @@ them, never moves their stops, and leaves room for their worst case in its own s
 15:56, then the daily legs re-set; the bot's guard runs every minute of the loop; 5 failed cycles in a row -> rules
 closed and the loop stops.
 
+**Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
+start balance ($25 on $5K), as min(midnight balance, midnight equity) minus the previous day's balance; 3 such days per
+step. A core held open for weeks books nothing (and an under-water core drags every day down), so the daily run now
+closes the core and re-opens it at the new size (`REALIZE_DAILY`; costs one spread a day, which every simulation since
+b86 already charged). The guard's first look after server midnight scores the day that ended and keeps the count in
+`state.json` (`prof_days`, reset at each new phase); the log notes when a step's target is booked.
+
 **Schedule when switched on:** trade at 15:50 New York; guard at :15 and :45 (never on the hour/half hour - US news
 times, when The5ers forbids executing orders), plus one run just after server midnight to set the day reference.
 
