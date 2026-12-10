@@ -1,6 +1,6 @@
 {
  "date": "2026-12-10",
- "done": false,
+ "done": true,
  "trades": {
   "quantlab|NQ|2026-12-10|575|5": {
    "id": "quantlab|NQ|2026-12-10|575|5",
@@ -56,6 +56,36 @@
    "price_at_signal": 26337.72,
    "size_note": "",
    "status": "would_open"
+  },
+  "atrband|NQ|2026-12-10|795|0": {
+   "id": "atrband|NQ|2026-12-10|795|0",
+   "sym": "NQ",
+   "side": -1,
+   "entry_time": "13:15",
+   "entry": 26138.05,
+   "stop": 26588.0,
+   "risk_pts": 449.95,
+   "first_seen": "13:16",
+   "offset": 27.08,
+   "entry_cash": 26110.97,
+   "stop_cash": 26560.92,
+   "units": 0.0708,
+   "volume": 7,
+   "price_at_signal": 26131.36,
+   "size_note": "",
+   "status": "would_open"
+  },
+  "atrband|NQ|2026-12-10|794|0": {
+   "id": "atrband|NQ|2026-12-10|794|0",
+   "sym": "NQ",
+   "side": -1,
+   "entry_time": "13:14",
+   "entry": 26145.5,
+   "stop": 26588.0,
+   "risk_pts": 442.5,
+   "first_seen": "13:24",
+   "status": "skipped",
+   "reason": "first seen 10 min after entry (max 6)"
   }
  },
  "carried": [],
@@ -68,9 +98,9 @@
   ]
  },
  "last": {
-  "at": "12:44:26",
-  "last_min": "12:43",
-  "trades": 3,
+  "at": "15:55:22",
+  "last_min": "15:54",
+  "trades": 4,
   "open": 0,
   "changed": 0
  }
