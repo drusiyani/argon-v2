@@ -173,3 +173,7 @@ costs 2015-20.
 2021-26: no crypto +$892 per attempt (82% funded, 81% survive) vs crypto x1 +$723 vs x2 +$491; 2015-20: x2 +$1,119 vs x1
 +$931 vs none +$671. No config won both eras -> pre-registered tie-break (2021-26 half-edge $) -> NO CRYPTO on The5ers.
 Every crypto result since b81 assumed 22%/yr on longs and nothing on shorts.
+
+**b99 (leave-one-out, no crypto):** throttle removed by the pre-registered rule (half-edge $ up in both eras: 2021-26
++$260 vs +$201, 2015-20 +$215 vs +$181) - but at full edge funded % falls 82% -> 74% (2021-26) and 12-month funded
+survival 81% -> 52%. Lock-in, Step 2 x0.6, vol brake, funded x1.5 and the VXN multiplier all still earn their place.

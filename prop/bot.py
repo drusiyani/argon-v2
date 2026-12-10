@@ -34,6 +34,7 @@ SIZES = {'step1': dict(C=1.0, S=0.0, K=0.005), 'step2': dict(C=1.0, S=0.0, K=0.0
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
+THROTTLE = False                                       # batch 99
 VOL_TARGET = 0.01                                     # batch 91: size x clip(1% / the account's recent daily swing, 0.5, 1)
 
 def update_swing(st, eq):
@@ -48,8 +49,10 @@ def size_mult(st, eq):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
     target is made), Step 2 x0.6. All relative to this account's start balance."""
     ph = phase_of(st); x = eq / st['start_balance']; notes = []
-    m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
-    if m < 1: notes.append(f'throttle x{m:.2f}')
+    m = 1.0                                             # throttle removed by batch 99 (leave-one-out without crypto); was
+    if THROTTLE:                                        # x clip(0.25 + 0.75 (x - 0.90) / 0.10, 0.25, 1)
+        m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
+        if m < 1: notes.append(f'throttle x{m:.2f}')
     if ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: m *= 0.3; notes.append('lock-in x0.3')
     if ph == 'step2': m *= 0.6; notes.append('step 2 x0.6')
     vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))

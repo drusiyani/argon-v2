@@ -283,7 +283,8 @@ def test_wire_timeout_when_server_silent():
     with pytest.raises((CT.CTraderError, socket.timeout, TimeoutError)): c.positions()
 
 # ---------------------------------------------------------------- batch 88 lead sizing
-def test_size_mult_throttle_lockin_step2():
+def test_size_mult_throttle_lockin_step2(monkeypatch):
+    monkeypatch.setattr(P, 'THROTTLE', True)
     st = dict(phase='step1', start_balance=5000.0)
     assert P.size_mult(st, 5000.0)[0] == 1.0
     assert abs(P.size_mult(st, 4750.0)[0] - 0.625) < 1e-9                 # halfway to the floor
@@ -294,7 +295,12 @@ def test_size_mult_throttle_lockin_step2():
     assert abs(P.size_mult(st2, 5000.0)[0] - 0.6) < 1e-9 and abs(P.size_mult(st2, 5190.0)[0] - 0.18) < 1e-9
     assert P.size_mult(dict(phase='challenge', start_balance=5000.0), 5000.0)[0] == 1.0   # old name = step 1
 
-def test_throttle_shrinks_the_daily_legs(env):
+def test_throttle_off_since_batch_99(env):
+    f, tmp = env; f.balance = 4750.0; P.main('trade', True)
+    assert net(f, 1) == round(1.2 * 4750 / 25000 * 100)
+
+def test_throttle_shrinks_the_daily_legs(env, monkeypatch):
+    monkeypatch.setattr(P, 'THROTTLE', True)
     f, tmp = env; put_state(tmp, phase='step1', start_balance=5000.0, day={})
     f.balance = 4750.0; P.main('trade', True)
     assert net(f, 1) == round(0.625 * 1.2 * 4750 / 25000 * 100)
