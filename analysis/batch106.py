@@ -38,6 +38,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         m *= np.where(lc, 0.3, 1.0)
         m *= np.where(ph == 2, opt['step2'], 1.0)
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
+        if opt.get('volt_f'): br_ = np.where(f3, np.clip(opt['volt_f'] / np.sqrt(ewv), 0.5, 1.0), br_)   # batch 114: funded brake target
         m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
