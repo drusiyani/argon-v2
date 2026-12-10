@@ -170,15 +170,22 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             ip, idd = _es_close_idx(p), _es_close_idx(d)
             if ip is not None and idd is not None and idd > ip:
                 cE = _ES['C'][ip]; es_r = _ES['C'][idd] / cE - 1; es_w = min(0.0, float(min(_ES['L'][ip + 1:idd + 1])) / cE - 1)
-        rem = 0.0
+        rem = rem_all = rest = 0.0
         if not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
-            mp = rth('NQ', d); ivs = sorted((t['entry_min'], t['exit_min']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1 and t['strat'] in ('noiseband', 'atrband'))
-            last = -1
-            for a_, b_ in ivs:
-                a_ = max(a_, last)
-                if b_ <= a_ or a_ not in mp or b_ not in mp: continue
-                rem += (C[mp[b_]] - C[mp[a_]]) / cp; last = b_
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7)])
+            mp = rth('NQ', d)
+            def _rem(ivs):
+                out_, last = 0.0, -1
+                for a_, b_ in sorted(ivs):
+                    a_ = max(a_, last)
+                    if b_ <= a_ or a_ not in mp or b_ not in mp: continue
+                    out_ += (C[mp[b_]] - C[mp[a_]]) / cp; last = b_
+                return out_
+            sh = [(t['entry_min'], t['exit_min'], t['strat']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1]
+            rem = _rem([(a_, b_) for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband')])
+            rem_all = _rem([(a_, b_) for a_, b_, s_ in sh])                                   # batch 111: every Nasdaq short
+            fs = [a_ for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband') and a_ in mp]
+            if fs and mp: rest = (C[mp[max(mp)]] - C[mp[min(fs)]]) / cp                       # batch 111: out from the first short to the close
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7)])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
@@ -193,6 +200,7 @@ def load(era, suffix=''):
     out = dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, up=up, trades=J['trades'])
     if all(len(r) > 15 for r in R):                                        # batch 110: core-structure inputs
         out.update(vxn=f(11), vxn_expmed=f(12), cr_es=f(13), es_worst=f(14), short_rem=f(15))
+    if all(len(r) > 17 for r in R): out.update(short_rem_all=f(16), rest_rem=f(17))      # batch 111
     if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
         H2 = max(len(r[10]) for r in R)
         out['on'] = f(9)

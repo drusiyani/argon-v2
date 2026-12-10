@@ -50,7 +50,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         hit = act & (eq * worst < -GL)
         ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))
-        ewv = np.where(act, 0.94 * ewv + 0.06 * ret ** 2, ewv)
+        bu = opt.get('brake_unit')                                                     # batch 111: brake on unit-size returns
+        ru = ret / np.maximum(m, 0.25) if bu else ret
+        ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
         fb = br & f3; lost |= fb; ph[fb] = 5
         cb = br & ~f3
         if retry:
@@ -60,6 +62,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         ok = act & ~br
         good = eq * ret >= pdm
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
+        if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
+            ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)
+            fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab
         f = ok & (ph == 3); fdays[f] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
