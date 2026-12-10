@@ -286,13 +286,13 @@ def test_wire_timeout_when_server_silent():
 # ---------------------------------------------------------------- batch 88 lead sizing
 def test_size_mult_throttle_lockin_step2(monkeypatch):
     monkeypatch.setattr(P, 'THROTTLE', True)
-    st = dict(phase='step1', start_balance=5000.0)
+    st = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])
     assert P.size_mult(st, 5000.0)[0] == 1.0
     assert abs(P.size_mult(st, 4750.0)[0] - 0.625) < 1e-9                 # halfway to the floor
     assert P.size_mult(st, 4500.0)[0] == 0.25 and P.size_mult(st, 4000.0)[0] == 0.25
     assert abs(P.size_mult(st, 5380.0)[0] - 0.3) < 1e-9                   # +7.6% >= 75% of the 10% target: lock-in
     assert P.size_mult(st, 5370.0)[0] == 1.0
-    st2 = dict(phase='step2', start_balance=5000.0)
+    st2 = dict(phase='step2', start_balance=5000.0, prof_phase='step2', prof_days=['a', 'b', 'c'])
     assert abs(P.size_mult(st2, 5000.0)[0] - 0.6) < 1e-9 and abs(P.size_mult(st2, 5190.0)[0] - 0.18) < 1e-9
     assert P.size_mult(dict(phase='challenge', start_balance=5000.0), 5000.0)[0] == 1.0   # old name = step 1
 
@@ -377,3 +377,14 @@ def test_profitable_days_counted_like_the5ers():
 def test_guard_records_the_days_opening_balance(env):
     f, tmp = env; P.main('trade', True); put_state(tmp, day={}); P.main('guard', False)
     d = list(state(tmp)['day'].values())[0]; assert d['bal0'] == 5000.0 and 'profitable_days' in last_log(tmp)
+
+def test_lock_in_waits_for_three_profitable_days():
+    """Batch 103 (LQ): near the target, full size until the step has its 3 profitable days (counted in this phase)."""
+    st = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b'])
+    assert P.size_mult(st, 5400.0)[0] == 1.0
+    st['prof_days'].append('c'); assert abs(P.size_mult(st, 5400.0)[0] - 0.3) < 1e-9
+    st['prof_phase'] = 'step2'; assert P.size_mult(st, 5400.0)[0] == 1.0          # days from another phase don't count
+
+def test_middle_setup_sizes():
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.0075 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.005)
+    assert P.SIZES['step1']['K'] / P.SIZES['funded']['K'] <= 1.5                 # The5ers: no much-bigger evaluation sizes

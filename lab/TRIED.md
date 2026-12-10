@@ -235,3 +235,7 @@ nearly all of it (mid $1,389 / $980). Bot now shrinks to fit; the 4x idea is dro
 **b108 (tuning mid):** nothing beats mid by the pre-set rule. Funded-only throttle lifts 12-month funded survival to
 65-76% (with a 2% payout buffer 72-83%) but costs $80-110 of half-edge net; Step 2 x0.8 is faster (29% vs 25% funded
 within 3 months) but single pass -4 pts in 2021-26; lock-in at 90% a touch faster, a touch less money.
+
+**b109 (bot realism 2):** the bot's 3-spread minimum stop and same-minute trades never bind - Argon's own 0.1R cost cap
+already removes tight-stop trades, and no trade exits in its entry minute. Bot and simulator now agree on every skip
+we know of. **Bot switched to the middle setup (b106) with LQ (b103), 10 Dec, on Dru's say-so.**

@@ -43,6 +43,10 @@ them, never moves their stops, and leaves room for their worst case in its own s
 15:56, then the daily legs re-set; the bot's guard runs every minute of the loop; 5 failed cycles in a row -> rules
 closed and the loop stops.
 
+**Setup from 10 Dec (batch 106, Dru's choice):** core 1x w and rules 0.75% risk in both steps; funded core 0.75x w and
+rules 0.5% (challenge vs funded size 1.5x, inside The5ers' sizing rule); lock-in x0.3 at 75% of a step's target only once
+the step has its 3 profitable days (batch 103); vol brake, Step 2 x0.6, guard, VXN multiplier as before.
+
 **Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
 start balance ($25 on $5K), as min(midnight balance, midnight equity) minus the previous day's balance; 3 such days per
 step. A core held open for weeks books nothing (and an under-water core drags every day down), so the daily run now

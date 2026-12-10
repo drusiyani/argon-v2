@@ -4,7 +4,7 @@ Signals: the EXACT official book code, through the same machinery as the Capital
 Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
 by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
 
-Sizing (batch 88 lead): each rule trade risks K of equity (prop/bot.py SIZES: 0.5% in the steps, 0.25% funded) x the
+Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 0.75% in the steps, 0.5% funded - batch 106) x the
 same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x equity / the trade's risk in points
 (1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).

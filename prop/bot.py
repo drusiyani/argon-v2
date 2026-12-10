@@ -30,7 +30,9 @@ LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE 
 # Lead setup from batch 88 (pre-registered): crypto x2, guard, throttle, lock-in, Step 2 at 0.6; funded at half.
 # Crypto S = 0 since batch 98: at The5ers' real swaps (BTC ~50%/yr, ETH ~100%/yr) no crypto won 2021-26 (the
 # pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
-SIZES = {'step1': dict(C=1.0, S=0.0, K=0.005), 'step2': dict(C=1.0, S=0.0, K=0.005), 'funded': dict(C=0.75, S=0.0, K=0.00375)}   # funded x1.5: batch 94
+# Middle setup (batch 106, chosen by Dru 10 Dec): rules 0.75% in the steps, funded core 0.75 / rules 0.5% - challenge vs
+# funded rule size 1.5x, inside The5ers' 'sizes much bigger in the evaluation than when funded' rule. Was 0.5% / 0.375%.
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.0075), 'step2': dict(C=1.0, S=0.0, K=0.0075), 'funded': dict(C=0.75, S=0.0, K=0.005)}
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
@@ -59,7 +61,10 @@ def size_mult(st, eq):
     if THROTTLE:                                        # x clip(0.25 + 0.75 (x - 0.90) / 0.10, 0.25, 1)
         m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
         if m < 1: notes.append(f'throttle x{m:.2f}')
-    if ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: m *= 0.3; notes.append('lock-in x0.3')
+    booked = len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0      # batch 103 (LQ): lock in only once the step
+    if ph in TARGET and x >= 1 + 0.75 * TARGET[ph] and booked >= MIN_PROF_DAYS:     # has its 3 profitable days
+        m *= 0.3; notes.append('lock-in x0.3')
+    elif ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: notes.append(f'near target, {booked} of {MIN_PROF_DAYS} profitable days: full size')
     if ph == 'step2': m *= 0.6; notes.append('step 2 x0.6')
     vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
