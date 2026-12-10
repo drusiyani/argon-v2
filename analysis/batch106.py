@@ -39,12 +39,14 @@ def campaign(day, cfg, idx, opt, retry=True):
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
         m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
-        e = m * pick('c') * day['w'][j]
+        e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
         rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
         kk = m * kx * rv * pick('k') / 100
         carry = e * (b.MARKUP / 252 + ch.SPREAD)
-        ret = e * day['cr'][j] + kk * day['R'][j] - carry
-        worst = np.minimum((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
+        crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
+        HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
+        ret = e * crj + kk * day['R'][j] - carry
+        worst = np.minimum((e[:, None] * HAj + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
         hit = act & (eq * worst < -GL)
         ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))

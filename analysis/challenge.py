@@ -6,6 +6,12 @@ import numpy as np
 
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
 TMP = os.environ.get('CHAL_TMP', '/tmp/chal'); os.makedirs(TMP, exist_ok=True)
+_ES = {}; _EXPMED = {}
+def _es_close_idx(x):
+    """Index of the S&P's last regular-session bar (before 16:00) on day x, or None."""
+    a, b = bisect.bisect_left(_ES['days'], x), bisect.bisect_right(_ES['days'], x)
+    k = [i for i in range(a, b) if 570 <= _ES['mins'][i] < 960]
+    return k[-1] if k else None
 NEWS_WIN = ((598, 602), (838, 842))                       # batch 107: the prop bot's no-order windows (09:58-10:02, 13:58-14:02 NY)
 ERAS = ('lockbox2010', 'databento')
 N_BOOT = int(os.environ.get('CHAL_N', 10000)); BLOCK = 21; T_CH = 504; T_FUND = 252
@@ -49,6 +55,7 @@ def build():
     KW = CONFIG['strategies']; CAP = CONFIG['cost_cap_R']
     D, dl, _ = c.daily('NQ'); T, O, H, L, C, n, mins, days, wd = c.prep('NQ'); sk = CORE.skipset(c)
     TE, OE, HE, LE, CE, nE, minsE, daysE, wdE = c.prep('ES')
+    _ES.update(C=CE, L=LE, mins=minsE, days=daysE)                                  # batch 110: S&P core legs
     V = {}
     for r in csv.DictReader(open(os.path.join(A, 'vxn.csv'))):
         try: V[r['date']] = float(r['vxn'])
@@ -153,7 +160,25 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             on = D[d]['o'] / cp - 1; a, b = D[p]['r'][-1] + 1, D[d]['r'][-1] + 1; r0 = D[d]['r'][0]
             pts2 = [((L[i] / cp - 1, 0.0) if i < r0 else (on, bmin.get(mins[i], 0.0))) for i in range(a, b)]
         pts2.append((on, Rn - Rx)); hull2 = lower_hull(pts2)
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2])
+        # batch 110: core-structure inputs - the VXN print behind w, its expanding median, the S&P's close-to-close return
+        # and its worst point since the previous close, and the Nasdaq move inside short noise-band / ATR-band trades
+        vi = bisect.bisect_left(vk, p) - 1; vx = V[vk[vi]] if vi >= 0 else 0.0
+        if vi >= 0 and vi not in _EXPMED: _EXPMED[vi] = float(np.median([V[x] for x in vk[:vi + 1]]))
+        em_ = _EXPMED.get(vi, 0.0)
+        es_r = es_w = 0.0
+        if _ES and not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
+            ip, idd = _es_close_idx(p), _es_close_idx(d)
+            if ip is not None and idd is not None and idd > ip:
+                cE = _ES['C'][ip]; es_r = _ES['C'][idd] / cE - 1; es_w = min(0.0, float(min(_ES['L'][ip + 1:idd + 1])) / cE - 1)
+        rem = 0.0
+        if not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
+            mp = rth('NQ', d); ivs = sorted((t['entry_min'], t['exit_min']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1 and t['strat'] in ('noiseband', 'atrband'))
+            last = -1
+            for a_, b_ in ivs:
+                a_ = max(a_, last)
+                if b_ <= a_ or a_ not in mp or b_ not in mp: continue
+                rem += (C[mp[b_]] - C[mp[a_]]) / cp; last = b_
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7)])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
@@ -166,6 +191,8 @@ def load(era, suffix=''):
     HB = np.array([[v[1] for v in r[7]] + [r[7][-1][1]] * (Hm - len(r[7])) for r in R])
     up = np.array([r[8] if len(r) > 8 else 1 for r in R], float)
     out = dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, up=up, trades=J['trades'])
+    if all(len(r) > 15 for r in R):                                        # batch 110: core-structure inputs
+        out.update(vxn=f(11), vxn_expmed=f(12), cr_es=f(13), es_worst=f(14), short_rem=f(15))
     if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
         H2 = max(len(r[10]) for r in R)
         out['on'] = f(9)
