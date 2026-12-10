@@ -221,3 +221,25 @@ def test_quantlab_late_entry_taken_after_a_run_up_as_tested(f):
     s2 = st(); f.pos.clear()
     R.reconcile(f, [trade(id='stale', entry_min=612)], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)   # 4 minutes late: stale
     assert f.pos == {} and 'past the entry' in s2['trades']['stale']['reason']
+
+def test_core_steps_aside_during_noiseband_short_and_comes_back(f):
+    """Batch 110: a noise-band / ATR-band short on the Nasdaq takes the long core out; it returns when the short ends."""
+    s = st(); f.px[1] = 25000.0; r = f.market(1, 'BUY', 24, label='argon-core'); f.pos[r['position']]['sl'] = 24000.0
+    short = trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband')
+    R.reconcile(f, [short], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert [p['side'] for p in f.pos.values()] == ['SELL'] and s['core_off']['volume'] == 24      # no long next to the short
+    done = dict(short, state='closed', exit_min=640, exit=25050.0)
+    R.reconcile(f, [done], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    core = [p for p in f.pos.values() if p['label'] == 'argon-core']
+    assert len(core) == 1 and core[0]['volume'] == 24 and abs(core[0]['sl'] - 25000 * (1 - 1000 / 25000)) < 1 and not s['core_off']
+    assert not any(p['side'] == 'SELL' for p in f.pos.values())
+
+def test_quantlab_short_leaves_the_core(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
+    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert sorted(p['side'] for p in f.pos.values()) == ['BUY', 'SELL'] and not s.get('core_off')
+
+def test_core_out_dry_run_only_logs(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); n = len(f.orders)
+    R.reconcile(f, [trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='atrband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, place=False)
+    assert len(f.orders) == n and s['core_off']['volume'] == 24

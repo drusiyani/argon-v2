@@ -35,6 +35,7 @@ RULES_VXN = (0.5, 2.0)                                  # batch 96: rule risk x 
 def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
+FLAT_CORE_STRATS = {'noiseband', 'atrband'}             # batch 110: the core steps aside while these rules are short the Nasdaq
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
 NEWS = ((9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
@@ -132,6 +133,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {RULE_EXPO_MAX:g}x exposure cap'); vol = fit
                 else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
         if why: done('skipped', why); changed += 1; continue
+        if t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
         fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']
         try:
@@ -140,7 +142,37 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             done('rejected', str(e)[:300], 'rejected'); changed += 1; continue
         rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
         pos = c.positions(); event(dict(kind='open', **rec))
+    if not news: changed += core_sync(c, state, syms, now_min, place)
     return changed
+
+def core_sync(c, state, syms, now_min, place):
+    """Batch 110: while a noise-band or ATR-band rule is short the Nasdaq, the long core is out (closed, its size and
+    stop distance remembered); it comes back when the last such short ends. Lifted 2021-26 half-edge net $568 -> $719
+    and 2015-20 $487 -> $566, and the account never holds a long and a short Nasdaq position together."""
+    import bot as B
+    act = ('open',) if place else ('open', 'would_open')
+    shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and v.get('status') in act]
+    off = state.get('core_off'); sym = syms.get('NQ')
+    if sym is None: return 0
+    if shorts and not off:
+        core = [p for p in c.positions() if p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY']
+        vol = sum(p['volume'] for p in core)
+        sl = next((abs(p['price'] - p['sl']) / p['price'] for p in core if p.get('sl')), None)
+        state['core_off'] = dict(volume=vol, sl_frac=sl, since=hm(now_min), by=shorts)
+        if place:
+            for p in core: c.close_position(p['id'], p['volume'])
+        event(dict(kind='core_out' if place else 'would_core_out', volume=vol, by=shorts)); return 1
+    if off and not shorts:
+        state['core_off'] = None; vol = off.get('volume', 0)
+        if place and vol > 0:
+            r = c.market(sym['id'], 'BUY', vol, label='argon-core')
+            if off.get('sl_frac'):
+                p = next((q for q in c.positions() if q['id'] == r['position']), None)
+                if p:
+                    try: c.set_stop(p['id'], round(p['price'] * (1 - off['sl_frac']), 2))
+                    except Exception as e: event(dict(kind='error', error=f'core stop after return: {e}'[:300]))
+        event(dict(kind='core_back' if place else 'would_core_back', volume=vol)); return 1
+    return 0
 
 def close_one(c, tid, v, live, now_min, why):
     p = live.get(v.get('position'))
@@ -170,7 +202,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         if now_min >= EOD_MIN:
             if in_news(now_min): return False
             if place: close_rules(c, state, now_min, 'end of day (15:56)')
-            state['done'] = True; return True
+            state['core_off'] = None; state['done'] = True; return True          # the daily run re-sets the core
         syms = rule_symbols(c.symbols()); sinfo = c.symbol_info([s['id'] for s in syms.values()])
     finally: c.close()
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)

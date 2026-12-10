@@ -239,3 +239,13 @@ within 3 months) but single pass -4 pts in 2021-26; lock-in at 90% a touch faste
 **b109 (bot realism 2):** the bot's 3-spread minimum stop and same-minute trades never bind - Argon's own 0.1R cost cap
 already removes tight-stop trades, and no trade exits in its entry minute. Bot and simulator now agree on every skip
 we know of. **Bot switched to the middle setup (b106) with LQ (b103), 10 Dec, on Dru's say-so.**
+
+**b110 (fixing the core; Gemini's audit + Claude):** ADOPTED `flat in shorts` - the core is out while a noise-band or
+ATR-band rule is short the Nasdaq. Prop campaigns (middle setup, bot-like trades): 2021-26 net $1,584 vs $1,389, half
+edge $719 vs $568, median 4.3 vs 4.6 months, funded within 3 months 28% vs 24%, November replay +7.9% vs +4.2%; 2015-20
+$1,076 vs $980, half edge $566 vs $487, 5.6 vs 6.0 months. Core-only Sharpe 2010-20 +0.04 (0.68 -> 0.72) but -0.13 in
+2010-15 (the shorts lost then: Nasdaq +15.5% inside them) and +0.23 / +0.35 in 2015-20 / 2021-26 - mostly a post-2015
+effect; watch it. Also ends the long-core / short-rule overlap on those two rules. Rejected: VXN fixed anchor 20/VXN and
+expanding-median VXN (core Sharpe -0.04 in 2010-20, worse 2021-26 too - Gemini's "median amnesia" fix does not help);
+S&P 30% / 50% blends (core Sharpe -0.06 / -0.10 in 2010-20, less money everywhere). Side note (Gemini, confirmed in
+code): with no volume in 2010-20 data, noise band's 'vwap' stop silently equals its 'band' stop in that era.
