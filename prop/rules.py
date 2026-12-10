@@ -37,7 +37,7 @@ MIN_STOP_SPREADS = 3                                    # skip a trade whose sto
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
-NEWS = ((9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))
+NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
 STATE = os.path.join(HERE, 'rules_state.json'); LOG = os.path.join(HERE, 'rules_log.jsonl')
@@ -123,6 +123,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             why = f'price already {moved:.2f}R past the entry'      # batch 105: quantlab's 1-minute-late entry is taken whatever the run-up
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
+            fc = t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS
+            if fc and place and not state.get('core_off'):                  # core out FIRST: never long and short together,
+                changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # and its notional frees room
             notional = 0.0
             for p in pos:
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
@@ -145,32 +148,36 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     if not news: changed += core_sync(c, state, syms, now_min, place)
     return changed
 
-def core_sync(c, state, syms, now_min, place):
-    """Batches 110-111: while any rule is short the Nasdaq, the long core is out (closed, its size and stop distance
-    remembered); it comes back when the last such short ends. Lifted 2021-26 half-edge net $568 -> $792 and 2015-20
-    $487 -> $590, core Sharpe 2010-20 0.68 -> 0.82, and the account never holds a long and a short Nasdaq together."""
+def core_out(c, state, syms, now_min, place, by):
+    """Close the long core (remember its size); dry runs only record it."""
     import bot as B
+    sym = syms.get('NQ')
+    core = [p for p in c.positions() if p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY']
+    vol = sum(p['volume'] for p in core)
+    if place:
+        for p in core: c.close_position(p['id'], p['volume'])
+    state['core_off'] = dict(volume=vol, since=hm(now_min), by=by)
+    event(dict(kind='core_out' if place else 'would_core_out', volume=vol, by=by)); return 1
+
+def core_sync(c, state, syms, now_min, place):
+    """Batches 110-111: while any rule is short the Nasdaq, the long core is out; it comes back (same size) when the last
+    such short ends. 2021-26 half-edge net $568 -> $792, 2015-20 $487 -> $590, core Sharpe 2010-20 0.68 -> 0.82. The
+    core goes out BEFORE the short is sent (reconcile), so the account never holds a long and a short Nasdaq together.
+    Coming back: state is cleared only once the buy has filled, and the caller re-sets every server stop from the
+    account's room right now (place_stops) - never an old stop distance."""
     act = ('open',) if place else ('open', 'would_open')
     shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and v.get('status') in act]
     off = state.get('core_off'); sym = syms.get('NQ')
     if sym is None: return 0
-    if shorts and not off:
-        core = [p for p in c.positions() if p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY']
-        vol = sum(p['volume'] for p in core)
-        sl = next((abs(p['price'] - p['sl']) / p['price'] for p in core if p.get('sl')), None)
-        state['core_off'] = dict(volume=vol, sl_frac=sl, since=hm(now_min), by=shorts)
-        if place:
-            for p in core: c.close_position(p['id'], p['volume'])
-        event(dict(kind='core_out' if place else 'would_core_out', volume=vol, by=shorts)); return 1
+    if shorts and not off: return core_out(c, state, syms, now_min, place, shorts)
     if off and not shorts:
-        state['core_off'] = None; vol = off.get('volume', 0)
+        vol = off.get('volume', 0)
         if place and vol > 0:
-            r = c.market(sym['id'], 'BUY', vol, label='argon-core')
-            if off.get('sl_frac'):
-                p = next((q for q in c.positions() if q['id'] == r['position']), None)
-                if p:
-                    try: c.set_stop(p['id'], round(p['price'] * (1 - off['sl_frac']), 2))
-                    except Exception as e: event(dict(kind='error', error=f'core stop after return: {e}'[:300]))
+            try: c.market(sym['id'], 'BUY', vol, label='argon-core')
+            except Exception as e:
+                event(dict(kind='error', error=f'core return failed, will retry next minute: {e}'[:300])); return 0
+            state['need_stops'] = True
+        state['core_off'] = None
         event(dict(kind='core_back' if place else 'would_core_back', volume=vol)); return 1
     return 0
 
@@ -214,6 +221,8 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
         changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place)
+        if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
+            srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: c.close()
     state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
                          trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed)

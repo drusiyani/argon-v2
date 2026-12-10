@@ -231,7 +231,7 @@ def test_core_steps_aside_during_noiseband_short_and_comes_back(f):
     done = dict(short, state='closed', exit_min=640, exit=25050.0)
     R.reconcile(f, [done], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     core = [p for p in f.pos.values() if p['label'] == 'argon-core']
-    assert len(core) == 1 and core[0]['volume'] == 24 and abs(core[0]['sl'] - 25000 * (1 - 1000 / 25000)) < 1 and not s['core_off']
+    assert len(core) == 1 and core[0]['volume'] == 24 and not s['core_off'] and s['need_stops']     # stops re-set from today's room
     assert not any(p['side'] == 'SELL' for p in f.pos.values())
 
 def test_any_nasdaq_short_takes_the_core_out_but_sp_short_does_not(f):
@@ -246,3 +246,26 @@ def test_core_out_dry_run_only_logs(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); n = len(f.orders)
     R.reconcile(f, [trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='atrband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, place=False)
     assert len(f.orders) == n and s['core_off']['volume'] == 24
+
+def test_core_closed_before_the_short_is_sent(f):
+    """Gemini audit: never long and short together, not even for a second; the core's notional must not shrink the short."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); n = len(f.orders)
+    R.reconcile(f, [trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    new = f.orders[n:]
+    assert new[0][0] == 'close' and new[1][:3] == ('open', 1, 'SELL')
+
+def test_core_return_retries_after_a_broker_error(f, monkeypatch):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
+    short = trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband')
+    R.reconcile(f, [short], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    real = f.market
+    def boom(*a, **k): raise RuntimeError('broker busy')
+    monkeypatch.setattr(f, 'market', boom)
+    R.reconcile(f, [dict(short, state='closed', exit_min=640, exit=25050.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['core_off']['volume'] == 24                                             # not forgotten
+    monkeypatch.setattr(f, 'market', real)
+    R.reconcile(f, [dict(short, state='closed', exit_min=640, exit=25050.0)], s, 642, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert not s['core_off'] and any(p['label'] == 'argon-core' and p['volume'] == 24 for p in f.pos.values())
+
+def test_0945_news_window():
+    assert R.in_news(9 * 60 + 45) and not R.in_news(9 * 60 + 36) and not R.in_news(9 * 60 + 50)
