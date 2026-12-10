@@ -218,3 +218,11 @@ quantlab trades - the fastest breakouts - and costs N+LQ $60-67 of half-edge net
 vs $495, 2015-20 $345 vs $412; full edge -$104 / -$186) and ~0.4-1.1 months to funded. A 1R cap helps 2021-26 ($541) but
 hurts 2015-20 ($372). Pre-set rule -> the bot now takes quantlab's 1-2-minute-late entry whatever the run-up (Argon's
 stop and size); the 0.5R skip stays for the other rules and for stale (3+ minutes late) quantlab signals.
+
+**b106 (sprint fixes; size gap Step 1 / funded rule risk <= 1.5x required, after The5ers' 30 Nov prohibited list):**
+pick `mid` - rules 0.75% in both steps (vol brake on), funded core 0.75 / rules 0.5%: 2021-26 funded within 3 months
+25% (current 15%), median 4.6 months (5.7), single pass 72% (75%), net $1,437 (half edge $584 vs $495); 2015-20 17%
+(9%), 5.9 months (7.2), single 61% (69%), net $992 ($478 vs $412); funded 12-month survival 46% / 37% (52% / 47%).
+Sprint fixes: throttle lifts single pass ~+10 pts and funded survival to ~80% but costs a lot of money; vol brake on =
+rules x2 (68% / 55%); Step 1 only and a 3% day guard help little. Fastest within the gap: sprint+throttle with funded
+rules 0.75% (36% / 27% within 3 months, 2021-26 net $1,631) but single pass 63% / 50% - fails the 10-point check.
