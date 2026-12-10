@@ -9,94 +9,94 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-09",
-  "made_at": "08:45",
+  "date": "2026-12-10",
+  "made_at": "08:49",
   "late": false,
   "ai": {
    "size": 1.0,
-   "trend_probability": 58.0,
+   "trend_probability": 56.0,
    "veto": null,
-   "reason": "High VIX (85th percentile), an oversold RSI5 after a 3% selloff (dealers likely short gamma) and a 2pm FOMC decision all favor trend, but yesterday's compressed range and the quiet overnight point to a pre-Fed chop morning. My track record is no better than a coin flip, so I'm staying at normal size rather than sizing up."
+   "reason": "High VIX (84th percentile), a soft RSI5 after a multi-day selloff, and a CPI release following yesterday's hawkish Fed all favor momentum, but below-average recent and overnight ranges temper that. My track record (33% hit rate, Brier worse than a coin flip, low base rate of trend days) argues against sizing up, so I'm holding at normal size."
   },
-  "dumb_size": 0.5,
+  "dumb_size": 1.0,
   "ai_size_used": 1.0,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 59.0,
-   "size": 1.0,
+   "trend_probability": 60.2,
+   "size": 1.25,
    "members": {
     "claude": {
-     "trend_probability": 58.0,
-     "size": 1.0,
-     "reason": "High VIX (85th percentile), oversold RSI5 after a 3% five-day selloff (dealers likely short gamma) and a 2pm FOMC decision favor a directional move. But compressed yesterday and overnight ranges point to pre-Fed chop and a possible post-announcement whipsaw, and my below-coin-flip calibration argues for normal size rather than 1.5x."
+     "trend_probability": 61.0,
+     "size": 1.5,
+     "reason": "High VIX (84th percentile), a low 5-day RSI after a multi-day selloff (likely dealer short gamma), and a CPI release the morning after a hawkish Fed all favor continuation. Slightly below-average ranges and my weak calibration on high-probability calls keep conviction moderate rather than maximum."
     },
     "gemini": {
-     "trend_probability": 58.0,
-     "size": 1.0,
-     "reason": "Elevated VIX (85th percentile), a five-day selloff with oversold RSI (likely short-gamma dealers), and today's 2pm FOMC decision support afternoon trend potential, but compressed recent ranges and typical pre-Fed morning drift create significant chop risk after the open. Given these offsetting forces and my sub-coin-flip recent calibration, normal 1x size is warranted."
+     "trend_probability": 62.0,
+     "size": 1.5,
+     "reason": "High VIX (84th percentile), a low 5-day RSI (35.3) following a multi-day selloff, and a large overnight move driven by a hawkish Fed, hot CPI, and Nvidia headlines strongly align with short-gamma trend conditions. While yesterday's below-average range and my mixed forecasting track record warrant keeping the probability estimate moderate, the checklist setup justifies a 1.5x size."
     },
     "gpt": {
      "trend_probability": 58.0,
      "size": 1.0,
-     "reason": "Elevated VIX, the recent selloff and today's 2pm FOMC decision support trend potential, but compressed ranges and the risk of pre-Fed chop followed by announcement reversals temper conviction. My weak recent forecast calibration argues for normal size rather than an aggressive increase."
+     "reason": "Elevated VIX and the recent selloff favor momentum, but short dealer gamma is unconfirmed and overnight macro headlines may already be priced in. Below-average ranges, no tracked scheduled catalyst, and my weak recent calibration warrant only a modest trend lean and normal size."
     },
     "kimi": {
-     "trend_probability": 62.0,
+     "trend_probability": 60.0,
      "size": 1.0,
-     "reason": "High VIX, the oversold five-day selloff (likely short-gamma conditions), and today's FOMC decision create above-normal trend potential. However, compressed recent and overnight ranges plus likely pre-Fed chop temper confidence, favoring normal size given my weak calibration."
+     "reason": "Elevated VIX, the recent selloff and low RSI favor short-gamma continuation following the CPI/Fed news, but below-average ranges temper the signal. My poor calibration and the council\u2019s mostly moderate views argue for normal sizing rather than an aggressive increase."
     }
    }
   },
-  "random_size": 0.5,
+  "random_size": 2.0,
   "headlines": [
-   "[Yahoo Finance, Wed 08:28] Why Did Fortinet Stock Jump?",
-   "[MarketWatch, Wed 08:44] Pet owners are delaying vet visits and downsizing prescriptions because of inflation, Petco says",
-   "[CNBC (Finnhub), Wed 08:11] Why this investment could be a 'safe harbor'",
-   "[Reuters (Finnhub), Wed 07:04] Iran\u2019s sanctions-busting oil trader is off death row and back in business in London - Reuters",
-   "[Yahoo Finance, Wed 08:18] Is Amphenol Stock's Winning Streak Skill Or Luck?",
-   "[MarketWatch, Wed 08:27] This biotech\u2019s stock is rallying as rival delays clinical-trial results for liver-disease drug"
+   "[Yahoo Finance, Thu 08:39] CPI Inflation Fails To Provide Relief After Hawkish Fed (Live Coverage)",
+   "[MarketWatch, Thu 08:46] As Congress grills Nvidia\u2019s CEO, these lawmakers are estimated to be the biggest owners of the company\u2019s stock",
+   "[CNBC (Finnhub), Thu 07:39] Gold bars and security patches: How the wealthy are protecting fortunes from AI hackers",
+   "[Reuters (Finnhub), Thu 07:16] Netanyahu on the brink with Israeli parliament set to vote in new government - Reuters",
+   "[Yahoo Finance, Thu 08:22] 1 Super-Safe High-Yield Dividend Stock to Buy Before the End of the Year",
+   "[MarketWatch, Thu 08:45] Gold failed as a safe haven in 2026 \u2014 Morgan Stanley still calls it the top commodity pick for 2027"
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 58.0,
+     "trend_probability": 56.0,
      "size": 1.0,
      "veto": null,
-     "reason": "High VIX (85th percentile), an oversold RSI5 after a 3% selloff (dealers likely short gamma) and a 2pm FOMC decision all favor trend, but yesterday's compressed range and the quiet overnight point to a pre-Fed chop morning. My track record is no better than a coin flip, so I'm staying at normal size rather than sizing up."
+     "reason": "High VIX (84th percentile), a soft RSI5 after a multi-day selloff, and a CPI release following yesterday's hawkish Fed all favor momentum, but below-average recent and overnight ranges temper that. My track record (33% hit rate, Brier worse than a coin flip, low base rate of trend days) argues against sizing up, so I'm holding at normal size."
     },
     "gemini": {
-     "trend_probability": 68.0,
+     "trend_probability": 65.0,
      "size": 1.5,
      "veto": null,
-     "reason": "High VIX (85th percentile), a 5-day selloff leaving RSI at 26.1 (short-gamma regime), and today's FOMC decision create strong conditions for a directional trend move following yesterday's compressed range. While morning action may stay muted ahead of the 2pm release, the afternoon catalyst in an oversold, high-volatility market favors sizing up to 1.5x."
+     "reason": "Elevated VIX (84th percentile) and a low 5-day RSI (35.3) with a -0.95% overnight drop place dealers in short-gamma territory. Combined with this morning's CPI reaction following yesterday's hawkish Fed and Nvidia headlines, conditions favor a directional trend day."
     },
     "gpt": {
-     "trend_probability": 58.0,
+     "trend_probability": 57.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated volatility, the recent selloff and today's FOMC decision support trend potential, but compressed ranges and the risk of pre-announcement chop followed by reversals limit confidence. My weak recent probability calibration favors normal size rather than an aggressive trend bet."
+     "reason": "Elevated VIX, recent selling and a substantial overnight range favor trend potential, but yesterday's below-average range and no tracked scheduled catalyst temper conviction. My weak recent forecast calibration argues for modest confidence and normal sizing rather than an aggressive increase."
     },
     "kimi": {
-     "trend_probability": 70.0,
+     "trend_probability": 67.0,
      "size": 1.5,
      "veto": null,
-     "reason": "Elevated VIX, a five-day selloff with oversold RSI, and today\u2019s FOMC decision favor a large directional move as dealers may be short gamma. Compressed yesterday and overnight ranges temper conviction, so avoid maximum size."
+     "reason": "High VIX, the recent selloff and hawkish Fed/CPI and Nvidia-related news favor continuation and short-gamma conditions. Below-average recent and overnight ranges plus no scheduled catalyst keep conviction below a maximum-trend call."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 63.5,
+   "trend_probability": 61.2,
    "size": 1.25
   },
   "inputs": {
-   "vix": 22.01,
-   "vix_1y_percentile": 85,
-   "range_ratio": 0.46,
-   "rsi5": 26.1,
-   "overnight_change_pct": -0.54,
+   "vix": 21.65,
+   "vix_1y_percentile": 84,
+   "range_ratio": 0.83,
+   "rsi5": 35.3,
+   "overnight_change_pct": -0.95,
    "calendar": [
-    "FOMC decision at 2pm today"
+    "nothing scheduled that Argon tracks"
    ]
   }
  },
@@ -1892,6 +1892,98 @@
      "FOMC decision at 2pm today"
     ]
    }
+  },
+  {
+   "date": "2026-12-10",
+   "made_at": "08:49",
+   "late": false,
+   "ai": {
+    "size": 1.0,
+    "trend_probability": 56.0,
+    "veto": null,
+    "reason": "High VIX (84th percentile), a soft RSI5 after a multi-day selloff, and a CPI release following yesterday's hawkish Fed all favor momentum, but below-average recent and overnight ranges temper that. My track record (33% hit rate, Brier worse than a coin flip, low base rate of trend days) argues against sizing up, so I'm holding at normal size."
+   },
+   "dumb_size": 1.0,
+   "ai_size_used": 1.0,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 60.2,
+    "size": 1.25,
+    "members": {
+     "claude": {
+      "trend_probability": 61.0,
+      "size": 1.5,
+      "reason": "High VIX (84th percentile), a low 5-day RSI after a multi-day selloff (likely dealer short gamma), and a CPI release the morning after a hawkish Fed all favor continuation. Slightly below-average ranges and my weak calibration on high-probability calls keep conviction moderate rather than maximum."
+     },
+     "gemini": {
+      "trend_probability": 62.0,
+      "size": 1.5,
+      "reason": "High VIX (84th percentile), a low 5-day RSI (35.3) following a multi-day selloff, and a large overnight move driven by a hawkish Fed, hot CPI, and Nvidia headlines strongly align with short-gamma trend conditions. While yesterday's below-average range and my mixed forecasting track record warrant keeping the probability estimate moderate, the checklist setup justifies a 1.5x size."
+     },
+     "gpt": {
+      "trend_probability": 58.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the recent selloff favor momentum, but short dealer gamma is unconfirmed and overnight macro headlines may already be priced in. Below-average ranges, no tracked scheduled catalyst, and my weak recent calibration warrant only a modest trend lean and normal size."
+     },
+     "kimi": {
+      "trend_probability": 60.0,
+      "size": 1.0,
+      "reason": "Elevated VIX, the recent selloff and low RSI favor short-gamma continuation following the CPI/Fed news, but below-average ranges temper the signal. My poor calibration and the council\u2019s mostly moderate views argue for normal sizing rather than an aggressive increase."
+     }
+    }
+   },
+   "random_size": 2.0,
+   "headlines": [
+    "[Yahoo Finance, Thu 08:39] CPI Inflation Fails To Provide Relief After Hawkish Fed (Live Coverage)",
+    "[MarketWatch, Thu 08:46] As Congress grills Nvidia\u2019s CEO, these lawmakers are estimated to be the biggest owners of the company\u2019s stock",
+    "[CNBC (Finnhub), Thu 07:39] Gold bars and security patches: How the wealthy are protecting fortunes from AI hackers",
+    "[Reuters (Finnhub), Thu 07:16] Netanyahu on the brink with Israeli parliament set to vote in new government - Reuters",
+    "[Yahoo Finance, Thu 08:22] 1 Super-Safe High-Yield Dividend Stock to Buy Before the End of the Year",
+    "[MarketWatch, Thu 08:45] Gold failed as a safe haven in 2026 \u2014 Morgan Stanley still calls it the top commodity pick for 2027"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 56.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "High VIX (84th percentile), a soft RSI5 after a multi-day selloff, and a CPI release following yesterday's hawkish Fed all favor momentum, but below-average recent and overnight ranges temper that. My track record (33% hit rate, Brier worse than a coin flip, low base rate of trend days) argues against sizing up, so I'm holding at normal size."
+     },
+     "gemini": {
+      "trend_probability": 65.0,
+      "size": 1.5,
+      "veto": null,
+      "reason": "Elevated VIX (84th percentile) and a low 5-day RSI (35.3) with a -0.95% overnight drop place dealers in short-gamma territory. Combined with this morning's CPI reaction following yesterday's hawkish Fed and Nvidia headlines, conditions favor a directional trend day."
+     },
+     "gpt": {
+      "trend_probability": 57.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX, recent selling and a substantial overnight range favor trend potential, but yesterday's below-average range and no tracked scheduled catalyst temper conviction. My weak recent forecast calibration argues for modest confidence and normal sizing rather than an aggressive increase."
+     },
+     "kimi": {
+      "trend_probability": 67.0,
+      "size": 1.5,
+      "veto": null,
+      "reason": "High VIX, the recent selloff and hawkish Fed/CPI and Nvidia-related news favor continuation and short-gamma conditions. Below-average recent and overnight ranges plus no scheduled catalyst keep conviction below a maximum-trend call."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 61.2,
+    "size": 1.25
+   },
+   "inputs": {
+    "vix": 21.65,
+    "vix_1y_percentile": 84,
+    "range_ratio": 0.83,
+    "rsi5": 35.3,
+    "overnight_change_pct": -0.95,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -1965,30 +2057,30 @@
  },
  "kronos": {
   "NQ": {
-   "direction": "down",
-   "confidence": 1.0,
-   "horizon": "1h",
-   "updated": "2026-12-10T13:31Z"
-  },
-  "ES": {
-   "direction": "down",
+   "direction": "up",
    "confidence": 0.6,
    "horizon": "1h",
-   "updated": "2026-12-10T13:31Z"
+   "updated": "2026-12-10T13:47Z"
+  },
+  "ES": {
+   "direction": "up",
+   "confidence": 0.6,
+   "horizon": "1h",
+   "updated": "2026-12-10T13:47Z"
   },
   "YM": {
-   "direction": "down",
-   "confidence": 0.8,
+   "direction": "up",
+   "confidence": 1.0,
    "horizon": "1h",
-   "updated": "2026-12-10T13:31Z"
+   "updated": "2026-12-10T13:48Z"
   },
   "RTY": {
    "direction": "down",
    "confidence": 0.6,
    "horizon": "1h",
-   "updated": "2026-12-10T13:31Z"
+   "updated": "2026-12-10T13:48Z"
   }
  },
- "checked": "2026-12-10 13:30 UTC",
- "updated": "2026-12-10 13:31 UTC"
+ "checked": "2026-12-10 13:45 UTC",
+ "updated": "2026-12-10 13:49 UTC"
 }
