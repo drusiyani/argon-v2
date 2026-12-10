@@ -1,0 +1,98 @@
+{
+ "era": "databento",
+ "period": [
+  "2022-01-14",
+  "2026-12-08"
+ ],
+ "sessions": 1219,
+ "book": {
+  "cagr": 42.6,
+  "sharpe": 1.292,
+  "worst_drop": 20.5
+ },
+ "idea": "GSCI roll front-run: short c.0 / long c.1 of CL HO RB NG, close of business day 1 to day 9",
+ "book_with_it": {
+  "cagr": 38.1,
+  "sharpe": 1.175,
+  "worst_drop": 24.3
+ },
+ "sharpe_gain": -0.117,
+ "luck": {
+  "share_gain_le_0": 0.9645,
+  "gain_p05": -0.245,
+  "gain_p50": -0.118,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "bar_met_this_era": false,
+ "clean_this_era": false,
+ "own_sharpe": -0.583,
+ "ann_vol_pct": 5.26,
+ "corr_with_core": 0.027,
+ "yearly_pct": {
+  "2022": -0.28,
+  "2023": -3.43,
+  "2024": -6.24,
+  "2025": -0.92,
+  "2026": -4.26
+ },
+ "trade_stats": {
+  "trades": 232,
+  "avg_gross_bp": -15.26,
+  "avg_net_bp": -20.45,
+  "win_share_net": 0.526,
+  "avg_weight": 0.848
+ },
+ "per_market": {
+  "CL": {
+   "own_sharpe": -0.009,
+   "trades": 58,
+   "avg_gross_bp": 15.06,
+   "avg_net_bp": 9.86,
+   "win_share_net": 0.638,
+   "avg_weight": 1.569
+  },
+  "HO": {
+   "own_sharpe": -0.328,
+   "trades": 58,
+   "avg_gross_bp": -0.41,
+   "avg_net_bp": -1.86,
+   "win_share_net": 0.534,
+   "avg_weight": 0.774
+  },
+  "RB": {
+   "own_sharpe": 0.176,
+   "trades": 58,
+   "avg_gross_bp": 8.19,
+   "avg_net_bp": 6.54,
+   "win_share_net": 0.586,
+   "avg_weight": 0.777
+  },
+  "NG": {
+   "own_sharpe": -1.324,
+   "trades": 58,
+   "avg_gross_bp": -83.86,
+   "avg_net_bp": -96.35,
+   "win_share_net": 0.345,
+   "avg_weight": 0.272
+  }
+ },
+ "stress_6bp": {
+  "book_with_it": {
+   "cagr": 27.4,
+   "sharpe": 0.918,
+   "worst_drop": 25.6
+  },
+  "sharpe_gain": -0.374,
+  "own_sharpe": -1.994
+ },
+ "flags": {
+  "in_window_rolls": 0,
+  "guarded_days": 0,
+  "skipped_no_history": 7,
+  "skipped_missing_price": 1,
+  "cap_hit": 10
+ },
+ "trial_count_approx": 364
+}

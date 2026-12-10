@@ -1,0 +1,103 @@
+{
+ "era": "lockbox2010",
+ "period": [
+  "2011-06-17",
+  "2020-12-31"
+ ],
+ "sessions": 2373,
+ "book": {
+  "cagr": 19.1,
+  "sharpe": 0.945,
+  "worst_drop": 23.4
+ },
+ "idea": "GSCI roll front-run: short c.0 / long c.1 of CL HO RB NG, close of business day 1 to day 9",
+ "book_with_it": {
+  "cagr": 13.8,
+  "sharpe": 0.713,
+  "worst_drop": 26.6
+ },
+ "sharpe_gain": -0.232,
+ "luck": {
+  "share_gain_le_0": 1.0,
+  "gain_p05": -0.338,
+  "gain_p50": -0.225,
+  "draws": 2000,
+  "block_days": 21,
+  "seed": 42
+ },
+ "bar_met_this_era": false,
+ "clean_this_era": false,
+ "own_sharpe": -0.871,
+ "ann_vol_pct": 5.16,
+ "corr_with_core": -0.02,
+ "yearly_pct": {
+  "2011": -3.61,
+  "2012": -8.33,
+  "2013": -3.98,
+  "2014": 0.15,
+  "2015": -5.36,
+  "2016": -0.11,
+  "2017": -5.23,
+  "2018": -6.56,
+  "2019": -5.61,
+  "2020": -3.62
+ },
+ "trade_stats": {
+  "trades": 456,
+  "avg_gross_bp": -2.84,
+  "avg_net_bp": -9.09,
+  "win_share_net": 0.428,
+  "avg_weight": 1.377
+ },
+ "per_market": {
+  "CL": {
+   "own_sharpe": -0.499,
+   "trades": 114,
+   "avg_gross_bp": 2.27,
+   "avg_net_bp": -4.52,
+   "win_share_net": 0.404,
+   "avg_weight": 2.168
+  },
+  "HO": {
+   "own_sharpe": -0.379,
+   "trades": 114,
+   "avg_gross_bp": -5.13,
+   "avg_net_bp": -7.23,
+   "win_share_net": 0.412,
+   "avg_weight": 1.694
+  },
+  "RB": {
+   "own_sharpe": -0.076,
+   "trades": 114,
+   "avg_gross_bp": 6.65,
+   "avg_net_bp": 4.44,
+   "win_share_net": 0.526,
+   "avg_weight": 0.898
+  },
+  "NG": {
+   "own_sharpe": -0.946,
+   "trades": 114,
+   "avg_gross_bp": -15.16,
+   "avg_net_bp": -29.07,
+   "win_share_net": 0.368,
+   "avg_weight": 0.747
+  }
+ },
+ "stress_6bp": {
+  "book_with_it": {
+   "cagr": 0.3,
+   "sharpe": 0.118,
+   "worst_drop": 57.8
+  },
+  "sharpe_gain": -0.827,
+  "own_sharpe": -2.781
+ },
+ "flags": {
+  "in_window_rolls": 0,
+  "guarded_days": 0,
+  "skipped_no_history": 7,
+  "skipped_missing_price": 1,
+  "cap_hit": 10
+ },
+ "trial_count_approx": 364
+}
