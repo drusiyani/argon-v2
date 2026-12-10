@@ -1,0 +1,98 @@
+"""Batch 106: sprint fixes and aligned sizes (rules: analysis/BATCH106_PREREG.md)."""
+import os, sys, json
+import numpy as np
+A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
+import batch86 as b, batch101 as b1, batch103 as b3
+H = b.H
+def cfg(fc, fk): return H(c=1, k=.5, s=0, t=0, p=0, fund=H(c=fc, k=fk, s=0, t=0, p=0))
+BASE = dict(b1.N_OPT, pd=0.005, lq=1, fund_x=1.0)
+def V(**kw): return dict(BASE, **kw)
+SP = dict(kx1=2.0, kx2=2.0, brake_funded_only=1)
+F0, FA, FM = cfg(.75, .375), cfg(.75, .75), cfg(.75, .5)
+CANDS = [('current', F0, V()),
+         ('sprint', F0, V(**SP)), ('sprint+T', F0, V(throttle=1, **SP)), ('sprint+B', F0, V(kx1=2.0, kx2=2.0)),
+         ('sprint+S1', F0, V(kx1=2.0, brake_funded_only=1)), ('sprint+G3', F0, V(guard_level=0.03, **SP)),
+         ('sprint+T+G3', F0, V(throttle=1, guard_level=0.03, **SP)), ('sprint+T+S1', F0, V(throttle=1, kx1=2.0, brake_funded_only=1)),
+         ('sprint+T A', FA, V(throttle=1, **SP)), ('sprint+T+S1 A', FA, V(throttle=1, kx1=2.0, brake_funded_only=1)),
+         ('mid', FM, V(kx1=1.5, kx2=1.5)), ('mid+T', FM, V(throttle=1, kx1=1.5, kx2=1.5)), ('mid A', FA, V(kx1=1.5, kx2=1.5))]
+def gap(cfg_, o): return round(0.5 * o.get('kx1', 1.0) / cfg_['fund']['k'], 2)
+
+def campaign(day, cfg, idx, opt, retry=True):
+    import challenge as ch
+    N, TT = idx.shape; fu = cfg['fund']; T1, T2 = b.T1, b.T2; pdm = opt.get('pd'); GL = opt.get('guard_level', b.GUARD)
+    ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
+    ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
+    t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
+    for t in range(TT):
+        act = (ph == 1) | (ph == 2) | (ph == 3)
+        if not act.any(): break
+        j = idx[:, t]; f3 = ph == 3
+        pick = lambda key: np.where(f3, fu[key], cfg[key]).astype(float)
+        m = np.ones(N)
+        if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0)
+        lc = ((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2))
+        if opt.get('lq'): lc &= prof >= b.MIN_PROF
+        m *= np.where(lc, 0.3, 1.0)
+        m *= np.where(ph == 2, opt['step2'], 1.0)
+        br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
+        m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+        kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
+        e = m * pick('c') * day['w'][j]
+        rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
+        kk = m * kx * rv * pick('k') / 100
+        carry = e * (b.MARKUP / 252 + ch.SPREAD)
+        ret = e * day['cr'][j] + kk * day['R'][j] - carry
+        worst = np.minimum((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
+        hit = act & (eq * worst < -GL)
+        ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
+        br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))
+        ewv = np.where(act, 0.94 * ewv + 0.06 * ret ** 2, ewv)
+        fb = br & f3; lost |= fb; ph[fb] = 5
+        cb = br & ~f3
+        if retry:
+            again = cb & (t + 1 < b1.T_CAMP); fails[cb] += 1; nacc[again] += 1
+            ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4
+        else: ph[cb] = 4; fails[cb] += 1
+        ok = act & ~br
+        good = eq * ret >= pdm
+        eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
+        f = ok & (ph == 3); fdays[f] += 1
+        share = b.SPLIT * (eq - 1) * b.SIZE * macc
+        pay = f & (fdays % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
+        t_pay[pay & (t_pay < 0)] = t + 1
+        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1; eq[pay] = 1.0
+        sc = pay & (cum >= b.SCALE_AT); macc[sc] += b.SCALE_STEP; cum[sc] = 0.0
+        ph[f & (fdays >= b.T_FUND)] = 5
+        p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0
+        if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
+    net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
+    out = b3.summary(t_fund, t_pay, net, b.FEE * nacc, nacc, lost)
+    if N == 1: out.update(steps_passed=int(2 if t_fund[0] >= 0 else (1 if ph[0] == 2 else 0)), failures=int(fails[0]), final_eq=round(float(eq[0]), 4))
+    return out
+
+def evaluate(day, cfg_, idx, opt):
+    single = campaign(day, cfg_, idx, opt, retry=False); camp = campaign(day, cfg_, idx, opt)
+    ds = day['d']; i0 = next((i for i, d in enumerate(ds) if d >= '2026-11-02'), None)
+    nov = campaign(day, cfg_, np.array([list(range(i0, len(ds)))]), opt) if i0 is not None else None
+    return dict(single_funded_pct=single['funded_pct'], campaign=camp, november=nov)
+
+if __name__ == '__main__':
+    import challenge as ch
+    if sys.argv[1:] == ['combine']:
+        R = {e: json.load(open(f'{A}/batch106_{e}.json'))['results'] for e in ch.ERAS}
+        G = {n: gap(c, o) for n, c, o in CANDS}; chk = {}
+        for n, c, o in CANDS:
+            if n == 'current': continue
+            w = [] if G[n] <= 1.5 else [f'size gap {G[n]}x > 1.5x']
+            for e in R:
+                if R[e][n]['half_edge']['campaign']['expected_net_usd'] < 0.8 * R[e]['current']['half_edge']['campaign']['expected_net_usd']: w.append(f'{e}: half-edge net < 80% of current')
+                if R[e][n]['edge']['single_funded_pct'] < R[e]['current']['edge']['single_funded_pct'] - 10: w.append(f'{e}: single pass >10 pts lower')
+            chk[n] = w
+        el = [n for n, w in chk.items() if not w]
+        k = lambda n: (R['databento'][n]['edge']['campaign']['funded_3m_pct'], R['lockbox2010'][n]['edge']['campaign']['funded_3m_pct'])
+        dec = max(el, key=k) if el else 'current'
+        json.dump(dict(prereg='analysis/BATCH106_PREREG.md', gaps=G, results=R, checks=chk, decision=dec), open(f'{A}/batch106.json', 'w'), indent=1)
+        print('DECISION', dec); [print('CHECK', n, w) for n, w in chk.items()]
+    else:
+        b.simulate = evaluate; b.RUNS = CANDS; b.run_era('batch106', None, suffix='_qd1nf')
