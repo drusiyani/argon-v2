@@ -285,3 +285,14 @@ $1,083, survival 25% / 18%. Pre-set pick `U1 + buf 2%` (U1, leave 2% of profit i
 months, net $1,861 / $1,055 (best 2021-26), half edge $707 / $584, funded survival 46% / 28% (U1 alone 31% / 19%).
 The 2% buffer is a payout habit (withdraw only profit above +2%), not a bot setting. U1 + funded throttle: survival
 68% / 40% but fails the ratio check (1.5-1.6x) and loses money in 2015-20.
+
+**b115 (Gemini's 3rd audit, diagnostics only; scaling as published, booking only on counting days):** base 2021-26 net
+$1,580 / 2015-20 $1,078. U1 + payout buffer: buf 4% best for money and survival (2021-26 $1,965, survival 60%; 2015-20
+$1,074, 37%); over a 2-year funded stage the buffer matters far more (2021-26 net $5,191 buf 4% vs $3,217 no buffer).
+The5ers' payout FAQ confirms profit can be left in the account. Same sizes challenge and funded (1.0x): funded survival
+6-10% - not viable. Noise band removed: 2021-26 unchanged or better (U1 $1,843), 2015-20 much worse (base $889 vs $1,078)
+- the bot doesn't depend on noise band going forward. Open spreads 2x / 4x on rules and core flips: base 2021-26 -10% /
+-35% net - measure the real spread live. HOLDOUT (S&P core, same "out during Nasdaq rule shorts" timing, never used to
+choose): Sharpe 2010-15 0.17 -> 0.04, 2015-20 0.46 -> 0.45, 2021-26 0.14 -> 0.41; Nasdaq core with flip costs 0.50 ->
+0.38, 0.86 -> 1.04, 0.22 -> 0.59. The flat-core gain is a post-2015 / mostly post-2020 effect on BOTH indices, and it
+hurt in 2010-15: regime-dependent, not Nasdaq-only. Keep it, watch it, and don't build more on it.
