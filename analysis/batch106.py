@@ -30,7 +30,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         pick = lambda key: np.where(f3, fu[key], cfg[key]).astype(float)
         m = np.ones(N)
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0)
-        lc = ((ph == 1) & (eq >= 1 + 0.75 * T1)) | ((ph == 2) & (eq >= 1 + 0.75 * T2))
+        if opt.get('ft'): m *= np.where(f3, np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0), 1.0)   # batch 108: funded-only throttle
+        la = opt.get('lock_at', 0.75)
+        lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
         m *= np.where(lc, 0.3, 1.0)
         m *= np.where(ph == 2, opt['step2'], 1.0)
@@ -57,10 +59,11 @@ def campaign(day, cfg, idx, opt, retry=True):
         good = eq * ret >= pdm
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
         f = ok & (ph == 3); fdays[f] += 1
-        share = b.SPLIT * (eq - 1) * b.SIZE * macc
+        bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
+        share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
         pay = f & (fdays % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
         t_pay[pay & (t_pay < 0)] = t + 1
-        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1; eq[pay] = 1.0
+        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf
         sc = pay & (cum >= b.SCALE_AT); macc[sc] += b.SCALE_STEP; cum[sc] = 0.0
         ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)

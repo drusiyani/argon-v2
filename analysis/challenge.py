@@ -6,6 +6,7 @@ import numpy as np
 
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
 TMP = os.environ.get('CHAL_TMP', '/tmp/chal'); os.makedirs(TMP, exist_ok=True)
+NEWS_WIN = ((598, 602), (838, 842))                       # batch 107: the prop bot's no-order windows (09:58-10:02, 13:58-14:02 NY)
 ERAS = ('lockbox2010', 'databento')
 N_BOOT = int(os.environ.get('CHAL_N', 10000)); BLOCK = 21; T_CH = 504; T_FUND = 252
 SPREAD = 0.00006; MARKUP = 0.025; SLIP = 0.0025; FEE_EUR = 345; EURUSD = 1.15; SPLIT = 0.80; SIZE = 50000
@@ -72,15 +73,17 @@ def build():
         delayonly = set(filter(None, flt.get('delayonly', '').split('+'))) or None
         cfdcap = float(flt['cfdcap']) if 'cfdcap' in flt else None; openx = float(flt.get('openx', 1.0))
         slipcap = float(flt['slipcap']) if 'slipcap' in flt else None
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap)
+        live = dict(news=flt.get('news') == '1', expo=float(flt['expo']) if 'expo' in flt else None,
+                    expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1')          # batch 107
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
-def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None):
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
-    byday = collections.defaultdict(list); kept = 0; gone = 0
+    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
@@ -93,8 +96,22 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
             if slipcap is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
+        if live and live['news'] and any(a <= t['entry_min'] <= b for a, b in NEWS_WIN):   # batch 107: the bot waits out The5ers' news windows
+            em = next(b for a, b in NEWS_WIN if a <= t['entry_min'] <= b) + 1; i = rth(t['sym'], t['date']).get(em)
+            if i is None or t['exit_min'] <= em: newsgone[0] += 1; continue
+            e2 = (O if t['sym'] == 'NQ' else OE)[i]; mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
+            if t['side'] * (e2 - t['stop']) <= 0 or (mv > 0.5 and t['strat'] != 'quantlab'): newsgone[0] += 1; continue
+            t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
+        if live and live['expo'] is not None:                                # batch 107: the bot's exposure cap (core w + this trade)
+            kd = bisect.bisect_left(dl, t['date']); w0 = weight(V, vk, dl[kd - 1]) if kd > 0 else 1.0
+            nl = live['expor'] * min(2.0, max(0.5, 1.0 / max(w0, 1e-6))) * t['entry'] / t['risk_pts']
+            room = live['expo'] - w0
+            if nl > room:
+                if not live['fit'] or room / nl < 0.1: expogone[0] += 1; continue
+                t = dict(t, scale=room / nl); expofit[0] += 1
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
+    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0])
     rows = []; maxh = 0
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
@@ -103,11 +120,12 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         for t in byday.get(d, []):
             mp = rth(t['sym'], d); Hs, Ls = (H, L) if t['sym'] == 'NQ' else (HE, LE)
             x = SPREAD * t['entry'] / t['risk_pts'] * (openx if t['entry_min'] < 585 else 1.0)   # batch 102: openx = costlier spread before 9:45
-            fin = t['gross'] - t['cost'] - x; Rn += t['gross'] - t['cost']; Rx += x; nt += 1
+            sc = t.get('scale', 1.0)                                                       # batch 107: shrunk to fit the exposure cap
+            fin = (t['gross'] - t['cost'] - x) * sc; Rn += (t['gross'] - t['cost']) * sc; Rx += x * sc; nt += 1
             for m, i in mp.items():
                 if m < t['entry_min']: continue
                 if m >= t['exit_min']: bmin[m] += fin
-                else: bmin[m] += t['side'] * ((Ls[i] if t['side'] > 0 else Hs[i]) - t['entry']) / t['risk_pts']
+                else: bmin[m] += sc * t['side'] * ((Ls[i] if t['side'] > 0 else Hs[i]) - t['entry']) / t['risk_pts']
         pts = []; gp = 0.0
         if d in sk['bad'] or p in sk['bad']:
             cr = 0.0; pts += [(0.0, v) for v in bmin.values()]
