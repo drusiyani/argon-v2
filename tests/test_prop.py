@@ -352,7 +352,7 @@ def test_core_is_booked_every_day(env, monkeypatch):
     assert last_log(tmp)['legs'][0].get('booked')
 
 def test_booking_dry_run_only_describes(env):
-    f, tmp = env; P.main('trade', True); n = len(f.orders); P.main('dry', True)
+    f, tmp = env; P.main('trade', True); n = len(f.orders); f.px[1] = 25500.0; P.main('dry', True)
     assert len(f.orders) == n and 'book the day' in last_log(tmp)['legs'][0]['would']
 
 def test_booking_leaves_rule_positions_alone(env):
@@ -388,3 +388,11 @@ def test_lock_in_waits_for_three_profitable_days():
 def test_middle_setup_sizes():
     assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.0075 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.005)
     assert P.SIZES['step1']['K'] / P.SIZES['funded']['K'] <= 1.5                 # The5ers: no much-bigger evaluation sizes
+
+def test_core_not_booked_on_a_flat_day_or_once_three_days_are_in(env, monkeypatch):
+    """Batch 115: book only on a day that would count (>= +0.48%) while the phase still needs profitable days."""
+    f, tmp = env; P.main('trade', True); n = len(f.orders)
+    f.px[1] = 25050.0                                                          # +12 on the day: under 0.48% of 5000
+    P.main('trade', True); assert not last_log(tmp)['book_core'] and len(f.orders) == n   # inside the 10% band: nothing traded
+    f.px[1] = 25500.0; put_state(tmp, prof_phase='step1', prof_days=['a', 'b', 'c'])
+    P.main('trade', True); assert not last_log(tmp)['book_core']           # 3 days in: never closes and re-opens

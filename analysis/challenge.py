@@ -83,7 +83,7 @@ def build():
         live = dict(news=flt.get('news') == '1', expo=float(flt['expo']) if 'expo' in flt else None,
                     expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1',          # batch 107
                     minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
-                    samebar=flt.get('samebar') == '1')                                          # batch 109
+                    samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)))       # batch 109 / 115
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -188,14 +188,14 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if fs and mp: rest = (C[mp[max(mp)]] - C[mp[min(fs)]]) / cp                       # batch 111: out from the first short to the close
         # batch 113 (Gemini audit): the joint worst path with the core really out during every Nasdaq short, and the cost of
         # taking the core out and back (a round-trip spread per block of shorts, 2x before 9:45)
-        hull3, flip = hull, 0.0
+        hull3, flip, es_rem = hull, 0.0, 0.0
         if not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
             segs, last = [], -1
             for a_, b_, s_ in sorted(sh):
                 a_ = max(a_, last)
                 if b_ <= a_ or a_ not in mp or b_ not in mp: continue
                 if segs and segs[-1][1] == a_: segs[-1] = (segs[-1][0], b_)
-                else: segs.append((a_, b_)); flip += 2 * SPREAD * (2.0 if a_ < 585 else 1.0)
+                else: segs.append((a_, b_)); flip += 2 * SPREAD * ((live or {}).get('flipx', 2.0) if a_ < 585 else 1.0)
                 last = b_
             if segs:
                 a, b = D[p]['r'][-1] + 1, D[d]['r'][-1] + 1; r0 = D[d]['r'][0]; pts3 = []
@@ -206,7 +206,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                         elif sa <= m_ < sb: ri += (L[i] - C[mp[sa]]) / cp
                     pts3.append((L[i] / cp - 1 - ri, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
                 pts3.append((cr - rem_all, Rn - Rx)); hull3 = lower_hull(pts3)
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8)])
+            if segs and _ES:                                                   # batch 115 holdout: the S&P's move inside the same Nasdaq-short blocks
+                ea, eb = bisect.bisect_left(_ES['days'], d), bisect.bisect_right(_ES['days'], d)
+                emap = {_ES['mins'][i]: i for i in range(ea, eb) if 570 <= _ES['mins'][i] < 960}; ipE = _es_close_idx(p)
+                if ipE is not None:
+                    for sa, sb in segs:
+                        if sa in emap and sb in emap: es_rem += (_ES['C'][emap[sb]] - _ES['C'][emap[sa]]) / _ES['C'][ipE]
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8), round(es_rem, 7)])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     json.dump({f'{a}|{"long" if sd == 1 else "short"}|{y}': dict(n=v[0], R=round(v[1], 2), win=round(v[2] / max(1, v[0]), 3)) for (a, sd, y), v in sorted(diag.items())},
               open(os.path.join(A, f'diag_trades_{c.DATA}{suffix}.json'), 'w'), indent=0)
@@ -228,6 +234,7 @@ def load(era, suffix=''):
         H3 = max(len(r[18]) for r in R)
         out['HA_fa'] = np.array([[v[0] for v in r[18]] + [r[18][-1][0]] * (H3 - len(r[18])) for r in R])
         out['HB_fa'] = np.array([[v[1] for v in r[18]] + [r[18][-1][1]] * (H3 - len(r[18])) for r in R]); out['flip_fa'] = f(19)
+    if all(len(r) > 20 for r in R): out['es_rem'] = f(20)                  # batch 115
     if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
         H2 = max(len(r[10]) for r in R)
         out['on'] = f(9)

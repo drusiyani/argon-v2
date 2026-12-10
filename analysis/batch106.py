@@ -23,7 +23,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
-    RZ = [0.0] * 6
+    RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
         if not act.any(): break
@@ -44,12 +44,15 @@ def campaign(day, cfg, idx, opt, retry=True):
         e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
         rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
         kk = m * kx * rv * pick('k') / 100
-        carry = e * (b.MARKUP / 252 + ch.SPREAD)
+        carry = e * (b.MARKUP / 252) + 0.5 * ch.SPREAD * np.abs(e - eprev) if cturn else e * (b.MARKUP / 252 + ch.SPREAD)   # batch 115: spread on what is traded
         crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
         ret = e * crj + kk * day['R'][j] - carry
+        rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if cturn else None   # batch 115: book the core only on days that make
+        if cturn: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
+        eprev = np.where(act, e, eprev)
         worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) - carry, ret)
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
         RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
@@ -63,21 +66,24 @@ def campaign(day, cfg, idx, opt, retry=True):
         cb = br & ~f3
         if retry:
             again = cb & (t + 1 < b1.T_CAMP); fails[cb] += 1; nacc[again] += 1
-            ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4
+            ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4; eprev[again] = 0.0
         else: ph[cb] = 4; fails[cb] += 1
         ok = act & ~br
-        good = eq * ret >= pdm
+        good = (eq * ret >= pdm) & (rflag if cturn else True)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
         if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
             ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab
-        f = ok & (ph == 3); fdays[f] += 1
+        f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
-        pay = f & (fdays % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
+        pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
         t_pay[pay & (t_pay < 0)] = t + 1
         paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf
-        sc = pay & (cum >= b.SCALE_AT); macc[sc] += b.SCALE_STEP; cum[sc] = 0.0
+        sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
+        if sfx: macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0   # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
+        else: macc[sc] += b.SCALE_STEP                                                   # 3 profitable days to scale, payout clock restarts
+        cum[sc] = 0.0
         ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
         ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0

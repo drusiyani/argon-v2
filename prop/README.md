@@ -61,3 +61,7 @@ times, when The5ers forbids executing orders), plus one run just after server mi
 **Known limits:** small account -> the broker's minimum sizes may round the legs (shown by `check`); The5ers forbids
 executing orders 2 minutes either side of high-impact news (the 15:50 job avoids the usual times); access tokens
 expire after about 30 days and must be renewed in the secret.
+
+**Booking (batch 115, Gemini's 3rd audit):** the core is closed and re-opened only on a day up >= 0.48% of the start
+balance since the server day began, while the phase still needs profitable days; every other day only the size change
+is traded (10% dead band). No daily BUY-only close-and-reopen streak in the log, and far less spread.

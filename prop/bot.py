@@ -44,6 +44,9 @@ VOL_TARGET = 0.01                                     # batch 91: size x clip(1%
 # result is booked (batch 103; the simulator already charged a full spread on the whole core every day).
 REALIZE_DAILY = True
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
+BOOK_AT = 0.0048   # batch 115 (Gemini audit): book (close + re-open) only on a day that would count - up >= 0.48% of the start
+                   # balance since the server day began - while the phase still needs profitable days. Other days move only
+                   # the difference: no daily BUY-only close-and-reopen streak in the log, and far less spread.
 
 def update_swing(st, eq):
     """Once a day (the daily run): fold today's account return into the exponentially weighted (0.94) daily swing."""
@@ -281,7 +284,11 @@ def main(mode, force, crypto_refresh=False):
         targets = {}
         vol, note = to_volume(mlt * sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
         cur = net_volume(pos, syms['core']['id'])
-        if cur and not REALIZE_DAILY and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur   # small change: leave it
+        ph_ = phase_of(st); booked = len(st.get('prof_days', [])) if st.get('prof_phase') == ph_ else 0
+        dref = st['day'].get(rec.get('server_day'), {}).get('bal0')
+        book = REALIZE_DAILY and booked < MIN_PROF_DAYS and dref is not None and eq - dref >= BOOK_AT * st['start_balance']
+        rec['book_core'] = bool(book)
+        if cur and not book and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur          # small change: leave it
         targets['core'] = vol
         cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
         if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
@@ -294,7 +301,7 @@ def main(mode, force, crypto_refresh=False):
         expo = sum(abs(targets[k]) / 100 * px.get(k, 0) for k in targets) / eq
         rec['exposure_x_equity'] = round(expo, 2)
         if expo > MAX_EXPOSURE: raise Refuse(f'exposure {expo:.2f} x equity would pass the cap {MAX_EXPOSURE}')
-        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec, realize=REALIZE_DAILY and leg == 'core')
+        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec, realize=book and leg == 'core')
         ph = phase_of(st); bal_now = c.equity()[1]
         if ph in TARGET and bal_now >= st['start_balance'] * (1 + TARGET[ph]):
             rec['target'] = (f'{ph} target booked ({bal_now:.2f}); profitable days so far {len(st.get("prof_days", []))} of {MIN_PROF_DAYS}'
