@@ -277,3 +277,11 @@ funded within 3 months, median 2.9 months, first payout 5.1, net $1,561, half $5
 `U1 vt1.5` (steps core 0.75x / rules 0.9%, funded 0.5x / 0.6%, brake 1.5%): 46% / 34% within 3 months, best money
 (2021-26 net $1,720, half $679; 2015-20 $1,029, half $589), survival 31% / 19%. Diagnostics: every rule lost in 2010-15
 except expiry; quantlab shorts strong since 2015; noise band per year 2023 +20R, 2024 +1R, 2025 +10R, 2026 +2R (fading).
+
+**b114 (Dru: U2 before funded, U1 after):** U2-then-U1 is as fast as U2 (2021-26 53% funded within 3 months, 2015-20
+39%) with U1's money and survival (net $1,737 / $1,027, survival 31% / 19%) - but its real core size falls 1.7-1.8x when
+funded: fails the 1.5x compliance check. With funded core 0.67x it passes (ratios 1.31-1.35): same speed, net $1,676 /
+$1,083, survival 25% / 18%. Pre-set pick `U1 + buf 2%` (U1, leave 2% of profit in at each payout): 46% / 34% within 3
+months, net $1,861 / $1,055 (best 2021-26), half edge $707 / $584, funded survival 46% / 28% (U1 alone 31% / 19%).
+The 2% buffer is a payout habit (withdraw only profit above +2%), not a bot setting. U1 + funded throttle: survival
+68% / 40% but fails the ratio check (1.5-1.6x) and loses money in 2015-20.
