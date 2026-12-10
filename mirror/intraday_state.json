@@ -47,6 +47,19 @@
    "first_seen": "12:46",
    "status": "skipped",
    "reason": "first seen 46 min after entry (max 6)"
+  },
+  "atrband|NQ|2026-12-10|795|0": {
+   "id": "atrband|NQ|2026-12-10|795|0",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": -1,
+   "contracts": 0,
+   "entry_time": "13:15",
+   "entry": 26137.6,
+   "stop": 26588.0,
+   "first_seen": "13:16",
+   "status": "skipped",
+   "reason": "no contracts at Argon's size (0)"
   }
  },
  "carried": [],
@@ -61,14 +74,14 @@
   "source": "desk"
  },
  "last": {
-  "at": "13:03:03",
-  "last_min": "13:02",
-  "trades": 3,
+  "at": "13:16:03",
+  "last_min": "13:15",
+  "trades": 4,
   "desk": 1.0,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 24.72,
+    "offset": 24.75,
     "overlap": 30,
     "added": 9,
     "note": ""
@@ -80,7 +93,7 @@
     "note": ""
    }
   },
-  "seconds": 22.4,
+  "seconds": 24.3,
   "fast": true,
   "fallbacks": 0
  }
