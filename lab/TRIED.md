@@ -181,3 +181,10 @@ survival 81% -> 52%. Lock-in, Step 2 x0.6, vol brake, funded x1.5 and the VXN mu
 **b100 (passing faster):** nothing passed. Rules risk x2 in the steps: 2021-26 3.3 months (vs 5.0) but funded 68% (vs 75%),
 2015-20 3.5 months but 55% (vs 69%); x1.5: 4.0 months, 72% / 61%; brake at 1.5%: 4.2 months, 68%, survival 36%; lock-in
 at 90%: 4.7 months, about the same pass rate, a little less money. Speed is bought with pass rate, every time.
+
+**b101 (campaigns with restarts, $45 per account):** with restarts the expected net $ is almost the same for every
+setup (2021-26 ~$1,190-1,224; 2015-20 ~$880-941), so speed is nearly free in money. Rules x2 in both steps: median
+months to funded 3.9 (vs 5.7) / 5.0 (vs 7.2), funded within 3 months 34% (vs 15%), +0.1-0.3 accounts, November replay
++5.3% (vs +2.8%) - failed only the pre-set single-attempt check in 2015-20 (55% vs 69%, limit 10 pts). Fastest: rules x2
+with no vol brake in the steps: 3.0 / 3.7 months, 52% / 41% funded within 3 months, 1.8 / 2.1 accounts, net -$27 / -$57;
+November replay passes Step 1. Pre-registered decision: no change (every candidate failed a check).
