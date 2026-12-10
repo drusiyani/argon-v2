@@ -177,3 +177,7 @@ Every crypto result since b81 assumed 22%/yr on longs and nothing on shorts.
 **b99 (leave-one-out, no crypto):** throttle removed by the pre-registered rule (half-edge $ up in both eras: 2021-26
 +$260 vs +$201, 2015-20 +$215 vs +$181) - but at full edge funded % falls 82% -> 74% (2021-26) and 12-month funded
 survival 81% -> 52%. Lock-in, Step 2 x0.6, vol brake, funded x1.5 and the VXN multiplier all still earn their place.
+
+**b100 (passing faster):** nothing passed. Rules risk x2 in the steps: 2021-26 3.3 months (vs 5.0) but funded 68% (vs 75%),
+2015-20 3.5 months but 55% (vs 69%); x1.5: 4.0 months, 72% / 61%; brake at 1.5%: 4.2 months, 68%, survival 36%; lock-in
+at 90%: 4.7 months, about the same pass rate, a little less money. Speed is bought with pass rate, every time.
