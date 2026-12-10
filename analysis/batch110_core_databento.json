@@ -1,0 +1,48 @@
+{
+ "era": "databento",
+ "core_only": {
+  "2021-2026": {
+   "base": {
+    "sharpe": 0.222,
+    "total_pct": 27.4
+   },
+   "anchor": {
+    "sharpe": 0.173,
+    "gain": -0.049,
+    "total_pct": 17.9
+   },
+   "expanding": {
+    "sharpe": 0.174,
+    "gain": -0.048,
+    "total_pct": 17.6
+   },
+   "S&P 30%": {
+    "sharpe": 0.22,
+    "gain": -0.002,
+    "total_pct": 24.5
+   },
+   "S&P 50%": {
+    "sharpe": 0.217,
+    "gain": -0.005,
+    "total_pct": 22.7
+   },
+   "flat in shorts": {
+    "sharpe": 0.573,
+    "gain": 0.351,
+    "total_pct": 66.1
+   },
+   "anchor + flat in shorts": {
+    "sharpe": 0.547,
+    "gain": 0.325,
+    "total_pct": 52.6
+   },
+   "anchor + S&P 30%": {
+    "sharpe": 0.172,
+    "gain": -0.05,
+    "total_pct": 16.0
+   },
+   "precheck_nasdaq_move_in_short_trades_pct": -48.2,
+   "days_with_short_trades": 462
+  }
+ }
+}
