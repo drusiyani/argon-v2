@@ -258,3 +258,10 @@ and downside) - slower, less money; Step 1 abandonment at -5% / -6% - a bit fast
 less half-edge net; Gemini's stage split (steps rules 0.9% no brake, Step 2 x0.85; funded core 0.35 / rules 0.6% with
 throttle) - by far the fastest (2021-26 57% funded within 3 months, median 2.7 months; 2015-20 43%, 3.4) with 84% / 56%
 funded survival, but single pass 51% / 46% and half-edge net -$113 / -$134: fails the pre-set rule.
+
+**b112 (Gemini's stage split + b111 core):** flagged fast pick `G no FT` (steps rules 0.9%, no vol brake, Step 2 x0.85;
+funded core 0.35x, rules 0.6%, no funded throttle): 2021-26 59% funded within 3 months (bot now 30%), median 2.6 months,
+first payout 5.1, net $1,690 (= bot $1,686), half edge $746 (94%), 1.9 accounts, single pass 53%; 2015-20 44% (21%),
+3.4 months, net $900 vs $1,096, half $534 (90%), 2.2 accounts. November replay: both steps passed. Caveat: the core is
+1x in the steps and 0.35x funded (2.9x gap) - may read as The5ers' "much smaller once funded"; funded core 0.75x
+(`G core 0.75`, with throttle) keeps 59% / 44% within 3 months but half edge only 83% / 82% of the bot's.
