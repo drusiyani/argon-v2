@@ -22,6 +22,8 @@ def core_ret(day, o):
 def sh(x): return round(float(x.mean() / x.std() * np.sqrt(252)), 3) if len(x) > 100 and x.std() > 0 else None
 def hook(day):
     import challenge as ch
+    n = len(day['d'])                                       # run_era trims only its own keys to 2015-09 on: trim ours (a tail)
+    for k in ('vxn', 'vxn_expmed', 'cr_es', 'es_worst', 'short_rem'): day[k] = day[k][-n:]
     inputs(day); era = os.environ.get('ARGON_DATA', 'databento'); full = ch.load(era, SUF); inputs(full); d = full['d']
     per = [('2010-2020', '2010-01-01', '2021-01-01'), ('2010-2015', '2010-01-01', '2015-09-01'), ('2015-2020', '2015-09-01', '2021-01-01'), ('2021-2026', '2021-01-01', '2027-01-01')]
     rep = {}
