@@ -194,3 +194,20 @@ skipped small-stop trades were net winners after all). Core held only overnight:
 median 7.0 vs 5.7 months; 2015-20 $630 vs $937). Turn-of-month tilt (x1.5 / x0.8): a hair better in 2015-20 ($436 vs $411
 half edge), a hair worse 2021-26 ($492 vs $495) - fails. Robustness: doubling the spread charge before 9:45 costs ~$75-130
 of net in both eras - the open's real CFD spread matters; measure it live before trusting the rules' edge.
+
+**b103 (The5ers' real profitable-day rule; bot now books the core daily):** a step's day counts only with >= 0.5% CLOSED
+profit (min(midnight balance, equity) - previous balance). With the core booked at each daily run the rule barely binds
+(N: median 5.7 months to funded either way; November replay 7 real profitable days vs 14 counted the old way). Lock-in
+that waits for the 3 profitable days (LQ): passes for N (tiny gain), fails for the sprint. RSI(2) reversal tilt on the
+core (Connors 10/90, REV1 boost only, REV2 boost + cut): both fail - core Sharpe +0.07 since 2021 but -0.01 / -0.11 in
+2010-15 (lesson 4 again); no close variants (other RSI lengths, thresholds, IBS, n-day lows). Next account (on the
+sprint): Classic 8% is ~0.2-0.4 months faster for the same net; a $10K account gets the first payout ~0.7 months sooner
+than a $5K (the $150 minimum is half the %) for 2x the fee and 2x the money; two staggered $5Ks barely beat one $5K on
+time to first payout. Rules-only fallback (if the always-long core is disallowed): x2 2021-26 4.3 months, net $1,166, half
+edge $571 (best of all), funded survival 84%; 2015-20 net $538 (vs ~$935 with the core).
+
+**b104 (funded-stage mix only; steps N+LQ or R2+LQ):** no change by the pre-set rule - every rules-heavier funded mix
+pays more in 2021-26 but gets the first payout 0.2-1.1 months later in 2015-20. Nearest miss F1 (core 0.5 / rules 0.5%
+vs now 0.75 / 0.375%): 2021-26 net $1,532 vs $1,222 (half edge $614 vs $495), survival 60% vs 52%; 2015-20 net $923 vs
+$938, half edge $450 vs $412, first payout 11.0 vs 10.7 months. Rules at 0.75%+ in the funded stage (F2-F4) pay more
+while alive but only 7-38% of funded accounts last 12 months. A x1.5 boost until the first payout (B0, B3): no help.
