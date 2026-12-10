@@ -74,7 +74,9 @@ def build():
         cfdcap = float(flt['cfdcap']) if 'cfdcap' in flt else None; openx = float(flt.get('openx', 1.0))
         slipcap = float(flt['slipcap']) if 'slipcap' in flt else None
         live = dict(news=flt.get('news') == '1', expo=float(flt['expo']) if 'expo' in flt else None,
-                    expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1')          # batch 107
+                    expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1',          # batch 107
+                    minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
+                    samebar=flt.get('samebar') == '1')                                          # batch 109
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -83,7 +85,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
-    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]
+    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
@@ -102,6 +104,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             e2 = (O if t['sym'] == 'NQ' else OE)[i]; mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
             if t['side'] * (e2 - t['stop']) <= 0 or (mv > 0.5 and t['strat'] != 'quantlab'): newsgone[0] += 1; continue
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
+        if live and live.get('samebar') and t['strat'] != 'quantlab' and t['exit_min'] <= t['entry_min']:   # batch 109: over within its
+            samegone[0] += 1; continue                                       # entry bar - the bot first sees it closed and misses it
+        if live and live.get('minstop') is not None:                         # batch 109: the bot's 'stop within 3 spreads' skip
+            spr = SPREAD * t['entry'] * (live['openspr'] if t['entry_min'] < 585 else 1.0)
+            if t['risk_pts'] < live['minstop'] * spr: minstopgone[0] += 1; continue
         if live and live['expo'] is not None:                                # batch 107: the bot's exposure cap (core w + this trade)
             kd = bisect.bisect_left(dl, t['date']); w0 = weight(V, vk, dl[kd - 1]) if kd > 0 else 1.0
             nl = live['expor'] * min(2.0, max(0.5, 1.0 / max(w0, 1e-6))) * t['entry'] / t['risk_pts']
@@ -111,7 +118,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 t = dict(t, scale=room / nl); expofit[0] += 1
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
-    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0])
+    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0])
     rows = []; maxh = 0
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
