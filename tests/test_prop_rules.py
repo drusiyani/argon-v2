@@ -45,11 +45,11 @@ def test_funded_risk_is_quarter_percent(f):
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, B.SIZES['funded']['K'], SY, SI)
     assert list(f.pos.values())[0]['volume'] == round(B.SIZES['funded']['K'] * 5000 / 30 * 100)
 
-def test_short_trade_is_its_own_position_and_core_untouched(f):
+def test_short_trade_is_its_own_position_and_core_steps_aside(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
     R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     sides = sorted((p['label'], p['side']) for p in f.pos.values())
-    assert sides == [('argon-core', 'BUY'), (B.RULE_LABEL, 'SELL')]
+    assert sides == [(B.RULE_LABEL, 'SELL')] and s['core_off']['volume'] == 24     # its own position; core steps aside (b111)
 
 def test_late_and_slipped_and_wrong_side_are_skipped(f):
     s = st(); f.px[1] = 25000.0
@@ -234,10 +234,13 @@ def test_core_steps_aside_during_noiseband_short_and_comes_back(f):
     assert len(core) == 1 and core[0]['volume'] == 24 and abs(core[0]['sl'] - 25000 * (1 - 1000 / 25000)) < 1 and not s['core_off']
     assert not any(p['side'] == 'SELL' for p in f.pos.values())
 
-def test_quantlab_short_leaves_the_core(f):
+def test_any_nasdaq_short_takes_the_core_out_but_sp_short_does_not(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
-    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
-    assert sorted(p['side'] for p in f.pos.values()) == ['BUY', 'SELL'] and not s.get('core_off')
+    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)   # quantlab short
+    assert [p['side'] for p in f.pos.values()] == ['SELL'] and s['core_off']['volume'] == 24
+    s2 = st(); f.pos.clear(); f.px[5] = 6000.0; f.market(1, 'BUY', 24, label='argon-core')
+    R.reconcile(f, [trade(id='es', side=-1, entry=6020.0, stop=6030.0, sym='ES', strategy='expiry')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert sorted(p['side'] for p in f.pos.values()) == ['BUY', 'SELL'] and not s2.get('core_off')
 
 def test_core_out_dry_run_only_logs(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); n = len(f.orders)

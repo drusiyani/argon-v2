@@ -35,7 +35,7 @@ RULES_VXN = (0.5, 2.0)                                  # batch 96: rule risk x 
 def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
-FLAT_CORE_STRATS = {'noiseband', 'atrband'}             # batch 110: the core steps aside while these rules are short the Nasdaq
+FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
 NEWS = ((9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
@@ -146,9 +146,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     return changed
 
 def core_sync(c, state, syms, now_min, place):
-    """Batch 110: while a noise-band or ATR-band rule is short the Nasdaq, the long core is out (closed, its size and
-    stop distance remembered); it comes back when the last such short ends. Lifted 2021-26 half-edge net $568 -> $719
-    and 2015-20 $487 -> $566, and the account never holds a long and a short Nasdaq position together."""
+    """Batches 110-111: while any rule is short the Nasdaq, the long core is out (closed, its size and stop distance
+    remembered); it comes back when the last such short ends. Lifted 2021-26 half-edge net $568 -> $792 and 2015-20
+    $487 -> $590, core Sharpe 2010-20 0.68 -> 0.82, and the account never holds a long and a short Nasdaq together."""
     import bot as B
     act = ('open',) if place else ('open', 'would_open')
     shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and v.get('status') in act]

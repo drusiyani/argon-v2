@@ -249,3 +249,12 @@ effect; watch it. Also ends the long-core / short-rule overlap on those two rule
 expanding-median VXN (core Sharpe -0.04 in 2010-20, worse 2021-26 too - Gemini's "median amnesia" fix does not help);
 S&P 30% / 50% blends (core Sharpe -0.06 / -0.10 in 2010-20, less money everywhere). Side note (Gemini, confirmed in
 code): with no volume in 2010-20 data, noise band's 'vwap' stop silently equals its 'band' stop in that era.
+
+**b111 (on mid + flat):** ADOPTED `flat all shorts` - the core is out during EVERY rule short on the Nasdaq (quantlab and
+expiry too): core Sharpe 2010-20 0.72 -> 0.82 (2010-15 0.36 -> 0.48, so no longer a post-2015-only effect), 2021-26
+0.57 -> 0.76; prop 2021-26 net $1,686 vs $1,584 (half edge $792 vs $719), funded within 3 months 30% vs 28%; 2015-20
+$1,096 vs $1,076 (half $590 vs $566). Rejected: core out for the rest of the day after a short; unit-size vol brake (sym
+and downside) - slower, less money; Step 1 abandonment at -5% / -6% - a bit faster (31% vs 28% within 3 months) but
+less half-edge net; Gemini's stage split (steps rules 0.9% no brake, Step 2 x0.85; funded core 0.35 / rules 0.6% with
+throttle) - by far the fastest (2021-26 57% funded within 3 months, median 2.7 months; 2015-20 43%, 3.4) with 84% / 56%
+funded survival, but single pass 51% / 46% and half-edge net -$113 / -$134: fails the pre-set rule.
