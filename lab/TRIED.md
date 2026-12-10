@@ -265,3 +265,15 @@ first payout 5.1, net $1,690 (= bot $1,686), half edge $746 (94%), 1.9 accounts,
 3.4 months, net $900 vs $1,096, half $534 (90%), 2.2 accounts. November replay: both steps passed. Caveat: the core is
 1x in the steps and 0.35x funded (2.9x gap) - may read as The5ers' "much smaller once funded"; funded core 0.75x
 (`G core 0.75`, with throttle) keeps 59% / 44% within 3 months but half edge only 83% / 82% of the bot's.
+
+**b113 (Gemini's 2nd audit; simulator fixed: half edge now also halves core-return changes, real flat-core hull, a
+round-trip spread each time the core steps out - 2-3% a year at core 1x - and realized size ratios):** the bot now
+(mid + flat all shorts) re-measured: 2021-26 net $1,529 (was $1,686), half edge $595, 27.5% funded within 3 months;
+2015-20 $1,033, half $540 - still ahead of mid without the flat core. G no FT fails compliance once measured: realized
+core 3.3x / rules 1.8x bigger in the steps than funded. Pre-set pick `U2 vt1.8` (steps core 1x, rules 0.9%, Step 2
+x0.85; funded core 0.75x, rules 0.6%; vol brake in both stages at 1.8%; realized ratios 1.1x / 1.25x): 2021-26 53%
+funded within 3 months, median 2.9 months, first payout 5.1, net $1,561, half $555 (93%), 1.7 accounts; 2015-20 39%,
+3.7 months, net $1,120, half $602, 2.1 accounts - BUT funded accounts surviving 12 months only 16% / 15% (base 46% / 33%).
+`U1 vt1.5` (steps core 0.75x / rules 0.9%, funded 0.5x / 0.6%, brake 1.5%): 46% / 34% within 3 months, best money
+(2021-26 net $1,720, half $679; 2015-20 $1,029, half $589), survival 31% / 19%. Diagnostics: every rule lost in 2010-15
+except expiry; quantlab shorts strong since 2015; noise band per year 2023 +20R, 2024 +1R, 2025 +10R, 2026 +2R (fading).
