@@ -21,6 +21,32 @@
    "price_at_signal": 26823.5,
    "status": "skipped",
    "reason": "price already 1.40R past the entry"
+  },
+  "noiseband|NQ|2026-12-10|660|1": {
+   "id": "noiseband|NQ|2026-12-10|660|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": -1,
+   "contracts": 1,
+   "entry_time": "11:00",
+   "entry": 26358.5,
+   "stop": 26549.57,
+   "first_seen": "12:46",
+   "status": "missed",
+   "reason": "entered and exited between two checks"
+  },
+  "noiseband|NQ|2026-12-10|720|1": {
+   "id": "noiseband|NQ|2026-12-10|720|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": -1,
+   "contracts": 1,
+   "entry_time": "12:00",
+   "entry": 26327.5,
+   "stop": 26534.14,
+   "first_seen": "12:46",
+   "status": "skipped",
+   "reason": "first seen 46 min after entry (max 6)"
   }
  },
  "carried": [],
@@ -35,26 +61,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:56:03",
-  "last_min": "10:55",
-  "trades": 1,
+  "at": "12:46:54",
+  "last_min": "12:45",
+  "trades": 3,
   "desk": 1.0,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 25.58,
+    "offset": 24.67,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 6.3,
+    "offset": 5.3,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 15.3,
+  "seconds": 52.8,
   "fast": true,
   "fallbacks": 0
  }
