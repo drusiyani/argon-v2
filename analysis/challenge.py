@@ -71,9 +71,10 @@ def build():
         confirm = float(flt['confirm']) if 'confirm' in flt else None; nofomc = flt.get('nofomc') == '1'
         delayonly = set(filter(None, flt.get('delayonly', '').split('+'))) or None
         cfdcap = float(flt['cfdcap']) if 'cfdcap' in flt else None; openx = float(flt.get('openx', 1.0))
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx)
+        slipcap = float(flt['slipcap']) if 'slipcap' in flt else None
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap)
 
-def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0):
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None):
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
@@ -90,6 +91,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             e2 = (O if t['sym'] == 'NQ' else OE)[i]
             if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
             if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
+            if slipcap is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
