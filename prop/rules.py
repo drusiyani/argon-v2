@@ -13,7 +13,8 @@ Safety, in order, every minute:
   - no new trade first seen more than LATE_MAX_MIN after its signal, or once price has moved SLIP_MAX_R of the risk -
     except quantlab's tested 1-minute-late entry, taken at the late price with Argon's stop (batch 105: skipping the
     run-ups cost ~$60-70 of half-edge net per campaign in both eras; they are the strongest breakouts);
-  - stop must be on the right side of the price; total open notional <= RULE_EXPO_MAX x equity; hedging accounts only
+  - stop must be on the right side of the price; total open notional <= RULE_EXPO_MAX x equity (a trade that would pass
+    it is shrunk to fit, batch 107; skipped only if under a tenth of its size); hedging accounts only
     (a short rule trade must never net against the core's long);
   - no order inside the news windows (The5ers High Stakes forbids executing orders 2 min either side of high-impact
     news): 09:58-10:02 and 13:58-14:02 New York every day - entries wait (the lateness rules still apply), exits wait;
@@ -125,7 +126,11 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             for p in pos:
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
-            if notional + vol / 100 * px > RULE_EXPO_MAX * equity: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
+            room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
+            if vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
+                fit, _ = B.to_volume(max(0.0, room) / px, inf)
+                if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {RULE_EXPO_MAX:g}x exposure cap'); vol = fit
+                else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
         if why: done('skipped', why); changed += 1; continue
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
         fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']

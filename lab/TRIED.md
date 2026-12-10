@@ -226,3 +226,12 @@ pick `mid` - rules 0.75% in both steps (vol brake on), funded core 0.75 / rules 
 Sprint fixes: throttle lifts single pass ~+10 pts and funded survival to ~80% but costs a lot of money; vol brake on =
 rules x2 (68% / 55%); Step 1 only and a 3% day guard help little. Fastest within the gap: sprint+throttle with funded
 rules 0.75% (36% / 27% within 3 months, 2021-26 net $1,631) but single pass 63% / 50% - fails the 10-point check.
+
+**b107 (bot realism):** news windows (wait to 10:03 / 14:03) cost almost nothing (1-3 trades). The exposure cap (8x
+equity) is NOT harmless: tight-stop rule trades are big notionals, and skipping them removes big winners - current
+sizing 2021-26 net $1,104 vs $1,222 (5 trades!), middle setup $1,115 vs $1,425 (109 trades), 2015-20 $821 vs $981. A 4x
+cap is far worse (mid 2021-26 $802 skip / $1,138 fit). Shrinking the trade to fit the cap instead of skipping recovers
+nearly all of it (mid $1,389 / $980). Bot now shrinks to fit; the 4x idea is dropped.
+**b108 (tuning mid):** nothing beats mid by the pre-set rule. Funded-only throttle lifts 12-month funded survival to
+65-76% (with a 2% payout buffer 72-83%) but costs $80-110 of half-edge net; Step 2 x0.8 is faster (29% vs 25% funded
+within 3 months) but single pass -4 pts in 2021-26; lock-in at 90% a touch faster, a touch less money.

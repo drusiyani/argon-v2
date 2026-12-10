@@ -86,10 +86,15 @@ def test_no_gap_measurement_means_wait(f):
     R.reconcile(f, [trade()], s, 616, dict(feeds={'NQ': dict(offset=None)}, last_min=601), 5000.0, 0.005, SY, SI)
     assert f.pos == {} and s['trades'] == {}
 
-def test_exposure_cap(f, monkeypatch):
-    s = st(); f.px[1] = 25000.0; monkeypatch.setattr(R, 'RULE_EXPO_MAX', 1.0)
+def test_exposure_cap_shrinks_then_skips(f, monkeypatch):
+    """Batch 107: a trade that would pass the cap is shrunk to fit; skipped only if that leaves under a tenth of it."""
+    s = st(); f.px[1] = 25000.0; monkeypatch.setattr(R, 'RULE_EXPO_MAX', 1.0)   # 0.83 units = $20.8K = 4.2x equity
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
-    assert f.pos == {} and 'exposure' in s['trades']['t1']['reason']
+    p = list(f.pos.values())[0]; assert p['volume'] == 20 and 'shrunk' in s['trades']['t1']['size_note']   # 0.2 units = 1x
+    assert p['volume'] / 100 * 25000 <= 1.0 * 5000
+    s2 = st(); f.pos.clear(); monkeypatch.setattr(R, 'RULE_EXPO_MAX', 0.3)
+    R.reconcile(f, [trade(id='t2')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert f.pos == {} and 'exposure' in s2['trades']['t2']['reason']
 
 def test_dry_places_nothing(f):
     s = st(); f.px[1] = 25000.0
