@@ -70,9 +70,10 @@ def build():
         hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+'))); delay = int(flt.get('delay', 0))
         confirm = float(flt['confirm']) if 'confirm' in flt else None; nofomc = flt.get('nofomc') == '1'
         delayonly = set(filter(None, flt.get('delayonly', '').split('+'))) or None
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly)
+        cfdcap = float(flt['cfdcap']) if 'cfdcap' in flt else None; openx = float(flt.get('openx', 1.0))
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx)
 
-def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None):
+def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0):
     def rth(sym, d):
         """{minute: bar index} for the regular session of d."""
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
@@ -82,6 +83,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
+        if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         if delay and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
             if i is None or t['exit_min'] <= em: gone += 1; continue          # over before we could get in
@@ -98,7 +100,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         bmin = collections.defaultdict(float); Rn = Rx = 0.0; nt = 0
         for t in byday.get(d, []):
             mp = rth(t['sym'], d); Hs, Ls = (H, L) if t['sym'] == 'NQ' else (HE, LE)
-            x = SPREAD * t['entry'] / t['risk_pts']; fin = t['gross'] - t['cost'] - x; Rn += t['gross'] - t['cost']; Rx += x; nt += 1
+            x = SPREAD * t['entry'] / t['risk_pts'] * (openx if t['entry_min'] < 585 else 1.0)   # batch 102: openx = costlier spread before 9:45
+            fin = t['gross'] - t['cost'] - x; Rn += t['gross'] - t['cost']; Rx += x; nt += 1
             for m, i in mp.items():
                 if m < t['entry_min']: continue
                 if m >= t['exit_min']: bmin[m] += fin
@@ -116,7 +119,14 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 if T[i] - T[i - 1] > 1800: gp = min(gp, O[i] / cp - 1)
         pts.append((cr, Rn - Rx)); hull = lower_hull(pts); maxh = max(maxh, len(hull))
         up = 1 if k < 200 else int(cp >= sum(D[x]['c'] for x in dl[k - 200:k]) / 200)     # batch 94: yesterday's close vs its 200-day average (incl. it)
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up])
+        # batch 102: core held only overnight (bought at the close, sold at the 9:30 open): its return and joint worst path
+        if d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15:
+            on = 0.0; pts2 = [(0.0, v) for v in bmin.values()]
+        else:
+            on = D[d]['o'] / cp - 1; a, b = D[p]['r'][-1] + 1, D[d]['r'][-1] + 1; r0 = D[d]['r'][0]
+            pts2 = [((L[i] / cp - 1, 0.0) if i < r0 else (on, bmin.get(mins[i], 0.0))) for i in range(a, b)]
+        pts2.append((on, Rn - Rx)); hull2 = lower_hull(pts2)
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
@@ -128,7 +138,13 @@ def load(era, suffix=''):
     HA = np.array([[v[0] for v in r[7]] + [r[7][-1][0]] * (Hm - len(r[7])) for r in R])
     HB = np.array([[v[1] for v in r[7]] + [r[7][-1][1]] * (Hm - len(r[7])) for r in R])
     up = np.array([r[8] if len(r) > 8 else 1 for r in R], float)
-    return dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, up=up, trades=J['trades'])
+    out = dict(d=[r[0] for r in R], w=f(1), cr=f(2), gp=f(3), Rn=f(4), R=f(4) - f(5), n=f(6), HA=HA, HB=HB, up=up, trades=J['trades'])
+    if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
+        H2 = max(len(r[10]) for r in R)
+        out['on'] = f(9)
+        out['OA'] = np.array([[v[0] for v in r[10]] + [r[10][-1][0]] * (H2 - len(r[10])) for r in R])
+        out['OB'] = np.array([[v[1] for v in r[10]] + [r[10][-1][1]] * (H2 - len(r[10])) for r in R])
+    return out
 
 def boot_idx(n, N, TT, rng):
     """Stationary bootstrap of day indices: each step starts a new block with probability 1/BLOCK, otherwise the next day."""

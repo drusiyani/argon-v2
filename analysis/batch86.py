@@ -95,7 +95,8 @@ def run_era(prefix='batch86', hook=None, suffix=''):
     cx, tr, daily, risk, ERA = ns['cx'], ns['tr'], ns['daily'], ns['risk'], ns['ERA']
     rpd = {d: risk * daily['T4 parity'].get(d, 0.0) for d in ns['days']}
     day = ch.load(ERA, suffix); keep = np.array([d >= '2015-09-01' for d in day['d']])
-    for kk in ('w', 'cr', 'gp', 'Rn', 'R', 'n', 'HA', 'HB', 'up'): day[kk] = day[kk][keep]
+    for kk in ('w', 'cr', 'gp', 'Rn', 'R', 'n', 'HA', 'HB', 'up', 'on', 'OA', 'OB'):
+        if kk in day: day[kk] = day[kk][keep]
     ds = [d for d, k in zip(day['d'], keep) if k]; day['d'] = ds
     miss = {n: sum(d not in s for d in ds) for n, s in (('crypto', cx), ('trend', tr), ('parity', rpd))}
     day['sl'] = np.array([cx.get(d, 0.0) for d in ds]); day['tl'] = np.array([tr.get(d, 0.0) for d in ds]); day['rp'] = np.array([rpd.get(d, 0.0) for d in ds])
@@ -106,6 +107,8 @@ def run_era(prefix='batch86', hook=None, suffix=''):
               HB=day['HB'] - 0.5 * muR * day['n'][:, None], sl=day['sl'] - 0.5 * day['sl'].mean(),
               tl=day['tl'] - 0.5 * day['tl'].mean(), rp=day['rp'] - 0.5 * day['rp'].mean())
     if 'slw' in day: dh['slw'] = day['slw'] - 0.5 * day['sl'].mean()
+    if 'on' in day:                                                     # batch 102: overnight-only core, half edge
+        muon = float(day['on'].mean()); dh['on'] = day['on'] - 0.5 * muon; dh['OA'] = day['OA'] - 0.5 * muon
     E = dict(era=ERA, days=[ds[0], ds[-1]], missing_days=miss, results={})
     for name, cfg, opt in RUNS:
         E['results'][name] = dict(edge=simulate(day, cfg, bi, opt), half_edge=simulate(dh, cfg, bi, opt))

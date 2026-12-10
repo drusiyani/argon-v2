@@ -36,11 +36,17 @@ def campaign(day, cfg, idx, opt, retry=True):
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         cx = np.where(ph == 1, opt.get('cx1', 1.0), np.where(ph == 2, opt.get('cx2', 1.0), 1.0))
         e = m * cx * pick('c') * day['w'][j]
+        if opt.get('tom'): e = e * np.where(day['tom'][j], opt['tom'][0], opt['tom'][1])      # batch 102: turn-of-month tilt
         rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn']) if opt.get('rules_vxn') else 1.0
         kk = m * kx * rv * pick('k') / 100
-        carry = e * (b.MARKUP / 252 + ch.SPREAD)
-        ret = e * day['cr'][j] + kk * day['R'][j] - carry
-        worst = np.minimum((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
+        if opt.get('core_on'):                                       # batch 102: core only overnight (close -> 9:30 open)
+            carry = e * (b.MARKUP / 252 + ch.SPREAD + opt.get('on_cost', 0.0001))
+            ret = e * day['on'][j] + kk * day['R'][j] - carry
+            worst = np.minimum((e[:, None] * day['OA'][j] + kk[:, None] * day['OB'][j]).min(axis=1) - carry, ret)
+        else:
+            carry = e * (b.MARKUP / 252 + ch.SPREAD)
+            ret = e * day['cr'][j] + kk * day['R'][j] - carry
+            worst = np.minimum((e[:, None] * day['HA'][j] + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
         if opt.get('guard'):
             hit = act & (eq * worst < -b.GUARD)
             ret = np.where(hit, -(b.GUARD + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
