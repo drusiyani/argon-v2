@@ -188,3 +188,9 @@ months to funded 3.9 (vs 5.7) / 5.0 (vs 7.2), funded within 3 months 34% (vs 15%
 +5.3% (vs +2.8%) - failed only the pre-set single-attempt check in 2015-20 (55% vs 69%, limit 10 pts). Fastest: rules x2
 with no vol brake in the steps: 3.0 / 3.7 months, 52% / 41% funded within 3 months, 1.8 / 2.1 accounts, net -$27 / -$57;
 November replay passes Step 1. Pre-registered decision: no change (every candidate failed a check).
+
+**b102 (on N, campaign framing):** nothing adopted. CFD cost cap 0.10R / 0.15R: slower and less money in both eras (the
+skipped small-stop trades were net winners after all). Core held only overnight: much worse (2021-26 net $991 vs $1,221,
+median 7.0 vs 5.7 months; 2015-20 $630 vs $937). Turn-of-month tilt (x1.5 / x0.8): a hair better in 2015-20 ($436 vs $411
+half edge), a hair worse 2021-26 ($492 vs $495) - fails. Robustness: doubling the spread charge before 9:45 costs ~$75-130
+of net in both eras - the open's real CFD spread matters; measure it live before trusting the rules' edge.
