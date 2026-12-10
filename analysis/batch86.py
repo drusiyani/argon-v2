@@ -107,6 +107,10 @@ def run_era(prefix='batch86', hook=None, suffix=''):
               HB=day['HB'] - 0.5 * muR * day['n'][:, None], sl=day['sl'] - 0.5 * day['sl'].mean(),
               tl=day['tl'] - 0.5 * day['tl'].mean(), rp=day['rp'] - 0.5 * day['rp'].mean())
     if 'slw' in day: dh['slw'] = day['slw'] - 0.5 * day['sl'].mean()
+    if 'HA_fa' in day:                                                  # batch 113 (Gemini audit): the flat-core hull and every
+        dh['HA_fa'] = day['HA_fa'] - 0.5 * mucr; dh['HB_fa'] = day['HB_fa'] - 0.5 * muR * day['n'][:, None]   # core-return change
+    for kk in [k for k in day if k.startswith('d_') and isinstance(day[k], np.ndarray)]:   # ('d_...') get the half edge too
+        dh[kk] = day[kk] - 0.5 * float(day[kk].mean())
     if 'on' in day:                                                     # batch 102: overnight-only core, half edge
         muon = float(day['on'].mean()); dh['on'] = day['on'] - 0.5 * muon; dh['OA'] = day['OA'] - 0.5 * muon
     E = dict(era=ERA, days=[ds[0], ds[-1]], missing_days=miss, results={})

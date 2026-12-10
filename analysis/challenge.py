@@ -126,7 +126,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
     if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0])
-    rows = []; maxh = 0
+    rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
         # the rules' running result (R) at each regular-session minute: open trades at the bar's worst price, closed ones realised
@@ -136,6 +136,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             x = SPREAD * t['entry'] / t['risk_pts'] * (openx if t['entry_min'] < 585 else 1.0)   # batch 102: openx = costlier spread before 9:45
             sc = t.get('scale', 1.0)                                                       # batch 107: shrunk to fit the exposure cap
             fin = (t['gross'] - t['cost'] - x) * sc; Rn += (t['gross'] - t['cost']) * sc; Rx += x * sc; nt += 1
+            dg = diag[(t['strat'], t['side'], d[:4])]; dg[0] += 1; dg[1] += fin; dg[2] += fin > 0
             for m, i in mp.items():
                 if m < t['entry_min']: continue
                 if m >= t['exit_min']: bmin[m] += fin
@@ -185,8 +186,30 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             rem_all = _rem([(a_, b_) for a_, b_, s_ in sh])                                   # batch 111: every Nasdaq short
             fs = [a_ for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband') and a_ in mp]
             if fs and mp: rest = (C[mp[max(mp)]] - C[mp[min(fs)]]) / cp                       # batch 111: out from the first short to the close
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7)])
+        # batch 113 (Gemini audit): the joint worst path with the core really out during every Nasdaq short, and the cost of
+        # taking the core out and back (a round-trip spread per block of shorts, 2x before 9:45)
+        hull3, flip = hull, 0.0
+        if not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
+            segs, last = [], -1
+            for a_, b_, s_ in sorted(sh):
+                a_ = max(a_, last)
+                if b_ <= a_ or a_ not in mp or b_ not in mp: continue
+                if segs and segs[-1][1] == a_: segs[-1] = (segs[-1][0], b_)
+                else: segs.append((a_, b_)); flip += 2 * SPREAD * (2.0 if a_ < 585 else 1.0)
+                last = b_
+            if segs:
+                a, b = D[p]['r'][-1] + 1, D[d]['r'][-1] + 1; r0 = D[d]['r'][0]; pts3 = []
+                for i in range(a, b):
+                    m_ = mins[i] if i >= r0 else -1; ri = 0.0
+                    for sa, sb in segs:
+                        if sb <= m_: ri += (C[mp[sb]] - C[mp[sa]]) / cp
+                        elif sa <= m_ < sb: ri += (L[i] - C[mp[sa]]) / cp
+                    pts3.append((L[i] / cp - 1 - ri, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
+                pts3.append((cr - rem_all, Rn - Rx)); hull3 = lower_hull(pts3)
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8)])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
+    json.dump({f'{a}|{"long" if sd == 1 else "short"}|{y}': dict(n=v[0], R=round(v[1], 2), win=round(v[2] / max(1, v[0]), 3)) for (a, sd, y), v in sorted(diag.items())},
+              open(os.path.join(A, f'diag_trades_{c.DATA}{suffix}.json'), 'w'), indent=0)
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
 
 
@@ -201,6 +224,10 @@ def load(era, suffix=''):
     if all(len(r) > 15 for r in R):                                        # batch 110: core-structure inputs
         out.update(vxn=f(11), vxn_expmed=f(12), cr_es=f(13), es_worst=f(14), short_rem=f(15))
     if all(len(r) > 17 for r in R): out.update(short_rem_all=f(16), rest_rem=f(17))      # batch 111
+    if all(len(r) > 19 for r in R):                                        # batch 113: flat-core hull and flip cost
+        H3 = max(len(r[18]) for r in R)
+        out['HA_fa'] = np.array([[v[0] for v in r[18]] + [r[18][-1][0]] * (H3 - len(r[18])) for r in R])
+        out['HB_fa'] = np.array([[v[1] for v in r[18]] + [r[18][-1][1]] * (H3 - len(r[18])) for r in R]); out['flip_fa'] = f(19)
     if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
         H2 = max(len(r[10]) for r in R)
         out['on'] = f(9)

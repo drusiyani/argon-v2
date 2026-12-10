@@ -23,6 +23,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
+    RZ = [0.0] * 6
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
         if not act.any(): break
@@ -45,8 +46,12 @@ def campaign(day, cfg, idx, opt, retry=True):
         carry = e * (b.MARKUP / 252 + ch.SPREAD)
         crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
+        HBj = day['HB'][j]
+        if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
         ret = e * crj + kk * day['R'][j] - carry
-        worst = np.minimum((e[:, None] * HAj + kk[:, None] * day['HB'][j]).min(axis=1) - carry, ret)
+        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) - carry, ret)
+        stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
+        RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
         hit = act & (eq * worst < -GL)
         ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))
@@ -78,6 +83,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
     net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
     out = b3.summary(t_fund, t_pay, net, b.FEE * nacc, nacc, lost)
+    sc_, sr_, fc_, fr_ = RZ[0] / max(1, RZ[2]), RZ[1] / max(1, RZ[2]), RZ[3] / max(1, RZ[5]), RZ[4] / max(1, RZ[5])
+    out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
+                           core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if N == 1: out.update(steps_passed=int(2 if t_fund[0] >= 0 else (1 if ph[0] == 2 else 0)), failures=int(fails[0]), final_eq=round(float(eq[0]), 4))
     return out
 
