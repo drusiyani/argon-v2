@@ -1,19 +1,19 @@
 ---
 type: setup
-examples: 38
+examples: 36
 taken: 0
 ---
 # Setup — NY · 5m high or low
 
 > [!info]
-> Roughly break-even. No clear edge yet.
+> Losing money. A candidate to drop or tighten.
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 38 | 32% | -5.39R | -0.14R |
+| all examples | 36 | 28% | -7.60R | -0.21R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 10 (+1.03R), S&P 500 4 (-4.00R), the Dow 14 (+0.37R), the Russell 2000 10 (-2.79R).
+By market: Nasdaq 10 (+1.03R), S&P 500 4 (-4.00R), the Dow 13 (-1.63R), the Russell 2000 9 (-3.00R).
 
 ## Trades taken
 

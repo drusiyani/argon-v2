@@ -5,7 +5,7 @@ written_by: the site, automatically
 # Edge report
 
 > [!info]
-> Worked out automatically from 288 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
+> Worked out automatically from 287 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
 
 ## The two strategies
 
@@ -16,27 +16,27 @@ written_by: the site, automatically
 
 | looking at | group | trades | won | per trade | total |
 |---|---|---|---|---|---|
+| sweep | breakout | 29 | 69% | +0.92R | +26.59R |
 | time | 03:00 | 37 | 62% | +0.86R | +32.00R |
-| sweep | breakout | 30 | 67% | +0.85R | +25.59R |
-| day | Fri | 62 | 52% | +0.50R | +30.78R |
+| day | Fri | 61 | 51% | +0.47R | +28.78R |
 | time | 04:00 | 38 | 47% | +0.42R | +16.00R |
-| level | Asia high or low | 16 | 44% | +0.38R | +6.15R |
-| session | London | 134 | 45% | +0.34R | +46.00R |
+| level | Asia high or low | 16 | 44% | +0.39R | +6.16R |
+| session | London | 133 | 45% | +0.35R | +47.00R |
 
 ## Losing the most
 
 | looking at | group | trades | won | per trade | total |
 |---|---|---|---|---|---|
-| day | Thu | 63 | 16% | -0.42R | -26.37R |
+| day | Thu | 66 | 15% | -0.44R | -29.34R |
+| time | 09:00 | 124 | 26% | -0.32R | -39.63R |
 | level | 1h high or low | 9 | 22% | -0.32R | -2.85R |
-| time | 09:00 | 125 | 27% | -0.28R | -35.57R |
-| level | 15m high or low | 28 | 25% | -0.26R | -7.36R |
-| session | NY | 154 | 29% | -0.25R | -38.02R |
-| market | S&P 500 | 50 | 28% | -0.18R | -8.90R |
+| level | 15m high or low | 29 | 24% | -0.29R | -8.36R |
+| session | NY | 154 | 27% | -0.29R | -44.29R |
+| market | S&P 500 | 49 | 27% | -0.20R | -10.00R |
 
 ## Is each check helping?
 
-- An important level to target: skipped 34 trades that would have made +5.00R. So this check cost money.
+- An important level to target: skipped 33 trades that would have made +6.00R. So this check cost money.
 - Price swept it and came back: skipped 13 trades that would have made +11.00R. So this check cost money.
 - Matches the day's direction: skipped 47 trades that would have made +4.00R. So this check cost money.
 - The other market disagreed (SMT): skipped 0 trades that would have made 0.00R. Too few to tell.
@@ -45,9 +45,9 @@ written_by: the site, automatically
 
 ## Things that don't add up
 
-- The [[SMT]] check is earning its place: +0.13R a trade with it (84 trades) vs -0.16R without (114).
-- The "important level" check holds up: important levels +0.04R a trade (216) vs minor ones -0.01R (72).
-- The [[Grades]] work: A+ and A++ +0.11R a trade (40) vs B and C +0.02R (161).
+- The [[SMT]] check is earning its place: +0.10R a trade with it (84 trades) vs -0.18R without (116).
+- The "important level" check holds up: important levels +0.02R a trade (218) vs minor ones -0.02R (69).
+- The [[Grades]] work: A+ and A++ +0.06R a trade (40) vs B and C -0.01R (161).
 
 ## What's missing
 
