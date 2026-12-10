@@ -55,7 +55,7 @@ def test_late_and_slipped_and_wrong_side_are_skipped(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade(id='late', entry_min=605)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     f.px[1] = 25020.0                                              # 20 of 30 points past the entry = 0.67R
-    R.reconcile(f, [trade(id='slip')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    R.reconcile(f, [trade(id='slip', strategy='noiseband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     f.px[1] = 24960.0                                              # under the cash stop 24970
     R.reconcile(f, [trade(id='beyond')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert f.pos == {} and [s['trades'][k]['status'] for k in ('late', 'slip', 'beyond')] == ['skipped'] * 3
@@ -205,3 +205,14 @@ def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
     json.dump(dict(date='2000-01-01', trades={'old': dict(id='old', status='open', position=r['position'])}), open(R.STATE, 'w'))
     R.loop('00:00', place=True)
     assert fc.pos == {} and json.load(open(R.STATE))['carried'] == []
+
+def test_quantlab_late_entry_taken_after_a_run_up_as_tested(f):
+    """Batch 105: quantlab enters one minute late at the price then, with Argon's stop and size, however far it ran."""
+    s = st(); f.px[1] = 25050.0                                    # 50 of 30 points past the cash entry 25000 = 1.67R
+    R.reconcile(f, [trade(id='ql', entry_min=615)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    p = list(f.pos.values())[0]
+    assert s['trades']['ql']['status'] == 'open' and p['volume'] == round(0.005 * 5000 / 30 * 100)   # sized on Argon's risk
+    assert abs(p['sl'] - (25070 - 100)) <= 1.01                    # Argon's stop, not a new one
+    s2 = st(); f.pos.clear()
+    R.reconcile(f, [trade(id='stale', entry_min=612)], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)   # 4 minutes late: stale
+    assert f.pos == {} and 'past the entry' in s2['trades']['stale']['reason']

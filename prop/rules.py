@@ -10,7 +10,9 @@ same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
 Safety, in order, every minute:
   - the daily bot's guard (prop/bot.py): today's loss >= 4% of the start balance or equity under 91.5% -> close everything;
-  - no new trade first seen more than LATE_MAX_MIN after its signal, or once price has moved SLIP_MAX_R of the risk;
+  - no new trade first seen more than LATE_MAX_MIN after its signal, or once price has moved SLIP_MAX_R of the risk -
+    except quantlab's tested 1-minute-late entry, taken at the late price with Argon's stop (batch 105: skipping the
+    run-ups cost ~$60-70 of half-edge net per campaign in both eras; they are the strongest breakouts);
   - stop must be on the right side of the price; total open notional <= RULE_EXPO_MAX x equity; hedging accounts only
     (a short rule trade must never net against the core's long);
   - no order inside the news windows (The5ers High Stakes forbids executing orders 2 min either side of high-impact
@@ -115,7 +117,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None; spread = ask - bid
         if vol <= 0: why = f'size {units:.4f} units under the minimum'
         elif abs(px - stop_cash) < MIN_STOP_SPREADS * spread: why = f'stop only {abs(px - stop_cash):.1f} points away with a {spread:.1f}-point spread'
-        elif moved > SLIP_MAX_R: why = f'price already {moved:.2f}R past the entry'
+        elif moved > SLIP_MAX_R and not (t.get('strategy') in WAIT_STRATS and late <= ENTRY_WAIT_MIN + 1):
+            why = f'price already {moved:.2f}R past the entry'      # batch 105: quantlab's 1-minute-late entry is taken whatever the run-up
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
             notional = 0.0

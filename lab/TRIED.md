@@ -211,3 +211,10 @@ pays more in 2021-26 but gets the first payout 0.2-1.1 months later in 2015-20. 
 vs now 0.75 / 0.375%): 2021-26 net $1,532 vs $1,222 (half edge $614 vs $495), survival 60% vs 52%; 2015-20 net $923 vs
 $938, half edge $450 vs $412, first payout 11.0 vs 10.7 months. Rules at 0.75%+ in the funded stage (F2-F4) pay more
 while alive but only 7-38% of funded accounts last 12 months. A x1.5 boost until the first payout (B0, B3): no help.
+
+**b105 (found in the 10 Dec dry run):** the bot skipped any rule entry more than 0.5R past Argon's entry (a Capital.com
+demo rule); the prop simulations since b90 took quantlab's 1-minute-late entry at that price. The skip removes ~100-200
+quantlab trades - the fastest breakouts - and costs N+LQ $60-67 of half-edge net per campaign in both eras (2021-26 $436
+vs $495, 2015-20 $345 vs $412; full edge -$104 / -$186) and ~0.4-1.1 months to funded. A 1R cap helps 2021-26 ($541) but
+hurts 2015-20 ($372). Pre-set rule -> the bot now takes quantlab's 1-2-minute-late entry whatever the run-up (Argon's
+stop and size); the 0.5R skip stays for the other rules and for stale (3+ minutes late) quantlab signals.

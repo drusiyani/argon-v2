@@ -37,7 +37,7 @@ broker whose name lacks "5ers" (so a real-money account on the same cTrader ID i
 
 **Rules safety:** signals from the official book code via the demo mirror's machinery (only the broker side is new);
 hedging accounts only; no order 09:58-10:02 or 13:58-14:02 New York (The5ers' news rule); lateness and slippage limits as
-the demo; exposure <= 8x equity; rule positions carry label `argon-rule`, and the daily bot leaves them alone (never nets
+the demo, except that quantlab's tested 1-minute-late entry is taken whatever the run-up (batch 105); exposure <= 8x equity; rule positions carry label `argon-rule`, and the daily bot leaves them alone (never nets
 them, never moves their stops, and leaves room for their worst case in its own stops); all rule positions closed at
 15:56, then the daily legs re-set; the bot's guard runs every minute of the loop; 5 failed cycles in a row -> rules
 closed and the loop stops.
