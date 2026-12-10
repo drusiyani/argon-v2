@@ -6,7 +6,7 @@ import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
 import challenge as ch, batch86 as b
 LEGS = {'_all': 'all four rules', '_ql': 'quantlab (opening drive)', '_nb': 'noise band', '_ab': 'ATR band', '_ex': 'options expiry'}
-P = [('2 - 30 Nov', '2026-11-02', '2026-11-30'), ('1 Dec - last day', '2026-12-01', '2099-01-01'), ('2 Nov - last day', '2026-11-02', '2099-01-01')]
+P = [('Oct', '2026-10-01', '2026-10-31'), ('2 - 30 Nov', '2026-11-02', '2026-11-30'), ('1 Dec - last day', '2026-12-01', '2099-01-01'), ('2 Nov - last day', '2026-11-02', '2099-01-01')]
 out = {}
 for suf, name in LEGS.items():
     day = ch.load('databento', suf); ds = day['d']
@@ -19,7 +19,7 @@ for suf, name in LEGS.items():
         out.setdefault(name + ' trades', {})[lab] = int(day['n'][k].sum())
     if suf == '_all': last = ds[-1]; dall = day
 # the whole setup, day by day, with its prop rules (Step 1 from 2 Nov)
-d = dall; ds = d['d']; i0 = next(i for i, x in enumerate(ds) if x >= '2026-11-02')
+d = dall; ds = d['d']; i0 = next(i for i, x in enumerate(ds) if x >= os.environ.get('NL_START', '2026-11-02'))
 eq, ewv, ph, prof, log, rows = 1.0, 1e-4, 1, 0, [], []
 for i in range(i0, len(ds)):
     tgt = 0.10 if ph == 1 else 0.05; m = 1.0
@@ -36,4 +36,4 @@ for i in range(i0, len(ds)):
     if ph < 3 and eq >= 1 + tgt and prof >= 3: log.append(f'{ds[i]} STEP {ph} PASSED'); ph += 1; eq, prof = 1.0, 0
 res = dict(last_day=last, legs_pct_of_account=out, whole_setup=dict(final=f'step {ph}, {100 * (eq - 1):+.2f}% in the step', events=log,
            days=[dict(zip(['day', 'usd', 'core_usd', 'rules_usd', 'step', 'step_pct'], r)) for r in rows]))
-json.dump(res, open(os.path.join(A, 'nov_legs.json'), 'w'), indent=1); print(json.dumps(res['legs_pct_of_account']), res['whole_setup']['final'], log)
+json.dump(res, open(os.path.join(A, os.environ.get('NL_OUT', 'nov_legs.json')), 'w'), indent=1); print(json.dumps(res['legs_pct_of_account']), res['whole_setup']['final'], log)
