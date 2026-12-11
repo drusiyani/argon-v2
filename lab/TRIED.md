@@ -296,3 +296,11 @@ The5ers' payout FAQ confirms profit can be left in the account. Same sizes chall
 choose): Sharpe 2010-15 0.17 -> 0.04, 2015-20 0.46 -> 0.45, 2021-26 0.14 -> 0.41; Nasdaq core with flip costs 0.50 ->
 0.38, 0.86 -> 1.04, 0.22 -> 0.59. The flat-core gain is a post-2015 / mostly post-2020 effect on BOTH indices, and it
 hurt in 2010-15: regime-dependent, not Nasdaq-only. Keep it, watch it, and don't build more on it.
+
+**b116 (Gemini's 4th pass):** buffer fixed at scale-ups (kept dollars, not %): over 1 funded year the buffer no longer
+adds money (U1 2021-26 $1,768 / buf 2% $1,815 / buf 4% $1,768; 2015-20 $1,056 / $1,023 / $962) but lifts survival (32%
+-> 47% -> 58%); over 2 years it still pays (2021-26 $3,217 -> $4,044 -> $4,539). U1 vs base: 2021-26 net $1,768 vs
+$1,580, 47% vs 28% funded within 3 months; 2015-20 net $1,056 vs $1,078 (-2%), half edge $608 vs $567, 34% vs 21% -
+fails the pre-set "ahead on net $ in both eras" by $22, so U1 is Dru's call, not automatic. Bulk trading: days with 3+
+Nasdaq rule tickets open together ~4% (2010-20) / ~10% (2021-26). Cap of 2 open rule tickets on U1 + buf 4%: -$40 to
+-$200 net; cap of 1: -$340 to -$430 - too costly.
