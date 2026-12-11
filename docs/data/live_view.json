@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-11",
- "as_of": "2026-12-11 14:02 NY",
- "last_bar": "2026-12-11 13:52",
+ "as_of": "2026-12-11 14:08 NY",
+ "last_bar": "2026-12-11 13:58",
  "equity_used": 101611.28,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-10 22:31",
-   "yahoo_bars": 912,
-   "last_real": "2026-12-11 13:52",
-   "last_price": 26457.25,
+   "yahoo_bars": 918,
+   "last_real": "2026-12-11 13:58",
+   "last_price": 26427.0,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-10 22:31",
-   "yahoo_bars": 912,
-   "last_real": "2026-12-11 13:52",
-   "last_price": 7113.0,
+   "yahoo_bars": 918,
+   "last_real": "2026-12-11 13:58",
+   "last_price": 7107.0,
    "gap_pct": -0.0
   },
   "YM": {
    "databento_last": "2026-12-10 22:31",
-   "yahoo_bars": 914,
-   "last_real": "2026-12-11 13:52",
-   "last_price": 49325.0,
+   "yahoo_bars": 920,
+   "last_real": "2026-12-11 13:58",
+   "last_price": 49303.0,
    "gap_pct": 0.0
   },
   "RTY": {
    "databento_last": "2026-12-10 22:31",
-   "yahoo_bars": 902,
-   "last_real": "2026-12-11 13:52",
-   "last_price": 2662.199951171875,
+   "yahoo_bars": 908,
+   "last_real": "2026-12-11 13:58",
+   "last_price": 2661.800048828125,
    "gap_pct": 0.01
   }
  },
@@ -406,8 +406,15 @@
     830,
     26468.5,
     26476.25,
-    26450.75,
-    26457.25
+    26441.75,
+    26444.25
+   ],
+   [
+    835,
+    26444.5,
+    26452.75,
+    26420.5,
+    26427.0
    ]
   ],
   "ES": [
@@ -779,8 +786,15 @@
     830,
     7114.75,
     7115.5,
-    7112.0,
-    7113.0
+    7108.75,
+    7109.0
+   ],
+   [
+    835,
+    7109.0,
+    7110.75,
+    7105.25,
+    7107.0
    ]
   ]
  },
@@ -792,9 +806,9 @@
   "note": "",
   "since": "2026-12-10",
   "from_price": 26003.5,
-  "price": 26457.25,
-  "points": 453.75,
-  "usd": 1815.0
+  "price": 26427.0,
+  "points": 423.5,
+  "usd": 1694.0
  },
  "trades": [
   {
@@ -809,7 +823,7 @@
    "stop": 26028.53,
    "exit_time": "09:37",
    "exit": 26027.78,
-   "last": 26457.25,
+   "last": 26427.0,
    "state": "closed",
    "R_now": -1.028,
    "usd_now": -984.89
@@ -826,10 +840,10 @@
    "stop": 26117.78,
    "exit_time": null,
    "exit": null,
-   "last": 26457.25,
+   "last": 26427.0,
    "state": "open",
-   "R_now": 0.733,
-   "usd_now": 573.0
+   "R_now": 0.578,
+   "usd_now": 452.0
   }
  ],
  "skipped": []
