@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prop:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP) - never GitHub's US runners for the account
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

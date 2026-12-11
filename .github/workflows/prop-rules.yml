@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   morning:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP) - never GitHub's US runners for the account
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
   afternoon:
     needs: morning
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP) - never GitHub's US runners for the account
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
