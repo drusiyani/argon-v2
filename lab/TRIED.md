@@ -337,3 +337,11 @@ own data shows little 3rd-Friday overnight effect on the Nasdaq (2015-20 +0.068%
 +0.028%): watch it. FAILED - absolute-VXN rule sizing (clip(VXN/20, .35, 1.35)), and dropping ATR band, noise band or
 both (-$50 to -$200: the rules lose R over 2010-20 but the campaign needs them - profitable days, core stepping aside).
 Stress: open spreads x2 costs ~$65-150. Not tested: Gemini's TWAP noise band (needs research/ changes).
+
+**b120 (noise band TWAP stop, Gemini's 6th pass; research/ untouched - volume -> 1 copy of the bars):** Gemini's
+premise is wrong: 0 of 1,026,801 (2010-20) and 0 of 577,590 (2021-26) noise-band bars have volume 0, so the VWAP is
+fine. TWAP instead of VWAP (same 8 variants + re-pick): no help (2015-20 $673 -> $665, 2021-26 $987 -> $981). Gemini's
+single spec (30 min, 1.0x, TWAP, no re-pick): campaign net up ($736 / half $438, 2021-26 $1,006 / $437) but noise band
+loses MORE over 2010-20 (-76R vs -42R) - fails Gemini's own "must be positive" bar. The same single spec with VWAP does
+as well ($756 / $444, -62R): the campaign gain comes from trading more often (more shorts = core steps aside more, more
+closed days), not from TWAP and not from edge. Not adopted; noise band stays as the race book trades it.
