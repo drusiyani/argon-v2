@@ -74,6 +74,19 @@ def build():
             for kv in filter(None, spec.split(',')):
                 k, _, x = kv.partition('='); f[k] = x
             variants.append(('_' + name, f))
+    NBV = {}
+    def nb_trades(mode):                                                       # batch 120 (Gemini): noise band with TWAP instead of VWAP.
+        if mode in NBV: return NBV[mode]                                       # VWAP with every bar's volume = 1 IS the TWAP, so the official
+        D_, RL_ = c.nb_load('NQ')                                              # code runs unchanged on a copy of the bars (volume -> 1)
+        if not NBV:
+            rows_ = [x for v in D_.values() for x in v]
+            print('noise band bars with volume 0:', sum(1 for x in rows_ if not x[5]), 'of', len(rows_), flush=True)
+        if mode in ('tw8', 'twc'): c._NB['NQ'] = ({d: [(m, o, h, l, cc, 1.0) for m, o, h, l, cc, v in r_] for d, r_ in D_.items()}, RL_)
+        try:
+            if mode == 'tw8': NBV[mode] = c.walkforward(c.noiseband('NQ', **KW['noiseband']), 1.0)   # same 8 variants + monthly re-pick
+            else: NBV[mode] = c.noiseband('NQ', freqs=(30,), mults=(1.0,), stops=('vwap',))    # one canonical spec: 30 min, 1.0x, (T/V)WAP stop
+        finally: c._NB['NQ'] = (D_, RL_)
+        print('noise band', mode, len(NBV[mode]), 'trades', flush=True); return NBV[mode]
     for suffix, flt in variants:
         hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+'))); delay = int(flt.get('delay', 0))
         confirm = float(flt['confirm']) if 'confirm' in flt else None; nofomc = flt.get('nofomc') == '1'
@@ -86,7 +99,8 @@ def build():
                     samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None,
                     lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1',   # batch 117
                     lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1')   # batch 118: the order goes in this far into the entry minute
-        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
+        tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
+        _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr_v, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
     def rth(sym, d):
