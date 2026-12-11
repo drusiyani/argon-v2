@@ -84,7 +84,8 @@ def build():
                     expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1',          # batch 107
                     minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
                     samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None,
-                    lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1')   # batch 117
+                    lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1',   # batch 117
+                    lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1')   # batch 118: the order goes in this far into the entry minute
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -98,14 +99,17 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
-        if delay and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
+        lfr = (live or {}).get('lagfrac', 0.0)
+        if (delay or lfr) and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
             lf = live and live.get('lagfix')                                   # batch 117 (Gemini): the bot is in from em's open, so a
             if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): gone += 1; continue   # stop-out IN bar em is a loss, not a miss
-            e2 = (O if t['sym'] == 'NQ' else OE)[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0)   # and the late entry pays the open slippage
+            OO = O if t['sym'] == 'NQ' else OE; e2 = OO[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0)   # and the late entry pays the open slippage
+            i1 = rth(t['sym'], t['date']).get(em + 1)
+            if lfr and i1 is not None: e2 += lfr * (OO[i1] - OO[i])                  # batch 118: ~25 s into the minute (linear between opens)
             if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
             if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
-            if slipcap is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
+            if slipcap is not None and not ((live or {}).get('slipql') and t['strat'] == 'quantlab') and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live and live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)   # batch 117: size off the real stop distance
