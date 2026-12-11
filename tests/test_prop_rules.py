@@ -182,8 +182,8 @@ def loopenv(f, tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
     monkeypatch.setattr(CT, 'connect_from_env', lambda: fc)
     calls = []
-    def compute(day, now_ep, c, eq, replay=False, fast=None):
-        calls.append(now_ep); return [trade(entry_min=630, strategy='noiseband')], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=631)
+    def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0):
+        calls.append(now_ep); assert ahead == (1 if R.EARLY_ENTRY else 0); return [trade(entry_min=630, strategy='noiseband')], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=631)
     monkeypatch.setattr(R.MI, 'compute', compute)
     return fc, calls
 

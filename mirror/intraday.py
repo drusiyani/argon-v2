@@ -124,23 +124,24 @@ def tail(dd, sym):
             if best is None or ts > best[0]: best = (ts, p[3], float(p[7]))
     TAIL[(dd, sym)] = best; return best
 
-def run_book(day, last_min, equity):
-    """INSIDE the temporary root: today's official trades, sized like the ledger."""
+def run_book(day, last_min, equity, ahead=0):
+    """INSIDE the temporary root: today's official trades, sized like the ledger. `ahead=1` (batch 118, prop bot only):
+    also a trade whose entry minute has just STARTED - every rule enters at a minute's open from finished bars only."""
     import portfolio as P, live
     d = day.isoformat(); sk = []; tr = [t for t in P.book(1.0, skipped=sk) if t['date'] == d]
     risk = live.RISK_PACKAGE if d >= live.SWITCH else P.CONFIG['risk_pct']; out = []
     for t in tr:
-        if t['entry_min'] > last_min: continue                                    # caused by padding: never happened
+        if t['entry_min'] > last_min + ahead: continue                            # caused by padding: never happened
         state = 'closed' if t['exit_min'] <= last_min or last_min >= 955 else 'open'
         out.append(dict(id=live.tid(t), strategy=t['strat'], sym=t['sym'], side=t['side'], contracts=live.contracts(t, equity, risk),
                         entry_min=t['entry_min'], entry=t['entry'], stop=t['stop'], risk_pts=t['risk_pts'], exit_min=t['exit_min'] if state == 'closed' else None,
                         exit=t['exit'] if state == 'closed' else None, state=state))
-    skipped = [live.tid(t) for t in sk if t['date'] == d and t['entry_min'] <= last_min]
+    skipped = [live.tid(t) for t in sk if t['date'] == d and t['entry_min'] <= last_min + ahead]
     return dict(trades=out, skipped=skipped, risk_pct=risk)
 
-def child(day, last_min, equity):
+def child(day, last_min, equity, ahead=0):
     sys.path.insert(0, os.path.join(os.environ['ARGON_ROOT'], 'engine'))
-    print('@@' + json.dumps(run_book(day, last_min, equity)))
+    print('@@' + json.dumps(run_book(day, last_min, equity, ahead)))
 
 # ---- the fast path: one long-running worker per session (added 1 Dec 2026)
 # Each check used to start a new Python, re-read every Databento file (~700k rows per market, parsed row by row) and
@@ -208,7 +209,7 @@ def serve():
         q = json.loads(ln); t0 = time.time()
         try:
             _fresh_book_modules(root)
-            res = run_book(dt.date.fromisoformat(q['day']), q['last_min'], q['equity']); res['worker_s'] = round(time.time() - t0, 1)
+            res = run_book(dt.date.fromisoformat(q['day']), q['last_min'], q['equity'], q.get('ahead', 0)); res['worker_s'] = round(time.time() - t0, 1)
         except Exception as e: res = dict(error=f'{type(e).__name__}: {e}'[:800], tb=traceback.format_exc()[-1500:])
         print('@@' + json.dumps(res), flush=True)
 
@@ -218,13 +219,13 @@ class Worker:
     """The long-running book process for one temporary root. Restarted if it dies; killed if it takes too long."""
     def __init__(self, tmp):
         self.tmp = tmp; self.p = None; self.buf = b''
-    def ask(self, day, last_min, equity, timeout=None):
+    def ask(self, day, last_min, equity, timeout=None, ahead=0):
         import select
         timeout = timeout or WORKER_TIMEOUT
         if self.p is None or self.p.poll() is not None:
             env = dict(os.environ, ARGON_ROOT=self.tmp, ARGON_FULL='1'); self.buf = b''
             self.p = subprocess.Popen([sys.executable, os.path.abspath(__file__), '--serve'], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        self.p.stdin.write((json.dumps(dict(day=day.isoformat(), last_min=last_min, equity=equity)) + '\n').encode()); self.p.stdin.flush()
+        self.p.stdin.write((json.dumps(dict(day=day.isoformat(), last_min=last_min, equity=equity, ahead=ahead)) + '\n').encode()); self.p.stdin.flush()
         fd = self.p.stdout.fileno(); end = time.monotonic() + timeout
         while True:                                   # raw reads + our own line split: no hidden buffering, so the timeout is real
             while b'\n' in self.buf:
@@ -250,7 +251,7 @@ class Worker:
 
 ROOTS = {}   # (day, cut) -> (tmp, Worker): one temporary root + worker per session (or per replayed day)
 
-def compute(day, now_ep, c, argon_equity, replay=False, fast=None):
+def compute(day, now_ep, c, argon_equity, replay=False, fast=None, ahead=0):
     """Today's official rule trades as of `now_ep`. Returns (trades, skipped, info)."""
     import live_view as LV
     feeds, feedinfo = {}, {}
@@ -267,22 +268,22 @@ def compute(day, now_ep, c, argon_equity, replay=False, fast=None):
     cut = int(dt.datetime.combine(day, dt.time(9, 15), NY).timestamp()) if replay else None
     if fast is None: fast = os.environ.get('MIRROR_FAST') == '1'      # fast worker: on only via MIRROR_FAST=1 (proven by replay --compare)
     if fast:
-        try: return compute_fast(day, feeds, feedinfo, cut, argon_equity)
+        try: return compute_fast(day, feeds, feedinfo, cut, argon_equity, ahead)
         except Exception as e:                                                   # never worse than the old path: fall back for this check
             print(f'fast path failed ({str(e)[:200]}); using the old path for this check')
             FALLBACKS.append(dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), error=str(e)[:300]))
             if len(FALLBACKS) == 3: alert('Argon mirror: fast path failing', f'3 checks fell back to the old path: {str(e)[:200]}', 'default')
-    return compute_slow(day, feeds, feedinfo, cut, argon_equity)
+    return compute_slow(day, feeds, feedinfo, cut, argon_equity, ahead)
 
 FALLBACKS = []
-def compute_slow(day, feeds, feedinfo, cut, argon_equity):
+def compute_slow(day, feeds, feedinfo, cut, argon_equity, ahead=0):
     """The original path: a fresh temporary root and a fresh Python for every check (~40s live)."""
     tmp, info = build_root(day, feeds, cut)
     try:
         lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
         if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
         env = dict(os.environ, ARGON_ROOT=tmp, ARGON_FULL='1')
-        p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity)],
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), '--child', day.isoformat(), str(last_min), str(argon_equity), str(ahead)],
                            env=env, capture_output=True, text=True, timeout=600)
         line = [x for x in p.stdout.splitlines() if x.startswith('@@')]
         if not line: raise RuntimeError('book code failed: ' + (p.stderr or p.stdout)[-800:])
@@ -290,14 +291,14 @@ def compute_slow(day, feeds, feedinfo, cut, argon_equity):
         return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'])
     finally: shutil.rmtree(tmp, ignore_errors=True)
 
-def compute_fast(day, feeds, feedinfo, cut, argon_equity):
+def compute_fast(day, feeds, feedinfo, cut, argon_equity, ahead=0):
     """The worker path (~12-15s): same book code, history files parsed once per session."""
     key = (day.isoformat(), cut)
     if key not in ROOTS: tmp = make_root(day, cut); ROOTS[key] = (tmp, Worker(tmp))
     tmp, w = ROOTS[key]; info = write_feeds(tmp, day, feeds)
     lr = info['NQ']['last_real']; last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
     if last_min < 570: return [], [], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=None)
-    res = w.ask(day, last_min, argon_equity)
+    res = w.ask(day, last_min, argon_equity, ahead=ahead)
     return res['trades'], res['skipped'], dict(last_min=last_min, feeds=feedinfo, markets=info, risk_pct=res['risk_pct'], worker_s=res.get('worker_s'), fast=True)
 
 def warm_up(day, argon_equity):
@@ -579,7 +580,7 @@ def selftest():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] == ['--child']: child(dt.date.fromisoformat(a[1]), int(a[2]), float(a[3]))
+    if a[:1] == ['--child']: child(dt.date.fromisoformat(a[1]), int(a[2]), float(a[3]), int(a[4]) if len(a) > 4 else 0)
     elif a[:1] == ['--serve']: serve()
     elif a[:1] == ['loop']: loop(a[a.index('--until') + 1] if '--until' in a else '16:05')
     elif a[:1] == ['replay']:

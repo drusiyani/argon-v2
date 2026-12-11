@@ -334,3 +334,18 @@ def test_fast_path_falls_back_to_old_path(monkeypatch):
     assert len(I.FALLBACKS) == 1 and 'exploded' in I.FALLBACKS[0]['error']
     monkeypatch.setenv('MIRROR_FAST', '1'); I.FALLBACKS.clear()
     assert I.compute(I.dt.date(2026, 12, 2), 0, None, 1e5)[0] == ['slow'] and len(I.FALLBACKS) == 1   # env switch uses the fast path first
+
+
+def test_run_book_ahead_releases_a_trade_whose_entry_minute_just_started(monkeypatch):
+    """Batch 118: every rule enters at a minute's open from finished bars, so with ahead=1 a trade entering in the minute
+    that has just started is released (open); one entering later (padding) never is."""
+    import types, datetime as dt_
+    tr = [dict(strat=s, sym='NQ', side=1, date='2026-12-11', entry_min=m, exit_min=955, entry=25000.0, stop=24970.0, risk_pts=30.0, exit=25010.0)
+          for s, m in (('noiseband', 600), ('quantlab', 601), ('atrband', 602))]
+    P = types.SimpleNamespace(book=lambda r, skipped: list(tr), CONFIG=dict(risk_pct=0.5))
+    L = types.SimpleNamespace(RISK_PACKAGE=0.5, SWITCH='2099-01-01', tid=lambda t: f"{t['strat']}|{t['entry_min']}", contracts=lambda t, e, r: 1)
+    monkeypatch.setitem(sys.modules, 'portfolio', P); monkeypatch.setitem(sys.modules, 'live', L)
+    d = dt_.date(2026, 12, 11)
+    assert [t['strategy'] for t in I.run_book(d, 600, 1e5)['trades']] == ['noiseband']
+    got = I.run_book(d, 600, 1e5, ahead=1)['trades']
+    assert [t['strategy'] for t in got] == ['noiseband', 'quantlab'] and all(t['state'] == 'open' for t in got)

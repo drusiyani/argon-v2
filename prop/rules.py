@@ -29,7 +29,9 @@ NY = ZoneInfo('America/New_York')
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 
-ENTRY_WAIT_MIN = 1                                      # batch 90: entering 1 minute late (as `delay1`) was the tested live case
+EARLY_ENTRY = False                                     # batch 118: act on a rule trade as soon as its entry minute STARTS (its
+                                                        # signal uses finished bars only) instead of ~80 s later. Off until b118 says so.
+ENTRY_WAIT_MIN = 0 if EARLY_ENTRY else 1                # batch 90: entering 1 minute late (as `delay1`) was the tested live case
 WAIT_STRATS = {'quantlab'}                              # batch 93: only quantlab waits; the other rules enter as soon as seen
 RULES_VXN = (0.5, 1.5)                                  # batch 96: rule risk x clip(VXN / its 1-year median = 1 / core w); top 2 -> 1.5 (b117)
 def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
@@ -245,7 +247,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         syms, sinfo = _CACHE['syms'], _CACHE['sinfo']
     finally: _done(connect, c)
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
-    trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0)
+    trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
     c = connect()
     try:
         eq, _ = c.equity()
