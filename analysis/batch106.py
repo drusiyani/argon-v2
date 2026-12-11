@@ -81,7 +81,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         t_pay[pay & (t_pay < 0)] = t + 1
         paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf
         sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
-        if sfx: macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0   # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
+        if sfx:                                                                       # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
+            old_m = macc[sc].copy(); macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0
+            if opt.get('buf_fix'): eq[sc] = 1.0 + (eq[sc] - 1.0) * old_m / macc[sc]    # batch 116: the kept buffer is dollars, not a %
         else: macc[sc] += b.SCALE_STEP                                                   # 3 profitable days to scale, payout clock restarts
         cum[sc] = 0.0
         ph[f & (fdays >= b.T_FUND)] = 5

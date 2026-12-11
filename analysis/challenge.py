@@ -83,7 +83,7 @@ def build():
         live = dict(news=flt.get('news') == '1', expo=float(flt['expo']) if 'expo' in flt else None,
                     expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1',          # batch 107
                     minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
-                    samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)))       # batch 109 / 115
+                    samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None)
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -125,6 +125,24 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 t = dict(t, scale=room / nl); expofit[0] += 1
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
+    if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
+        conc = collections.Counter()                                           # Nasdaq rule tickets are open at once; optional cap
+        for d_, ts_ in byday.items():
+            nq = sorted((t['entry_min'], t['exit_min']) for t in ts_ if t['sym'] == 'NQ'); kept_ = []
+            mx = 0
+            for a_, b_ in nq:
+                mx = max(mx, 1 + sum(1 for x, y in kept_ if x <= a_ < y)); kept_.append((a_, b_))
+            conc[mx] += 1
+            if live.get('maxopen'):
+                keep, opened = [], []
+                for t in sorted(ts_, key=lambda t: t['entry_min']):
+                    if t['sym'] == 'NQ':
+                        if sum(1 for x, y in opened if x <= t['entry_min'] < y) >= live['maxopen']: continue
+                        opened.append((t['entry_min'], t['exit_min']))
+                    keep.append(t)
+                byday[d_] = keep
+        print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
+        json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
     if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0])
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins
     for k in range(1, len(dl)):
