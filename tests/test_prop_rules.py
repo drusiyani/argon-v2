@@ -150,7 +150,14 @@ def test_bars_from_trendbars():
 def test_rule_symbols():
     assert R.rule_symbols({'NAS100': 1, 'SP500': 5, 'US30': 9}) == {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}
 
-def test_waits_one_minute_after_the_signal(f):
+def test_enters_in_the_entry_minute_itself(f):
+    """Batch 118: no deliberate wait - the trade goes in as soon as its entry minute starts."""
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=616)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert R.EARLY_ENTRY and s['trades']['t1']['status'] == 'open'
+
+def test_old_one_minute_wait_when_early_entry_off(f, monkeypatch):
+    monkeypatch.setattr(R, 'ENTRY_WAIT_MIN', 1)
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade(entry_min=616)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert f.pos == {} and s['trades'] == {}

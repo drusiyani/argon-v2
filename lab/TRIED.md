@@ -315,3 +315,14 @@ stop, cap 2 Nasdaq tickets, VXN cap 1.5): base 2010-20 $693 / half $399, 2021-26
 $1,195 / $491, funded within 3 months 23% / 32%. U1 now loses on net in 2010-20 on full AND half edge: by the
 pre-registered rule, BASE stays. No booking cost ~nothing; no-opposing + S&P core-out helped slightly (+$25 / +$70).
 Next question: should the rules (or late quantlab) be on at all, given 2010-20?
+
+**b118 (enter when the signal is complete):** every rule enters at a minute's OPEN in the backtest, but the live mirror
+only released a trade once its entry minute had FINISHED, and each check takes ~20 s - so every rule went in ~80-86 s
+late (dry run 10 Dec: orders at hh:mm:21-26), while the simulator only delayed quantlab. Honest today's-bot numbers
+(`_now`): base 2010-20 $536 / half $315, 2021-26 $956 / $414 (b117 said $694 / $1,120). Releasing the trade as its
+entry minute starts (~24 s late, `_early`): $594 / $348 and $990 / $436 - ADOPTED (EARLY_ENTRY = True). A ~6 s check
+(`_early1`): $705 / $408 and $1,080 / $471 (+17% half edge on 2010-20) - pre-set rule says build a faster check.
+Argon's own entries (unreachable): $815 / $454 and $1,160 / $496. Every 10 s of latency is worth ~$50 a campaign.
+U1 still loses to base on 2010-20 (both edges): base stays. Rules over 2010-20 are net negative even at Argon's own
+entries (-12R; noise-band shorts -22R, ATR-band shorts -31R): they earn their place via profitable days and the core
+stepping aside, not their own R.

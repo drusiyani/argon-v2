@@ -94,3 +94,11 @@ cleared).
   run-up never loses more than 1R at the stop (was up to 2.7R).
 - Exposure cap checked before the core goes out, so a skipped short never closes and reopens the core.
 - Server data clone: token passed as a one-off header (never written to disk); private data removed after every job.
+
+## Batch 118: enter as soon as the signal is complete
+
+Every rule enters at a minute's open in the backtest, from finished bars only. The mirror used to release a trade only
+after its entry minute had finished, so live entries were ~80-86 s late. Now (`EARLY_ENTRY = True`) the mirror releases
+a trade whose entry minute has just started (`run_book(..., ahead=1)`), and quantlab no longer waits a minute. Orders go
+in ~20-25 s after the backtest's price (the check's compute time). Worth +$34-58 a campaign; a ~6 s check would add
+~$90-110 more.

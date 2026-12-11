@@ -29,8 +29,8 @@ NY = ZoneInfo('America/New_York')
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 
-EARLY_ENTRY = False                                     # batch 118: act on a rule trade as soon as its entry minute STARTS (its
-                                                        # signal uses finished bars only) instead of ~80 s later. Off until b118 says so.
+EARLY_ENTRY = True                                      # batch 118: act on a rule trade as soon as its entry minute STARTS (its
+                                                        # signal uses finished bars only) instead of ~80 s later. b118: +$34-58 net.
 ENTRY_WAIT_MIN = 0 if EARLY_ENTRY else 1                # batch 90: entering 1 minute late (as `delay1`) was the tested live case
 WAIT_STRATS = {'quantlab'}                              # batch 93: only quantlab waits; the other rules enter as soon as seen
 RULES_VXN = (0.5, 1.5)                                  # batch 96: rule risk x clip(VXN / its 1-year median = 1 / core w); top 2 -> 1.5 (b117)
