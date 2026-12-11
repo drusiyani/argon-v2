@@ -26,6 +26,28 @@
    "vanished": 0,
    "closed_at": "09:38",
    "close_reason": "stop hit at Capital.com (or closed elsewhere)"
+  },
+  "noiseband|NQ|2026-12-11|660|1": {
+   "id": "noiseband|NQ|2026-12-11|660|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 1,
+   "entry_time": "11:00",
+   "entry": 26314.75,
+   "stop": 26119.28,
+   "first_seen": "11:01",
+   "desk_size": 1.5,
+   "size_used": 1.5,
+   "offset": 18.4,
+   "stop_cash": 26100.88,
+   "entry_cash": 26296.35,
+   "size": 0.014,
+   "price_at_signal": 26292.4,
+   "status": "open",
+   "dealId": "00000000-7a80-13c6-04a2-70ba001c241e",
+   "opened_at": "11:01",
+   "late_min": 1
   }
  },
  "carried": [],
@@ -40,26 +62,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:58:03",
-  "last_min": "10:57",
-  "trades": 1,
+  "at": "11:01:03",
+  "last_min": "11:00",
+  "trades": 2,
   "desk": 1.5,
-  "open": 0,
+  "open": 1,
   "feeds": {
    "NQ": {
-    "offset": 18.62,
+    "offset": 18.4,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 4.1,
+    "offset": 4.15,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 18.5,
+  "seconds": 21.4,
   "fast": true,
   "fallbacks": 0
  }
