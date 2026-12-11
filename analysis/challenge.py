@@ -225,7 +225,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if fs and mp: rest = (C[mp[max(mp)]] - C[mp[min(fs)]]) / cp                       # batch 111: out from the first short to the close
         # batch 113 (Gemini audit): the joint worst path with the core really out during every Nasdaq short, and the cost of
         # taking the core out and back (a round-trip spread per block of shorts, 2x before 9:45)
-        hull3, flip, es_rem = hull, 0.0, 0.0
+        hull3, flip, es_rem = hull, 0.0, 0.0; segs = []
         if not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15):
             segs, last = [], -1
             for a_, b_, s_ in sorted(sh):
@@ -249,7 +249,22 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 if ipE is not None:
                     for sa, sb in segs:
                         if sa in emap and sb in emap: es_rem += (_ES['C'][emap[sb]] - _ES['C'][emap[sa]]) / _ES['C'][ipE]
-        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8), round(es_rem, 7)])
+        # batch 119 (Gemini 6th): the race core's pre-FOMC leg (previous close -> 13:55, clear of the 13:58 news ban), and the day's
+        # BEST point (regular session, minute closes, core out during shorts) - to flatten the minute a step's target is reached
+        r_pf = 0.0; ok_ = not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15)
+        if ok_ and d in c.FOMC:
+            i2 = [i for i in D[d]['r'] if mins[i] <= 834]
+            if i2: r_pf = C[i2[-1]] / cp - 1
+        up3 = [(cr - rem_all, Rn - Rx)]
+        if ok_:
+            for i in D[d]['r']:
+                m_ = mins[i]; ri = 0.0
+                for sa, sb in segs:
+                    if sb <= m_: ri += (C[mp[sb]] - C[mp[sa]]) / cp
+                    elif sa <= m_ < sb: ri += (C[i] - C[mp[sa]]) / cp
+                up3.append((C[i] / cp - 1 - ri, bmin.get(m_, 0.0)))
+        uh3 = [(-x, -y) for x, y in lower_hull([(-x, -y) for x, y in up3])]
+        rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8), round(es_rem, 7), round(r_pf, 7), uh3])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
     json.dump({f'{a}|{"long" if sd == 1 else "short"}|{y}': dict(n=v[0], R=round(v[1], 2), win=round(v[2] / max(1, v[0]), 3)) for (a, sd, y), v in sorted(diag.items())},
               open(os.path.join(A, f'diag_trades_{c.DATA}{suffix}.json'), 'w'), indent=0)
@@ -272,6 +287,10 @@ def load(era, suffix=''):
         out['HA_fa'] = np.array([[v[0] for v in r[18]] + [r[18][-1][0]] * (H3 - len(r[18])) for r in R])
         out['HB_fa'] = np.array([[v[1] for v in r[18]] + [r[18][-1][1]] * (H3 - len(r[18])) for r in R]); out['flip_fa'] = f(19)
     if all(len(r) > 20 for r in R): out['es_rem'] = f(20)                  # batch 115
+    if all(len(r) > 22 for r in R):                                        # batch 119: pre-FOMC leg, best-point hull
+        out['r_pf'] = f(21); U = max(len(r[22]) for r in R)
+        out['UA_fa'] = np.array([[v[0] for v in r[22]] + [r[22][-1][0]] * (U - len(r[22])) for r in R])
+        out['UB_fa'] = np.array([[v[1] for v in r[22]] + [r[22][-1][1]] * (U - len(r[22])) for r in R])
     if all(len(r) > 10 for r in R):                                        # batch 102: overnight-only core
         H2 = max(len(r[10]) for r in R)
         out['on'] = f(9)

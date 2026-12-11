@@ -44,12 +44,14 @@ def campaign(day, cfg, idx, opt, retry=True):
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
         rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
+        if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
         carry = e * (b.MARKUP / 252) + 0.5 * ch.SPREAD * np.abs(e - eprev) if cturn else e * (b.MARKUP / 252 + ch.SPREAD)   # batch 115: spread on what is traded
         crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
+        if opt.get('hscale'): HAj = HAj * day[opt['hscale']][j][:, None]                 # batch 119: extra core legs widen the worst point
         ret = e * crj + kk * day['R'][j] - carry
         rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if (cturn and not nb) else None   # batch 115: book the core only on days that make
         if rflag is not None: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
@@ -61,6 +63,13 @@ def campaign(day, cfg, idx, opt, retry=True):
         hit = act & (eq * worst < -GL)
         ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))
+        fl = np.zeros(N, bool)
+        if opt.get('tflat'):                                                           # batch 119: flatten everything the minute a step's
+            best = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry   # target + 0.05% is reached
+            lvl = 1.0 + np.where(ph == 1, T1, T2) + 0.0005                             # (minute closes, regular session; a breach or the
+            cflat = lvl - eq + (cu if nb else 0.0)                                     # guard on the same day wins - order unknown)
+            fl = act & ~f3 & ~hit & ~br & (eq * (1 + best) >= lvl) & (eq * (1 + ret) < lvl) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cflat >= pdm)))
+            ret = np.where(fl, (lvl - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
         bu = opt.get('brake_unit')                                                     # batch 111: brake on unit-size returns
         ru = ret / np.maximum(m, 0.25) if bu else ret
         ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
@@ -78,6 +87,9 @@ def campaign(day, cfg, idx, opt, retry=True):
             closed = np.where(hit, eq * ret, closed); cu = np.where(hit, 0.0, cu)      # the guard closes everything
             good = np.minimum(closed, closed + cu) >= pdm                              # The5ers: min(midnight balance, equity) - prev balance
         else: good = (eq * ret >= pdm) & (rflag if rflag is not None else True)
+        if fl.any():
+            good = np.where(fl, cflat >= pdm, good)
+            if nb: cu = np.where(fl, 0.0, cu)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
         if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
             ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)

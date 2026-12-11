@@ -1,0 +1,40 @@
+name: One-off analysis - batch 119 (prune, scheduled flows, flatten at target)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-analysis
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml
+      - name: Per-day records, both private eras (kept in /tmp)
+        run: |
+          export CHAL_VARIANTS='main:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2;noatr:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,drop=atrband;nonb:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,drop=noiseband;noboth:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,drop=atrband+noiseband;ox2:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,openx=2,flipx=2'
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build
+          ARGON_FULL=1 python analysis/challenge.py build
+      - name: Simulate (one process per era) and combine
+        run: |
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch119.py
+          ARGON_FULL=1 python analysis/batch119.py
+          python analysis/batch119.py combine
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in analysis/batch119*.json analysis/diag_concurrent_*.json analysis/diag_trades_*_main.json analysis/diag_trades_*_no*.json; do [ -e "$f" ] && git add "$f"; done; git commit -qm "analysis: batch 119 results" || exit 0; git stash -q -u || true
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
