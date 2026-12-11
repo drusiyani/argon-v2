@@ -33,6 +33,10 @@ class CTrader:
         raw = socket.create_connection((self.host, PORT), timeout=self.timeout)
         self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=self.host); return self
 
+    def ping(self):
+        """Client heartbeat, so a long-lived session is not dropped between checks."""
+        self._send(CMSG.ProtoHeartbeatEvent())
+
     def close(self):
         try:
             if self.sock: self.sock.close()

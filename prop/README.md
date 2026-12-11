@@ -65,3 +65,18 @@ expire after about 30 days and must be renewed in the secret.
 **Booking (batch 115, Gemini's 3rd audit):** the core is closed and re-opened only on a day up >= 0.48% of the start
 balance since the server day began, while the phase still needs profitable days; every other day only the size change
 is traded (10% dead band). No daily BUY-only close-and-reopen streak in the log, and far less spread.
+
+**Where live runs must come from (Gemini's 4th pass, 11 Dec):** GitHub's own runners (`ubuntu-latest`) get a different
+US data-centre IP every job. The5ers watches for logins from several IPs and has restricted US access, so live orders
+must NOT run there. Before switching on: register ONE self-hosted GitHub Actions runner on a computer at home in the UK
+(always on, wired, same IP Dru logs in from), label it `argon-uk`, and change `runs-on:` in prop.yml / prop-rules.yml to
+`[self-hosted, argon-uk]`. Steps: repo Settings -> Actions -> Runners -> New self-hosted runner (Linux) -> run the
+config + `sudo ./svc.sh install && sudo ./svc.sh start` (systemd, starts on boot). Keep its clock on NTP. Check runs
+(`check`, `spreads`, `dry`) can stay on GitHub's runners - they only read.
+
+**Sessions:** the rules loop now keeps ONE cTrader connection all day (pinged every ~10s, reconnected only after an
+error, backs off on REQUEST_FREQUENCY_EXCEEDED), and reads the symbol list once. **Half days** (Christmas Eve, day after
+Thanksgiving): no rule trades; the daily run moves to 12:35-12:55 New York. **Crypto off:** BTC / ETH symbols and quotes
+are no longer needed. **New modes:** `spreads` (read-only: bid / ask, min size, swaps - run it at 09:31, 09:40, 12:00,
+15:50 to measure real costs) and `reset-cycle` (after a funded payout or scale-up: new start balance, profitable-day count
+cleared).

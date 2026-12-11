@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: check (read the account, no orders), dry (log what it would do), trade, guard
+        description: check (read the account, no orders), dry (log what it would do), trade, guard, spreads (log live spreads, read-only), reset-cycle (after a payout or scale-up)
         default: check
       force:
         description: run outside the 15:35-16:30 New York window (yes/no)
@@ -39,7 +39,7 @@ jobs:
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          for f in prop/log.jsonl prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -qm "prop: log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

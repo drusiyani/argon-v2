@@ -396,3 +396,32 @@ def test_core_not_booked_on_a_flat_day_or_once_three_days_are_in(env, monkeypatc
     P.main('trade', True); assert not last_log(tmp)['book_core'] and len(f.orders) == n   # inside the 10% band: nothing traded
     f.px[1] = 25500.0; put_state(tmp, prof_phase='step1', prof_days=['a', 'b', 'c'])
     P.main('trade', True); assert not last_log(tmp)['book_core']           # 3 days in: never closes and re-opens
+
+# ---------------------------------------------------------------- Gemini's 4th pass (11 Dec)
+def test_core_runs_without_crypto_symbols(env, monkeypatch):
+    """Crypto is off: missing BTC / ETH symbols or quotes must not stop the Nasdaq core."""
+    f, tmp = env
+    monkeypatch.setattr(f, 'symbols', lambda: {'NAS100': 1, 'EURUSD': 4})
+    real = f.quote; monkeypatch.setattr(f, 'quote', lambda sid: real(sid) if sid == 1 else (_ for _ in ()).throw(RuntimeError('no quote')))
+    P.main('trade', True); assert net(f, 1) > 0 and 'yahoo' not in f.order
+
+def test_reset_cycle_new_start_and_count(env):
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a', 'b', 'c'], phase='funded')
+    f.balance = 7500.0; P.main('reset-cycle', True)
+    s = state(tmp); assert s['start_balance'] == 7500.0 and s['prof_days'] == [] and s['prof_phase'] == 'funded'
+
+def test_spreads_mode_logs_and_places_nothing(env, monkeypatch, tmp_path):
+    f, tmp = env; monkeypatch.setattr(P, 'HERE', str(tmp_path)); n = len(f.orders)
+    import rules as RL; monkeypatch.setattr(RL, 'rule_symbols', lambda a: {'NQ': dict(id=1, name='NAS100')})
+    P.main('spreads', False)
+    rec = json.loads(open(tmp_path / 'spreads.jsonl').read().strip())
+    assert rec['NQ']['spread'] == 2.0 and len(f.orders) == n
+
+def test_half_day_window(env, monkeypatch, capsys):
+    import run_days, datetime as dt
+    f, tmp = env; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: True)
+    class T(dt.datetime):
+        @classmethod
+        def now(cls, tz=None): return dt.datetime(2026, 12, 24, 15, 50, tzinfo=tz)
+    monkeypatch.setattr(P.dt, 'datetime', T)
+    P.main('trade', False); assert 'outside 12:35-12:55' in capsys.readouterr().out

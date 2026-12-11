@@ -269,3 +269,32 @@ def test_core_return_retries_after_a_broker_error(f, monkeypatch):
 
 def test_0945_news_window():
     assert R.in_news(9 * 60 + 45) and not R.in_news(9 * 60 + 36) and not R.in_news(9 * 60 + 50)
+
+# ---------------------------------------------------------------- Gemini's 4th pass (11 Dec)
+def test_session_keeps_one_connection_and_reconnects_after_drop():
+    made = []
+    class C:
+        def __init__(self): made.append(self); self.closed = False
+        def ping(self): pass
+        def close(self): self.closed = True
+    s = R.Session(C)
+    assert s() is s() and len(made) == 1
+    s.drop(); assert made[0].closed and s() is made[1]
+
+def test_cycles_share_one_session(loopenv, monkeypatch):
+    import datetime as dt
+    fc, calls = loopenv; n = []
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1])
+    sess = R.Session(CT.connect_from_env); R._CACHE.clear(); bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
+    R.cycle(sess, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1}, True); R.cycle(sess, s, bst, 632, dt.date(2026, 12, 10), {'US100': 1}, True)
+    assert len(n) == 1                                                       # one login for both minutes
+
+def test_rules_skip_half_days(loopenv, monkeypatch, capsys):
+    fc, calls = loopenv
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: True)
+    R.loop('00:00', place=True); assert 'half day' in capsys.readouterr().out and not calls
+
+def test_half_days_calendar():
+    import datetime as dt, run_days
+    assert run_days.half_day(dt.date(2026, 12, 24)) and run_days.half_day(dt.date(2026, 11, 27)) and not run_days.half_day(dt.date(2026, 12, 23))
+    assert not run_days.trading(dt.date(2027, 12, 24))                       # a full holiday in 2027, not a half day

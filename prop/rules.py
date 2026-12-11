@@ -66,13 +66,34 @@ def event(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print('EVENT', json.dumps(rec, default=str))
 
+class Session:
+    """ONE cTrader connection for the whole loop (Gemini audit: a fresh login ~4 times a minute risks
+    REQUEST_FREQUENCY_EXCEEDED). Callable like connect_from_env; drop() forces a clean reconnect next time."""
+    persistent = True
+    def __init__(self, factory): self.factory = factory; self.c = None
+    def __call__(self):
+        if self.c is None: self.c = self.factory()
+        return self.c
+    def ping(self):
+        if self.c is not None:
+            try: self.c.ping()
+            except Exception: self.drop()
+    def drop(self):
+        if self.c is not None:
+            try: self.c.close()
+            except Exception: pass
+        self.c = None
+
+def _done(connect, c):
+    if not getattr(connect, 'persistent', False): c.close()
+
 def ct_bars(connect, ids, epic, day, upto):
     """The mirror's cfd_bars(), from cTrader: finished 1-minute bars from 08:00 New York, {start: (o, h, l, c)}."""
     if epic not in ids: return {}
     a = dt.datetime.combine(day, dt.time(8, 0), NY).timestamp()
     c = connect()
     try: bars = c.trendbars(ids[epic], a * 1000, upto * 1000)
-    finally: c.close()
+    finally: _done(connect, c)
     return {t: (o, h, l, cl) for t, o, h, l, cl in bars if t + 60 <= upto}
 
 def rel_stop(dist, digits):
@@ -197,6 +218,7 @@ def close_rules(c, state, now_min, why):
         v = state['trades'].setdefault(tid, dict(id=tid, position=p['id'], status='open'))
         close_one(c, tid, v, {p['id']: p}, now_min, why)
 
+_CACHE = {}
 def cycle(connect, state, bst, now_min, today, ids, place):
     """One minute. Returns True when the session is finished for this account (end of day or a guard stop)."""
     import bot as B
@@ -210,11 +232,13 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             if in_news(now_min): return False
             if place: close_rules(c, state, now_min, 'end of day (15:56)')
             state['core_off'] = None; state['done'] = True; return True          # the daily run re-sets the core
-        syms = rule_symbols(c.symbols()); sinfo = c.symbol_info([s['id'] for s in syms.values()])
-    finally: c.close()
+        if _CACHE.get('syms') is None:                                    # symbols and their sizes, once per loop
+            _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
+        syms, sinfo = _CACHE['syms'], _CACHE['sinfo']
+    finally: _done(connect, c)
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
     trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0)
-    c = connect()                                                                 # fresh session: the book run above can take a while
+    c = connect()
     try:
         eq, _ = c.equity()
         mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
@@ -223,16 +247,17 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place)
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
-    finally: c.close()
+    finally: _done(connect, c)
     state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
                          trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed)
     print(json.dumps(state['last'])); return False
 
 def loop(until, place=True):
     import ctrader, bot as B
-    from run_days import trading
+    from run_days import trading, half_day
     today = dt.datetime.now(NY).date()
     if not trading(today): return print('not a US trading day')
+    if half_day(today): return print('US half day (13:00 close): no rule trades - Argon does not trade half days either')
     if fomc_day(today): return print('Fed decision day: no rule trades today (batch 91); the daily legs run as usual')
     if os.path.exists(B.STOP): return print('prop/STOP exists: not trading')
     end = dt.datetime.combine(today, dt.time.fromisoformat(until), NY)
@@ -254,7 +279,7 @@ def loop(until, place=True):
             if place: close_one(c, v['id'], v, {p['id']: p for p in c.positions()}, -1, 'left open from an earlier day')
         state['carried'] = []
     finally: c.close()
-    save_state(state); errors = 0
+    save_state(state); errors = 0; sess = Session(ctrader.connect_from_env); _CACHE.clear()
     print(f'rules loop until {until} NY | phase {B.phase_of(bst)} | base risk {B.SIZES[B.phase_of(bst)]["K"]:.2%} | {"ORDERS" if place else "dry"}')
     warmed = False
     while dt.datetime.now(NY) < end and not state.get('done') and not state.get('halted'):
@@ -268,10 +293,11 @@ def loop(until, place=True):
             time.sleep(min(30, max(1, (9 * 60 + 31) * 60 - (mins * 60 + now.second) + 1))); continue
         t0 = time.time()
         try:
-            if cycle(ctrader.connect_from_env, state, bst, mins, today, ids, place): break
+            if cycle(sess, state, bst, mins, today, ids, place): break
             errors = 0
         except Exception as e:
-            errors += 1; traceback.print_exc(); event(dict(kind='error', error=str(e)[:400]))
+            errors += 1; traceback.print_exc(); event(dict(kind='error', error=str(e)[:400])); sess.drop()   # reconnect cleanly
+            if 'FREQUENCY' in str(e): time.sleep(min(30, 5 * errors))                                  # back off when throttled
             if errors >= 5 and place:                                               # something is badly wrong: flatten the rules and stop
                 try:
                     c = ctrader.connect_from_env(); close_rules(c, state, mins, f'{errors} failed cycles in a row'); c.close()
@@ -279,8 +305,10 @@ def loop(until, place=True):
                 state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); break
         save_state(state)
         took = time.time() - t0                       # start each check 1s after the minute closes (its bar is then final)
-        time.sleep(0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))
-    MI.close_roots(); save_state(state)
+        wake = time.time() + (0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))
+        while time.time() < wake - 0.5: sess.ping(); time.sleep(min(10, max(0.1, wake - time.time())))   # keep the session alive
+        time.sleep(max(0.0, wake - time.time()))
+    sess.drop(); MI.close_roots(); save_state(state)
     if state.get('done') and place:                                                # rules flat: re-set the daily legs now
         try: B.main('trade', True)
         except Exception as e: event(dict(kind='error', error=f'daily legs after the close failed: {e}'[:400]))

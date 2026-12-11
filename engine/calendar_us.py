@@ -17,6 +17,11 @@ SOURCE='https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'
 
 # US stock-market holidays (NYSE/Nasdaq full closures), 2026-2027. CME equity futures have no regular session on these
 # days, so the 08:45 call and Argon-1 skip them (added 26 Nov 2026, after the call ran on Thanksgiving).
+# Early closes at 13:00 New York (the day after Thanksgiving; Christmas Eve on a weekday). Argon's book skips them
+# (research/common.py keeps only days with > 300 regular-session minutes); the prop bot does too (added 11 Dec 2026).
+# 2027-12-24 is a full holiday (Christmas observed), so it is not here.
+HALF_DAYS = {'2026-11-27', '2026-12-24', '2027-11-26'}
+
 HOLIDAYS = {
     '2026-01-01', '2026-01-19', '2026-02-16', '2026-04-03', '2026-05-25', '2026-06-19', '2026-07-03', '2026-09-07',
     '2026-11-26', '2026-12-25',

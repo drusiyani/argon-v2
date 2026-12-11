@@ -241,13 +241,15 @@ def safety(c, st, t, ccy):
 def main(mode, force, crypto_refresh=False):
     import ctrader
     now = dt.datetime.now(NY); today = now.date(); rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
-    if os.path.exists(STOP) and mode != 'check': rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
+    if os.path.exists(STOP) and mode not in ('check', 'spreads'): rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
     st = load_state(); rec['phase'] = st['phase']
     if mode in ('dry', 'trade'):
         from run_days import trading, next_session
         if not force:
             if not trading(today): return print('not a US trading day')
-            if not (15 * 60 + 35 <= now.hour * 60 + now.minute <= 16 * 60 + 30): return print('outside 15:35-16:30 New York')
+            from run_days import half_day
+            lo, hi = (12 * 60 + 35, 12 * 60 + 55) if half_day(now.date()) else (15 * 60 + 35, 16 * 60 + 30)   # half days close 13:00
+            if not (lo <= now.hour * 60 + now.minute <= hi): return print(f'outside {lo // 60}:{lo % 60:02d}-{hi // 60}:{hi % 60:02d} New York')
             if os.path.exists(LOG) and any(json.loads(l).get('mode') == 'trade' and json.loads(l).get('legs') and json.loads(l)['ts_ny'][:10] == today.isoformat() for l in open(LOG)):
                 return print('already done today')
         import core                                              # all slow network reads BEFORE the cTrader session opens
@@ -270,12 +272,27 @@ def main(mode, force, crypto_refresh=False):
                                   leverage=t['leverage'], matched=syms, missing=[k for k in NAMES if k not in syms],
                                   sizes={k: dict(info[v['id']], min_units=info[v['id']]['min_vol'] / 100, step_units=info[v['id']]['step'] / 100) for k, v in syms.items()},
                                   positions=c.positions(), state=st), indent=1, default=str)); return
+        if mode == 'spreads':                                       # read-only: what the open / midday / close really cost
+            import rules as RL
+            rs = RL.rule_symbols(allsyms); out = dict(ts_ny=rec['ts_ny'], mode='spreads')
+            for k, v in rs.items():
+                b_, a_ = c.quote(v['id']); si = c.symbol_info([v['id']])[v['id']]
+                out[k] = dict(symbol=v['name'], bid=b_, ask=a_, spread=round(a_ - b_, 5), spread_bp=round(1e4 * (a_ - b_) / ((a_ + b_) / 2), 3),
+                              min_units=si['min_vol'] / 100, step_units=si['step'] / 100, swap_long=si.get('swap_long'), swap_short=si.get('swap_short'))
+            with open(os.path.join(HERE, 'spreads.jsonl'), 'a') as f: f.write(json.dumps(out) + '\n')
+            return print(json.dumps(out))
+        if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count
+            if st.get('login_tag') not in (None, login_tag(c.login)): raise Refuse('different account than state.json: not resetting')
+            eq, bal = c.equity(); old = st['start_balance']
+            st.update(start_balance=round(bal, 2), prof_days=[], prof_phase=phase_of(st)); save_state(st)
+            rec.update(reset=f'start balance {old} -> {round(bal, 2)}, profitable days cleared'); return log(rec)
         safety(c, st, t, ccy)
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:
             if not stop_now: place_stops(c, st, ref, eq, rec, mode)
             save_state(st); return log(rec)
-        missing = [k for k in NAMES if k not in syms]
+        legs = ('core',) if no_crypto and not any(p['symbol'] in [syms[k]['id'] for k in ('BTC', 'ETH') if k in syms] for p in own_positions(c)) else ('core', 'BTC', 'ETH')
+        missing = [k for k in legs if k not in syms]                      # crypto off (batch 98): BTC / ETH not needed
         if missing: raise Refuse(f'symbols not found: {missing}')
         if mode == 'trade': update_swing(st, eq)
         sz = SIZES[phase_of(st)]; mlt, mnotes = size_mult(st, eq); rec.update(size_mult=round(mlt, 3), size_notes=mnotes)
@@ -288,11 +305,13 @@ def main(mode, force, crypto_refresh=False):
         dref = st['day'].get(rec.get('server_day'), {}).get('bal0')
         book = REALIZE_DAILY and booked < MIN_PROF_DAYS and dref is not None and eq - dref >= BOOK_AT * st['start_balance']
         rec['book_core'] = bool(book)
+        fs = st['day'].get(rec.get('server_day'), {}).get('first_seen', '')
+        if fs and not ('00:00' <= fs < '01:00'): rec['warn_day_start'] = f'day start balance first seen at {fs} server time, not just after midnight: booking may misjudge the day'
         if cur and not book and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur          # small change: leave it
         targets['core'] = vol
         cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
         if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'
-        for leg in ('BTC', 'ETH'):
+        for leg in legs[1:]:
             sid = syms[leg]['id']; b, a = c.quote(sid); px[leg] = (b + a) / 2
             v, nt = to_volume(abs(cap * mlt * sz['S'] * wts.get(leg, 0.0) * eq) / px[leg], info[sid])
             v = int(math.copysign(v, wts[leg])) if wts.get(leg) else 0; cur = net_volume(pos, sid)
@@ -301,7 +320,7 @@ def main(mode, force, crypto_refresh=False):
         expo = sum(abs(targets[k]) / 100 * px.get(k, 0) for k in targets) / eq
         rec['exposure_x_equity'] = round(expo, 2)
         if expo > MAX_EXPOSURE: raise Refuse(f'exposure {expo:.2f} x equity would pass the cap {MAX_EXPOSURE}')
-        for leg in ('core', 'BTC', 'ETH'): set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec, realize=book and leg == 'core')
+        for leg in legs: set_leg(c, leg, syms[leg], targets[leg], own_positions(c), mode, rec, realize=book and leg == 'core')
         ph = phase_of(st); bal_now = c.equity()[1]
         if ph in TARGET and bal_now >= st['start_balance'] * (1 + TARGET[ph]):
             rec['target'] = (f'{ph} target booked ({bal_now:.2f}); profitable days so far {len(st.get("prof_days", []))} of {MIN_PROF_DAYS}'
@@ -316,5 +335,5 @@ def main(mode, force, crypto_refresh=False):
     finally: c.close()
 
 if __name__ == '__main__':
-    mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('check', 'dry', 'trade', 'guard') else 'check'
+    mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('check', 'dry', 'trade', 'guard', 'spreads', 'reset-cycle') else 'check'
     main(mode, '--force' in sys.argv, '--crypto' in sys.argv)
