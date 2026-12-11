@@ -80,3 +80,17 @@ Thanksgiving): no rule trades; the daily run moves to 12:35-12:55 New York. **Cr
 are no longer needed. **New modes:** `spreads` (read-only: bid / ask, min size, swaps - run it at 09:31, 09:40, 12:00,
 15:50 to measure real costs) and `reset-cycle` (after a funded payout or scale-up: new start balance, profitable-day count
 cleared).
+
+## Batch 117 changes (Gemini's 5th audit, The5ers' prohibited-practices page of 30 Nov 2026)
+
+- **No core booking** (`REALIZE_DAILY = False`). The5ers bans closing and reopening the same trade idea across days to log
+  profitable days. Profitable days now come only from closed rule trades, size cuts and the core stepping aside.
+  Measured cost: about nothing (net within $1-8).
+- **No opposing positions.** A rule trade against an open Nasdaq/S&P rule ticket is skipped, and the core also steps
+  aside during S&P shorts (expiry), not just Nasdaq shorts. This slightly *helped* net.
+- **At most 2 Nasdaq rule tickets open** (bulk trading). Costs ~6-11% of net.
+- **Rule VXN multiplier tops out at 1.5** (was 2.0). Costs ~1-3%.
+- **Size off the real stop distance** (`max(Argon's risk, fill-to-stop distance)`), so a late quantlab entry after a
+  run-up never loses more than 1R at the stop (was up to 2.7R).
+- Exposure cap checked before the core goes out, so a skipped short never closes and reopens the core.
+- Server data clone: token passed as a one-off header (never written to disk); private data removed after every job.

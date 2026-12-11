@@ -31,11 +31,13 @@ MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)       
 
 ENTRY_WAIT_MIN = 1                                      # batch 90: entering 1 minute late (as `delay1`) was the tested live case
 WAIT_STRATS = {'quantlab'}                              # batch 93: only quantlab waits; the other rules enter as soon as seen
-RULES_VXN = (0.5, 2.0)                                  # batch 96: rule risk x clip(VXN / its 1-year median = 1 / core w, 0.5, 2)
+RULES_VXN = (0.5, 1.5)                                  # batch 96: rule risk x clip(VXN / its 1-year median = 1 / core w); top 2 -> 1.5 (b117)
 def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
+FLAT_CORE_SYMS = ('NQ', 'ES')                           # batch 117: ... or the S&P (The5ers bans opposing positions on highly correlated markets)
+MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
@@ -135,7 +137,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         off = offs[t['sym']]; inf = sinfo[sym['id']]
         bid, ask = c.quote(sym['id']); px = (bid + ask) / 2
         entry_cash = t['entry'] - off; stop_cash = t['stop'] - off
-        units = risk * equity / t['risk_pts']; vol, note = B.to_volume(units, inf)
+        fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']
+        units = risk * equity / max(t['risk_pts'], dist); vol, note = B.to_volume(units, inf)   # batch 117: size off the REAL stop distance -
+        if dist > t['risk_pts']: note = (note + '; ' if note else '') + f'sized off the {dist:.1f}-point stop, not {t["risk_pts"]:.1f}'   # a stop-out never costs > 1R
         rec.update(offset=off, entry_cash=round(entry_cash, 2), stop_cash=round(stop_cash, 2), units=round(units, 4), volume=vol, price_at_signal=round(px, 2), size_note=note)
         moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None; spread = ask - bid
         if vol <= 0: why = f'size {units:.4f} units under the minimum'
@@ -144,23 +148,26 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             why = f'price already {moved:.2f}R past the entry'      # batch 105: quantlab's 1-minute-late entry is taken whatever the run-up
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
-            fc = t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS
-            notional = 0.0
+            act = ('open',) if place else ('open', 'would_open')
+            mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
+            if any(v['side'] != t['side'] for v in mine): why = 'an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)'   # b117
+            elif t['sym'] == 'NQ' and sum(v['sym'] == 'NQ' for v in mine) >= MAX_OPEN_NQ: why = f'{MAX_OPEN_NQ} Nasdaq rule trades already open (bulk-trading cap)'
+            fc = t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS
+            nq = syms.get('NQ'); notional = 0.0
             for p in pos:
-                if fc and p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY': continue   # the core goes out for this short
+                if fc and nq and p['symbol'] == nq['id'] and not B.is_rule(p) and p['side'] == 'BUY': continue   # the core goes out for this short
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
             room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
-            if vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
+            if not why and vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {RULE_EXPO_MAX:g}x exposure cap'); vol = fit
                 else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
             if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
                 changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
         if why: done('skipped', why); changed += 1; continue
-        if t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
+        if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
-        fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']
         try:
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:

@@ -42,7 +42,8 @@ VOL_TARGET = 0.01                                     # batch 91: size x clip(1%
 # day's balance >= 0.5% of the start balance (3 such days per step). A core held open for weeks books nothing, and a core
 # that is under water drags every day down. So the daily run closes the core and re-opens it at the new size: each day's
 # result is booked (batch 103; the simulator already charged a full spread on the whole core every day).
-REALIZE_DAILY = True
+REALIZE_DAILY = False                                   # batch 117: OFF - The5ers (30 Nov 2026) bans closing and reopening the
+                                                        # same trade idea across days to log profitable days; costs ~nothing
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 BOOK_AT = 0.0048   # batch 115 (Gemini audit): book (close + re-open) only on a day that would count - up >= 0.48% of the start
                    # balance since the server day began - while the phase still needs profitable days. Other days move only

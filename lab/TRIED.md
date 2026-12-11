@@ -304,3 +304,14 @@ $1,580, 47% vs 28% funded within 3 months; 2015-20 net $1,056 vs $1,078 (-2%), h
 fails the pre-set "ahead on net $ in both eras" by $22, so U1 is Dru's call, not automatic. Bulk trading: days with 3+
 Nasdaq rule tickets open together ~4% (2010-20) / ~10% (2021-26). Cap of 2 open rule tickets on U1 + buf 4%: -$40 to
 -$200 net; cap of 1: -$340 to -$430 - too costly.
+
+**b117 (Gemini's 5th audit):** the simulator had 60 s of lookahead on the 1-minute-late quantlab entry - it dropped every
+trade stopped out inside the entry bar, and gave the late entry a free 2 ticks. Fixed (`lagfix`): net falls ~30% in both
+eras (base 2010-20 $1,078 -> $759, 2021-26 $1,580 -> $1,194). Late quantlab goes from +69R to -4R over 2010-20 and from
++230R to +134R over 2021-26. With the fix, all rule trades together are NEGATIVE over 2010-20 (about -49R) and the core
+carries that era. Compliance-clean bot (no booking, no opposing positions, core out during S&P shorts, risk off the real
+stop, cap 2 Nasdaq tickets, VXN cap 1.5): base 2010-20 $693 / half $399, 2021-26 $1,150 / $491; funded within 3 months
+13% / 18%; median 7.0 / 5.3 months to funded; funded survival 30% / 45%. U1 + buf 2% on the same: $555 / $372 and
+$1,195 / $491, funded within 3 months 23% / 32%. U1 now loses on net in 2010-20 on full AND half edge: by the
+pre-registered rule, BASE stays. No booking cost ~nothing; no-opposing + S&P core-out helped slightly (+$25 / +$70).
+Next question: should the rules (or late quantlab) be on at all, given 2010-20?

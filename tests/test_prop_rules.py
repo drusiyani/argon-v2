@@ -37,13 +37,14 @@ def test_size_is_half_percent_risk_and_stop_goes_with_the_order(f):
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     p = list(f.pos.values())[0]; v = s['trades']['t1']
     assert v['status'] == 'open' and p['label'] == B.RULE_LABEL and p['side'] == 'BUY'
-    assert p['volume'] == round(0.005 * 5000 / 30 * 100)          # $25 risk / 30 points = 0.83 units
+    dist = f.quote(1)[1] - 24970                                   # b117: off the real stop distance from the fill (~30 + half spread)
+    assert p['volume'] == round(0.005 * 5000 / dist * 100) and p['volume'] / 100 * dist <= 25 * 1.01   # (lot rounding)   # $25 risk at most
     assert abs(p['sl'] - (25070 - 100)) <= 1.01                    # stop at the cash level (rounded out, never tighter)
 
 def test_funded_risk_is_quarter_percent(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, B.SIZES['funded']['K'], SY, SI)
-    assert list(f.pos.values())[0]['volume'] == round(B.SIZES['funded']['K'] * 5000 / 30 * 100)
+    assert list(f.pos.values())[0]['volume'] == round(B.SIZES['funded']['K'] * 5000 / (f.quote(1)[1] - 24970) * 100)
 
 def test_short_trade_is_its_own_position_and_core_steps_aside(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
@@ -86,7 +87,7 @@ def test_server_stop_out_is_noticed(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); f.pos.clear()
     R.reconcile(f, [trade()], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI)
-    assert s['trades']['t1']['status'] == 'closed' and 'stop' in s['trades']['t1']['close_reason'] and f.orders.count(('open', 1, 'BUY', 83)) == 1
+    assert s['trades']['t1']['status'] == 'closed' and 'stop' in s['trades']['t1']['close_reason'] and sum(o[0] == 'open' for o in f.orders) == 1
 
 def test_no_gap_measurement_means_wait(f):
     s = st(); f.px[1] = 25000.0
@@ -167,8 +168,8 @@ def test_other_rules_enter_without_waiting(f):
     assert s['trades']['t1']['status'] == 'open'
 
 def test_vxn_multiplier():
-    assert R.vxn_mult(1.0) == 1.0 and R.vxn_mult(0.4) == 2.0 and R.vxn_mult(0.8) == 1.25
-    assert abs(R.vxn_mult(1.5) - 1 / 1.5) < 1e-9 and R.vxn_mult(0.0) == 2.0
+    assert R.vxn_mult(1.0) == 1.0 and R.vxn_mult(0.4) == 1.5 and R.vxn_mult(0.8) == 1.25   # top 1.5 since b117
+    assert abs(R.vxn_mult(1.5) - 1 / 1.5) < 1e-9 and R.vxn_mult(0.0) == 1.5
 
 # ---------------------------------------------------------------- the minute cycle and the loop's start, end to end on fakes
 class FakeC(FakeR):
@@ -219,11 +220,13 @@ def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
     assert fc.pos == {} and json.load(open(R.STATE))['carried'] == []
 
 def test_quantlab_late_entry_taken_after_a_run_up_as_tested(f):
-    """Batch 105: quantlab enters one minute late at the price then, with Argon's stop and size, however far it ran."""
+    """Batch 105: quantlab enters one minute late at the price then, with Argon's stop, however far it ran; b117: sized
+    off the real stop distance, so the stop-out still costs 1R, not 2.7R."""
     s = st(); f.px[1] = 25050.0                                    # 50 of 30 points past the cash entry 25000 = 1.67R
     R.reconcile(f, [trade(id='ql', entry_min=615)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     p = list(f.pos.values())[0]
-    assert s['trades']['ql']['status'] == 'open' and p['volume'] == round(0.005 * 5000 / 30 * 100)   # sized on Argon's risk
+    dist = f.quote(1)[1] - 24970
+    assert s['trades']['ql']['status'] == 'open' and p['volume'] == round(0.005 * 5000 / dist * 100) and p['volume'] / 100 * dist <= 25 * 1.01   # (lot rounding)
     assert abs(p['sl'] - (25070 - 100)) <= 1.01                    # Argon's stop, not a new one
     s2 = st(); f.pos.clear()
     R.reconcile(f, [trade(id='stale', entry_min=612)], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)   # 4 minutes late: stale
@@ -241,13 +244,13 @@ def test_core_steps_aside_during_noiseband_short_and_comes_back(f):
     assert len(core) == 1 and core[0]['volume'] == 24 and not s['core_off'] and s['need_stops']     # stops re-set from today's room
     assert not any(p['side'] == 'SELL' for p in f.pos.values())
 
-def test_any_nasdaq_short_takes_the_core_out_but_sp_short_does_not(f):
+def test_nasdaq_and_sp_shorts_both_take_the_core_out(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core')
     R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)   # quantlab short
     assert [p['side'] for p in f.pos.values()] == ['SELL'] and s['core_off']['volume'] == 24
     s2 = st(); f.pos.clear(); f.px[5] = 6000.0; f.market(1, 'BUY', 24, label='argon-core')
     R.reconcile(f, [trade(id='es', side=-1, entry=6020.0, stop=6030.0, sym='ES', strategy='expiry')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
-    assert sorted(p['side'] for p in f.pos.values()) == ['BUY', 'SELL'] and not s2.get('core_off')
+    assert [p['side'] for p in f.pos.values()] == ['SELL'] and s2['core_off']['volume'] == 24   # b117: never long NQ while short the S&P
 
 def test_core_out_dry_run_only_logs(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); n = len(f.orders)
@@ -305,3 +308,17 @@ def test_half_days_calendar():
     import datetime as dt, run_days
     assert run_days.half_day(dt.date(2026, 12, 24)) and run_days.half_day(dt.date(2026, 11, 27)) and not run_days.half_day(dt.date(2026, 12, 23))
     assert not run_days.trading(dt.date(2027, 12, 24))                       # a full holiday in 2027, not a half day
+
+def test_no_opposing_rule_trades(f):
+    """Batch 117: a rule trade against an open Nasdaq/S&P rule ticket is skipped (The5ers: no opposing positions)."""
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(id='long')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    R.reconcile(f, [trade(id='long'), trade(id='short', side=-1, entry=25100.0, stop=25130.0)], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['short']['status'] == 'skipped' and 'opposite' in s['trades']['short']['reason']
+    assert [p['side'] for p in f.pos.values()] == ['BUY']
+
+def test_at_most_two_nasdaq_rule_tickets(f):
+    s = st(); f.px[1] = 25000.0; ts = []
+    for k in range(3):
+        ts.append(trade(id=f'l{k}')); R.reconcile(f, list(ts), s, 616 + k, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert [s['trades'][f'l{k}']['status'] for k in range(3)] == ['open', 'open', 'skipped'] and 'bulk' in s['trades']['l2']['reason']

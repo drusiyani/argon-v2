@@ -339,8 +339,14 @@ def test_state_never_holds_the_login_number(env):
     assert '98765432' not in txt and state(tmp)['login_tag'] == P.login_tag(98765432)
 
 # ---------------------------------------------------------------- batch 103: The5ers' profitable days need CLOSED profit
+def test_booking_is_off_by_default(env):
+    """Batch 117: The5ers (30 Nov 2026) bans closing and reopening the same trade idea to log profitable days."""
+    f, tmp = env; P.main('trade', True); f.px[1] = 25500.0; P.main('trade', True)
+    assert P.REALIZE_DAILY is False and f.balance == 5000.0 and not last_log(tmp)['legs'][0].get('booked')
+
 def test_core_is_booked_every_day(env, monkeypatch):
-    """The daily run closes the core and re-opens it at the new size, so the day's result reaches the balance."""
+    """(Switched off in b117; the mechanism is kept tested.) Close and re-open the core so the day reaches the balance."""
+    monkeypatch.setattr(P, 'REALIZE_DAILY', True)
     f, tmp = env; P.main('trade', True); assert net(f, 1) == 24 and f.balance == 5000.0
     f.px[1] = 25500.0                                                          # Nasdaq +2%: core +0.24 x 500 = +120 open
     import core; monkeypatch.setattr(core, 'inputs', lambda nxt, today: dict(w=1.25, vxn=19.0))   # small change (<10%)
@@ -351,7 +357,8 @@ def test_core_is_booked_every_day(env, monkeypatch):
     assert net(f, 1) == round(1.25 * 5120 / 25500 * 100)                       # sized on the new equity, no 10% dead band
     assert last_log(tmp)['legs'][0].get('booked')
 
-def test_booking_dry_run_only_describes(env):
+def test_booking_dry_run_only_describes(env, monkeypatch):
+    monkeypatch.setattr(P, 'REALIZE_DAILY', True)
     f, tmp = env; P.main('trade', True); n = len(f.orders); f.px[1] = 25500.0; P.main('dry', True)
     assert len(f.orders) == n and 'book the day' in last_log(tmp)['legs'][0]['would']
 
