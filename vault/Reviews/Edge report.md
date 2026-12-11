@@ -5,7 +5,7 @@ written_by: the site, automatically
 # Edge report
 
 > [!info]
-> Worked out automatically from 287 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
+> Worked out automatically from 290 possible trades for the main strategy (taken and skipped) and 0 order-block trades. A group needs at least 8 trades to show up. Nothing here is proven yet; it shows where to look.
 
 ## The two strategies
 
@@ -18,7 +18,7 @@ written_by: the site, automatically
 |---|---|---|---|---|---|
 | sweep | breakout | 29 | 69% | +0.92R | +26.59R |
 | time | 03:00 | 37 | 62% | +0.86R | +32.00R |
-| day | Fri | 61 | 51% | +0.47R | +28.78R |
+| day | Fri | 64 | 52% | +0.50R | +31.78R |
 | time | 04:00 | 38 | 47% | +0.42R | +16.00R |
 | level | Asia high or low | 16 | 44% | +0.39R | +6.16R |
 | session | London | 133 | 45% | +0.35R | +47.00R |
@@ -28,11 +28,11 @@ written_by: the site, automatically
 | looking at | group | trades | won | per trade | total |
 |---|---|---|---|---|---|
 | day | Thu | 66 | 15% | -0.44R | -29.34R |
-| time | 09:00 | 124 | 26% | -0.32R | -39.63R |
 | level | 1h high or low | 9 | 22% | -0.32R | -2.85R |
+| time | 09:00 | 127 | 27% | -0.29R | -36.63R |
 | level | 15m high or low | 29 | 24% | -0.29R | -8.36R |
-| session | NY | 154 | 27% | -0.29R | -44.29R |
-| market | S&P 500 | 49 | 27% | -0.20R | -10.00R |
+| session | NY | 157 | 28% | -0.26R | -41.29R |
+| market | S&P 500 | 50 | 26% | -0.22R | -11.00R |
 
 ## Is each check helping?
 
@@ -45,9 +45,9 @@ written_by: the site, automatically
 
 ## Things that don't add up
 
-- The [[SMT]] check is earning its place: +0.10R a trade with it (84 trades) vs -0.18R without (116).
-- The "important level" check holds up: important levels +0.02R a trade (218) vs minor ones -0.02R (69).
-- The [[Grades]] work: A+ and A++ +0.06R a trade (40) vs B and C -0.01R (161).
+- The [[SMT]] check is earning its place: +0.12R a trade with it (85 trades) vs -0.16R without (117).
+- The "important level" check holds up: important levels +0.04R a trade (220) vs minor ones -0.04R (70).
+- The [[Grades]] work: A+ and A++ +0.10R a trade (41) vs B and C -0.01R (162).
 
 ## What's missing
 
