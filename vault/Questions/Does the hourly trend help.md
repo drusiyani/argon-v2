@@ -1,6 +1,6 @@
 ---
 type: question
-updated: 2026-12-10
+updated: 2026-12-11
 built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "unclear, the difference is small"
 ---
