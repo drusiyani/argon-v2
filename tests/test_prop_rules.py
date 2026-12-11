@@ -115,7 +115,7 @@ def test_close_rules_leaves_core_and_crypto(f):
     assert sorted(p['label'] for p in f.pos.values()) == ['argon-btc', 'argon-core']
 
 def test_daily_bot_ignores_rule_positions(f, tmp_path, monkeypatch):
-    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(B, 'THIRD_FRIDAY', False)
     monkeypatch.setattr(CT, 'connect_from_env', lambda: f)
     import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
     from test_prop import trend
@@ -128,7 +128,7 @@ def test_daily_bot_ignores_rule_positions(f, tmp_path, monkeypatch):
 
 def test_stops_leave_room_for_rule_trades(f, tmp_path, monkeypatch):
     """Daily legs' stops + every rule stop hit together must still stay above the firm's day limit."""
-    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(B, 'THIRD_FRIDAY', False)
     monkeypatch.setattr(CT, 'connect_from_env', lambda: f)
     import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
     from test_prop import trend
@@ -186,7 +186,7 @@ class FakeC(FakeR):
 @pytest.fixture
 def loopenv(f, tmp_path, monkeypatch):
     fc = FakeC(); fc.px[1] = 25000.0
-    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l')); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'S')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(B, 'THIRD_FRIDAY', False)
     monkeypatch.setattr(CT, 'connect_from_env', lambda: fc)
     calls = []
     def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0):
@@ -357,7 +357,7 @@ def test_flat_at_target_dry_run_only_records(f, tmp_path, monkeypatch):
 
 def test_fomc_trim_sells_only_the_extra_leg(f, tmp_path, monkeypatch):
     import datetime as dt_
-    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); R._CACHE['syms'] = SY
+    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(B, 'THIRD_FRIDAY', False); R._CACHE['syms'] = SY
     f.market(1, 'BUY', 44, label='argon-core'); f.market(1, 'SELL', 10, label=B.RULE_LABEL)
     bst = dict(fomc_extra=dict(day=dt_.datetime.now(R.NY).date().isoformat(), volume=20)); s = st()
     R.trim_extra(f, s, bst, 'fomc_extra', 'fomc', 835, True)
@@ -367,7 +367,7 @@ def test_fomc_trim_sells_only_the_extra_leg(f, tmp_path, monkeypatch):
     R._CACHE.clear()
 
 def test_third_friday_trim_leaves_other_days_alone(f, tmp_path, monkeypatch):
-    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); R._CACHE['syms'] = SY
+    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(B, 'THIRD_FRIDAY', False); R._CACHE['syms'] = SY
     f.market(1, 'BUY', 36, label='argon-core'); s = st()
     R.trim_extra(f, s, dict(f3_extra=dict(day='2001-01-19', volume=12)), 'f3_extra', 'f3', 571, True)   # not today: nothing
     assert sum(p['volume'] for p in f.pos.values()) == 36 and s['f3_trimmed']
