@@ -39,6 +39,9 @@ MIN_STOP_SPREADS = 3                                    # skip a trade whose sto
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
 FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
 FLAT_CORE_SYMS = ('NQ', 'ES')                           # batch 117: ... or the S&P (The5ers bans opposing positions on highly correlated markets)
+TARGET_FLAT = True                                      # batch 119: in Steps 1-2, close EVERYTHING the minute equity reaches the
+TARGET_OVER = 0.0005                                    # target + 0.05% and the step has (or today makes) its 3 profitable days
+FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
@@ -179,6 +182,42 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     if not news: changed += core_sync(c, state, syms, now_min, place)
     return changed
 
+def flat_at_target(c, state, bst, now_min, place, eq):
+    """Batch 119: in Steps 1-2, the first minute equity >= start x (1 + target + 0.05%) and the step has its 3 profitable
+    days (or today makes the 3rd), close every position and stop - the step is passed. +$23-32 half-edge net a campaign,
+    funded within 3 months 12% -> 16% (2015-20) and 18% -> 25% (2021-26)."""
+    import bot as B
+    ph = B.phase_of(bst)
+    if ph not in B.TARGET or in_news(now_min) or state.get('target_flat'): return False
+    start = bst['start_balance']
+    if eq < start * (1 + B.TARGET[ph] + TARGET_OVER): return False
+    booked = len(bst.get('prof_days', [])) if bst.get('prof_phase') == ph else 0
+    bal0 = bst.get('day', {}).get(dt.datetime.now(B.SERVER).date().isoformat(), {}).get('bal0')
+    if not (booked >= B.MIN_PROF_DAYS or (booked == B.MIN_PROF_DAYS - 1 and bal0 is not None and eq - bal0 >= B.PROF_DAY * start)): return False
+    pos = c.positions(); rec = dict(kind='target_flat' if place else 'would_target_flat', phase=ph, equity=round(eq, 2), positions=len(pos), booked_days=booked)
+    state['target_flat'] = rec
+    if place:
+        B.close_all(c, pos, f'{ph} target reached', rec)
+        for v in state['trades'].values():
+            if v.get('status') == 'open': v.update(status='closed', closed_at=hm(now_min), close_reason='target reached: everything flat')
+        state['core_off'] = None
+        with open(B.STOP, 'w') as f: f.write(f'{ph} target reached {dt.datetime.now(NY):%Y-%m-%d %H:%M} NY at equity {eq:.2f}: flat and stopped. '
+                                           'Check The5ers moved the account on, then reset-cycle / new account before deleting this file.\n')
+    event(rec); return place
+
+def trim_extra(c, state, bst, key, tag, now_min, place):
+    """Batch 119: sell an extra core leg bought at yesterday's close by prop/bot.py - the pre-FOMC leg at 13:55 on the Fed
+    day ('fomc_extra'), the 3rd-Friday leg at Friday's open ('f3_extra'). Only on its day; never touches rule trades."""
+    import bot as B
+    fx = bst.get(key) or {}; state[f'{tag}_trimmed'] = True
+    if fx.get('day') != dt.datetime.now(NY).date().isoformat() or not fx.get('volume'): return
+    sym = (_CACHE.get('syms') or {}).get('NQ') or rule_symbols(c.symbols()).get('NQ')
+    rec = dict(kind=f'{tag}_trim' if place else f'would_{tag}_trim', volume=fx['volume']); rec['legs'] = []
+    pos = B.own_positions(c); cur = B.net_volume(pos, sym['id'])
+    B.set_leg(c, 'core', sym, max(0, cur - fx['volume']), pos, 'trade' if place else 'dry', rec)
+    if place: bst[key] = None; B.save_state(bst)
+    event(rec)
+
 def core_out(c, state, syms, now_min, place, by):
     """Close the long core (remember its size); dry runs only record it."""
     import bot as B
@@ -238,6 +277,12 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
         if stop_now:
             state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
+        if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
+        if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
+        if state.get('watch'):                                            # Fed day: no rule trades, just the pre-FOMC trim and the checks
+            if now_min >= FOMC_TRIM_MIN and not state.get('fomc_trimmed'): trim_extra(c, state, bst, 'fomc_extra', 'fomc', now_min, place)
+            if now_min >= EOD_MIN: state['done'] = True; return True
+            return False
         if now_min >= EOD_MIN:
             if in_news(now_min): return False
             if place: close_rules(c, state, now_min, 'end of day (15:56)')
@@ -268,10 +313,11 @@ def loop(until, place=True):
     today = dt.datetime.now(NY).date()
     if not trading(today): return print('not a US trading day')
     if half_day(today): return print('US half day (13:00 close): no rule trades - Argon does not trade half days either')
-    if fomc_day(today): return print('Fed decision day: no rule trades today (batch 91); the daily legs run as usual')
+    watch = fomc_day(today)                                                      # batch 91: no rule trades on Fed days; batch 119:
+    if watch and not (TARGET_FLAT or B.PRE_FOMC): return print('Fed decision day: no rule trades today (batch 91); the daily legs run as usual')
     if os.path.exists(B.STOP): return print('prop/STOP exists: not trading')
     end = dt.datetime.combine(today, dt.time.fromisoformat(until), NY)
-    bst = B.load_state(); state = load_state(today)
+    bst = B.load_state(); state = load_state(today); state['watch'] = watch     # the loop still watches (13:55 trim, target)
     try:                                                                             # today's core weight -> the rules' VXN multiplier
         import core
         from run_days import prev_session

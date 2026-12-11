@@ -45,6 +45,10 @@ VOL_TARGET = 0.01                                     # batch 91: size x clip(1%
 REALIZE_DAILY = False                                   # batch 117: OFF - The5ers (30 Nov 2026) bans closing and reopening the
                                                         # same trade idea across days to log profitable days; costs ~nothing
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
+PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
+                                                        # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py
+THIRD_FRIDAY = True                                     # batch 119/119b: +0.5 x the core from the 3rd Thursday's close, sold at the
+                                                        # 3rd-Friday open by prop/rules.py (Baltussen, Terstegge & Whelan's 3rd-Friday spike)
 BOOK_AT = 0.0048   # batch 115 (Gemini audit): book (close + re-open) only on a day that would count - up >= 0.48% of the start
                    # balance since the server day began - while the phase still needs profitable days. Other days move only
                    # the difference: no daily BUY-only close-and-reopen streak in the log, and far less spread.
@@ -302,7 +306,17 @@ def main(mode, force, crypto_refresh=False):
         pos = own_positions(c); rec['legs'] = []
         bid, ask = c.quote(syms['core']['id']); px = {'core': (bid + ask) / 2}
         targets = {}
-        vol, note = to_volume(mlt * sz['C'] * w * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
+        from run_days import next_session as _ns
+        import calendar_us as _cal
+        nd = _ns(today); nxt = nd.isoformat(); pf = PRE_FOMC and nxt in _cal.FOMC
+        f3 = THIRD_FRIDAY and nd.weekday() == 4 and 15 <= nd.day <= 21
+        vol, note = to_volume(mlt * sz['C'] * (w * (1.5 if f3 else 1.0) + (1.0 if pf else 0.0)) * eq / px['core'], info[syms['core']['id']]); rec['core_note'] = note
+        if f3:
+            xv3, _ = to_volume(mlt * sz['C'] * 0.5 * w * eq / px['core'], info[syms['core']['id']]); rec['third_friday'] = dict(day=nxt, extra_volume=xv3)
+            if mode == 'trade': st['f3_extra'] = dict(day=nxt, volume=xv3)          # prop/rules.py sells this at Friday's open
+        if pf:
+            xv, _ = to_volume(mlt * sz['C'] * eq / px['core'], info[syms['core']['id']]); rec['pre_fomc'] = dict(day=nxt, extra_volume=xv)
+            if mode == 'trade': st['fomc_extra'] = dict(day=nxt, volume=xv)        # prop/rules.py sells this at 13:55 on the Fed day
         cur = net_volume(pos, syms['core']['id'])
         ph_ = phase_of(st); booked = len(st.get('prof_days', [])) if st.get('prof_phase') == ph_ else 0
         dref = st['day'].get(rec.get('server_day'), {}).get('bal0')
@@ -310,7 +324,7 @@ def main(mode, force, crypto_refresh=False):
         rec['book_core'] = bool(book)
         fs = st['day'].get(rec.get('server_day'), {}).get('first_seen', '')
         if fs and not ('00:00' <= fs < '01:00'): rec['warn_day_start'] = f'day start balance first seen at {fs} server time, not just after midnight: booking may misjudge the day'
-        if cur and not book and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur          # small change: leave it
+        if cur and not book and not pf and not f3 and abs(vol - cur) < MIN_CHANGE * abs(cur): vol = cur   # small change: leave it
         targets['core'] = vol
         cw = sum(abs(x) for x in wts.values()) * sz['S'] * mlt; cap = min(1.0, MAX_CRYPTO / cw) if cw else 1.0
         if cap < 1: rec['crypto_cap'] = f'crypto scaled x{cap:.2f} to stay under {MAX_CRYPTO:g}x equity'

@@ -326,3 +326,14 @@ Argon's own entries (unreachable): $815 / $454 and $1,160 / $496. Every 10 s of 
 U1 still loses to base on 2010-20 (both edges): base stays. Rules over 2010-20 are net negative even at Argon's own
 entries (-12R; noise-band shorts -22R, ATR-band shorts -31R): they earn their place via profitable days and the core
 stepping aside, not their own R.
+
+**b119 / b119b (Gemini's 6th pass, on the b118 bot):** PASSED and adopted - the race core's own pre-FOMC leg (+1x from
+the previous close, sold 13:55 for The5ers' news ban; never in the prop bot before), the 3rd-Friday up-leg (+0.5 x w
+Thursday close -> Friday open; Baltussen/Terstegge/Whelan's 3rd-Friday spike), and flatten-at-target (close everything
+the first minute equity >= target + 0.05% with the 3 profitable days). Confirmed together (b119b): 2015-20 net $594 ->
+$673, half edge $348 -> $418, funded within 3 months 11.6% -> 17.6%, median 7.5 -> 6.3 months; 2021-26 $984 -> $987,
+$439 -> $435, 18.4% -> 24.4%. Without the 3rd-Friday leg: $407 half edge (2.6% less, outside the pre-set 1% tie) - but our
+own data shows little 3rd-Friday overnight effect on the Nasdaq (2015-20 +0.068% vs +0.058% all days; 2021-26 -0.041% vs
++0.028%): watch it. FAILED - absolute-VXN rule sizing (clip(VXN/20, .35, 1.35)), and dropping ATR band, noise band or
+both (-$50 to -$200: the rules lose R over 2010-20 but the campaign needs them - profitable days, core stepping aside).
+Stress: open spreads x2 costs ~$65-150. Not tested: Gemini's TWAP noise band (needs research/ changes).

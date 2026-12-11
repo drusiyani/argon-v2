@@ -329,3 +329,46 @@ def test_at_most_two_nasdaq_rule_tickets(f):
     for k in range(3):
         ts.append(trade(id=f'l{k}')); R.reconcile(f, list(ts), s, 616 + k, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert [s['trades'][f'l{k}']['status'] for k in range(3)] == ['open', 'open', 'skipped'] and 'bulk' in s['trades']['l2']['reason']
+
+# ---------------------------------------------------------------- batch 119: flatten at the target, the pre-FOMC leg's 13:55 sale
+def _bst(days, phase='step1'):
+    import datetime as dt_
+    return dict(phase=phase, start_balance=5000.0, prof_days=['d'] * days, prof_phase=phase,
+                day={dt_.datetime.now(B.SERVER).date().isoformat(): dict(bal0=5480.0)})
+
+def test_flat_at_target_closes_everything_and_stops(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP'))
+    f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 30, label=B.RULE_LABEL); s = st()
+    assert R.flat_at_target(f, s, _bst(3), 700, True, 5503.0)                 # 5,503 >= 5,000 x 1.1005
+    assert f.pos == {} and (tmp_path / 'STOP').exists() and s['target_flat']['kind'] == 'target_flat'
+
+def test_flat_at_target_waits_for_profitable_days_and_level(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core')
+    assert not R.flat_at_target(f, st(), _bst(3), 700, True, 5501.0)          # under target + 0.05%
+    assert not R.flat_at_target(f, st(), _bst(1), 700, True, 5600.0)          # only 1 profitable day
+    assert R.flat_at_target(f, st(), _bst(2), 700, True, 5600.0)              # 2 + today (+120 >= 25) makes 3
+    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)   # funded: never
+    assert not R.flat_at_target(f, st(), _bst(3), 840, True, 5600.0)          # 14:00 news window: wait
+
+def test_flat_at_target_dry_run_only_records(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core'); s = st()
+    assert not R.flat_at_target(f, s, _bst(3), 700, False, 5503.0)
+    assert f.pos and not (tmp_path / 'STOP').exists() and s['target_flat']['kind'] == 'would_target_flat'
+
+def test_fomc_trim_sells_only_the_extra_leg(f, tmp_path, monkeypatch):
+    import datetime as dt_
+    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); R._CACHE['syms'] = SY
+    f.market(1, 'BUY', 44, label='argon-core'); f.market(1, 'SELL', 10, label=B.RULE_LABEL)
+    bst = dict(fomc_extra=dict(day=dt_.datetime.now(R.NY).date().isoformat(), volume=20)); s = st()
+    R.trim_extra(f, s, bst, 'fomc_extra', 'fomc', 835, True)
+    core = sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core')
+    assert core == 24 and bst['fomc_extra'] is None and s['fomc_trimmed']
+    assert any(p['label'] == B.RULE_LABEL and p['volume'] == 10 for p in f.pos.values())   # rule trades untouched
+    R._CACHE.clear()
+
+def test_third_friday_trim_leaves_other_days_alone(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); R._CACHE['syms'] = SY
+    f.market(1, 'BUY', 36, label='argon-core'); s = st()
+    R.trim_extra(f, s, dict(f3_extra=dict(day='2001-01-19', volume=12)), 'f3_extra', 'f3', 571, True)   # not today: nothing
+    assert sum(p['volume'] for p in f.pos.values()) == 36 and s['f3_trimmed']
+    R._CACHE.clear()

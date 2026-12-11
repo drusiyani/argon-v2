@@ -41,6 +41,7 @@ class Fake:
 def env(tmp_path, monkeypatch):
     monkeypatch.setattr(P, 'LOG', str(tmp_path / 'log.jsonl')); monkeypatch.setattr(P, 'STOP', str(tmp_path / 'STOP'))
     monkeypatch.setattr(P, 'STATE', str(tmp_path / 'state.json'))
+    monkeypatch.setattr(P, 'PRE_FOMC', False); monkeypatch.setattr(P, 'THIRD_FRIDAY', False)   # date-proof: own tests turn them on
     f = Fake(); order = []
     monkeypatch.setattr(CT, 'connect_from_env', lambda: (order.append('connect'), f)[1])
     import core; monkeypatch.setattr(core, 'inputs', lambda nxt, today: (order.append('core'), dict(w=1.2, vxn=20.0))[1])
@@ -432,3 +433,27 @@ def test_half_day_window(env, monkeypatch, capsys):
         def now(cls, tz=None): return dt.datetime(2026, 12, 24, 15, 50, tzinfo=tz)
     monkeypatch.setattr(P.dt, 'datetime', T)
     P.main('trade', False); assert 'outside 12:35-12:55' in capsys.readouterr().out
+
+def test_pre_fomc_leg_adds_1x_core_before_a_fed_day(env, monkeypatch):
+    """Batch 119: the race core's pre-FOMC leg - +1x (stage size, not x w) at the close before a Fed decision day."""
+    import calendar_us, run_days, datetime as dt_
+    f, tmp = env; monkeypatch.setattr(P, 'PRE_FOMC', True)
+    nxt = run_days.next_session(dt_.datetime.now(P.NY).date()).isoformat(); monkeypatch.setattr(calendar_us, 'FOMC', {nxt})
+    P.main('trade', True)
+    assert net(f, 1) == round(2.2 * 5000 / 25000 * 100) and state(tmp)['fomc_extra'] == dict(day=nxt, volume=20)
+    monkeypatch.setattr(calendar_us, 'FOMC', set()); P.main('trade', True)
+    assert net(f, 1) == round(1.2 * 5000 / 25000 * 100)                       # next day: back to w (if 13:55 was missed)
+
+def test_pre_fomc_off_by_switch(env, monkeypatch):
+    import calendar_us, run_days, datetime as dt_
+    f, tmp = env; monkeypatch.setattr(P, 'PRE_FOMC', False)
+    monkeypatch.setattr(calendar_us, 'FOMC', {run_days.next_session(dt_.datetime.now(P.NY).date()).isoformat()})
+    P.main('trade', True); assert net(f, 1) == 24 and 'fomc_extra' not in state(tmp)
+
+def test_third_friday_leg_adds_half_w(env, monkeypatch):
+    """Batch 119b: +0.5 x w core from the 3rd Thursday's close (sold at Friday's open by the rules loop)."""
+    import run_days, datetime as dt_
+    f, tmp = env; nd = dt_.date(2027, 1, 15); monkeypatch.setattr(P, 'THIRD_FRIDAY', True)   # a 3rd Friday
+    monkeypatch.setattr(run_days, 'next_session', lambda d: nd)
+    P.main('trade', True)
+    assert net(f, 1) == round(1.2 * 1.5 * 5000 / 25000 * 100) and state(tmp)['f3_extra'] == dict(day='2027-01-15', volume=12)

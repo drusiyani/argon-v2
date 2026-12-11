@@ -102,3 +102,16 @@ after its entry minute had finished, so live entries were ~80-86 s late. Now (`E
 a trade whose entry minute has just started (`run_book(..., ahead=1)`), and quantlab no longer waits a minute. Orders go
 in ~20-25 s after the backtest's price (the check's compute time). Worth +$34-58 a campaign; a ~6 s check would add
 ~$90-110 more.
+
+## Batch 119: pre-FOMC leg, 3rd-Friday leg, flatten at target
+
+- **Pre-FOMC leg** (`PRE_FOMC`): the daily run before a Fed decision day buys an extra 1x core (stage size x size_mult,
+  not x w) - the race core's own pre-FOMC leg. On the Fed day the rules loop runs in watch mode (no rule trades) and
+  sells it at 13:55, clear of the 13:58-14:02 news ban. If that is missed, the Fed day's daily run sets the core back.
+- **3rd-Friday leg** (`THIRD_FRIDAY`): the 3rd Thursday's daily run holds 1.5 x w; the rules loop sells the extra 0.5 x w
+  in its first check on Friday (09:31), before the expiry short takes the core out.
+- **Flatten at target** (`TARGET_FLAT`): in Steps 1-2 the rules loop closes every position the first minute equity
+  reaches start x (1 + target + 0.05%) and the step has (or today makes) its 3 profitable days, then writes prop/STOP.
+  Delete STOP only after The5ers has moved the account on and the new account is set up.
+- Together (b119b): 2015-20 half-edge net $348 -> $418, funded within 3 months 12% -> 18%; 2021-26 flat on net,
+  18% -> 24% within 3 months.
