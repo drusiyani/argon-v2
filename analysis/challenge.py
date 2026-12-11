@@ -83,7 +83,8 @@ def build():
         live = dict(news=flt.get('news') == '1', expo=float(flt['expo']) if 'expo' in flt else None,
                     expor=float(flt.get('expor', 0.005)), fit=flt.get('fit') == '1',          # batch 107
                     minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
-                    samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None)
+                    samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None,
+                    lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1')   # batch 117
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -92,25 +93,31 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
-    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]
+    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         if delay and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
-            if i is None or t['exit_min'] <= em: gone += 1; continue          # over before we could get in
-            e2 = (O if t['sym'] == 'NQ' else OE)[i]
+            lf = live and live.get('lagfix')                                   # batch 117 (Gemini): the bot is in from em's open, so a
+            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): gone += 1; continue   # stop-out IN bar em is a loss, not a miss
+            e2 = (O if t['sym'] == 'NQ' else OE)[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0)   # and the late entry pays the open slippage
             if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
             if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
             if slipcap is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
+            dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
+            if live and live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)   # batch 117: size off the real stop distance
         if live and live['news'] and any(a <= t['entry_min'] <= b for a, b in NEWS_WIN):   # batch 107: the bot waits out The5ers' news windows
             em = next(b for a, b in NEWS_WIN if a <= t['entry_min'] <= b) + 1; i = rth(t['sym'], t['date']).get(em)
-            if i is None or t['exit_min'] <= em: newsgone[0] += 1; continue
-            e2 = (O if t['sym'] == 'NQ' else OE)[i]; mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
+            lf = live.get('lagfix')
+            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): newsgone[0] += 1; continue
+            e2 = (O if t['sym'] == 'NQ' else OE)[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0); mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
             if t['side'] * (e2 - t['stop']) <= 0 or (mv > 0.5 and t['strat'] != 'quantlab'): newsgone[0] += 1; continue
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
+            dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
+            if live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)
         if live and live.get('samebar') and t['strat'] != 'quantlab' and t['exit_min'] <= t['entry_min']:   # batch 109: over within its
             samegone[0] += 1; continue                                       # entry bar - the bot first sees it closed and misses it
         if live and live.get('minstop') is not None:                         # batch 109: the bot's 'stop within 3 spreads' skip
@@ -118,11 +125,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if t['risk_pts'] < live['minstop'] * spr: minstopgone[0] += 1; continue
         if live and live['expo'] is not None:                                # batch 107: the bot's exposure cap (core w + this trade)
             kd = bisect.bisect_left(dl, t['date']); w0 = weight(V, vk, dl[kd - 1]) if kd > 0 else 1.0
-            nl = live['expor'] * min(2.0, max(0.5, 1.0 / max(w0, 1e-6))) * t['entry'] / t['risk_pts']
+            sc0 = t.get('scale', 1.0); nl = sc0 * live['expor'] * min(2.0, max(0.5, 1.0 / max(w0, 1e-6))) * t['entry'] / t['risk_pts']
             room = live['expo'] - w0
             if nl > room:
                 if not live['fit'] or room / nl < 0.1: expogone[0] += 1; continue
-                t = dict(t, scale=room / nl); expofit[0] += 1
+                t = dict(t, scale=sc0 * room / nl); expofit[0] += 1
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
@@ -133,6 +140,12 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             for a_, b_ in nq:
                 mx = max(mx, 1 + sum(1 for x, y in kept_ if x <= a_ < y)); kept_.append((a_, b_))
             conc[mx] += 1
+            if live.get('noopp'):                                              # batch 117: The5ers bans opposing positions on the same or
+                keep, opened = [], []                                          # highly correlated instruments - a rule trade against an
+                for t in sorted(ts_, key=lambda t: t['entry_min']):            # open Nasdaq/S&P rule ticket is skipped
+                    if any(x <= t['entry_min'] < y and sd != t['side'] for x, y, sd in opened): oppgone[0] += 1; continue
+                    opened.append((t['entry_min'], t['exit_min'], t['side'])); keep.append(t)
+                byday[d_] = ts_ = keep
             if live.get('maxopen'):
                 keep, opened = [], []
                 for t in sorted(ts_, key=lambda t: t['entry_min']):
@@ -143,7 +156,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 byday[d_] = keep
         print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
         json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
-    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0])
+    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0])
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
@@ -200,6 +213,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     out_ += (C[mp[b_]] - C[mp[a_]]) / cp; last = b_
                 return out_
             sh = [(t['entry_min'], t['exit_min'], t['strat']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1]
+            if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
+                sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
             rem = _rem([(a_, b_) for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband')])
             rem_all = _rem([(a_, b_) for a_, b_, s_ in sh])                                   # batch 111: every Nasdaq short
             fs = [a_ for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband') and a_ in mp]

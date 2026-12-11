@@ -24,6 +24,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
+    nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
         if not act.any(): break
@@ -50,8 +51,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
         ret = e * crj + kk * day['R'][j] - carry
-        rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if cturn else None   # batch 115: book the core only on days that make
-        if cturn: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
+        rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if (cturn and not nb) else None   # batch 115: book the core only on days that make
+        if rflag is not None: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
+        if nb: cut = np.where(eprev > 0, np.clip(1.0 - e / np.maximum(eprev, 1e-12), 0.0, 1.0), 0.0)   # share of the core sold at the size change
         eprev = np.where(act, e, eprev)
         worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) - carry, ret)
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
@@ -66,20 +68,26 @@ def campaign(day, cfg, idx, opt, retry=True):
         cb = br & ~f3
         if retry:
             again = cb & (t + 1 < b1.T_CAMP); fails[cb] += 1; nacc[again] += 1
-            ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4; eprev[again] = 0.0
+            ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4; eprev[again] = 0.0; cu[again] = 0.0
         else: ph[cb] = 4; fails[cb] += 1
         ok = act & ~br
-        good = (eq * ret >= pdm) & (rflag if cturn else True)
+        if nb:                                                                         # closed P&L = rules + spread paid + core profit realized
+            flat = day['short_rem_all'][j] != 0                                        # by a size cut or by the core going out for a short
+            rl = np.where(flat, cu, cu * cut); cu = np.where(act, cu - rl + eq * e * crj, cu)    # (yesterday's carried profit; today's stays open - conservative)
+            closed = eq * (kk * day['R'][j] - carry) + rl
+            closed = np.where(hit, eq * ret, closed); cu = np.where(hit, 0.0, cu)      # the guard closes everything
+            good = np.minimum(closed, closed + cu) >= pdm                              # The5ers: min(midnight balance, equity) - prev balance
+        else: good = (eq * ret >= pdm) & (rflag if rflag is not None else True)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
         if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
             ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)
-            fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab
+            fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
         pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
         t_pay[pay & (t_pay < 0)] = t + 1
-        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf
+        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf; cu[pay] = 0.0   # a payout is taken flat
         sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
         if sfx:                                                                       # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
             old_m = macc[sc].copy(); macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0
@@ -88,7 +96,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         cum[sc] = 0.0
         ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
-        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
+        if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
     net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
     out = b3.summary(t_fund, t_pay, net, b.FEE * nacc, nacc, lost)
