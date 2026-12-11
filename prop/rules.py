@@ -145,10 +145,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
             fc = t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS
-            if fc and place and not state.get('core_off'):                  # core out FIRST: never long and short together,
-                changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # and its notional frees room
             notional = 0.0
             for p in pos:
+                if fc and p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY': continue   # the core goes out for this short
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
             room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
@@ -156,6 +155,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {RULE_EXPO_MAX:g}x exposure cap'); vol = fit
                 else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
+            if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
+                changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
         if why: done('skipped', why); changed += 1; continue
         if t['side'] == -1 and t['sym'] == 'NQ' and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue

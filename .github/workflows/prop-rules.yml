@@ -24,8 +24,12 @@ jobs:
         env:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
-          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
-          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+          # self-hosted server: nothing may survive the job (Gemini 5th audit) - fresh temp dir, and the token goes in a
+          # one-off header, never into the clone's .git/config on disk
+          D="$RUNNER_TEMP/argon-data"; rm -rf "$D"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$DATA_TOKEN" | base64 -w0)" clone -q --depth 1 https://github.com/drusiyani/argon-data.git "$D"
+          for d in databento extra; do if [ -d "$D/$d" ]; then mkdir -p data/$d && cp -n "$D/$d"/* data/$d/; fi; done
+          rm -rf "$D"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -49,6 +53,9 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "prop: rules log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
+      - name: Remove private data from the server
+        if: always()
+        run: rm -rf data/databento data/extra "$RUNNER_TEMP/argon-data" /tmp/argon-data
   afternoon:
     needs: morning
     if: always()
@@ -62,8 +69,12 @@ jobs:
         env:
           DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
         run: |
-          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
-          for d in databento extra; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+          # self-hosted server: nothing may survive the job (Gemini 5th audit) - fresh temp dir, and the token goes in a
+          # one-off header, never into the clone's .git/config on disk
+          D="$RUNNER_TEMP/argon-data"; rm -rf "$D"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$DATA_TOKEN" | base64 -w0)" clone -q --depth 1 https://github.com/drusiyani/argon-data.git "$D"
+          for d in databento extra; do if [ -d "$D/$d" ]; then mkdir -p data/$d && cp -n "$D/$d"/* data/$d/; fi; done
+          rm -rf "$D"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -87,3 +98,6 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "prop: rules log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
+      - name: Remove private data from the server
+        if: always()
+        run: rm -rf data/databento data/extra "$RUNNER_TEMP/argon-data" /tmp/argon-data

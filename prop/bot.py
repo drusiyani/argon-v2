@@ -278,7 +278,9 @@ def main(mode, force, crypto_refresh=False):
             for k, v in rs.items():
                 b_, a_ = c.quote(v['id']); si = c.symbol_info([v['id']])[v['id']]
                 out[k] = dict(symbol=v['name'], bid=b_, ask=a_, spread=round(a_ - b_, 5), spread_bp=round(1e4 * (a_ - b_) / ((a_ + b_) / 2), 3),
-                              min_units=si['min_vol'] / 100, step_units=si['step'] / 100, swap_long=si.get('swap_long'), swap_short=si.get('swap_short'))
+                              min_units=si['min_vol'] / 100, step_units=si['step'] / 100, swap_long=si.get('swap_long'), swap_short=si.get('swap_short'),
+                              swap_type=si.get('swap_type'), swap_3day=si.get('swap_3day'), swap_weekends=si.get('swap_weekends'),
+                              pip_position=si.get('pip_position'), digits=si.get('digits'), commission=si.get('commission'), commission_type=si.get('commission_type'))   # swap units (Gemini)
             with open(os.path.join(HERE, 'spreads.jsonl'), 'a') as f: f.write(json.dumps(out) + '\n')
             return print(json.dumps(out))
         if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count

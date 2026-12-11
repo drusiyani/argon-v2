@@ -51,6 +51,13 @@ def test_short_trade_is_its_own_position_and_core_steps_aside(f):
     sides = sorted((p['label'], p['side']) for p in f.pos.values())
     assert sides == [(B.RULE_LABEL, 'SELL')] and s['core_off']['volume'] == 24     # its own position; core steps aside (b111)
 
+def test_short_skipped_by_exposure_cap_leaves_core_in(f):
+    """Gemini 5th audit: check the cap BEFORE the core goes out, so a skipped short never closes and reopens the core."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 158, label=B.RULE_LABEL)   # 39,500 of 40,000 used
+    R.reconcile(f, [trade(id='sh', side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['sh']['status'] == 'skipped' and 'exposure' in s['trades']['sh']['reason']
+    assert 'core_off' not in s and sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core') == 24
+
 def test_late_and_slipped_and_wrong_side_are_skipped(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade(id='late', entry_min=605)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
