@@ -1,99 +1,39 @@
 {
- "date": "2026-12-10",
- "core_done": true,
- "trades": {
-  "quantlab|NQ|2026-12-10|575|5": {
-   "id": "quantlab|NQ|2026-12-10|575|5",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": 1,
-   "contracts": 4,
-   "entry_time": "09:35",
-   "entry": 26769.47,
-   "stop": 26712.93,
-   "first_seen": "09:36",
-   "desk_size": 1.0,
-   "size_used": 1.0,
-   "offset": 25.38,
-   "stop_cash": 26687.55,
-   "entry_cash": 26744.09,
-   "size": 0.038,
-   "price_at_signal": 26823.5,
-   "status": "skipped",
-   "reason": "price already 1.40R past the entry"
-  },
-  "noiseband|NQ|2026-12-10|660|1": {
-   "id": "noiseband|NQ|2026-12-10|660|1",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": -1,
-   "contracts": 1,
-   "entry_time": "11:00",
-   "entry": 26358.5,
-   "stop": 26549.57,
-   "first_seen": "12:46",
-   "status": "missed",
-   "reason": "entered and exited between two checks"
-  },
-  "noiseband|NQ|2026-12-10|720|1": {
-   "id": "noiseband|NQ|2026-12-10|720|1",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": -1,
-   "contracts": 1,
-   "entry_time": "12:00",
-   "entry": 26327.5,
-   "stop": 26534.14,
-   "first_seen": "12:46",
-   "status": "skipped",
-   "reason": "first seen 46 min after entry (max 6)"
-  },
-  "atrband|NQ|2026-12-10|795|0": {
-   "id": "atrband|NQ|2026-12-10|795|0",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": -1,
-   "contracts": 0,
-   "entry_time": "13:15",
-   "entry": 26137.6,
-   "stop": 26588.0,
-   "first_seen": "13:16",
-   "status": "skipped",
-   "reason": "no contracts at Argon's size (0)"
-  }
- },
+ "date": "2026-12-11",
+ "core_done": false,
+ "trades": {},
  "carried": [],
- "start_equity": 189.9,
+ "start_equity": 175.84,
  "hedging": true,
  "desk": {
-  "size": 1.0,
+  "size": 1.5,
   "made_at": "08:49",
   "late": false,
   "veto": null,
-  "ai_size": 1.0,
+  "ai_size": 1.5,
   "source": "desk"
  },
  "last": {
-  "at": "15:55:03",
-  "last_min": "15:54",
-  "trades": 4,
-  "desk": 1.0,
+  "at": "09:31:23",
+  "last_min": "09:30",
+  "trades": 0,
+  "desk": 1.5,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 26.28,
+    "offset": 20.12,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 6.3,
+    "offset": 3.3,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 22.4,
+  "seconds": 19.6,
   "fast": true,
   "fallbacks": 0
  }
