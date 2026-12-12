@@ -100,6 +100,22 @@ def build():
                     lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1',   # batch 117
                     lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1')   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
+        ghost = None
+        if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
+            tr_v = [t for t in tr if t['strat'] != 'noiseband']                # just steps aside while the single-spec noise band is short
+            ghost = collections.defaultdict(list)
+            for t in nb_trades(flt['nbcore']):
+                if t['side'] == -1: ghost[t['date']].append((t['entry_min'], t['exit_min']))
+        if flt.get('nbplacebo'):                                               # batch 121 arm C: today's noise band + the single spec's EXTRA
+            import random as _rnd                                              # trades, each with a coin-flip direction (same timing and
+            rg_ = _rnd.Random(int(flt['nbplacebo'])); have = {(t['date'], t['entry_min']) for t in tr if t['strat'] == 'noiseband'}   # stop width)
+            extra = []
+            for t in nb_trades('vwc'):
+                if (t['date'], t['entry_min']) in have: continue
+                if rg_.random() < 0.5: t = dict(t, side=-t['side'], stop=2 * t['entry'] - t['stop'], gross=-t['gross'])
+                extra.append(t)
+            print('placebo trades added', len(extra), flush=True); tr_v = tr + extra
+        if live is not None: live = dict(live, ghost=ghost)
         _build_rows(c, D, dl, T, O, H, L, C, mins, days, H, L, HE, LE, minsE, daysE, V, vk, sk, tr_v, CAP, hold, drop, suffix, delay, OE, confirm, nofomc, delayonly, cfdcap, openx, slipcap, live)
 
 def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, daysE, V, vk, sk, tr, CAP, hold, drop, suffix, delay=0, OE=None, confirm=None, nofomc=False, delayonly=None, cfdcap=None, openx=1.0, slipcap=None, live=None):
@@ -231,6 +247,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     out_ += (C[mp[b_]] - C[mp[a_]]) / cp; last = b_
                 return out_
             sh = [(t['entry_min'], t['exit_min'], t['strat']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1]
+            if live and live.get('ghost'): sh += [(a_, b_, 'ghost') for a_, b_ in live['ghost'].get(d, [])]   # batch 121 arm A
             if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
                 sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
             rem = _rem([(a_, b_) for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband')])

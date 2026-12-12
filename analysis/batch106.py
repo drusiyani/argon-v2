@@ -46,18 +46,21 @@ def campaign(day, cfg, idx, opt, retry=True):
         rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
+        x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
+        kg = m * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN scaling
+        rg = kg * day[x2[0]][j] if x2 else 0.0; wg = kg * day['w_' + x2[0][2:]][j] if x2 else 0.0
         carry = e * (b.MARKUP / 252) + 0.5 * ch.SPREAD * np.abs(e - eprev) if cturn else e * (b.MARKUP / 252 + ch.SPREAD)   # batch 115: spread on what is traded
         crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
         if opt.get('hscale'): HAj = HAj * day[opt['hscale']][j][:, None]                 # batch 119: extra core legs widen the worst point
-        ret = e * crj + kk * day['R'][j] - carry
+        ret = e * crj + kk * day['R'][j] + rg - carry
         rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if (cturn and not nb) else None   # batch 115: book the core only on days that make
         if rflag is not None: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
         if nb: cut = np.where(eprev > 0, np.clip(1.0 - e / np.maximum(eprev, 1e-12), 0.0, 1.0), 0.0)   # share of the core sold at the size change
         eprev = np.where(act, e, eprev)
-        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) - carry, ret)
+        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) + wg - carry, ret)   # (sleeve's worst added: conservative)
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
         RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
         hit = act & (eq * worst < -GL)
@@ -83,7 +86,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         if nb:                                                                         # closed P&L = rules + spread paid + core profit realized
             flat = day['short_rem_all'][j] != 0                                        # by a size cut or by the core going out for a short
             rl = np.where(flat, cu, cu * cut); cu = np.where(act, cu - rl + eq * e * crj, cu)    # (yesterday's carried profit; today's stays open - conservative)
-            closed = eq * (kk * day['R'][j] - carry) + rl
+            closed = eq * (kk * day['R'][j] + rg - carry) + rl
             closed = np.where(hit, eq * ret, closed); cu = np.where(hit, 0.0, cu)      # the guard closes everything
             good = np.minimum(closed, closed + cu) >= pdm                              # The5ers: min(midnight balance, equity) - prev balance
         else: good = (eq * ret >= pdm) & (rflag if rflag is not None else True)

@@ -112,7 +112,9 @@ def run_era(prefix='batch86', hook=None, suffix=''):
     if 'UA_fa' in day:                                                  # batch 119: the best-point hull, half edge too
         dh['UA_fa'] = day['UA_fa'] - 0.5 * mucr; dh['UB_fa'] = day['UB_fa'] - 0.5 * muR * day['n'][:, None]
     for kk in [k for k in day if k.startswith('d_') and isinstance(day[k], np.ndarray)]:   # ('d_...') get the half edge too
-        dh[kk] = day[kk] - 0.5 * float(day[kk].mean())
+        if kk.startswith('d_g'):                                       # batch 122: a sleeve's half edge on its own trade days only
+            nz = day[kk] != 0; dh[kk] = np.where(nz, day[kk] - 0.5 * float(day[kk][nz].mean()), 0.0) if nz.any() else day[kk]
+        else: dh[kk] = day[kk] - 0.5 * float(day[kk].mean())
     if 'on' in day:                                                     # batch 102: overnight-only core, half edge
         muon = float(day['on'].mean()); dh['on'] = day['on'] - 0.5 * muon; dh['OA'] = day['OA'] - 0.5 * muon
     E = dict(era=ERA, days=[ds[0], ds[-1]], missing_days=miss, results={})

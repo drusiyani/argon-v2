@@ -1,0 +1,56 @@
+name: One-off analysis - batches 121-122 (noise band side effect, USDJPY Gotobi)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-analysis
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: USDJPY 1-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 150
+        run: |
+          mkdir -p /tmp/dk
+          for y in $(seq 2010 2026); do
+            to="$((y+1))-01-01"; [ "$y" = 2026 ] && to="2026-12-12"
+            for i in 1 2 3; do npx -y dukascopy-node -i usdjpy -from "$y-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 && break; sleep 20; done
+          done
+          ls -la /tmp/dk | head -30
+      - name: Gotobi legs
+        continue-on-error: true
+        run: python analysis/gotobi.py
+      - name: Per-day records, both private eras (kept in /tmp)
+        run: |
+          export CHAL_VARIANTS='main:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2;vwc:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,nb=vwc;nbcore:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,nbcore=vwc;placebo:lagfrac=0.4,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.0075,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,nbplacebo=117'
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build
+          ARGON_FULL=1 python analysis/challenge.py build
+      - name: Simulate (one process per era) and combine
+        run: |
+          ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch121_122.py
+          ARGON_FULL=1 python analysis/batch121_122.py
+          python analysis/batch121_122.py combine
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/batch121*.json analysis/batch122*.json analysis/gotobi_summary.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batches 121-122 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1
