@@ -28,6 +28,8 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York')
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
+MI.KEEP_DAYS = 300                                      # 12 Dec (mirror/speedtest.json): 270 days of history gave identical trades on
+MI.PARALLEL_YAHOO = True                                # 17/17 past days and cut the book run 11.7s -> 5.0s; 300 for headroom. Prop bot only.
 
 EARLY_ENTRY = True                                      # batch 118: act on a rule trade as soon as its entry minute STARTS (its
                                                         # signal uses finished bars only) instead of ~80 s later. b118: +$34-58 net.

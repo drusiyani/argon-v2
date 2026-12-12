@@ -372,3 +372,22 @@ def test_third_friday_trim_leaves_other_days_alone(f, tmp_path, monkeypatch):
     R.trim_extra(f, s, dict(f3_extra=dict(day='2001-01-19', volume=12)), 'f3_extra', 'f3', 571, True)   # not today: nothing
     assert sum(p['volume'] for p in f.pos.values()) == 36 and s['f3_trimmed']
     R._CACHE.clear()
+
+def test_prop_bot_uses_short_history_and_parallel_yahoo():
+    """12 Dec speed-up (mirror/speedtest.json: identical trades on 17/17 days at 270 days, book 11.7s -> 5.0s)."""
+    assert R.MI.KEEP_DAYS == 300 and R.MI.PARALLEL_YAHOO is True
+
+def test_make_root_keeps_only_recent_rows(tmp_path, monkeypatch):
+    import gzip, datetime as dt_
+    root = tmp_path / 'repo'; dd = root / 'data' / 'databento'; dd.mkdir(parents=True)
+    for d in ('engine', 'research'): (root / d).mkdir()
+    rows = ['ts_event,x\n', '2025-01-05T15:00:00,1\n', '2026-03-01T15:00:00,2\n', '2026-11-30T15:00:00,3\n']
+    with gzip.open(dd / 'NQ_2025.csv.gz', 'wt') as f: f.writelines(rows[:2])
+    with gzip.open(dd / 'NQ_2026.csv.gz', 'wt') as f: f.writelines([rows[0]] + rows[2:])
+    monkeypatch.setattr(R.MI, 'ROOT', str(root))
+    import live_view; monkeypatch.setattr(live_view, 'YAHOO', {'NQ': 'x'})
+    tmp = R.MI.make_root(dt_.date(2026, 12, 11), keep=300)
+    got = sorted(os.listdir(os.path.join(tmp, 'data', 'databento')))
+    assert got == ['NQ_2026.csv.gz']                                          # 2025 file is older than 300 days: left out
+    lines = gzip.open(os.path.join(tmp, 'data', 'databento', 'NQ_2026.csv.gz'), 'rt').read().splitlines()
+    assert lines == ['ts_event,x', '2026-03-01T15:00:00,2', '2026-11-30T15:00:00,3']

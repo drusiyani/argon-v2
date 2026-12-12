@@ -351,3 +351,10 @@ closed days), not from TWAP and not from edge. Not adopted; noise band stays as 
 2021-26 -8.1 bp. ES: +18.5 bp (t 2.7), -2.0 bp, -8.1 bp; 2010-20 +6.9 bp - below the bar, no ES leg. The spike died after
 2014. The 3rd-Friday core leg is switched OFF (bot runs pf + tflat, which also passed b119b); its b119b gain (+2.6% half
 edge 2015-20) was ordinary overnight drift on 12 extra nights, not the effect.
+
+**Faster check, step 1 (12 Dec, mirror/speedtest.json):** instead of Gemini's hand-written rule engine (parity risk),
+the official book runs on a shorter history. On 18 past 2026 sessions, full root vs last-270-days root: identical trades
+on 17/17 days with trades (id, side, entry/exit minute, entry, stop, risk, contracts, state); book run 11.7s -> 5.0s on
+average (Dec: 15.5s -> 5.0s; the full root grows all year). 200 days broke parity on 4 days, so the bot uses 300.
+Yahoo fetched in parallel (0.49s -> 0.16s on Actions). Prop bot only (the Capital.com demo mirror is unchanged).
+Expected: check ~24s -> ~12-15s; Monday's dry run measures it (rules_log `at`).
