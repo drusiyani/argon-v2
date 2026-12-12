@@ -1,0 +1,41 @@
+name: Prop account - USDJPY Gotobi leg (00:55-01:30 UTC), dry unless Dru switches it on
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry (no orders), trade (real orders), spreads (read-only quotes at 00:50/00:55/01:15/01:30 UTC)
+        default: dry
+  # schedule:                      # OFF until Dru says yes. Starts 00:05 UTC Mon-Fri (GitHub can start scheduled jobs late);
+  #   - cron: '5 0 * * 1-5'        # the job waits for 00:50 itself and exits at once on non-Gotobi days.
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-prop
+  cancel-in-progress: false
+jobs:
+  gotobi:
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP)
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ctrader-open-api holidays
+      - name: Run
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: python prop/gotobi.py "${{ inputs.mode || 'dry' }}"
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/gotobi_log.jsonl prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: gotobi log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

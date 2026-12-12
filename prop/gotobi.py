@@ -1,0 +1,133 @@
+"""USDJPY Gotobi leg B on The5ers (batches 122-123; live guards from Gemini's 10th pass).
+
+On a Gotobi day (the 5th/10th/15th/20th/25th/30th or the last day of February; a weekend or Japanese holiday moves it to
+the previous Tokyo business day), SELL USDJPY just after the 09:55 JST Tokyo fix (00:55 UTC), server-side stop 0.25 x
+ATR14, flat at 01:30 UTC. Risk 1.00% of equity in the steps, 0.75% funded, times the daily bot's size_mult (Step 2 x0.6,
+lock-in, vol brake) - exactly the backtest.
+
+Guards: skip Bank of Japan decision days; skip if prop/STOP exists or the daily guard says stop; skip if equity is already
+2.5% of the start balance below the day's reference; enter at 00:55:03 on the first quote with spread <= 1.0 pip
+(polling until 00:55:18), else skip; close at 01:30 (3 tries) and sweep any leftover Gotobi position by 01:32.
+
+Modes: dry (default: everything except orders), trade (real orders - only once Dru says go), spreads (read-only quotes at
+00:50, 00:55, 01:15, 01:30 UTC whatever the date). Run from 00:40 UTC; it waits for each time itself.
+Log: prop/gotobi_log.jsonl."""
+import os, sys, json, time, datetime as dt
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
+import bot as B
+import holidays
+UTC = dt.timezone.utc
+RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.0075}
+ATR_K = 0.25; MAX_SPREAD = 0.010; DAY_SKIP = 0.025; LABEL = 'argon-rule-gotobi'
+ENTRY = (0, 55, 3); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
+SAMPLES = ((0, 50, 0), (0, 55, 0), (1, 15, 0), (1, 30, 0))
+BOJ = {'2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '2027-07-22', '2027-09-22', '2027-10-29', '2027-12-17'}
+# (BoJ decision = the 2nd meeting day; boj.or.jp "Scheduled Dates of Monetary Policy Meetings in 2027", 31 Jul 2026)
+LOG = os.path.join(HERE, 'gotobi_log.jsonl')
+JP = holidays.Japan(years=range(2025, 2030))
+
+def gotobi_days(y, mo):
+    import calendar
+    ks = [5, 10, 15, 20, 25] + ([30] if mo != 2 else [calendar.monthrange(y, 2)[1]])
+    out = set()
+    for k in ks:
+        d = dt.date(y, mo, k)
+        while d.weekday() >= 5 or d in JP: d -= dt.timedelta(days=1)
+        out.add(d)
+    return out
+def is_gotobi(d): return d in gotobi_days(d.year, d.month) or d in gotobi_days(*((d.year, d.month + 1) if d.month < 12 else (d.year + 1, 1)))
+
+def log(rec):
+    with open(LOG, 'a') as f: f.write(json.dumps(rec) + '\n')
+
+def at(d, hms): return dt.datetime(d.year, d.month, d.day, *hms, tzinfo=UTC)
+def wait_until(t, c=None, now=lambda: dt.datetime.now(UTC), sleep=time.sleep):
+    while True:
+        s = (t - now()).total_seconds()
+        if s <= 0: return
+        sleep(min(s, 10))
+        if c is not None and s > 10:
+            try: c.ping()
+            except Exception: pass
+
+def usdjpy(c):
+    for name, sid in c.symbols().items():
+        if B.norm(name) == 'USDJPY': return name, sid
+    raise B.Refuse('USDJPY not found on this account')
+
+def atr14(c, sid, today, now):
+    """ATR14 from UTC-day bars built from 1-minute bid bars, Sundays left out (as analysis/flows.py)."""
+    day = {}
+    for k in range(24, 0, -1):
+        d = today - dt.timedelta(days=k)
+        if d.weekday() == 6: continue
+        t0 = at(d, (0, 0, 0)); bars = c.trendbars(sid, t0.timestamp() * 1000, min(t0 + dt.timedelta(days=1), now).timestamp() * 1000)
+        if bars: day[d] = (max(b[2] for b in bars), min(b[3] for b in bars), bars[-1][4])
+    ds = sorted(day); trs = []
+    for p, d in zip(ds, ds[1:]):
+        h, l, _ = day[d]; pc = day[p][2]; trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    if len(trs) < 14: raise B.Refuse(f'only {len(trs)} days of bars for ATR14')
+    return sum(trs[-14:]) / 14
+
+def sample(c, sid, tag):
+    b, a = c.quote(sid); return dict(at=tag, bid=b, ask=a, spread_pips=round((a - b) / 0.01, 2))
+
+def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect=None):
+    if mode not in ('dry', 'trade', 'spreads'): raise SystemExit(f'unknown mode {mode}')
+    t = now(); today = t.date(); rec = dict(ts_utc=t.isoformat(timespec='seconds'), ts_ny=t.astimezone(B.NY).strftime('%Y-%m-%d %H:%M'), mode=mode, day=today.isoformat())
+    if mode != 'spreads':
+        if not is_gotobi(today): rec.update(kind='not_gotobi'); log(rec); return rec
+        if today.isoformat() in BOJ: rec.update(kind='skip', reason='Bank of Japan decision day'); log(rec); return rec
+        if os.path.exists(B.STOP): rec.update(kind='skip', reason='prop/STOP exists'); log(rec); return rec
+    import ctrader
+    c = (connect or ctrader.connect_from_env)()
+    try:
+        name, sid = usdjpy(c); si = c.symbol_info([sid])[sid]; rec['symbol'] = name; rec['spreads'] = []
+        rec['symbol_info'] = {k: si.get(k) for k in ('min_vol', 'step', 'max_vol', 'commission', 'commission_type', 'swap_long', 'swap_short', 'pip_position')}
+        if mode == 'spreads':
+            for hms in SAMPLES:
+                wait_until(at(today, hms), c, now, sleep); rec['spreads'].append(sample(c, sid, '%02d:%02d' % hms[:2]))
+            rec['kind'] = 'spreads'; log(rec); return rec
+        bst = B.load_state(); ph = B.phase_of(bst)
+        stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if mode == 'trade' else 'dry')
+        if stop_now: rec.update(kind='skip', reason='daily guard says stop'); log(rec); return rec
+        if eq <= ref - DAY_SKIP * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already 2.5% under the day reference {ref:.2f}'); log(rec); return rec
+        mlt, notes = B.size_mult(bst, eq); risk_usd = RISK[ph] * mlt * eq
+        a = atr14(c, sid, today, now()); dist = ATR_K * a
+        rec.update(phase=ph, equity=round(eq, 2), size_mult=round(mlt, 3), size_notes=notes, risk_usd=round(risk_usd, 2), atr14=round(a, 4), stop_dist=round(dist, 4))
+        wait_until(at(today, SAMPLES[0]), c, now, sleep); rec['spreads'].append(sample(c, sid, '00:50'))
+        wait_until(at(today, ENTRY), c, now, sleep); q = None
+        while now() <= at(today, ENTRY_UNTIL):
+            b, ak = c.quote(sid)
+            if ak - b <= MAX_SPREAD + 1e-9: q = (b, ak); break
+            sleep(1)
+        if q is None: rec.update(kind='skip', reason=f'spread above {MAX_SPREAD / 0.01:.1f} pip from 00:55:03 to 00:55:18'); log(rec); return rec
+        b, ak = q; mid = (b + ak) / 2; units = risk_usd * mid / dist; vol, vnote = B.to_volume(units, si)
+        rec['entry_quote'] = dict(bid=b, ask=ak, spread_pips=round((ak - b) / 0.01, 2), at=now().strftime('%H:%M:%S'))
+        rec.update(volume=vol, volume_note=vnote, stop_price=round(b + dist, 3))
+        if vol <= 0: rec.update(kind='skip', reason='size under the minimum'); log(rec); return rec
+        if mode == 'dry': rec['kind'] = 'would_sell'
+        else:
+            r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=int(round(dist * 100000)))
+            rec.update(kind='sold', fill=r); pos_id = r.get('position')
+        wait_until(at(today, (1, 15, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:15'))
+        wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:30'))
+        if mode == 'trade':
+            for k in range(3):
+                try:
+                    mine = [p for p in c.positions() if p.get('label') == LABEL]
+                    for p in mine: c.close_position(p['id'], p['volume'])
+                    break
+                except Exception as e: rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2)
+            wait_until(at(today, SWEEP), c, now, sleep)
+            left = [p for p in c.positions() if p.get('label') == LABEL]
+            for p in left: c.close_position(p['id'], p['volume'])
+            rec['left_after_sweep'] = len(left); eq2, _ = c.equity(); rec['pnl_pct'] = round((eq2 - eq) / bst['start_balance'] * 100, 3)
+            bst['gotobi'] = dict(day=today.isoformat(), pnl_pct=rec['pnl_pct']); B.save_state(bst)
+        log(rec); return rec
+    finally:
+        try: c.close()
+        except Exception: pass
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'dry')

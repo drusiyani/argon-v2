@@ -1,0 +1,83 @@
+"""Tests for prop/gotobi.py: fake broker + fake clock, so the 00:40 -> 01:32 UTC sequence runs instantly."""
+import os, sys, json, datetime as dt, itertools
+import pytest
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'prop'))
+import gotobi as G
+import bot as B
+UTC = dt.timezone.utc
+
+class Clock:
+    def __init__(self, t): self.t = t
+    def now(self): return self.t
+    def sleep(self, s): self.t += dt.timedelta(seconds=s)
+
+class Fake:
+    def __init__(self, clock, spread=0.008, bal=5000.0):
+        self.clock = clock; self.spread = spread; self.bal = bal; self.pos = {}; self.ids = itertools.count(1); self.orders = []; self.px = 161.0
+    def symbols(self): return {'NAS100': 1, 'USDJPY': 7}
+    def symbol_info(self, ids): return {i: dict(min_vol=100000, step=100000, max_vol=10**10, commission=None, commission_type=None, pip_position=2) for i in ids}
+    def quote(self, sid): return self.px, self.px + self.spread
+    def trendbars(self, sid, f, t):
+        s = int(f // 1000); return [(s + 60 * k, 161.0, 161.6, 160.4, 161.0) for k in range(0, 1440, 60)]   # 1.2-yen days
+    def equity(self): return self.bal, self.bal
+    def positions(self): return [dict(p) for p in self.pos.values()]
+    def market(self, sid, side, vol, label='', comment='', rel_stop=None):
+        i = next(self.ids); self.pos[i] = dict(id=i, symbol=sid, side=side, volume=vol, label=label, rel_stop=rel_stop)
+        self.orders.append(('open', side, vol, rel_stop, self.clock.t.strftime('%H:%M:%S'))); return dict(type='ORDER_FILLED', position=i)
+    def close_position(self, pid, vol): self.pos.pop(pid, None); self.orders.append(('close', pid, self.clock.t.strftime('%H:%M:%S')))
+    def ping(self): pass
+    def close(self): pass
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setattr(G, 'LOG', str(tmp_path / 'g.jsonl')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json'))
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); monkeypatch.setattr(B, 'LOG', str(tmp_path / 'l.jsonl'))
+    return tmp_path
+
+def run(day, mode='trade', **kw):
+    ck = Clock(dt.datetime(day.year, day.month, day.day, 0, 40, tzinfo=UTC)); f = Fake(ck, **kw)
+    r = G.main(mode, now=ck.now, sleep=ck.sleep, connect=lambda: f); return r, f
+
+def test_gotobi_calendar():
+    assert G.is_gotobi(dt.date(2026, 12, 15)) and G.is_gotobi(dt.date(2026, 12, 18))      # 20th is a Sunday -> Friday 18th
+    assert not G.is_gotobi(dt.date(2026, 12, 14)) and not G.is_gotobi(dt.date(2026, 12, 21))
+    assert G.is_gotobi(dt.date(2027, 2, 26))                                               # Feb end (28th is Sunday) -> Fri 26th
+    assert G.is_gotobi(dt.date(2027, 1, 8))                                                # Jan 10 Sun, Jan 11 holiday-free -> Fri 8th
+
+def test_sells_at_0055_with_server_stop_and_closes_at_0130(env):
+    r, f = run(dt.date(2026, 12, 15))
+    assert r['kind'] == 'sold' and f.orders[0][0] == 'open' and f.orders[0][1] == 'SELL' and f.orders[0][4] == '00:55:03'
+    assert f.orders[0][3] == int(round(0.25 * 1.2 * 100000))                              # stop 0.25 x ATR14 (1.2 yen), server-side
+    risk = 0.01 * 5000 * r['size_mult']; units = risk * (161 + 0.004) / 0.3
+    assert abs(f.orders[0][2] - round(units * 100 / 100000) * 100000) <= 100000           # sized to ~1% risk at the stop
+    assert any(o[0] == 'close' and o[2] == '01:30:00' for o in f.orders) and f.pos == {} and r['left_after_sweep'] == 0
+    assert [s['at'] for s in r['spreads']] == ['00:50', '01:15', '01:30']
+
+def test_dry_run_places_nothing(env):
+    r, f = run(dt.date(2026, 12, 15), mode='dry')
+    assert r['kind'] == 'would_sell' and f.orders == []
+
+def test_skips_wide_spread_boj_stop_and_non_gotobi(env):
+    r, f = run(dt.date(2026, 12, 15), spread=0.015); assert r['kind'] == 'skip' and 'spread' in r['reason'] and f.orders == []
+    r, f = run(dt.date(2026, 12, 18)); assert r['reason'] == 'Bank of Japan decision day' and f.orders == []
+    r, f = run(dt.date(2026, 12, 14)); assert r['kind'] == 'not_gotobi'
+    open(B.STOP, 'w').write('x'); r, f = run(dt.date(2026, 12, 15)); assert r['reason'] == 'prop/STOP exists'
+
+def test_skips_when_already_down_on_the_day(env):
+    import datetime as d2
+    sday = d2.datetime.now(B.SERVER).date().isoformat()                                   # B.guard reads the real clock
+    json.dump(dict(phase='step1', start_balance=5000.0, day={sday: dict(ref=5200.0, bal0=5200.0, first_seen='00:05')}), open(B.STATE, 'w'))
+    r, f = run(dt.date(2026, 12, 15), bal=5050.0)                                        # 150 down = 3% of start
+    assert r['kind'] == 'skip' and '2.5%' in r['reason'] and f.orders == []
+
+def test_spreads_mode_samples_four_times_read_only(env):
+    r, f = run(dt.date(2026, 12, 14), mode='spreads')
+    assert r['kind'] == 'spreads' and [s['at'] for s in r['spreads']] == ['00:50', '00:55', '01:15', '01:30'] and f.orders == []
+
+def test_gotobi_position_is_a_rule_position_for_the_daily_bot():
+    assert B.is_rule(dict(label=G.LABEL))
+
+def test_total_guard_path_has_what_it_needs(env):
+    json.dump(dict(phase='step1', start_balance=5000.0, day={}), open(B.STATE, 'w'))
+    r, f = run(dt.date(2026, 12, 15), bal=4500.0)                                        # under 91.5% of the start
+    assert r['kind'] == 'skip' and r['reason'] == 'daily guard says stop' and os.path.exists(B.STOP)

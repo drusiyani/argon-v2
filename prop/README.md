@@ -115,3 +115,13 @@ in ~20-25 s after the backtest's price (the check's compute time). Worth +$34-58
   Delete STOP only after The5ers has moved the account on and the new account is set up.
 - Together (b119b): 2015-20 half-edge net $348 -> $418, funded within 3 months 12% -> 18%; 2021-26 flat on net,
   18% -> 24% within 3 months.
+
+## USDJPY Gotobi leg (prop/gotobi.py; batches 122-123)
+
+Sell USDJPY just after the 09:55 JST Tokyo fix on Gotobi days (5/10/15/20/25/30 + end of Feb; weekend / Japanese
+holiday -> previous Tokyo business day): 00:55:03 UTC, server-side stop 0.25 x ATR14 (UTC-day bars, Sundays out),
+flat 01:30 UTC. Risk 1.00% steps / 0.75% funded x size_mult. Skips: Bank of Japan decision days, prop/STOP, the daily
+guard, equity already 2.5% of start under the day reference, spread > 1.0 pip from 00:55:03 to 00:55:18. Position
+label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves it alone). Workflow
+prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20
+$659 -> $798, funded within 3 months 16.9% -> 19.7%. Live gate: The5ers all-in cost <= ~1.3 pips at 00:55 UTC.
