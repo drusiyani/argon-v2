@@ -39,6 +39,10 @@ EOD_MIN = 15 * 60 + 56                                  # close every rule posit
 DESK_WAIT = 9 * 60 + 35                                 # no morning call from the AI desk by 9:35 New York -> 1x (the desk's own fallback)
 DAY_CAP = 6.0                                           # as engine/daytype_score.py: desk size x trades that day <= 6
 DAY_LOSS_MAX = 0.03                                     # demo account 3% below today's starting equity -> no new rule trades today (added 1 Dec 2026)
+KEEP_DAYS = None                                        # prop bot (2026-12-12): history kept in the temporary root, in days (None = the
+                                                        # whole current + previous year). Every lookback is short (14 days, 6 months of
+                                                        # walk-forward), so ~270 days gives the same trades much faster - see mirror/speedtest.py
+PARALLEL_YAHOO = False                                  # fetch the four Yahoo markets at once instead of one after another
 OVERLAP_N = 30; OVERLAP_MIN = 5                         # minutes used to measure the futures-minus-CFD gap
 STATE = os.path.join(HERE, 'intraday_state.json'); LOG = os.path.join(HERE, 'intraday_log.jsonl')
 HEAD = 'ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol\n'
@@ -68,22 +72,25 @@ def merge(yahoo, cfd):
     ext = [(t, o + off, h + off, l + off, c + off, 0) for t, (o, h, l, c) in sorted(cfd.items()) if t > last]
     return list(yahoo) + ext, dict(offset=round(off, 2), overlap=len(common), added=len(ext), note='')
 
-def make_root(day, cut=None):
+def make_root(day, cut=None, keep=None):
     """Temporary repo for the official book code (as engine/live_view.make_root): engine/ and research/ are links, Databento
     files are links (or, with `cut`, copies without rows at/after `cut`, to replay a past day)."""
     import live_view as LV
     tmp = tempfile.mkdtemp(prefix='argon_mirror_'); dd = os.path.join(tmp, 'data', 'databento'); os.makedirs(dd)
     for d in ('engine', 'research'): os.symlink(os.path.join(ROOT, d), os.path.join(tmp, d))
     cut_s = dt.datetime.fromtimestamp(cut, UTC).strftime('%Y-%m-%dT%H:%M:%S') if cut else None
+    keep = KEEP_DAYS if keep is None else keep
+    keep_s = (day - dt.timedelta(days=keep)).isoformat() if keep else None
     for sym in LV.YAHOO:
         for f in glob.glob(os.path.join(ROOT, 'data', 'databento', f'{sym}_*.csv.gz')):
             tag = os.path.basename(f)[len(sym) + 1:-7]
             if not (tag.startswith('d') or tag[:4].isdigit() and int(tag[:4]) >= day.year - 1): continue
+            if keep_s and tag[:4].isdigit() and int(tag[:4]) < int(keep_s[:4]): continue
             dst = os.path.join(dd, os.path.basename(f))
-            if cut_s is None: os.symlink(f, dst); continue
-            with gzip.open(f, 'rt') as fi, gzip.open(dst, 'wt') as fo:
+            if cut_s is None and keep_s is None: os.symlink(f, dst); continue
+            with gzip.open(f, 'rt') as fi, gzip.open(dst, 'wt', compresslevel=1) as fo:
                 for ln in fi:
-                    if ln[:4].isdigit() and ln[:19] >= cut_s: continue
+                    if ln[:4].isdigit() and (cut_s and ln[:19] >= cut_s or keep_s and ln[:10] < keep_s): continue
                     fo.write(ln)
     return tmp
 
@@ -255,8 +262,13 @@ def compute(day, now_ep, c, argon_equity, replay=False, fast=None, ahead=0):
     """Today's official rule trades as of `now_ep`. Returns (trades, skipped, info)."""
     import live_view as LV
     feeds, feedinfo = {}, {}
+    pre = {}
+    if PARALLEL_YAHOO:                                                           # all four at once (prop bot speed-up)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(len(LV.YAHOO)) as ex: fut = {s_: ex.submit(LV.yahoo_1m, s_) for s_ in LV.YAHOO}
+        for s_, f_ in fut.items(): pre[s_] = f_
     for sym in LV.YAHOO:
-        try: y = LV.yahoo_1m(sym); YCACHE[sym] = y
+        try: y = pre[sym].result() if sym in pre else LV.yahoo_1m(sym); YCACHE[sym] = y
         except Exception as e:                                                   # Yahoo hiccup: last good Yahoo bars + live CFD bars
             if sym not in YCACHE: raise
             y = YCACHE[sym]; print(f'Yahoo {sym} failed ({e}); using the cached bars')
