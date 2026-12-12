@@ -457,3 +457,12 @@ def test_third_friday_leg_adds_half_w(env, monkeypatch):
     monkeypatch.setattr(run_days, 'next_session', lambda d: nd)
     P.main('trade', True)
     assert net(f, 1) == round(1.2 * 1.5 * 5000 / 25000 * 100) and state(tmp)['f3_extra'] == dict(day='2027-01-15', volume=12)
+
+def test_spreads_mode_also_logs_flow_markets(env, monkeypatch, tmp_path):
+    """Gemini 8th pass: USDJPY / WTI etc. logged too when the broker has them (read-only)."""
+    f, tmp = env; monkeypatch.setattr(P, 'HERE', str(tmp_path)); n = len(f.orders)
+    import rules as RL; monkeypatch.setattr(RL, 'rule_symbols', lambda a: {})
+    monkeypatch.setattr(f, 'symbols', lambda: {**SYMS, 'USDJPY': 1, 'XTIUSD': 2})
+    P.main('spreads', False)
+    rec = json.loads(open(tmp_path / 'spreads.jsonl').read().strip())
+    assert rec['USDJPY']['symbol'] == 'USDJPY' and rec['WTI']['symbol'] == 'XTIUSD' and len(f.orders) == n

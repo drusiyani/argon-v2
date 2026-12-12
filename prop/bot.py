@@ -45,6 +45,8 @@ VOL_TARGET = 0.01                                     # batch 91: size x clip(1%
 REALIZE_DAILY = False                                   # batch 117: OFF - The5ers (30 Nov 2026) bans closing and reopening the
                                                         # same trade idea across days to log profitable days; costs ~nothing
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
+SPREAD_EXTRA = {'USDJPY': ('USDJPY',), 'EURJPY': ('EURJPY',), 'WTI': ('XTIUSD', 'USOIL', 'WTI', 'USOUSD', 'CL'),   # spreads mode only
+                'EURUSD': ('EURUSD',), 'GBPUSD': ('GBPUSD',), 'USDCAD': ('USDCAD',)}
 PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
                                                         # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py
 THIRD_FRIDAY = False                                    # OFF 12 Dec (diag_3f): the 3rd-Friday spike was real 2010-14 (+16-19 bp) but
@@ -282,8 +284,13 @@ def main(mode, force, crypto_refresh=False):
         if mode == 'spreads':                                       # read-only: what the open / midday / close really cost
             import rules as RL
             rs = RL.rule_symbols(allsyms); out = dict(ts_ny=rec['ts_ny'], mode='spreads')
+            by = {norm(k_): (k_, v_) for k_, v_ in allsyms.items()}                   # Gemini 8th pass: the flow sleeves' markets too
+            for leg, names in SPREAD_EXTRA.items():
+                hit = next((by[norm(n_)] for n_ in names if norm(n_) in by), None)
+                if hit: rs[leg] = dict(name=hit[0], id=hit[1])
             for k, v in rs.items():
-                b_, a_ = c.quote(v['id']); si = c.symbol_info([v['id']])[v['id']]
+                try: b_, a_ = c.quote(v['id']); si = c.symbol_info([v['id']])[v['id']]
+                except Exception as e: out[k] = dict(symbol=v['name'], error=f'{type(e).__name__}: {e}'[:120]); continue   # one bad symbol never stops the log
                 out[k] = dict(symbol=v['name'], bid=b_, ask=a_, spread=round(a_ - b_, 5), spread_bp=round(1e4 * (a_ - b_) / ((a_ + b_) / 2), 3),
                               min_units=si['min_vol'] / 100, step_units=si['step'] / 100, swap_long=si.get('swap_long'), swap_short=si.get('swap_short'),
                               swap_type=si.get('swap_type'), swap_3day=si.get('swap_3day'), swap_weekends=si.get('swap_weekends'),
