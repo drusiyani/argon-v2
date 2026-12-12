@@ -49,6 +49,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
         kg = m * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN scaling
         rg = kg * day[x2[0]][j] if x2 else 0.0; wg = kg * day['w_' + x2[0][2:]][j] if x2 else 0.0
+        if x2 and opt.get('gcouple'):                                                  # batch 126: a Gotobi loss earlier in the same server
+            kk = kk * np.where(rg < 0, np.clip((0.04 + rg) / 0.04, 0.5, 1.0), 1.0)      # day shrinks the US rule risk (Gemini 10th)
         carry = e * (b.MARKUP / 252) + 0.5 * ch.SPREAD * np.abs(e - eprev) if cturn else e * (b.MARKUP / 252 + ch.SPREAD)   # batch 115: spread on what is traded
         crj = day['cr'][j] + (day[opt['dcr']][j] if opt.get('dcr') else 0.0)          # batch 110: core return change (S&P blend, flat-in-shorts)
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
