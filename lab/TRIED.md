@@ -380,3 +380,11 @@ Bot = pf + tflat (3rd-Friday off): 2015-20 $659 / half $407, funded within 3 mon
   rejected (EURJPY alone t 1.95 over 2010-20, under 2.0). Stress 1.5x cost: $704 / $423 - still ahead of the bot.
 - b124 WTI post-EIA momentum: 2010-20 +0.3R (t 0.04) over 98 trades, 2021-26 -3.6R. DEAD.
 - (2021-26 bot is $1,020 here vs $988 in b121: the private data gained the latest days.)
+
+**b125 (12 Dec; Gemini's 9th pass; reference = bot + USDJPY Gotobi leg B 1.00/0.75, exit 01:30):** reference 2015-20
+$793 / half $450, funded within 3 months 19.8%; 2021-26 $1,189 / $504. ALL THREE FAILED:
+- Gotobi JPY basket: only GBPJPY passed alone (2010-20 +23.8R, t 2.1); AUDJPY -15.2R, CADJPY -7.1R, CHFJPY t 1.0.
+  USDJPY + GBPJPY: $771 / $443 - worse than USDJPY alone. USDJPY stays alone.
+- Month-end FX into the London fix: 2010-14 +9.7R, 2015-20 -7.1R, 2021-26 -2.4R (119 trades 2010-20) - died after the
+  2015 WMR reform. Campaign $738 / $438.
+- 60/40 month-end core tilt (SPY-IEF MTD gap >= 3%): $792 / $449 (no lift), 2021-26 $1,210 / $497. No.
