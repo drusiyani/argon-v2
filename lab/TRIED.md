@@ -358,3 +358,15 @@ on 17/17 days with trades (id, side, entry/exit minute, entry, stop, risk, contr
 average (Dec: 15.5s -> 5.0s; the full root grows all year). 200 days broke parity on 4 days, so the bot uses 300.
 Yahoo fetched in parallel (0.49s -> 0.16s on Actions). Prop bot only (the Capital.com demo mirror is unchanged).
 Expected: check ~24s -> ~12-15s; Monday's dry run measures it (rules_log `at`).
+
+**b121 / b122 (12 Dec; results saved from the run log - the save step failed on a git pull, workflow fixed):**
+Bot = pf + tflat (3rd-Friday off): 2015-20 $659 / half $407, funded within 3 months 16.9%; 2021-26 $988 / $436, 24.5%.
+- b121 noise-band side effect: single spec traded ($742 / $433; 2021-26 $1,003 / $437); core-out-ONLY switch, no
+  tickets ($586 / $310 - much worse 2015-20; 2021-26 $1,076 / $445); coin-flip placebo ($584 / $382; $917 / $434).
+  Arm A NOT adopted. The placebo did worse than the single spec, so by the pre-set test b120's gain is not just
+  "more trades" - but the single spec still loses more R (b120), so it stays out.
+- b122 USDJPY Gotobi (Dukascopy 1-min, 2010-26; 1.0 pip): leg A (buy 00:00->00:55 UTC) -3.4R 2010-14, +19.0R 2015-20,
+  -6.7R 2021-26 - fails. Leg B (sell 00:55->01:15 UTC) +14.9R (t 1.8), +25.9R (t 2.7), +52.1R (t 5.6); 2010-20 +40.8R
+  (t 3.3), +16.1R at 1.5 pips; 13 of 17 years positive. A real edge - but at 0.40% / 0.30% risk it adds only +2.8% half
+  edge on 2015-20 ($407 -> $418; full $659 -> $697) vs the pre-set +5%: NOT adopted. 2021-26 +8% half ($436 -> $471).
+  A+B +5.8% half but leg A fails its own test. Live gate (The5ers USDJPY cost at 00:55 UTC) not yet measured.
