@@ -345,3 +345,9 @@ single spec (30 min, 1.0x, TWAP, no re-pick): campaign net up ($736 / half $438,
 loses MORE over 2010-20 (-76R vs -42R) - fails Gemini's own "must be positive" bar. The same single spec with VWAP does
 as well ($756 / $444, -62R): the campaign gain comes from trading more often (more shorts = core steps aside more, more
 closed days), not from TWAP and not from edge. Not adopted; noise band stays as the race book trades it.
+
+**3rd-Friday diagnostic (0 trials, 12 Dec; bar set before running: ES leg only if ES beats other nights by >= +8 bp over
+2010-20):** Thursday close -> 3rd-Friday open vs all other nights. NQ: 2010-14 +15.8 bp (t 2.2), 2015-20 -0.3 bp,
+2021-26 -8.1 bp. ES: +18.5 bp (t 2.7), -2.0 bp, -8.1 bp; 2010-20 +6.9 bp - below the bar, no ES leg. The spike died after
+2014. The 3rd-Friday core leg is switched OFF (bot runs pf + tflat, which also passed b119b); its b119b gain (+2.6% half
+edge 2015-20) was ordinary overnight drift on 12 extra nights, not the effect.

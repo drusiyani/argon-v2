@@ -47,7 +47,9 @@ REALIZE_DAILY = False                                   # batch 117: OFF - The5e
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
                                                         # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py
-THIRD_FRIDAY = True                                     # batch 119/119b: +0.5 x the core from the 3rd Thursday's close, sold at the
+THIRD_FRIDAY = False                                    # OFF 12 Dec (diag_3f): the 3rd-Friday spike was real 2010-14 (+16-19 bp) but
+                                                        # ~0 in 2015-20 and -8 bp in 2021-26 (NQ and ES); b119b's gain was plain overnight drift.
+                                                        # Was: +0.5 x the core from the 3rd Thursday's close, sold at the
                                                         # 3rd-Friday open by prop/rules.py (Baltussen, Terstegge & Whelan's 3rd-Friday spike)
 BOOK_AT = 0.0048   # batch 115 (Gemini audit): book (close + re-open) only on a day that would count - up >= 0.48% of the start
                    # balance since the server day began - while the phase still needs profitable days. Other days move only
