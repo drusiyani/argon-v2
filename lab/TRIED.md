@@ -370,3 +370,13 @@ Bot = pf + tflat (3rd-Friday off): 2015-20 $659 / half $407, funded within 3 mon
   (t 3.3), +16.1R at 1.5 pips; 13 of 17 years positive. A real edge - but at 0.40% / 0.30% risk it adds only +2.8% half
   edge on 2015-20 ($407 -> $418; full $659 -> $697) vs the pre-set +5%: NOT adopted. 2021-26 +8% half ($436 -> $471).
   A+B +5.8% half but leg A fails its own test. Live gate (The5ers USDJPY cost at 00:55 UTC) not yet measured.
+
+**b123 / b124 (12 Dec; Gemini's 8th pass; sizes picked after b122 - see the pre-registration note):**
+- b123 Gotobi leg B with a Japanese holiday calendar (Sunday stub bars out of ATR): USDJPY 2010-14 +12.0R (t 1.6),
+  2015-20 +24.9R (t 2.8), 2021-26 +44.1R (t 5.3); 2010-20 +37.0R (t 3.2), +14.9R at 1.5x cost; 2026 +10.5R. PASSED and
+  ADOPTED (pending the live spread gate): 1.00% steps / 0.75% funded, exit 01:30 UTC. Bot 2015-20 $659 -> $798 (half
+  $407 -> $452, +11%), funded within 3 months 16.9% -> 19.7%; 2021-26 $1,020 -> $1,190 (half $442 -> $506). Exit 01:15
+  was better in 2021-26 ($1,259) but 01:30 won on 2015-20, the ranking era. 0.75/0.50: $728 / $431. EURJPY split
+  rejected (EURJPY alone t 1.95 over 2010-20, under 2.0). Stress 1.5x cost: $704 / $423 - still ahead of the bot.
+- b124 WTI post-EIA momentum: 2010-20 +0.3R (t 0.04) over 98 trades, 2021-26 -3.6R. DEAD.
+- (2021-26 bot is $1,020 here vs $988 in b121: the private data gained the latest days.)
