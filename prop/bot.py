@@ -47,6 +47,7 @@ REALIZE_DAILY = False                                   # batch 117: OFF - The5e
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 SPREAD_EXTRA = {'USDJPY': ('USDJPY',), 'EURJPY': ('EURJPY',), 'WTI': ('XTIUSD', 'USOIL', 'WTI', 'USOUSD', 'CL'),   # spreads mode only
                 'EURUSD': ('EURUSD',), 'GBPUSD': ('GBPUSD',), 'USDCAD': ('USDCAD',)}
+STEP2_MULT = 0.6                                        # batch 126: 0.85 = same net, funded within 3 months +5 points (Dru's call)
 PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
                                                         # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py
 THIRD_FRIDAY = False                                    # OFF 12 Dec (diag_3f): the 3rd-Friday spike was real 2010-14 (+16-19 bp) but
@@ -77,7 +78,7 @@ def size_mult(st, eq):
     if ph in TARGET and x >= 1 + 0.75 * TARGET[ph] and booked >= MIN_PROF_DAYS:     # has its 3 profitable days
         m *= 0.3; notes.append('lock-in x0.3')
     elif ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: notes.append(f'near target, {booked} of {MIN_PROF_DAYS} profitable days: full size')
-    if ph == 'step2': m *= 0.6; notes.append('step 2 x0.6')
+    if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
     vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
