@@ -123,6 +123,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
     net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
+    if opt.get('salvage'): net = net + np.where((ph == 3) | (ph == 5), np.maximum(0.0, b.SPLIT * (eq - 1) * b.SIZE * macc) * (1 - b.WFEE), 0.0)   # batch 130
+                                                                                   # diagnostic: a live funded account's profit at the horizon counts as withdrawn
     out = b3.summary(t_fund, t_pay, net, b.FEE * nacc, nacc, lost)
     sc_, sr_, fc_, fr_ = RZ[0] / max(1, RZ[2]), RZ[1] / max(1, RZ[2]), RZ[3] / max(1, RZ[5]), RZ[4] / max(1, RZ[5])
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),

@@ -99,7 +99,9 @@ def build():
                     samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None,
                     lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1',   # batch 117
                     lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1',
-                    maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1')   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1',
+                    cutoff=int(flt['cutoff']) if 'cutoff' in flt else None, shortx=float(flt['shortx']) if 'shortx' in flt else None,   # batch 130
+                    shortsma=float(flt['shortsma']) if 'shortsma' in flt else None)   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -125,9 +127,12 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
+    ABOVE50 = {dl[k]: D[dl[k - 1]]['c'] >= sum(D[dl[q]]['c'] for q in range(k - 50, k)) / 50 for k in range(50, len(dl))}   # batch 130: NQ close[t-1] >= SMA50 (t-1)
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
+        if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
+                                                                                # noise/ATR-band entries after the cutoff (minutes of day)
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         lfr = (live or {}).get('lagfrac', 0.0)
@@ -165,6 +170,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if nl > room:
                 if not live['fit'] or room / nl < 0.1: expogone[0] += 1; continue
                 t = dict(t, scale=sc0 * room / nl); expofit[0] += 1
+        if live and (live.get('shortx') is not None or live.get('shortsma') is not None) and t['side'] == -1 and t['strat'] in ('quantlab', 'noiseband', 'atrband'):
+            kx_ = live['shortx'] if live.get('shortx') is not None else (live['shortsma'] if ABOVE50.get(t['date']) else 1.0)   # batch 130: smaller
+            t = dict(t, scale=t.get('scale', 1.0) * kx_)                       # short tickets; the core still steps out (ticket kept)
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
