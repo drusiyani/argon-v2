@@ -36,8 +36,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         la = opt.get('lock_at', 0.75)
         lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
-        m *= np.where(lc, 0.3, 1.0)
+        m *= np.where(lc, opt.get('lock_x', 0.3), 1.0)
         m *= np.where(ph == 2, opt['step2'], 1.0)
+        m_nb = m.copy()                                                                  # batch 127: size before the vol brake
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
         if opt.get('volt_f'): br_ = np.where(f3, np.clip(opt['volt_f'] / np.sqrt(ewv), 0.5, 1.0), br_)   # batch 114: funded brake target
         m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
@@ -47,7 +48,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
-        kg = m * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN scaling
+        kg = (m_nb if opt.get('got_free') else m) * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN
+                                                                                       # scaling (got_free, b127: no Nasdaq vol brake either)
         rg = kg * day[x2[0]][j] if x2 else 0.0; wg = kg * day['w_' + x2[0][2:]][j] if x2 else 0.0
         if x2 and opt.get('gcouple'):                                                  # batch 126: a Gotobi loss earlier in the same server
             kk = kk * np.where(rg < 0, np.clip((0.04 + rg) / 0.04, 0.5, 1.0), 1.0)      # day shrinks the US rule risk (Gemini 10th)
@@ -77,7 +79,8 @@ def campaign(day, cfg, idx, opt, retry=True):
             ret = np.where(fl, (lvl - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
         bu = opt.get('brake_unit')                                                     # batch 111: brake on unit-size returns
         ru = ret / np.maximum(m, 0.25) if bu else ret
-        ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
+        if opt.get('ewv_down'): ewv = np.where(act, 0.94 * ewv + 0.06 * 2 * np.minimum(ret, 0.0) ** 2, ewv)   # batch 127: downside semi-variance, actual ret
+        else: ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
         fb = br & f3; lost |= fb; ph[fb] = 5
         cb = br & ~f3
         if retry:
@@ -101,10 +104,13 @@ def campaign(day, cfg, idx, opt, retry=True):
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
+        if opt.get('buf_seq'): bf = np.where(npay == 0, 0.0, opt['buf_seq'])           # batch 127: 0% on payout 1, then buf_seq
         share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
-        pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
+        if opt.get('ptfix'): pay = f & (ptim >= b.PAY_EVERY) & (share >= b.MIN_PAY)   # batch 127: 14 days since funding / the last payout
+        else: pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
         t_pay[pay & (t_pay < 0)] = t + 1
-        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; cum[pay] += eq[pay] - 1 - bf; eq[pay] = 1.0 + bf; cu[pay] = 0.0   # a payout is taken flat
+        if opt.get('ptfix'): ptim[pay] = 0
+        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; bfp = bf[pay] if np.ndim(bf) else bf; cum[pay] += eq[pay] - 1 - bfp; eq[pay] = 1.0 + bfp; cu[pay] = 0.0   # a payout is taken flat
         sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
         if sfx:                                                                       # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
             old_m = macc[sc].copy(); macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0

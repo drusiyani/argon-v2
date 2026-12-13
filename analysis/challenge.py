@@ -98,7 +98,8 @@ def build():
                     minstop=float(flt['minstop']) if 'minstop' in flt else None, openspr=float(flt.get('openspr', 1.0)),
                     samebar=flt.get('samebar') == '1', flipx=float(flt.get('flipx', 2.0)), maxopen=int(flt['maxopen']) if 'maxopen' in flt else None,
                     lagfix=flt.get('lagfix') == '1', qcap=flt.get('qcap') == '1', noopp=flt.get('noopp') == '1', esout=flt.get('esout') == '1',   # batch 117
-                    lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1')   # batch 118: the order goes in this far into the entry minute
+                    lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1',
+                    maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1')   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -184,8 +185,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 keep, opened = [], []
                 for t in sorted(ts_, key=lambda t: t['entry_min']):
                     if t['sym'] == 'NQ':
-                        if sum(1 for x, y in opened if x <= t['entry_min'] < y) >= live['maxopen']: continue
-                        opened.append((t['entry_min'], t['exit_min']))
+                        if sum(1 for x, y, _ in opened if x <= t['entry_min'] < y) >= live['maxopen']: continue
+                        if live.get('maxlong') and t['side'] == 1 and sum(1 for x, y, sd in opened if sd == 1 and x <= t['entry_min'] < y) >= live['maxlong']: continue
+                        opened.append((t['entry_min'], t['exit_min'], t['side']))
                     keep.append(t)
                 byday[d_] = keep
         print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
@@ -250,6 +252,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if live and live.get('ghost'): sh += [(a_, b_, 'ghost') for a_, b_ in live['ghost'].get(d, [])]   # batch 121 arm A
             if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
                 sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
+            if live and live.get('cb945'): sh = [(a_, max(b_, 585) if a_ < 585 else b_, s_) for a_, b_, s_ in sh]   # batch 127: core back no
+                                                                               # earlier than 09:45 if it went out before (open spreads)
             rem = _rem([(a_, b_) for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband')])
             rem_all = _rem([(a_, b_) for a_, b_, s_ in sh])                                   # batch 111: every Nasdaq short
             fs = [a_ for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband') and a_ in mp]
