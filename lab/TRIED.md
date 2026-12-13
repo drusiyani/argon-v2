@@ -388,3 +388,12 @@ $793 / half $450, funded within 3 months 19.8%; 2021-26 $1,189 / $504. ALL THREE
 - Month-end FX into the London fix: 2010-14 +9.7R, 2015-20 -7.1R, 2021-26 -2.4R (119 trades 2010-20) - died after the
   2015 WMR reform. Campaign $738 / $438.
 - 60/40 month-end core tilt (SPY-IEF MTD gap >= 3%): $792 / $449 (no lift), 2021-26 $1,210 / $497. No.
+
+**b126 (13 Dec; Gemini's "base-fast"; ref = bot + USDJPY Gotobi 1.00/0.75, exit 01:30):** ref 2015-20 $798 / half $452,
+funded within 3 months 19.7%, 1-yr funded survival 27.8%; 2021-26 $1,190 / $506, 28.0%. Base-fast (Step 2 0.6 -> 0.85,
+eval vol target 1.0% -> 1.4%): $779 / $460, funded within 3 months 32.7% (!), survival 28.8%; 2021-26 $1,182 / $502,
+43.2%. FAILED the pre-set test (half edge +1.8% < +3%, full edge lower, rule ratio 1.41 > 1.30). Diagnostic: Step 2
+0.85 alone keeps net identical ($798 / $452; 2021-26 $1,196 / $502) and lifts funded within 3 months 19.7% -> 25.1%
+(28.0% -> 33.7%), ratios 1.11 / 1.22, survival 28.6% / 40.0% - free speed, but it was a diagnostic, so adopting it is
+Dru's call. Eval vol 1.4% alone: $785 / $454, 27.1% / 37.0%, ratios 1.12 / 1.24. Gotobi-loss coupling: -2.6% net 2015-20,
+not adopted.
