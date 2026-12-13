@@ -464,3 +464,11 @@ months (median 3.2 / 2.6 months; the 2 Nov - 11 Dec replay passes BOTH steps), s
 substantially larger or smaller than your typical trading activity", explicitly including between evaluation and funded;
 penalty: profits withheld, permanent ban. "Substantially" is undefined - only The5ers can say what gap is OK. Smallest
 gaps with real speed: brake 1.4% (core 1.28, rules 1.42-1.45) and core 1.25x (core 1.30-1.34, rules 1.18).
+
+**b134 (13 Dec; Dru: fast Steps, then shrink size slowly once funded):** FAILED, and worse than switching at once.
+Taper = funded size slides from Step 1 sizing to today's over 20 / 40 / 60 funded days. The fast sizing in the first
+funded weeks kills funded accounts: G Steps survival 25.9 -> 21.7 / 18.2 / 15.7% (2021-26 35.4 -> 28.3 / 22.8 / 18.9%),
+2021-26 net $1,241 -> $1,078 / $991 / $921; and the size ratio barely moves (G rules 2.06 -> 1.58 even at 60 days).
+Brake 1.4% Steps taper 20 / 40: ratios 1.25-1.40, survival 23 / 22% and 31 / 29% (ref 24 / 33%), net $852 / $845 and
+$1,210 / $1,188. Speed in the Steps and safety once funded can't be blended: the only clean lever left is The5ers' own
+answer on what size gap is allowed (switch at once, b133).
