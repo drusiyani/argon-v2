@@ -23,6 +23,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ph = np.ones(N, np.int64); eq = np.ones(N); prof = np.zeros(N, np.int64); macc = np.ones(N); cum = np.zeros(N)
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
+    fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
     for t in range(TT):
@@ -49,6 +50,14 @@ def campaign(day, cfg, idx, opt, retry=True):
         kk = m * kx * rv * pick('k') / 100
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
         kg = (m_nb if opt.get('got_free') else m) * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN
+        if opt.get('taper'):                                                           # batch 134 (Dru): once funded, slide from Step 1's
+            sg = np.where(f3, np.clip(1.0 - fage / opt['taper'], 0.0, 1.0), 0.0)       # sizing to the funded sizing over taper funded days
+            bs = np.ones(N) if opt.get('brake_funded_only') else np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
+            bfz = np.clip(opt.get('volt_f', opt['volt']) / np.sqrt(ewv), 0.5, 1.0)
+            wj = day[opt.get('wc', 'w')][j]
+            e = np.where(f3, m_nb * (sg * cfg['c'] * bs + (1 - sg) * fu['c'] * bfz) * wj, e)
+            kk = np.where(f3, m_nb * rv * (sg * cfg['k'] * opt.get('kx1', 1.0) * bs + (1 - sg) * fu['k'] * bfz) / 100, kk)
+            if x2: kg = np.where(f3, (m_nb if opt.get('got_free') else m_nb * bfz) * (sg * x2[1] + (1 - sg) * x2[3]) / 100, kg)
                                                                                        # scaling (got_free, b127: no Nasdaq vol brake either)
         rg = kg * day[x2[0]][j] if x2 else 0.0; wg = kg * day['w_' + x2[0][2:]][j] if x2 else 0.0
         if x2 and opt.get('gcouple'):                                                  # batch 126: a Gotobi loss earlier in the same server
@@ -114,6 +123,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
+        fage[ph == 3] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         if opt.get('buf_seq'): bf = np.where(npay == 0, 0.0, opt['buf_seq'])           # batch 127: 0% on payout 1, then buf_seq
         if opt.get('buf_prog'): bf = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # batch 131: buffer by payout number
@@ -131,7 +141,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         cum[sc] = 0.0
         ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
-        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
         if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
     net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
