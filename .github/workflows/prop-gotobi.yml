@@ -1,12 +1,10 @@
-name: Prop account - USDJPY Gotobi leg (00:55-01:30 UTC), weekdays on a schedule, DRY unless started by hand with mode=trade
+name: Prop account - USDJPY Gotobi leg (00:55-01:30 UTC), started by prop-alarm.yml at 00:40 UTC, DRY unless started by hand with mode=trade
 on:
   workflow_dispatch:
     inputs:
       mode:
         description: dry (no orders), trade (real orders), spreads (read-only quotes at 00:50/00:55/01:15/01:30 UTC)
         default: dry
-  schedule:                        # Dru OK'd 13 Dec: DRY (no inputs -> dry). Starts 00:05 UTC Mon-Fri (GitHub can start
-    - cron: '5 0 * * 1-5'          # scheduled jobs late); waits for 00:50 itself, exits at once on non-Gotobi days.
 permissions:
   contents: write
 concurrency:

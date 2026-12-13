@@ -109,3 +109,29 @@ def test_gotobi_ignores_the_nasdaq_vol_brake(env):
     json.dump(dict(phase='step1', start_balance=5000.0, day={}, ewv=0.02 ** 2), open(B.STATE, 'w'))   # brake would be x0.5
     r, f = run(dt.date(2026, 12, 15))
     assert r['size_mult'] == 1.0 and not any('vol brake' in n for n in r['size_notes'])
+
+def test_failed_reconnect_is_retried_not_fatal(env):
+    """Close fails, then the first reconnect itself fails: the job keeps going and the sweep still closes the short."""
+    ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Flaky(ck); n = [0]
+    def connect():
+        n[0] += 1
+        if n[0] == 2: raise ConnectionError('connect refused')
+        return f
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=connect)
+    assert r['kind'] == 'sold' and f.pos == {} and any('reconnect' in e for e in r['close_errors'])
+
+class Glitchy(Fake):
+    def quote(self, sid):
+        self.q = getattr(self, 'q', 0) + 1
+        if self.q == 2: raise TimeoutError('no answer')           # 00:50 sample is quote 1; the first entry poll glitches
+        return super().quote(sid)
+
+def test_quote_glitch_at_entry_does_not_skip_the_trade(env):
+    ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Glitchy(ck)
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
+    assert r['kind'] == 'sold' and r['quote_errors'] and f.orders[0][4] == '00:55:04'
+
+def test_connects_only_from_0046(env):
+    ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Fake(ck); seen = []
+    G.main('dry', now=ck.now, sleep=ck.sleep, connect=lambda: (seen.append(ck.t.strftime('%H:%M')), f)[1])
+    assert seen == ['00:46']

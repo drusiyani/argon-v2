@@ -19,7 +19,7 @@ import holidays
 UTC = dt.timezone.utc
 RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.0075}
 ATR_K = 0.25; MAX_SPREAD = 0.010; DAY_SKIP = 0.025; LABEL = 'argon-rule-gotobi'
-ENTRY = (0, 55, 3); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
+CONNECT_AT = (0, 46, 0); ENTRY = (0, 55, 3); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
 SAMPLES = ((0, 50, 0), (0, 55, 0), (1, 15, 0), (1, 30, 0))
 BOJ = {'2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '2027-07-22', '2027-09-22', '2027-10-29', '2027-12-17'}
 # (BoJ decision = the 2nd meeting day; boj.or.jp "Scheduled Dates of Monetary Policy Meetings in 2027", 31 Jul 2026)
@@ -84,7 +84,13 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if today.isoformat() in BOJ: rec.update(kind='skip', reason='Bank of Japan decision day'); log(rec); return rec
         if os.path.exists(B.STOP): rec.update(kind='skip', reason='prop/STOP exists'); log(rec); return rec
     import ctrader
+    wait_until(at(today, CONNECT_AT), None, now, sleep)   # (Gemini 12th) no socket open for 45 min of pings before entry
     c = (connect or ctrader.connect_from_env)()
+    def reconnect(c, why):                                 # a failed reconnect is logged and retried, never fatal
+        try: c.close()
+        except Exception: pass
+        try: return (connect or ctrader.connect_from_env)()
+        except Exception as e: rec.setdefault('close_errors', []).append(f'{why} reconnect: {type(e).__name__}: {e}'[:120]); return c
     try:
         name, sid = usdjpy(c); si = c.symbol_info([sid])[sid]; rec['symbol'] = name; rec['spreads'] = []
         rec['symbol_info'] = {k: si.get(k) for k in ('min_vol', 'step', 'max_vol', 'commission', 'commission_type', 'swap_long', 'swap_short', 'pip_position')}
@@ -104,7 +110,8 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         wait_until(at(today, SAMPLES[0]), c, now, sleep); rec['spreads'].append(sample(c, sid, '00:50'))
         wait_until(at(today, ENTRY), c, now, sleep); q = None
         while now() <= at(today, ENTRY_UNTIL):
-            b, ak = c.quote(sid)
+            try: b, ak = c.quote(sid)
+            except Exception as e: rec.setdefault('quote_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(1); continue
             if ak - b <= MAX_SPREAD + 1e-9: q = (b, ak); break
             sleep(1)
         if q is None: rec.update(kind='skip', reason=f'spread above {MAX_SPREAD / 0.01:.1f} pip from 00:55:03 to 00:55:18'); log(rec); return rec
@@ -125,17 +132,15 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
             for k in range(3):                                 # (Gemini 11th) a dropped socket reconnects instead of stranding the short
                 try: close_mine(c); break
                 except Exception as e:
-                    rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2)
-                    try: c.close()
-                    except Exception: pass
-                    c = (connect or ctrader.connect_from_env)()
+                    rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2); c = reconnect(c, 'close')
             wait_until(at(today, SWEEP), c, now, sleep)
             for k in range(3):
                 try:
                     left = [p for p in c.positions() if p.get('label') == LABEL]; close_mine(c); rec['left_after_sweep'] = len(left); break
                 except Exception as e:
-                    rec.setdefault('close_errors', []).append(f'sweep: {type(e).__name__}: {e}'[:120]); sleep(2); c = (connect or ctrader.connect_from_env)()
-            eq2, _ = c.equity(); rec['pnl_pct'] = round((eq2 - eq) / bst['start_balance'] * 100, 3)
+                    rec.setdefault('close_errors', []).append(f'sweep: {type(e).__name__}: {e}'[:120]); sleep(2); c = reconnect(c, 'sweep')
+            try: eq2, _ = c.equity(); rec['pnl_pct'] = round((eq2 - eq) / bst['start_balance'] * 100, 3)
+            except Exception as e: eq2 = None; rec['pnl_pct'] = None; rec.setdefault('close_errors', []).append(f'equity: {e}'[:120])
             bst['gotobi'] = dict(day=today.isoformat(), pnl_pct=rec['pnl_pct']); B.save_state(bst)
         log(rec); return rec
     except B.Refuse as e:

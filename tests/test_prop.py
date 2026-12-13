@@ -483,3 +483,17 @@ def test_reset_cycle_resets_swing_and_day_reference(env, monkeypatch):
     P.main('reset-cycle', False)
     s = state(tmp); sday = __import__('datetime').datetime.now(P.SERVER).date().isoformat()
     assert s['last_close_equity'] == round(f.equity()[0], 2) and s['day'][sday]['ref'] == max(f.equity())
+
+def test_wire_heartbeat_backlog_gets_one_reply():
+    """(Gemini 12th) 50 heartbeats buffered while the bot only pinged: reading them at once sends 1 reply, not 50."""
+    got = []
+    def srv(s):
+        env = read_frame(s); s.sendall(b''.join(frame(CMSG.ProtoHeartbeatEvent()) for _ in range(50)))
+        t = MM.ProtoOATrader(ctidTraderAccountId=7, balance=512345, depositAssetId=1, moneyDigits=2, brokerName='The5ers')
+        s.sendall(frame(M.ProtoOATraderRes(ctidTraderAccountId=7, trader=t), env.clientMsgId))
+        s.settimeout(0.5)
+        try:
+            while True: got.append(read_frame(s).payloadType)
+        except Exception: pass
+    c, th = wired(srv); t = c.trader(); th.join(3)
+    assert t['balance'] == 5123.45 and got.count(51) == 1

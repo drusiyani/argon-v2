@@ -1,0 +1,31 @@
+"""prop/alarm_plan.py: the prop jobs' timetable (no cron on the prop workflows; prop-alarm.yml dispatches them)."""
+import os, sys, datetime as dt
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'prop'))
+import alarm_plan as P
+UTC = dt.timezone.utc
+def seq(start, n):
+    t = start; out = []
+    for _ in range(n):
+        j = P.next_job(t); out.append((j[0].strftime('%a %d %H:%M'), j[1], j[2])); t = j[0]
+    return out
+
+def test_a_normal_winter_week():
+    s = seq(dt.datetime(2026, 12, 13, 12, 0, tzinfo=UTC), 6)          # Sunday midday -> Monday's run
+    assert s == [('Sun 13 22:05', 'prop.yml', '-f mode=guard'), ('Mon 14 00:40', 'prop-gotobi.yml', ''),
+                 ('Mon 14 13:00', 'prop-rules.yml', ''), ('Mon 14 19:00', 'prop.yml', '-f mode=dry -f timed=yes'),
+                 ('Mon 14 22:05', 'prop.yml', '-f mode=guard'), ('Tue 15 00:40', 'prop-gotobi.yml', '')]
+
+def test_half_day_and_christmas():
+    s = seq(dt.datetime(2026, 12, 24, 1, 0, tzinfo=UTC), 4)
+    assert s[0] == ('Thu 24 17:20', 'prop.yml', '-f mode=dry -f timed=yes')        # half day: no rules, legs at 12:20 NY
+    assert s[1] == ('Thu 24 22:05', 'prop.yml', '-f mode=guard') and s[2][1] == 'prop-gotobi.yml'   # Fri 25: Gotobi job runs
+    assert s[3] == ('Sun 27 22:05', 'prop.yml', '-f mode=guard')                    # nothing US on Christmas, nothing Saturday
+
+def test_us_summer_time_follows_new_york():
+    s = seq(dt.datetime(2027, 6, 14, 1, 0, tzinfo=UTC), 2)
+    assert s == [('Mon 14 12:00', 'prop-rules.yml', ''), ('Mon 14 18:00', 'prop.yml', '-f mode=dry -f timed=yes')]
+
+def test_never_waits_more_than_one_hop():
+    for h in range(0, 24 * 7, 5):
+        t = dt.datetime(2026, 12, 14, tzinfo=UTC) + dt.timedelta(hours=h); j = P.next_job(t)
+        assert j and j[0] > t

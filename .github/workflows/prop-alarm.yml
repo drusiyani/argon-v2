@@ -1,0 +1,31 @@
+name: Prop alarm clock (starts the prop account's dry jobs on time)
+# GitHub's scheduler fires this repo's schedule: runs late or not at all (since 21 Nov 2026), so the prop workflows have
+# no cron: this chain sleeps until the next job in prop/alarm_plan.py (at most ~5h45m), starts it, then starts the next
+# alarm run. Only one alarm runs at a time; at most one more waits. The schedule below only restarts a broken chain.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 */6 * * *"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: prop-alarm
+  cancel-in-progress: false
+jobs:
+  alarm:
+    runs-on: ubuntu-latest           # only sleeps and dispatches; never touches the account
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Sleep until the next prop job, start it, pass the baton
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read WAIT WF ARGS < <(python3 prop/alarm_plan.py)
+          echo "next: $WF $ARGS in $WAIT s"; sleep "$WAIT"
+          if [ "$WF" != "-" ]; then gh workflow run "$WF" --repo "$GITHUB_REPOSITORY" --ref main $ARGS && echo "started $WF $ARGS"; sleep 20; fi
+          gh workflow run prop-alarm.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "baton passed"

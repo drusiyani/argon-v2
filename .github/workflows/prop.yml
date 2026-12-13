@@ -1,7 +1,5 @@
-name: Prop account - Argon on The5ers (cTrader), manual only until Dru switches it on
+name: Prop account - Argon on The5ers (cTrader), started by prop-alarm.yml (dry legs, midnight guard) or by hand
 on:
-  schedule:                        # Dru OK'd 13 Dec: the daily legs in DRY mode, weekdays. Starts 19:00 UTC (14:00 NY);
-    - cron: '0 19 * * 1-5'         # it queues behind the afternoon rules job and waits for the 15:35-16:30 window itself.
   workflow_dispatch:
     inputs:
       mode:
@@ -9,6 +7,9 @@ on:
         default: check
       force:
         description: run outside the 15:35-16:30 New York window (yes/no)
+        default: 'no'
+      timed:
+        description: started by prop-alarm.yml - wait for the daily-legs window, then take the 21:40 UTC spreads sample (yes/no)
         default: 'no'
 permissions:
   contents: write
@@ -34,12 +35,12 @@ jobs:
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
         run: |
-          MODE="${{ inputs.mode || 'dry' }}"                     # a scheduled run has no inputs: dry
-          if [ "${{ github.event_name }}" = "schedule" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)
+          MODE="${{ inputs.mode || 'dry' }}"                     # no mode given: dry
+          if [ "${{ inputs.timed }}" = "yes" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)
           FORCE="${{ inputs.force == 'yes' && '--force' || '' }}"
           python prop/bot.py "$MODE" $FORCE
-      - name: Spreads sample, read-only (21:40 UTC, after the daily legs; scheduled runs only)
-        if: github.event_name == 'schedule'
+      - name: Spreads sample, read-only (21:40 UTC, after the daily legs; alarm-started runs only)
+        if: inputs.timed == 'yes'
         continue-on-error: true
         timeout-minutes: 60
         env:

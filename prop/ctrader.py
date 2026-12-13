@@ -70,7 +70,10 @@ class CTrader:
         mid = self._send(req); want = want or _res_type(req); t0 = time.time()
         while time.time() - t0 < self.timeout:
             env = self._read(); pt = env.payloadType; mine = env.clientMsgId == mid
-            if pt == HEARTBEAT: self._send(CMSG.ProtoHeartbeatEvent()); continue
+            if pt == HEARTBEAT:                   # (Gemini 12th) heartbeats pile up while we only ping: a backlog read at
+                if time.time() - getattr(self, '_hb', 0.0) >= 1.0:   # once gets one reply, not a burst of replies
+                    self._send(CMSG.ProtoHeartbeatEvent()); self._hb = time.time()
+                continue
             if pt in (OA_ERROR, ERROR_RES) and (mine or not env.clientMsgId):
                 e = M.ProtoOAErrorRes() if pt == OA_ERROR else CMSG.ProtoErrorRes(); e.ParseFromString(env.payload)
                 raise CTraderError(f'{type(req).__name__}: {e.errorCode} {getattr(e, "description", "")}')
