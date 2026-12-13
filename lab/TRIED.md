@@ -413,3 +413,11 @@ EURUSD buy after the Tokyo fix: Gotobi days -6.5R / -21.7R (t -3.4 in 2021-26); 
 after the London 4pm fix: -68.3R / -96.4R. With 20-60 minute holds the cost (~0.05R a trade) is bigger than any
 ordinary-day effect; the Tokyo-fix edge is specific to USDJPY on Gotobi days. Campaign: every addition lowers net
 (ref $798 -> $521 with all three).
+
+**b129 (13 Dec; Claude's own - more of the Gotobi edge; ref = bot + Gotobi got_free + Step 2 0.85, $826 / half $486,
+2021-26 $1,229):** ALL FAILED. Gotobi size x1.25: half +3.6%, full $871, 2021-26 $1,278, survival flat - but at 1.5x
+cost the half edge falls to $469 (below ref), so it fails the pre-set cost check; the gain only survives today's
+spread. x1.5: half +4.0% but survival -1.6 pts and $471 at 1.5x cost. GBPJPY on top at half size: 2010-14 -2.2R
+(t 1.11 over 2010-20). Month-end days missing from our Gotobi calendar (47 days 2010-20): -1.9R, 2015-20 -3.1R,
+2021-26 +6.0R on 25 days - our multiples-of-5 calendar stays. Revisit size once live spreads are measured: if all-in
+cost is clearly under the 1 pip assumed, x1.25 becomes worth re-testing.
