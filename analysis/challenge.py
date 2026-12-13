@@ -101,7 +101,7 @@ def build():
                     lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1',
                     maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1',
                     cutoff=int(flt['cutoff']) if 'cutoff' in flt else None, shortx=float(flt['shortx']) if 'shortx' in flt else None,   # batch 130
-                    shortsma=float(flt['shortsma']) if 'shortsma' in flt else None)   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -127,6 +127,18 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
+    RVOL = {}
+    if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
+        D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
+        for d_, r_ in D_.items():                                              # known before QuantLab's 09:35 entry
+            bars = r_.values() if isinstance(r_, dict) else r_
+            v_ = sum(x[5] for x in bars if 570 <= x[0] < 575)
+            if v_ > 0: ov[d_] = v_
+        ko = sorted(ov)
+        for i_ in range(14, len(ko)):
+            mu = sum(ov[ko[q]] for q in range(i_ - 14, i_)) / 14
+            RVOL[ko[i_]] = min(1.5, max(0.5, ov[ko[i_]] / mu))
+        print('quantlab RVOL days', len(RVOL), 'mean', round(sum(RVOL.values()) / max(1, len(RVOL)), 3), flush=True)
     ABOVE50 = {dl[k]: D[dl[k - 1]]['c'] >= sum(D[dl[q]]['c'] for q in range(k - 50, k)) / 50 for k in range(50, len(dl))}   # batch 130: NQ close[t-1] >= SMA50 (t-1)
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]
     for t in tr:
@@ -173,6 +185,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and (live.get('shortx') is not None or live.get('shortsma') is not None) and t['side'] == -1 and t['strat'] in ('quantlab', 'noiseband', 'atrband'):
             kx_ = live['shortx'] if live.get('shortx') is not None else (live['shortsma'] if ABOVE50.get(t['date']) else 1.0)   # batch 130: smaller
             t = dict(t, scale=t.get('scale', 1.0) * kx_)                       # short tickets; the core still steps out (ticket kept)
+        if live and live.get('qlrvol') and t['strat'] == 'quantlab': t = dict(t, scale=t.get('scale', 1.0) * RVOL.get(t['date'], 1.0))
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several

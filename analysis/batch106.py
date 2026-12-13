@@ -37,12 +37,17 @@ def campaign(day, cfg, idx, opt, retry=True):
         la = opt.get('lock_at', 0.75)
         lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
-        m *= np.where(lc, opt.get('lock_x', 0.3), 1.0)
+        if opt.get('near_taper'):                                                      # batch 135 (Gemini): instead of the lock-in cliff,
+            tg = np.where(ph == 1, T1, T2); rem = (1.0 + tg + 0.0005) - eq                # shrink linearly inside the last 2.5% once the
+            m *= np.where(((ph == 1) | (ph == 2)) & (prof >= b.MIN_PROF) & (rem < 0.025), np.clip(rem / 0.025, 0.45, 1.0), 1.0)   # 3 days are in
+        else: m *= np.where(lc, opt.get('lock_x', 0.3), 1.0)
         m *= np.where(ph == 2, opt['step2'], 1.0)
         m_nb = m.copy()                                                                  # batch 127: size before the vol brake
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
         if opt.get('volt_f'): br_ = np.where(f3, np.clip(opt['volt_f'] / np.sqrt(ewv), 0.5, 1.0), br_)   # batch 114: funded brake target
-        m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+        if opt.get('brake_funded_only') and opt.get('dd98'):                           # batch 135 (Gemini): Steps brake only while under 98%
+            m *= np.where(f3 | (eq < 0.98), br_, 1.0)
+        else: m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
         rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
@@ -106,6 +111,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         if retry:
             again = cb & (t + 1 < b1.T_CAMP); fails[cb] += 1; nacc[again] += 1
             ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4; eprev[again] = 0.0; cu[again] = 0.0
+            if opt.get('ewv_reset'): ewv[again] = opt['volt'] ** 2                     # batch 135 (Gemini): a new account starts fresh
         else: ph[cb] = 4; fails[cb] += 1
         ok = act & ~br
         if nb:                                                                         # closed P&L = rules + spread paid + core profit realized
@@ -143,6 +149,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
         ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
         if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
+        if opt.get('ewv_reset'): ewv[p1] = opt['volt'] ** 2; ewv[p2] = opt.get('volt_f', opt['volt']) ** 2   # batch 135: new account, fresh swing
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
     net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
     if opt.get('salvage'): net = net + np.where((ph == 3) | (ph == 5), np.maximum(0.0, b.SPLIT * (eq - 1) * b.SIZE * macc) * (1 - b.WFEE), 0.0)   # batch 130
