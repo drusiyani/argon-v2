@@ -76,7 +76,7 @@ def gotobi_dates():
 #        national holiday, not 31 Dec / 2-3 Jan (banks shut).
 
 # Gotobi leg B, USDJPY, per trade for one month (diagnostic, no decision). Usage: gotobi_month.py 2026-11
-ym = sys.argv[1]; U = load('usdjpy', lambda t: t.hour == 0 and t.minute >= 50 or t.hour == 1 and t.minute <= 35); tot = 0.0
+import sys; ym = sys.argv[1]; U = load('usdjpy', lambda t: t.hour == 0 and t.minute >= 50 or t.hour == 1 and t.minute <= 35); tot = 0.0
 for d in sorted(gotobi_dates()):
     if d.isoformat()[:7] != ym: continue
     t0 = dt.datetime(d.year, d.month, d.day, 0, 55, tzinfo=UTC); t1 = dt.datetime(d.year, d.month, d.day, 1, 30, tzinfo=UTC)
