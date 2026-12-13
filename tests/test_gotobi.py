@@ -104,3 +104,8 @@ def test_wrong_account_is_refused_not_traded(env):
     json.dump(dict(phase='step1', start_balance=5000.0, day={}, login_tag='someoneelse'), open(B.STATE, 'w'))
     r, f = run(dt.date(2026, 12, 15))
     assert r['kind'] == 'refused' and f.orders == []
+
+def test_gotobi_ignores_the_nasdaq_vol_brake(env):
+    json.dump(dict(phase='step1', start_balance=5000.0, day={}, ewv=0.02 ** 2), open(B.STATE, 'w'))   # brake would be x0.5
+    r, f = run(dt.date(2026, 12, 15))
+    assert r['size_mult'] == 1.0 and not any('vol brake' in n for n in r['size_notes'])

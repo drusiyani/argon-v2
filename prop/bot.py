@@ -66,7 +66,7 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
-def size_mult(st, eq):
+def size_mult(st, eq, brake=True):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
     target is made), Step 2 x0.6. All relative to this account's start balance."""
     ph = phase_of(st); x = eq / st['start_balance']; notes = []
@@ -79,6 +79,7 @@ def size_mult(st, eq):
         m *= 0.3; notes.append('lock-in x0.3')
     elif ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: notes.append(f'near target, {booked} of {MIN_PROF_DAYS} profitable days: full size')
     if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
+    if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes

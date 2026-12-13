@@ -397,3 +397,12 @@ eval vol target 1.0% -> 1.4%): $779 / $460, funded within 3 months 32.7% (!), su
 (28.0% -> 33.7%), ratios 1.11 / 1.22, survival 28.6% / 40.0% - free speed, but it was a diagnostic, so adopting it is
 Dru's call. Eval vol 1.4% alone: $785 / $454, 27.1% / 37.0%, ratios 1.12 / 1.24. Gotobi-loss coupling: -2.6% net 2015-20,
 not adopted.
+
+**b127 (13 Dec; Gemini's 11th-pass mechanics; ref = bot + Gotobi 1.00/0.75 + Step 2 0.85):** payout-timer fix (14 days
+since funding / the last payout, not exact multiples) - accuracy, adopted in the simulator: net about the same ($798 ->
+$803, half $452 -> $466) but 1-yr funded survival lower (28.6% -> 24.8%; 2021-26 40.0% -> 33.1%) - paying out sooner
+leaves less cushion. PASSED and ADOPTED: `got_free` - the Gotobi leg skips the Nasdaq vol brake: 2015-20 $830 / half
+$488 (+4.7%), 2021-26 $1,232 / $520, survival unchanged. FAILED: downside vol brake (survival -5 pts both eras), lock-in
+80% x0.5 (+1.9 pts speed, under +2), FOMC core flat 13:55-close, max 1 long Nasdaq ticket (-$66), core back no earlier
+than 09:45. Diagnostics: uniform vol target 1.25% - faster (30% / 40% within 3 months) but survival 19% / 23%; payout
+buffer 0% then 4% - survival 39% / 55% but net $661 / $1,034 within one funded year.

@@ -2,8 +2,8 @@
 
 On a Gotobi day (the 5th/10th/15th/20th/25th/30th or the last day of February; a weekend or Japanese holiday moves it to
 the previous Tokyo business day), SELL USDJPY just after the 09:55 JST Tokyo fix (00:55 UTC), server-side stop 0.25 x
-ATR14, flat at 01:30 UTC. Risk 1.00% of equity in the steps, 0.75% funded, times the daily bot's size_mult (Step 2 x0.6,
-lock-in, vol brake) - exactly the backtest.
+ATR14, flat at 01:30 UTC. Risk 1.00% of equity in the steps, 0.75% funded, times the daily bot's size_mult (Step 2,
+lock-in) but NOT its Nasdaq vol brake (batch 127 got_free) - exactly the backtest.
 
 Guards: skip Bank of Japan decision days; skip if prop/STOP exists or the daily guard says stop; skip if equity is already
 2.5% of the start balance below the day's reference; enter at 00:55:03 on the first quote with spread <= 1.0 pip
@@ -98,7 +98,7 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if mode == 'trade': B.save_state(bst)
         if stop_now: rec.update(kind='skip', reason='daily guard says stop'); log(rec); return rec
         if eq <= ref - DAY_SKIP * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already 2.5% under the day reference {ref:.2f}'); log(rec); return rec
-        mlt, notes = B.size_mult(bst, eq); risk_usd = RISK[ph] * mlt * eq
+        mlt, notes = B.size_mult(bst, eq, brake=False); risk_usd = RISK[ph] * mlt * eq   # b127: no Nasdaq vol brake on this leg
         a = atr14(c, sid, today, now()); dist = ATR_K * a
         rec.update(phase=ph, equity=round(eq, 2), size_mult=round(mlt, 3), size_notes=notes, risk_usd=round(risk_usd, 2), atr14=round(a, 4), stop_dist=round(dist, 4))
         wait_until(at(today, SAMPLES[0]), c, now, sleep); rec['spreads'].append(sample(c, sid, '00:50'))
