@@ -46,7 +46,8 @@ REALIZE_DAILY = False                                   # batch 117: OFF - The5e
                                                         # same trade idea across days to log profitable days; costs ~nothing
 PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 SPREAD_EXTRA = {'USDJPY': ('USDJPY',), 'EURJPY': ('EURJPY',), 'WTI': ('XTIUSD', 'USOIL', 'WTI', 'USOUSD', 'CL'),   # spreads mode only
-                'EURUSD': ('EURUSD',), 'GBPUSD': ('GBPUSD',), 'USDCAD': ('USDCAD',)}
+                'EURUSD': ('EURUSD',), 'GBPUSD': ('GBPUSD',), 'USDCAD': ('USDCAD',),
+                'XAUUSD': ('XAUUSD', 'GOLD'), 'BTCUSD': ('BTCUSD', 'BTCUSDT', 'BITCOIN')}   # Gemini 12th pass: b131 gates (gold, Bitcoin)
 STEP2_MULT = 0.6                                        # batch 126: 0.85 = same net, funded within 3 months +5 points (Dru's call)
 PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
                                                         # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py

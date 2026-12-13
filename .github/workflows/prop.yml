@@ -38,6 +38,16 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)
           FORCE="${{ inputs.force == 'yes' && '--force' || '' }}"
           python prop/bot.py "$MODE" $FORCE
+      - name: Spreads sample, read-only (21:40 UTC, after the daily legs; scheduled runs only)
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: python prop/wait_until.py 21:40 UTC && timeout 120 python prop/bot.py spreads > /dev/null || true
       - name: Save the log
         if: always()
         run: |
