@@ -434,3 +434,14 @@ survival; do not retry close variants unless the goal changes to survival. Diagn
 live account's profit at the horizon ("salvage") adds only $3-10. Payout buffer 0% then 4% at 2 years: $1,265 / $592,
 $2,595 / $719, survival 15% / 34% - more money on the full edge in both eras and on the half edge in 2021-26, slightly
 less on the 2015-20 half edge. A payout habit, not a bot setting: Dru's call.
+
+**b131 (13 Dec; Gemini 13th pass, checked; ref $826 / half $486, 2021-26 $1,229 / $518):** ONE PASS - f_tflat (funded:
+flatten the minute profit reaches the +10% scale-up when that day's payout follows): $864 / half $514 (+5.8%), 2021-26
+$1,283 / $539, survival and speed unchanged. ADOPTED for research; for the bot it only matters once funded, so it goes
+into prop/ after the freeze with Dru's OK. FAILED: vxn_fresh (VXN t-1 for core + rules) $816 / $479, 2021-26 $1,202 /
+$494 - the 2-day-old print is not a leak worth fixing. mm_var squared core weight (t-1) $809 / $453, 2021-26 $1,202 /
+$482 (survival 24.5 -> 27.1 but less money); on t-2 $796 / $452. got_rpre (Gotobi only when USDJPY rose 00:00 -> 00:54
+UTC): the mechanism is backwards - rose-into-fix days 2010-20 +18.1R (t 1.75), the OTHER days +20.3R (t 2.41), 2021-26
++14.1R vs +20.9R; campaigns $756-775 / $457-464. Do not retry pre-fix-direction filters. Diagnostics: buffer 0/2/4% =
+0/4% within noise (2y $1,260 / $590, $2,569 / $711); f_tflat adds on top (0/2/4% + f_tflat 2y $1,338 / $624, $2,712 /
+$746). Note: the hook's lag check read 12-20% because rows store w at 6 decimals (1e-9 tolerance); means match exactly.
