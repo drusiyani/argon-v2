@@ -1,7 +1,9 @@
-name: Prop account - Argon's intraday rules on The5ers (cTrader), manual only until Dru switches it on
+name: Prop account - Argon's intraday rules on The5ers (cTrader), weekdays on a schedule, DRY unless started by hand with dry=no
 # Two jobs (one may run at most 6h): the morning loop to 12:45 New York, the afternoon loop to 16:05 (closes the rules
 # at 15:56, then re-sets the daily legs). --dry: everything except orders.
 on:
+  schedule:                        # Dru OK'd 13 Dec: weekdays, DRY (a scheduled run has no inputs -> --dry). Starts
+    - cron: '0 13 * * 1-5'         # 13:00 UTC = 08:00 NY (09:00 in US summer); the loop waits for 09:31 itself.
   workflow_dispatch:
     inputs:
       dry:
