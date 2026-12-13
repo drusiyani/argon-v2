@@ -406,3 +406,10 @@ $488 (+4.7%), 2021-26 $1,232 / $520, survival unchanged. FAILED: downside vol br
 80% x0.5 (+1.9 pts speed, under +2), FOMC core flat 13:55-close, max 1 long Nasdaq ticket (-$66), core back no earlier
 than 09:45. Diagnostics: uniform vol target 1.25% - faster (30% / 40% within 3 months) but survival 19% / 23%; payout
 buffer 0% then 4% - survival 39% / 55% but net $661 / $1,034 within one funded year.
+
+**b128 (13 Dec; Claude's own - the daily FX-fix pattern, Krohn, Mueller & Whelan 2024; half Gotobi size):** ALL FAILED.
+USDJPY after the Tokyo fix on non-Gotobi days: 2010-14 -12.5R, 2015-20 -26.7R, 2021-26 +3.3R (1,916 trades 2010-20).
+EURUSD buy after the Tokyo fix: Gotobi days -6.5R / -21.7R (t -3.4 in 2021-26); non-Gotobi -49.8R / -39.2R. EURUSD buy
+after the London 4pm fix: -68.3R / -96.4R. With 20-60 minute holds the cost (~0.05R a trade) is bigger than any
+ordinary-day effect; the Tokyo-fix edge is specific to USDJPY on Gotobi days. Campaign: every addition lowers net
+(ref $798 -> $521 with all three).
