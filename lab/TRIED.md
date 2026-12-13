@@ -445,3 +445,11 @@ UTC): the mechanism is backwards - rose-into-fix days 2010-20 +18.1R (t 1.75), t
 +14.1R vs +20.9R; campaigns $756-775 / $457-464. Do not retry pre-fix-direction filters. Diagnostics: buffer 0/2/4% =
 0/4% within noise (2y $1,260 / $590, $2,569 / $711); f_tflat adds on top (0/2/4% + f_tflat 2y $1,338 / $624, $2,712 /
 $746). Note: the hook's lag check read 12-20% because rows store w at 6 decimals (1e-9 tolerance); means match exactly.
+
+**b132 (13 Dec; Dru: U1 sizing on today's bot; ref = today + f_tflat $864 / half $514, 2021-26 $1,283 / $539):** FAILED
+the standard bar but it's a clear speed-for-survival trade. U1 (Steps core 0.75x, rules 0.9%, brake 1.5%; funded core
+0.5x / rules 0.6): funded within 3 months 26 -> 38% and 35 -> 48% (median 5.1 -> 4.0 and 4.0 -> 3.1 months), replay
+2 Nov - 11 Dec +8.1% vs +4.3% (still no step) - but funded 1-yr survival 24 -> 11% and 33 -> 18%, 2015-20 $688 / $475,
+2021-26 $1,264 / $548, core ratio 1.34 (fails compliance). + 2% buffer: survival 18% / 33%, $653 / $438 and $1,324 /
+$547. Funded core 0.67x: $779 / $506 and $1,177 / $510, survival 11% / 12%. Speed comes from the Steps sizing, the losses
+from the funded stage: untested split = U1 in the Steps, today's sizing once funded.
