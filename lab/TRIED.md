@@ -472,3 +472,9 @@ funded weeks kills funded accounts: G Steps survival 25.9 -> 21.7 / 18.2 / 15.7%
 Brake 1.4% Steps taper 20 / 40: ratios 1.25-1.40, survival 23 / 22% and 31 / 29% (ref 24 / 33%), net $852 / $845 and
 $1,210 / $1,188. Speed in the Steps and safety once funded can't be blended: the only clean lever left is The5ers' own
 answer on what size gap is allowed (switch at once, b133).
+
+**13 Dec, Dru's decision: G until funded.** Live bot (prop/bot.py) now runs batch 133's `G steps`: Steps rule risk 0.9%
+(was 0.75%), no vol brake in Steps 1-2, Step 2 x0.85; funded sizing unchanged (core 0.75x, rules 0.5%, brake 1%) for
+now. The Steps/funded rule-risk gap is 1.8x (realized 2.06 / 2.22): every funded sizing note flags "SIZE GAP" until the
+funded sizing is settled with The5ers (their size-change rule). New research reference = batch133.S('G steps', kx=1.8,
+brake_funded_only=1) (+ f_tflat). Faster ideas must now beat 47% / 58% funded within 3 months.

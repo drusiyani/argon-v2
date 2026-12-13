@@ -32,11 +32,14 @@ LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE 
 # pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
 # Middle setup (batch 106, chosen by Dru 10 Dec): rules 0.75% in the steps, funded core 0.75 / rules 0.5% - challenge vs
 # funded rule size 1.5x, inside The5ers' 'sizes much bigger in the evaluation than when funded' rule. Was 0.5% / 0.375%.
-SIZES = {'step1': dict(C=1.0, S=0.0, K=0.0075), 'step2': dict(C=1.0, S=0.0, K=0.0075), 'funded': dict(C=0.75, S=0.0, K=0.005)}
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.009), 'funded': dict(C=0.75, S=0.0, K=0.005)}
+# 13 Dec (Dru, batch 133 'G steps'): Steps rules 0.9% (was 0.75%), no vol brake in the Steps, Step 2 x0.85; funded unchanged.
+# Funded sizing stays as it was - before cutting size after funding, get The5ers' OK (size-change rule, b133/b134).
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
 THROTTLE = False                                       # batch 99
+STEPS_BRAKE = False                                    # batch 133 G (Dru, 13 Dec)
 VOL_TARGET = 0.01                                     # batch 91: size x clip(1% / the account's recent daily swing, 0.5, 1)
 # The5ers counts a step's profitable day from CLOSED positions: min(midnight balance, midnight equity) - the previous
 # day's balance >= 0.5% of the start balance (3 such days per step). A core held open for weeks books nothing, and a core
@@ -48,7 +51,7 @@ PROF_DAY = 0.005; MIN_PROF_DAYS = 3
 SPREAD_EXTRA = {'USDJPY': ('USDJPY',), 'EURJPY': ('EURJPY',), 'WTI': ('XTIUSD', 'USOIL', 'WTI', 'USOUSD', 'CL'),   # spreads mode only
                 'EURUSD': ('EURUSD',), 'GBPUSD': ('GBPUSD',), 'USDCAD': ('USDCAD',),
                 'XAUUSD': ('XAUUSD', 'GOLD'), 'BTCUSD': ('BTCUSD', 'BTCUSDT', 'BITCOIN')}   # Gemini 12th pass: b131 gates (gold, Bitcoin)
-STEP2_MULT = 0.6                                        # batch 126: 0.85 = same net, funded within 3 months +5 points (Dru's call)
+STEP2_MULT = 0.85                                       # batch 126: 0.85 = same net, funded within 3 months +5 points (Dru OK'd with G, 13 Dec)
 PRE_FOMC = True                                         # batch 119/119b: the race core's pre-FOMC leg - an extra 1x core (x stage size x
                                                         # size_mult, not x w) bought at the close before a Fed day, sold 13:55 by prop/rules.py
 THIRD_FRIDAY = False                                    # OFF 12 Dec (diag_3f): the 3rd-Friday spike was real 2010-14 (+16-19 bp) but
@@ -80,7 +83,11 @@ def size_mult(st, eq, brake=True):
         m *= 0.3; notes.append('lock-in x0.3')
     elif ph in TARGET and x >= 1 + 0.75 * TARGET[ph]: notes.append(f'near target, {booked} of {MIN_PROF_DAYS} profitable days: full size')
     if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
+    if ph == 'funded' and SIZES['step1']['K'] / SIZES['funded']['K'] > 1.5:   # G (13 Dec): decide funded sizing with The5ers
+        notes.append('SIZE GAP: Steps rule risk > 1.5x funded - check The5ers before trading funded')
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
+    if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
+        notes.append('no vol brake in the steps'); return m, notes
     vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes

@@ -294,7 +294,7 @@ def test_size_mult_throttle_lockin_step2(monkeypatch):
     assert abs(P.size_mult(st, 5380.0)[0] - 0.3) < 1e-9                   # +7.6% >= 75% of the 10% target: lock-in
     assert P.size_mult(st, 5370.0)[0] == 1.0
     st2 = dict(phase='step2', start_balance=5000.0, prof_phase='step2', prof_days=['a', 'b', 'c'])
-    assert abs(P.size_mult(st2, 5000.0)[0] - 0.6) < 1e-9 and abs(P.size_mult(st2, 5190.0)[0] - 0.18) < 1e-9
+    assert abs(P.size_mult(st2, 5000.0)[0] - 0.85) < 1e-9 and abs(P.size_mult(st2, 5190.0)[0] - 0.255) < 1e-9   # Step 2 x0.85 (13 Dec)
     assert P.size_mult(dict(phase='challenge', start_balance=5000.0), 5000.0)[0] == 1.0   # old name = step 1
 
 def test_throttle_off_since_batch_99(env):
@@ -315,7 +315,9 @@ def test_crypto_capped_at_one_x_equity(env, monkeypatch):
     assert notional <= 5000 * P.MAX_CRYPTO * 1.05 and 'crypto_cap' in last_log(tmp)
 
 def test_vol_brake():
-    st = dict(phase='step1', start_balance=5000.0, ewv=0.02 ** 2)               # swinging 2% a day: half size
+    st = dict(phase='step1', start_balance=5000.0, ewv=0.02 ** 2)               # G (13 Dec): no vol brake in the Steps
+    assert P.size_mult(st, 5000.0)[0] == 1.0 and 'no vol brake in the steps' in P.size_mult(st, 5000.0)[1]
+    st['phase'] = 'funded'                                                     # funded keeps it: swinging 2% a day, half size
     assert abs(P.size_mult(st, 5000.0)[0] - 0.5) < 1e-9
     st['ewv'] = 0.0125 ** 2; assert abs(P.size_mult(st, 5000.0)[0] - 0.8) < 1e-9
     st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5000.0)[0] == 1.0                 # calm: never above 1
@@ -328,6 +330,7 @@ def test_swing_updates_once_a_day():
 def test_crypto_signal_weekly_size_daily(env, monkeypatch):
     monkeypatch.setattr(P, 'SIZES', {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)})   # crypto machinery, if ever switched back on
     """The crypto signal is fetched once a week, but its size follows the day's multiplier (like the simulator)."""
+    monkeypatch.setattr(P, 'STEPS_BRAKE', True)                                # (the brake under test; off in the Steps since G)
     f, tmp = env; P.main('trade', True); btc0 = net(f, 2); n_yahoo = f.order.count('yahoo')
     st = state(tmp); st['ewv'] = 0.02 ** 2; json.dump(st, open(tmp / 'state.json', 'w'))   # account swinging 2%/day: brake x0.5
     P.main('trade', True)
@@ -393,9 +396,13 @@ def test_lock_in_waits_for_three_profitable_days():
     st['prof_days'].append('c'); assert abs(P.size_mult(st, 5400.0)[0] - 0.3) < 1e-9
     st['prof_phase'] = 'step2'; assert P.size_mult(st, 5400.0)[0] == 1.0          # days from another phase don't count
 
-def test_middle_setup_sizes():
-    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.0075 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.005)
-    assert P.SIZES['step1']['K'] / P.SIZES['funded']['K'] <= 1.5                 # The5ers: no much-bigger evaluation sizes
+def test_g_setup_sizes():
+    """13 Dec (Dru, batch 133 G): Steps rules 0.9%, funded unchanged. The gap (1.8x) breaks our old 1.5x guard on purpose,
+    so funded sizing must be settled with The5ers first: every funded sizing note says so until it is."""
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.005)
+    assert P.STEP2_MULT == 0.85 and P.STEPS_BRAKE is False
+    assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
+    assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='step1', start_balance=5000.0), 5000.0)[1])
 
 def test_core_not_booked_on_a_flat_day_or_once_three_days_are_in(env, monkeypatch):
     """Batch 115: book only on a day that would count (>= +0.48%) while the phase still needs profitable days."""
