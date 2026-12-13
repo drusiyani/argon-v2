@@ -478,3 +478,17 @@ answer on what size gap is allowed (switch at once, b133).
 now. The Steps/funded rule-risk gap is 1.8x (realized 2.06 / 2.22): every funded sizing note flags "SIZE GAP" until the
 funded sizing is settled with The5ers (their size-change rule). New research reference = batch133.S('G steps', kx=1.8,
 brake_funded_only=1) (+ f_tflat). Faster ideas must now beat 47% / 58% funded within 3 months.
+
+**b135 (13-14 Dec; Gemini 14th pass, checked): G parity + 4 adjustments - ALL FAILED; parity result matters.**
+Parity: rebuilding at 0.9% rule risk (exposure-cap fit) changes little ($844 / $494, 2021-26 $1,246 / $511 vs raw $835 /
+$490, $1,241 / $505); the 10x-cap build is no better (8x is fine). Resetting the account swing (ewv) at every new
+account is what moves it: "G clean" $853 / $513 but 2021-26 $1,153 / $462, survival 26 -> 23% and 36 -> 30%. Carrying
+Step 2's swing into the new funded account brakes the first funded weeks and keeps more accounts alive. DECISION for
+live parity: the bot must CARRY ewv across accounts (never reset it when switching account) - then b133's G numbers
+(with the 0.9% build: 47% / 58% funded in 3 months, survival 26% / 36%) are the live-matching ones.
+Candidates vs G clean: near_taper (instead of the lock-in) $849 / $514, $1,158 / $460 - nothing; dd_brake98 slower
+(39% / 48% within 3 months) for no money; + near_taper the same; ql_rvol (QuantLab x opening-volume ratio) $867 / $516,
+$1,165 / $475, slightly slower - fails; funded_bridge (funded rules 0.6%, brake 1.25%) funded survival 23 -> 13% and 30
+-> 14%, ratio still 1.56-1.65 - bigger funded sizing kills accounts; with the 0 -> 4% buffer survival returns but net
+falls ($718, $1,071). 2-yr: on G the 0 -> 4% payout buffer is worth it - $1,323 / $627 and $2,542 / $672, 2-yr survival
+15% / 31% vs $1,205 / $646, $2,043 / $601, 4% / 9%.
