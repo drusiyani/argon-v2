@@ -25,6 +25,7 @@ BOJ = {'2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '20
 # (BoJ decision = the 2nd meeting day; boj.or.jp "Scheduled Dates of Monetary Policy Meetings in 2027", 31 Jul 2026)
 LOG = os.path.join(HERE, 'gotobi_log.jsonl')
 JP = holidays.Japan(years=range(2025, 2030))
+for _y in range(2025, 2030): JP.update({dt.date(_y, 12, 31): 'bank holiday', dt.date(_y, 1, 2): 'bank holiday', dt.date(_y, 1, 3): 'bank holiday'})   # Tokyo banks shut
 
 def gotobi_days(y, mo):
     import calendar
@@ -56,13 +57,15 @@ def usdjpy(c):
     raise B.Refuse('USDJPY not found on this account')
 
 def atr14(c, sid, today, now):
-    """ATR14 from UTC-day bars built from 1-minute bid bars, Sundays left out (as analysis/flows.py)."""
+    """ATR14 from UTC-day bars, Sundays left out (as analysis/flows.py) - built from ONE call of hourly bid bars over 28
+    days (Gemini 11th: 21 one-minute calls risked cTrader's historical-data rate limit)."""
+    t0 = at(today - dt.timedelta(days=28), (0, 0, 0)); bars = c.trendbars(sid, t0.timestamp() * 1000, at(today, (0, 0, 0)).timestamp() * 1000, period='H1')
     day = {}
-    for k in range(24, 0, -1):
-        d = today - dt.timedelta(days=k)
-        if d.weekday() == 6: continue
-        t0 = at(d, (0, 0, 0)); bars = c.trendbars(sid, t0.timestamp() * 1000, min(t0 + dt.timedelta(days=1), now).timestamp() * 1000)
-        if bars: day[d] = (max(b[2] for b in bars), min(b[3] for b in bars), bars[-1][4])
+    for ts, o, h, l, cl in bars:
+        d = dt.datetime.fromtimestamp(ts, UTC).date()
+        if d.weekday() == 6 or d >= today: continue
+        x = day.get(d)
+        day[d] = (h, l, cl) if x is None else (max(x[0], h), min(x[1], l), cl)
     ds = sorted(day); trs = []
     for p, d in zip(ds, ds[1:]):
         h, l, _ = day[d]; pc = day[p][2]; trs.append(max(h - l, abs(h - pc), abs(l - pc)))
@@ -70,7 +73,8 @@ def atr14(c, sid, today, now):
     return sum(trs[-14:]) / 14
 
 def sample(c, sid, tag):
-    b, a = c.quote(sid); return dict(at=tag, bid=b, ask=a, spread_pips=round((a - b) / 0.01, 2))
+    try: b, a = c.quote(sid); return dict(at=tag, bid=b, ask=a, spread_pips=round((a - b) / 0.01, 2))
+    except Exception as e: return dict(at=tag, error=f'{type(e).__name__}: {e}'[:120])   # a quote failure never strands the position
 
 def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect=None):
     if mode not in ('dry', 'trade', 'spreads'): raise SystemExit(f'unknown mode {mode}')
@@ -89,7 +93,9 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
                 wait_until(at(today, hms), c, now, sleep); rec['spreads'].append(sample(c, sid, '%02d:%02d' % hms[:2]))
             rec['kind'] = 'spreads'; log(rec); return rec
         bst = B.load_state(); ph = B.phase_of(bst)
+        t_ = c.trader(); B.safety(c, bst, t_, c.asset_name(t_['deposit_asset']))              # same account as state.json, USD
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if mode == 'trade' else 'dry')
+        if mode == 'trade': B.save_state(bst)
         if stop_now: rec.update(kind='skip', reason='daily guard says stop'); log(rec); return rec
         if eq <= ref - DAY_SKIP * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already 2.5% under the day reference {ref:.2f}'); log(rec); return rec
         mlt, notes = B.size_mult(bst, eq); risk_usd = RISK[ph] * mlt * eq
@@ -108,23 +114,32 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if vol <= 0: rec.update(kind='skip', reason='size under the minimum'); log(rec); return rec
         if mode == 'dry': rec['kind'] = 'would_sell'
         else:
-            r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=int(round(dist * 100000)))
+            import rules as RL
+            r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=RL.rel_stop(dist, si.get('digits', 3)))
             rec.update(kind='sold', fill=r); pos_id = r.get('position')
         wait_until(at(today, (1, 15, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:15'))
         wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:30'))
         if mode == 'trade':
+            def close_mine(c):
+                for p in [p for p in c.positions() if p.get('label') == LABEL]: c.close_position(p['id'], p['volume'])
+            for k in range(3):                                 # (Gemini 11th) a dropped socket reconnects instead of stranding the short
+                try: close_mine(c); break
+                except Exception as e:
+                    rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2)
+                    try: c.close()
+                    except Exception: pass
+                    c = (connect or ctrader.connect_from_env)()
+            wait_until(at(today, SWEEP), c, now, sleep)
             for k in range(3):
                 try:
-                    mine = [p for p in c.positions() if p.get('label') == LABEL]
-                    for p in mine: c.close_position(p['id'], p['volume'])
-                    break
-                except Exception as e: rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2)
-            wait_until(at(today, SWEEP), c, now, sleep)
-            left = [p for p in c.positions() if p.get('label') == LABEL]
-            for p in left: c.close_position(p['id'], p['volume'])
-            rec['left_after_sweep'] = len(left); eq2, _ = c.equity(); rec['pnl_pct'] = round((eq2 - eq) / bst['start_balance'] * 100, 3)
+                    left = [p for p in c.positions() if p.get('label') == LABEL]; close_mine(c); rec['left_after_sweep'] = len(left); break
+                except Exception as e:
+                    rec.setdefault('close_errors', []).append(f'sweep: {type(e).__name__}: {e}'[:120]); sleep(2); c = (connect or ctrader.connect_from_env)()
+            eq2, _ = c.equity(); rec['pnl_pct'] = round((eq2 - eq) / bst['start_balance'] * 100, 3)
             bst['gotobi'] = dict(day=today.isoformat(), pnl_pct=rec['pnl_pct']); B.save_state(bst)
         log(rec); return rec
+    except B.Refuse as e:
+        rec.update(kind='refused', reason=str(e)); log(rec); return rec
     finally:
         try: c.close()
         except Exception: pass

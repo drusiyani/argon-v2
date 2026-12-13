@@ -466,3 +466,20 @@ def test_spreads_mode_also_logs_flow_markets(env, monkeypatch, tmp_path):
     P.main('spreads', False)
     rec = json.loads(open(tmp_path / 'spreads.jsonl').read().strip())
     assert rec['USDJPY']['symbol'] == 'USDJPY' and rec['WTI']['symbol'] == 'XTIUSD' and len(f.orders) == n
+
+
+def test_place_stops_counts_a_yen_rule_position_in_usd(env, monkeypatch):
+    """Gemini 11th: a USDJPY rule position's risk is in yen; place_stops must convert it, or the core loses its stop room."""
+    f, tmp = env
+    monkeypatch.setattr(f, 'symbols', lambda: {**SYMS, 'USDJPY': 9}); f.px[9] = 161.0; INFO[9] = dict(INFO[1])
+    f.market(1, 'BUY', 24, label='argon-core'); i = next(iter(k for k in f.pos)); f.market(9, 'SELL', 3000000, label='argon-rule-gotobi')
+    j = max(f.pos); f.pos[j]['sl'] = 161.3
+    rec = {}; st = dict(start_balance=5000.0); P.place_stops(f, st, 5000.0, 5000.0, rec, 'trade')
+    assert rec['rule_risk'] < 100                                             # ~$56 (0.3 yen x 30,000 / 161), not ~$9,000
+
+def test_reset_cycle_resets_swing_and_day_reference(env, monkeypatch):
+    f, tmp = env; P.main('trade', True)
+    put_state(tmp, last_close_equity=7500.0); f.bal = 5000.0
+    P.main('reset-cycle', False)
+    s = state(tmp); sday = __import__('datetime').datetime.now(P.SERVER).date().isoformat()
+    assert s['last_close_equity'] == round(f.equity()[0], 2) and s['day'][sday]['ref'] == max(f.equity())

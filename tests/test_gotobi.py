@@ -15,10 +15,14 @@ class Fake:
     def __init__(self, clock, spread=0.008, bal=5000.0):
         self.clock = clock; self.spread = spread; self.bal = bal; self.pos = {}; self.ids = itertools.count(1); self.orders = []; self.px = 161.0
     def symbols(self): return {'NAS100': 1, 'USDJPY': 7}
-    def symbol_info(self, ids): return {i: dict(min_vol=100000, step=100000, max_vol=10**10, commission=None, commission_type=None, pip_position=2) for i in ids}
+    login = 12345
+    def trader(self): return dict(deposit_asset=1, balance=self.bal)
+    def asset_name(self, a): return 'USD'
+    def symbol_info(self, ids): return {i: dict(min_vol=100000, step=100000, max_vol=10**10, commission=None, commission_type=None, pip_position=2, digits=3) for i in ids}
     def quote(self, sid): return self.px, self.px + self.spread
-    def trendbars(self, sid, f, t):
-        s = int(f // 1000); return [(s + 60 * k, 161.0, 161.6, 160.4, 161.0) for k in range(0, 1440, 60)]   # 1.2-yen days
+    def trendbars(self, sid, f, t, period='M1'):
+        assert period == 'H1'; self.calls = getattr(self, 'calls', 0) + 1
+        s = int(f // 1000); return [(s + 3600 * k, 161.0, 161.6, 160.4, 161.0) for k in range(int((t - f) // 3600000))]   # 1.2-yen UTC days
     def equity(self): return self.bal, self.bal
     def positions(self): return [dict(p) for p in self.pos.values()]
     def market(self, sid, side, vol, label='', comment='', rel_stop=None):
@@ -47,7 +51,7 @@ def test_gotobi_calendar():
 def test_sells_at_0055_with_server_stop_and_closes_at_0130(env):
     r, f = run(dt.date(2026, 12, 15))
     assert r['kind'] == 'sold' and f.orders[0][0] == 'open' and f.orders[0][1] == 'SELL' and f.orders[0][4] == '00:55:03'
-    assert f.orders[0][3] == int(round(0.25 * 1.2 * 100000))                              # stop 0.25 x ATR14 (1.2 yen), server-side
+    assert f.orders[0][3] == 30000 and f.orders[0][3] % 100 == 0 and f.calls == 1            # stop 0.25 x ATR14 (1.2 yen), on the 3-digit step; 1 bar call
     risk = 0.01 * 5000 * r['size_mult']; units = risk * (161 + 0.004) / 0.3
     assert abs(f.orders[0][2] - round(units * 100 / 100000) * 100000) <= 100000           # sized to ~1% risk at the stop
     assert any(o[0] == 'close' and o[2] == '01:30:00' for o in f.orders) and f.pos == {} and r['left_after_sweep'] == 0
@@ -81,3 +85,22 @@ def test_total_guard_path_has_what_it_needs(env):
     json.dump(dict(phase='step1', start_balance=5000.0, day={}), open(B.STATE, 'w'))
     r, f = run(dt.date(2026, 12, 15), bal=4500.0)                                        # under 91.5% of the start
     assert r['kind'] == 'skip' and r['reason'] == 'daily guard says stop' and os.path.exists(B.STOP)
+
+class Flaky(Fake):
+    """The socket drops at the 01:30 close: the job must reconnect and still close the short."""
+    def close_position(self, pid, vol):
+        if not getattr(self, 'dropped', False): self.dropped = True; raise ConnectionError('socket closed')
+        super().close_position(pid, vol)
+
+def test_reconnects_and_closes_when_the_socket_drops(env):
+    day = dt.date(2026, 12, 15); ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Flaky(ck)
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
+    assert r['kind'] == 'sold' and f.pos == {} and r['close_errors'] and r['left_after_sweep'] == 0
+
+def test_new_year_bank_holidays_shift_gotobi():
+    assert dt.date(2027, 12, 31) in G.JP and dt.date(2028, 1, 3) in G.JP
+
+def test_wrong_account_is_refused_not_traded(env):
+    json.dump(dict(phase='step1', start_balance=5000.0, day={}, login_tag='someoneelse'), open(B.STATE, 'w'))
+    r, f = run(dt.date(2026, 12, 15))
+    assert r['kind'] == 'refused' and f.orders == []

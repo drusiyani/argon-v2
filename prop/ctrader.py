@@ -162,9 +162,9 @@ class CTrader:
         if ask < bid or bid <= 0: raise CTraderError(f'bad quote for symbol {symbol_id}: {bid} / {ask}')
         return bid, ask
 
-    def trendbars(self, symbol_id, from_ms, to_ms):
-        """1-minute bid bars: [(start_epoch_s, o, h, l, c)], oldest first."""
-        r = self.call(M.ProtoOAGetTrendbarsReq(ctidTraderAccountId=self.acc, symbolId=symbol_id, period=MM.M1,
+    def trendbars(self, symbol_id, from_ms, to_ms, period='M1'):
+        """Bid bars (1-minute unless period says otherwise, e.g. 'H1'): [(start_epoch_s, o, h, l, c)], oldest first."""
+        r = self.call(M.ProtoOAGetTrendbarsReq(ctidTraderAccountId=self.acc, symbolId=symbol_id, period=getattr(MM, period),
                                                fromTimestamp=int(from_ms), toTimestamp=int(to_ms)))
         return bars_from(r.trendbar)
 

@@ -175,10 +175,16 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     allp = c.positions(); pos = [p for p in allp if not is_rule(p)]; rec['stops'] = []
     if not pos: return
     px = {}; notional = 0.0; rule_risk = 0.0
-    for p in [q for q in allp if is_rule(q)]:                 # rule trades carry their own stops: their worst case comes off the room
+    rules_ = [q for q in allp if is_rule(q)]; names = {}
+    if rules_:
+        try: names = {v: k for k, v in c.symbols().items()}
+        except Exception: names = {}
+    for p in rules_:                                          # rule trades carry their own stops: their worst case comes off the room
         try: b, a = c.quote(p['symbol']); m = (b + a) / 2
         except Exception: m = p['price']
-        rule_risk += p['volume'] / 100 * (abs(m - p['sl']) if p.get('sl') else 0.05 * m)
+        r_ = p['volume'] / 100 * (abs(m - p['sl']) if p.get('sl') else 0.05 * m)   # in the symbol's quote currency
+        if norm(names.get(p['symbol'], '')).endswith('JPY'): r_ /= m                  # e.g. the Gotobi USDJPY leg: yen -> USD (Gemini 11th)
+        rule_risk += r_
     rec['rule_risk'] = round(rule_risk, 2)
     for p in pos:
         if p['symbol'] not in px:
@@ -300,7 +306,11 @@ def main(mode, force, crypto_refresh=False):
         if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count
             if st.get('login_tag') not in (None, login_tag(c.login)): raise Refuse('different account than state.json: not resetting')
             eq, bal = c.equity(); old = st['start_balance']
-            st.update(start_balance=round(bal, 2), prof_days=[], prof_phase=phase_of(st)); save_state(st)
+            st.update(start_balance=round(bal, 2), prof_days=[], prof_phase=phase_of(st))
+            st['last_close_equity'] = round(eq, 2)                          # (Gemini 11th) no fake -x% swing for the vol brake,
+            sday = dt.datetime.now(SERVER).date().isoformat()                # and no same-day guard trip from the payout itself
+            st.setdefault('day', {})[sday] = dict(st['day'].get(sday, {}), ref=max(eq, bal), bal0=round(bal, 2), first_seen=dt.datetime.now(SERVER).strftime('%H:%M'))
+            save_state(st)
             rec.update(reset=f'start balance {old} -> {round(bal, 2)}, profitable days cleared'); return log(rec)
         safety(c, st, t, ccy)
         stop_now, eq, ref = guard(c, st, rec, mode)
