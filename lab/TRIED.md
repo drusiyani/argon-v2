@@ -453,3 +453,14 @@ the standard bar but it's a clear speed-for-survival trade. U1 (Steps core 0.75x
 2021-26 $1,264 / $548, core ratio 1.34 (fails compliance). + 2% buffer: survival 18% / 33%, $653 / $438 and $1,324 /
 $547. Funded core 0.67x: $779 / $506 and $1,177 / $510, survival 11% / 12%. Speed comes from the Steps sizing, the losses
 from the funded stage: untested split = U1 in the Steps, today's sizing once funded.
+
+**b133 (13 Dec; Dru: fast Steps, today's sizing once funded; SPEED bar pre-set):** nothing passes - the size ratio is
+the wall. Switching back to today's funded sizing removes b132's survival loss completely (funded 1-yr survival 24-26% /
+33-36%, net within ~4%), and speed rises a lot: G Steps (rules 0.9%, no brake) 26 -> 47% / 35 -> 58% funded within 3
+months (median 3.2 / 2.6 months; the 2 Nov - 11 Dec replay passes BOTH steps), sprint Steps 51% / 60%, U2 Steps 43% /
+54%, no-brake 40% / 52%, brake 1.8% 37% / 49%, U1 Steps 38% / 48%, brake 1.4% 33% / 44%, rules 0.9% 31% / 40%, core
+1.25x 29% / 38%. But every fast version trades 1.3-2.5x bigger in the Steps than funded (rules ratio 1.42-2.49; core
+1.25x: core 1.34 / 1.30). The5ers' prohibited practices (checked 13 Dec, updated 5 Jul 2026) ban "position sizes ...
+substantially larger or smaller than your typical trading activity", explicitly including between evaluation and funded;
+penalty: profits withheld, permanent ban. "Substantially" is undefined - only The5ers can say what gap is OK. Smallest
+gaps with real speed: brake 1.4% (core 1.28, rules 1.42-1.45) and core 1.25x (core 1.30-1.34, rules 1.18).
