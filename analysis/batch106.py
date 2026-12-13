@@ -44,7 +44,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
-        rv = np.clip(1.0 / np.maximum(day['w'][j], 1e-6), *opt['rules_vxn'])
+        rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
@@ -77,6 +77,17 @@ def campaign(day, cfg, idx, opt, retry=True):
             cflat = lvl - eq + (cu if nb else 0.0)                                     # guard on the same day wins - order unknown)
             fl = act & ~f3 & ~hit & ~br & (eq * (1 + best) >= lvl) & (eq * (1 + ret) < lvl) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cflat >= pdm)))
             ret = np.where(fl, (lvl - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
+        if opt.get('f_tflat') and sfx:                                                 # batch 131 (Gemini): funded - flatten the minute the
+            bfx = opt.get('buf', 0.0)                                                  # profit reaches the scale-up (+10.05% since the last
+            if opt.get('buf_seq'): bfx = np.where(npay == 0, 0.0, opt['buf_seq'])      # scale, counting paid-out profit), when today's payout
+            if opt.get('buf_prog'): bfx = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # would then happen
+            bestf = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry
+            lvf = 1.0 + bfx + (b.SCALE_AT + 0.0005 - cum)
+            cff = lvf - eq + (cu if nb else 0.0)
+            okf = (cum < b.SCALE_AT) & (ptim + 1 >= b.PAY_EVERY) & (b.SPLIT * (lvf - 1 - bfx) * b.SIZE * macc >= b.MIN_PAY) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cff >= pdm)))
+            ff = act & f3 & ~hit & ~br & okf & (eq * (1 + bestf) >= lvf) & (eq * (1 + ret) < lvf)
+            ret = np.where(ff, (lvf - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
+            fl = fl | ff; cflat = np.where(ff, cff, cflat) if opt.get('tflat') else np.where(ff, cff, 0.0)
         bu = opt.get('brake_unit')                                                     # batch 111: brake on unit-size returns
         ru = ret / np.maximum(m, 0.25) if bu else ret
         if opt.get('ewv_down'): ewv = np.where(act, 0.94 * ewv + 0.06 * 2 * np.minimum(ret, 0.0) ** 2, ewv)   # batch 127: downside semi-variance, actual ret
@@ -105,6 +116,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         if opt.get('buf_seq'): bf = np.where(npay == 0, 0.0, opt['buf_seq'])           # batch 127: 0% on payout 1, then buf_seq
+        if opt.get('buf_prog'): bf = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # batch 131: buffer by payout number
         share = b.SPLIT * (eq - 1 - bf) * b.SIZE * macc
         if opt.get('ptfix'): pay = f & (ptim >= b.PAY_EVERY) & (share >= b.MIN_PAY)   # batch 127: 14 days since funding / the last payout
         else: pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
