@@ -1,0 +1,36 @@
+name: Diagnostic - Gotobi leg for one month
+on:
+  workflow_dispatch:
+    inputs:
+      month: {description: "YYYY-MM", default: "2026-11"}
+permissions:
+  contents: read
+concurrency:
+  group: argon-v2-analysis
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: FX 1-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 150
+        run: |
+          mkdir -p /tmp/dk
+          for ins in usdjpy; do for y in 2026; do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-12"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 6 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls /tmp/dk | wc -l
+          ls -la /tmp/dk | head -30
+      - name: Month
+        run: python analysis/gotobi_month.py "${{ inputs.month }}"
