@@ -421,3 +421,16 @@ spread. x1.5: half +4.0% but survival -1.6 pts and $471 at 1.5x cost. GBPJPY on 
 (t 1.11 over 2010-20). Month-end days missing from our Gotobi calendar (47 days 2010-20): -1.9R, 2015-20 -3.1R,
 2021-26 +6.0R on 25 days - our multiples-of-5 calendar stays. Revisit size once live spreads are measured: if all-in
 cost is clearly under the 1 pip assumed, x1.25 becomes worth re-testing.
+
+**b130 (13 Dec; Gemini 12th pass, filtered; ref $826 / half $486, 2021-26 $1,229 / $518):** ALL FAILED. Not run as
+repeats: NQ-vs-ES overnight gap (= NQ-ES spread reversion, b8/b40), intraday crash vol cut on the core (~ b39). Entry
+cutoff for noise/ATR band 12:00 / 13:00 NY: lower in both eras ($765 / $815; 2021-26 $1,046 / $1,117). Overnight-return
+core tilt (63-day EMA z, x0.75 / x1.15): half +0.2%, full lower. Short tickets x0.5: half -0.2%, 2021-26 $1,085. NEAREST
+MISS - short tickets x0.25 when NQ is above its 50-day average (core still steps out): full $943 (+14%), half $495
+(+1.9%, bar +3%), 2021-26 $1,151 (94%), funded 1-yr survival 24.5 -> 35.4% / 33.3 -> 35.9%, but slower (funded within 3
+months 26 -> 23%, 35 -> 30%). Shorts' own R improves (2015-20 -58.6R -> -29.7R) and the trade-off is speed for
+survival; do not retry close variants unless the goal changes to survival. Diagnostic, 2-year funded stage: base
+2015-20 $1,163 / half $605, 2021-26 $2,080 / $655, but only 4% / 9% of funded accounts alive at 2 years; counting the
+live account's profit at the horizon ("salvage") adds only $3-10. Payout buffer 0% then 4% at 2 years: $1,265 / $592,
+$2,595 / $719, survival 15% / 34% - more money on the full edge in both eras and on the half edge in 2021-26, slightly
+less on the 2015-20 half edge. A payout habit, not a bot setting: Dru's call.
