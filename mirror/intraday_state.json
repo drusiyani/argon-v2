@@ -46,6 +46,28 @@
    "vanished": 0,
    "closed_at": "11:00",
    "close_reason": "Argon exited 10:59 at 26525.70"
+  },
+  "noiseband|NQ|2026-12-14|720|1": {
+   "id": "noiseband|NQ|2026-12-14|720|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 1,
+   "entry_time": "12:00",
+   "entry": 26564.52,
+   "stop": 26374.57,
+   "first_seen": "12:01",
+   "desk_size": 1.0,
+   "size_used": 1.0,
+   "offset": 288.67,
+   "stop_cash": 26085.9,
+   "entry_cash": 26275.85,
+   "size": 0.009,
+   "price_at_signal": 26292.5,
+   "status": "open",
+   "dealId": "00000000-7ad4-9dad-04a2-70ba001c241e",
+   "opened_at": "12:01",
+   "late_min": 1
   }
  },
  "carried": [],
@@ -60,26 +82,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "11:48:03",
-  "last_min": "11:47",
-  "trades": 2,
+  "at": "12:01:03",
+  "last_min": "12:00",
+  "trades": 3,
   "desk": 1.0,
-  "open": 0,
+  "open": 1,
   "feeds": {
    "NQ": {
-    "offset": 16.88,
+    "offset": 288.67,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 66.0,
+    "offset": 65.72,
     "overlap": 30,
-    "added": 9,
+    "added": 10,
     "note": ""
    }
   },
-  "seconds": 18.9,
+  "seconds": 21.0,
   "fast": true,
   "fallbacks": 0
  }
