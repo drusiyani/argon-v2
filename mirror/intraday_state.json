@@ -39,11 +39,13 @@
    "entry_cash": 26607.05,
    "size": 0.009,
    "price_at_signal": 26623.2,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7ad3-667a-04a2-70ba001c241e",
    "opened_at": "10:31",
    "late_min": 1,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "11:00",
+   "close_reason": "Argon exited 10:59 at 26525.70"
   }
  },
  "carried": [],
@@ -58,26 +60,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:47:03",
-  "last_min": "10:46",
+  "at": "11:00:03",
+  "last_min": "10:59",
   "trades": 2,
   "desk": 1.0,
-  "open": 1,
+  "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 17.73,
+    "offset": 16.45,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 67.5,
+    "offset": 67.53,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 18.8,
+  "seconds": 20.3,
   "fast": true,
   "fallbacks": 0
  }
