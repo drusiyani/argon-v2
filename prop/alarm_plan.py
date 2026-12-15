@@ -11,16 +11,20 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from run_days import trading, half_day
 NY, UTC = ZoneInfo('America/New_York'), dt.timezone.utc
 HOP = 345 * 60
+LIVE_FROM = None    # ISO date: from this day on (UTC date for Gotobi, New York date for the rest) the jobs place REAL orders.
+                    # None = everything dry. Set only on Dru's explicit go (he said Thursday 17 Dec, if Wednesday's dry run is clean).
+def live(day): return LIVE_FROM is not None and day >= dt.date.fromisoformat(LIVE_FROM)
 
 def jobs_on(day):
     """(time, workflow, args) for one calendar day; times are built in the zone each job is defined in."""
     out = []
     at = lambda hm, tz: dt.datetime.combine(day, dt.time.fromisoformat(hm), tz).astimezone(UTC)
-    if day.weekday() < 5: out.append((at('00:40', UTC), 'prop-gotobi.yml', ''))           # exits at once on non-Gotobi days
+    L = live(day)
+    if day.weekday() < 5: out.append((at('00:40', UTC), 'prop-gotobi.yml', '-f mode=trade' if L else ''))   # exits at once on non-Gotobi days
     if trading(day) and not half_day(day):
-        out.append((at('08:00', NY), 'prop-rules.yml', ''))                                # waits for 09:31 NY itself (dry)
+        out.append((at('08:00', NY), 'prop-rules.yml', '-f dry=no' if L else ''))          # waits for 09:31 NY itself
     if trading(day):
-        out.append((at('12:20' if half_day(day) else '14:00', NY), 'prop.yml', '-f mode=dry -f timed=yes'))   # waits for its window
+        out.append((at('12:20' if half_day(day) else '14:00', NY), 'prop.yml', f'-f mode={"trade" if L else "dry"} -f timed=yes'))   # waits for its window
     if day.weekday() in (6, 0, 1, 2, 3):                                                   # just after server (Athens) midnight:
         out.append((at('22:05', UTC), 'prop.yml', '-f mode=guard'))                       # stamp the day's loss reference
     return out

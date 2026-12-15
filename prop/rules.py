@@ -120,6 +120,11 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
         if v.get('status') == 'open' and v.get('position') not in live:
             v.update(status='closed', closed_at=hm(now_min), close_reason='stop hit on the server (or closed elsewhere)'); changed += 1; event(dict(kind='gone', id=tid))
+        elif v.get('status') == 'close_failed':                                  # 16 Dec review: a failed close is retried every
+            if v.get('position') not in live:                                    # minute (5 tries), not left until 15:56
+                v.update(status='closed', closed_at=hm(now_min), close_reason=(v.get('close_reason') or '') + '; gone on recheck'); changed += 1
+            elif place and not news and v.get('close_tries', 0) < 5:
+                v['close_tries'] = v.get('close_tries', 0) + 1; close_one(c, tid, v, live, now_min, 'retry of a failed close'); changed += 1
     seen = {t['id'] for t in trades}
     for tid, v in state['trades'].items():                                       # vanished from the official book (data revision)
         if v.get('status') == 'open' and tid not in seen:

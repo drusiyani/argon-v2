@@ -29,3 +29,14 @@ def test_never_waits_more_than_one_hop():
     for h in range(0, 24 * 7, 5):
         t = dt.datetime(2026, 12, 14, tzinfo=UTC) + dt.timedelta(hours=h); j = P.next_job(t)
         assert j and j[0] > t
+
+def test_live_switch_from_a_date(monkeypatch):
+    monkeypatch.setattr(P, 'LIVE_FROM', '2026-12-17')
+    s = seq(dt.datetime(2026, 12, 16, 12, 0, tzinfo=UTC), 6)
+    assert s[:3] == [('Wed 16 13:00', 'prop-rules.yml', ''), ('Wed 16 19:00', 'prop.yml', '-f mode=dry -f timed=yes'),
+                     ('Wed 16 22:05', 'prop.yml', '-f mode=guard')]
+    assert s[3:] == [('Thu 17 00:40', 'prop-gotobi.yml', '-f mode=trade'), ('Thu 17 13:00', 'prop-rules.yml', '-f dry=no'),
+                     ('Thu 17 19:00', 'prop.yml', '-f mode=trade -f timed=yes')]
+
+def test_off_by_default():
+    assert P.LIVE_FROM is None

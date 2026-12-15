@@ -432,3 +432,21 @@ def test_dry_trade_that_vanishes_ends(f):
     R.reconcile(f, [trade(id='a')], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
     R.reconcile(f, [], s, 617, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False); R.reconcile(f, [], s, 618, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
     assert s['trades']['a']['status'] == 'would_closed'
+
+def test_failed_close_is_retried_next_minute(f):
+    """16 Dec review: a close that errors is retried on the next check instead of waiting for 15:56."""
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    real = f.close_position; f.close_position = lambda *a: (_ for _ in ()).throw(CT.CTraderError('timeout'))
+    R.reconcile(f, [trade(entry_min=590, state='closed', exit_min=610, exit=25120.0)], s, 611, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'close_failed' and f.pos
+    f.close_position = real
+    R.reconcile(f, [trade(entry_min=590, state='closed', exit_min=610, exit=25120.0)], s, 612, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'closed' and f.pos == {} and s['trades']['t1']['close_tries'] == 1
+
+def test_failed_close_that_went_through_is_marked_closed(f):
+    s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    s['trades']['t1']['status'] = 'close_failed'; f.pos.clear()
+    R.reconcile(f, [], s, 612, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'closed' and 'recheck' in s['trades']['t1']['close_reason']
