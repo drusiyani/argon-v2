@@ -1,0 +1,37 @@
+name: Server speed test (read-only - the rules calculation timed on the UK server)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: argon-v2-prop
+  cancel-in-progress: false
+jobs:
+  speed:
+    runs-on: [self-hosted, argonuk]
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          # self-hosted server: nothing may survive the job (Gemini 5th audit) - fresh temp dir, and the token goes in a
+          # one-off header, never into the clone's .git/config on disk
+          D="$RUNNER_TEMP/argon-data"; rm -rf "$D"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$DATA_TOKEN" | base64 -w0)" clone -q --depth 1 https://github.com/drusiyani/argon-data.git "$D"
+          for d in databento extra; do if [ -d "$D/$d" ]; then mkdir -p data/$d && cp -n "$D/$d"/* data/$d/; fi; done
+          rm -rf "$D"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance ctrader-open-api
+      - name: Speed test
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: timeout 1800 python prop/server_speedtest.py
