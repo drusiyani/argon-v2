@@ -75,6 +75,8 @@ def event(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print('EVENT', json.dumps(rec, default=str))
 
+SLOW_BOOK_S = 20                                     # a book slower than this gets a fresh cTrader connection after it
+
 class Session:
     """ONE cTrader connection for the whole loop (Gemini audit: a fresh login ~4 times a minute risks
     REQUEST_FREQUENCY_EXCEEDED). Callable like connect_from_env; drop() forces a clean reconnect next time."""
@@ -294,7 +296,10 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         syms, sinfo = _CACHE['syms'], _CACHE['sinfo']
     finally: _done(connect, c)
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
+    t_book = time.time()
     trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
+    if time.time() - t_book > SLOW_BOOK_S and hasattr(connect, 'drop'):    # 14 Dec dry run: while the book ran for minutes the idle
+        connect.drop(); event(dict(kind='reconnect', why=f'book took {time.time() - t_book:.0f}s'))   # socket was closed by cTrader: fresh one
     c = connect()
     try:
         eq, _ = c.equity()

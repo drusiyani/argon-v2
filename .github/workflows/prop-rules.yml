@@ -66,6 +66,7 @@ jobs:
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
         run: |
+          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
           if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:47 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
       - name: Save the log
         if: always()
@@ -133,6 +134,7 @@ jobs:
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
         run: |
+          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
           if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:47 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
       - name: Save the log
         if: always()

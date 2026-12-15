@@ -391,3 +391,25 @@ def test_make_root_keeps_only_recent_rows(tmp_path, monkeypatch):
     assert got == ['NQ_2026.csv.gz']                                          # 2025 file is older than 300 days: left out
     lines = gzip.open(os.path.join(tmp, 'data', 'databento', 'NQ_2026.csv.gz'), 'rt').read().splitlines()
     assert lines == ['ts_event,x', '2026-03-01T15:00:00,2', '2026-11-30T15:00:00,3']
+
+def test_slow_book_gets_a_fresh_connection(loopenv, monkeypatch):
+    """14 Dec dry run: the book took >2 min, cTrader closed the idle socket, and every check failed. A slow book now
+    drops the session, so the account calls after it use a new connection."""
+    import datetime as dt
+    fc, calls = loopenv; n = []
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1])
+    clock = [1000.0]; monkeypatch.setattr(R.time, 'time', lambda: clock[0])
+    def slow(day, now_ep, c, eq, replay=False, fast=None, ahead=0):
+        clock[0] += 130; return [], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=631)
+    monkeypatch.setattr(R.MI, 'compute', slow)
+    sess = R.Session(CT.connect_from_env); R._CACHE.clear(); bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
+    R.cycle(sess, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1}, False)
+    assert len(n) == 2                                                       # one login before the book, a fresh one after it
+
+def test_fast_book_keeps_the_connection(loopenv, monkeypatch):
+    import datetime as dt
+    fc, calls = loopenv; n = []
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1])
+    sess = R.Session(CT.connect_from_env); R._CACHE.clear(); bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
+    R.cycle(sess, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1}, False)
+    assert len(n) == 1
