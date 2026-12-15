@@ -22,4 +22,7 @@ jobs:
           echo "== swap"; swapon --show || true; cat /proc/sys/vm/swappiness
           echo "== last boot end"; journalctl -b -1 --no-pager 2>/dev/null | grep -i -E "runner|oom|killed|memory" | tail -15
           echo "== snaps"; snap list 2>&1 | head
+          echo "== everything 20:09-20:11 (previous boot)"; sudo journalctl -b -1 --since "2026-12-15 20:08:30" --until "2026-12-15 20:10:30" --no-pager -o short 2>&1 | tail -60
+          echo "== boots"; journalctl --list-boots --no-pager 2>&1 | tail -5
+          echo "== 14 Dec 16:44-16:47"; sudo journalctl --since "2026-12-14 16:44:00" --until "2026-12-14 16:47:30" --no-pager -o short 2>&1 | grep -v "runsvc.sh\[" | tail -40
           echo "== can the runner use sudo without a password?"; sudo -n true 2>/dev/null && echo yes || echo no
