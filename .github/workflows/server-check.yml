@@ -1,0 +1,22 @@
+name: Server check (read-only - memory, processes, what killed the runner)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: [self-hosted, argonuk]
+    timeout-minutes: 10
+    steps:
+      - name: Look (changes nothing)
+        run: |
+          echo "== machine"; nproc; uptime; free -m; df -h / | tail -1
+          echo "== top 15 by memory"; ps -eo pid,user,rss,comm --sort=-rss | head -16
+          echo "== running services"; systemctl list-units --type=service --state=running --no-pager --no-legend | awk '{print $1}'
+          echo "== enabled timers"; systemctl list-timers --no-pager --no-legend | awk '{print $NF}' | head -20
+          echo "== snap / docker / extras"; (snap list 2>/dev/null || echo "no snap"); (which docker && docker ps 2>/dev/null) || echo "no docker"
+          echo "== oom killers"; systemctl is-active systemd-oomd 2>/dev/null; journalctl -k --since "2 days ago" --no-pager 2>/dev/null | grep -i -E "out of memory|killed process|oom" | tail -10 || true
+          journalctl -u systemd-oomd --since "2 days ago" --no-pager 2>/dev/null | tail -10 || true
+          echo "== runner service"; systemctl list-units --no-pager --no-legend 'actions.runner*' 2>/dev/null; systemctl show 'actions.runner*' -p Restart -p MemoryMax 2>/dev/null | head
+          echo "== swap"; swapon --show || true; cat /proc/sys/vm/swappiness
+          echo "== can the runner use sudo without a password?"; sudo -n true 2>/dev/null && echo yes || echo no
