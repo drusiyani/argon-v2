@@ -1,0 +1,22 @@
+name: Server SSH hardening (keys only - no password logins)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ssh:
+    runs-on: [self-hosted, argonuk]
+    timeout-minutes: 10
+    steps:
+      - name: Keys only (validated before reload; reverted if invalid)
+        shell: bash {0}
+        run: |
+          F=/etc/ssh/sshd_config.d/00-argon-hardening.conf      # 00- sorts first, and the first value sshd reads wins
+          printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nPubkeyAuthentication yes\n' | sudo tee $F
+          if sudo sshd -t; then
+            sudo systemctl reload ssh 2>/dev/null || sudo systemctl restart ssh
+            echo "== in force now:"; sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin|pubkeyauthentication) '
+          else
+            echo "config check FAILED - change removed, nothing applied"; sudo rm -f $F; exit 1
+          fi
+          echo "== failed password attempts in the last hour:"; sudo journalctl -u ssh --since "1 hour ago" --no-pager | grep -c "Failed password" || true
