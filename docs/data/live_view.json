@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-15",
- "as_of": "2026-12-15 09:39 NY",
- "last_bar": "2026-12-15 09:29",
+ "as_of": "2026-12-15 09:44 NY",
+ "last_bar": "2026-12-15 09:34",
  "equity_used": 102516.15,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-14 13:34",
-   "yahoo_bars": 1125,
-   "last_real": "2026-12-15 09:29",
-   "last_price": 26461.0,
+   "yahoo_bars": 1130,
+   "last_real": "2026-12-15 09:34",
+   "last_price": 26461.5,
    "gap_pct": 1.03
   },
   "ES": {
    "databento_last": "2026-12-14 13:34",
-   "yahoo_bars": 1125,
-   "last_real": "2026-12-15 09:29",
-   "last_price": 7090.25,
+   "yahoo_bars": 1130,
+   "last_real": "2026-12-15 09:34",
+   "last_price": 7082.25,
    "gap_pct": 0.88
   },
   "YM": {
    "databento_last": "2026-12-14 13:34",
-   "yahoo_bars": 1130,
-   "last_real": "2026-12-15 09:29",
-   "last_price": 49083.0,
+   "yahoo_bars": 1135,
+   "last_real": "2026-12-15 09:34",
+   "last_price": 48996.0,
    "gap_pct": 0.83
   },
   "RTY": {
    "databento_last": "2026-12-14 13:34",
-   "yahoo_bars": 1107,
-   "last_real": "2026-12-15 09:29",
-   "last_price": 2652.10009765625,
+   "yahoo_bars": 1112,
+   "last_real": "2026-12-15 09:34",
+   "last_price": 2656.60009765625,
    "gap_pct": 0.75
   }
  },
@@ -42,8 +42,24 @@
   "RTY: Yahoo's first bar is 0.75% away from Databento's last close (a different contract month?)"
  ],
  "bars": {
-  "NQ": [],
-  "ES": []
+  "NQ": [
+   [
+    570,
+    26462.75,
+    26544.0,
+    26414.0,
+    26461.5
+   ]
+  ],
+  "ES": [
+   [
+    570,
+    7086.5,
+    7094.5,
+    7074.75,
+    7082.25
+   ]
+  ]
  },
  "core": {
   "contracts": 2,
@@ -53,9 +69,9 @@
   "note": "",
   "since": "2026-12-14",
   "from_price": 26237.25,
-  "price": 26461.0,
-  "points": 223.75,
-  "usd": 895.0
+  "price": 26461.5,
+  "points": 224.25,
+  "usd": 897.0
  },
  "trades": [],
  "skipped": []
