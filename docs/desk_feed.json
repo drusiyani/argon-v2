@@ -9,53 +9,53 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "made_at": "08:49",
   "late": false,
   "ai": {
    "size": 1.0,
    "trend_probability": 50.0,
    "veto": null,
-   "reason": "High VIX (87th percentile), a -2.3% five-day drop with RSI5 near 35 (dealers likely short gamma) and normal ranges favor momentum, but the quiet overnight session and empty calendar argue against a strong trend. My track record shows I over-call trend days (29% hit rate, Brier worse than a coin flip), so I'm holding at normal size rather than sizing up."
+   "reason": "High VIX (86th percentile) and a pullback (RSI5 36.8, -1.9% over 5 days) point to dealers being short gamma, which favours momentum. But the +1.7% overnight gap is likely priced in, ranges are slightly below average, PPI is already out, and my recent calls have been overconfident on trend, so I'm staying at normal size."
   },
   "dumb_size": 1.0,
   "ai_size_used": 1.0,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 48.8,
+   "trend_probability": 50.2,
    "size": 1.0,
    "members": {
     "claude": {
-     "trend_probability": 45.0,
+     "trend_probability": 46.0,
      "size": 1.0,
-     "reason": "High VIX (87th percentile) and a 5-day selloff (RSI 34.8) favor momentum through short dealer gamma, but the very quiet overnight session, an average prior-day range and an empty calendar cut against it. My record shows I overestimate trend days in this chop-heavy stretch, so I shade the probability down and stay at normal size; the Iran and Houthi headlines are ongoing stories, not a breaking event that justifies a veto."
+     "reason": "High VIX (86th percentile), a low 5-day RSI after a selloff, and this morning's PPI release favor momentum. But the +1.71% overnight gap risks a fade, and my record shows recent chop persistence and overconfidence in trend calls, so I am shading below even odds and keeping normal size."
     },
     "gemini": {
-     "trend_probability": 50.0,
+     "trend_probability": 52.0,
      "size": 1.0,
-     "reason": "Elevated VIX (23.64, 87th percentile) and a low 5-day RSI (34.8) after a multi-day pullback suggest supportive short-gamma conditions for momentum. However, the quiet overnight session, empty macro calendar, and recent streak of chop days warrant neutral conviction and normal 1x sizing."
+     "reason": "Elevated VIX (86th percentile), a 5-day pullback (RSI5 36.8), and this morning's PPI release support momentum, but the large +1.71% overnight rebound may already price in much of the move and yesterday's range was below average (0.88x). Given my recent overconfidence on trend calls across six straight chop days, normal 1x sizing is warranted."
     },
     "gpt": {
-     "trend_probability": 50.0,
+     "trend_probability": 52.0,
      "size": 1.0,
-     "reason": "Elevated VIX and the recent selloff support momentum, but the muted overnight session, near-average prior-day range and lack of a tracked scheduled catalyst leave mixed evidence for sustained movement after the open. Recent overestimation of trend odds argues for restrained confidence and normal sizing rather than an increase or a skip."
+     "reason": "Elevated VIX and the recent pullback favor momentum, but yesterday\u2019s below-average range and the substantial overnight rebound leave post-open follow-through uncertain. Inflation headlines offer a possible catalyst, while my recent overprediction of trend argues for near-even odds and normal sizing rather than an increase."
     },
     "kimi": {
-     "trend_probability": 50.0,
+     "trend_probability": 51.0,
      "size": 1.0,
-     "reason": "High VIX and the recent selloff support trend potential, but the quiet overnight session, normal ranges, and lack of a scheduled catalyst limit conviction. Given the recent persistent chop and poor calibration, neutral sizing is warranted."
+     "reason": "High VIX and the recent pullback favor momentum, but the large overnight rebound may already be priced in and yesterday\u2019s range was below average. Recent persistent chop and my weak calibration argue for near-even odds and normal sizing."
     }
    }
   },
-  "random_size": 1.5,
+  "random_size": 2.0,
   "headlines": [
-   "[Yahoo Finance, Mon 08:41] If the Stock Market Crashes in 2027, History Says These Investors Will Be the Biggest Winners",
-   "[MarketWatch, Mon 08:42] The \u2018stunning\u2019 failure of a stroke-prevention drug is rippling across several biopharma stocks",
-   "[CNBC (Finnhub), Mon 08:14] AI is not making hedge funds better investors, but allowing them to cut back-office staff, Goldman finds",
-   "[Reuters (Finnhub), Mon 08:03] Trump gathers world leaders in south Florida for G20 summit - Reuters",
-   "[Bloomberg (Finnhub), Sat 09:24] Wall Street\u2019s great money machine cracks as Fed turns the screws",
-   "[Yahoo Finance, Mon 08:30] Exchange-Traded Funds Higher, Equity Futures Mixed Pre-Bell Monday Amid Recovery in Global Stocks"
+   "[Yahoo Finance, Tue 08:30] Berkshire Hathaway (BRKB) Stock Rose 34% in the Year After Charlie Munger Died. Can It Hold Up Without Warren Buffett?",
+   "[MarketWatch, Tue 08:35] Wholesale prices fall in November due to cheaper oil, but inflation isn\u2019t getting any better",
+   "[CNBC (Finnhub), Tue 08:30] GM promotes product chief Anderson, president Reuss amid Barra succession speculation",
+   "[Reuters (Finnhub), Tue 07:25] Gold gains 1% as US yields ease ahead of inflation data - Reuters",
+   "[Yahoo Finance, Tue 08:21] How Long Has The IVW ETF Taken To Recover?",
+   "[MarketWatch, Tue 08:30] \u2018We\u2019ll never run out of money\u2019: My husband and I are retired with $3 million. Why do I feel guilty about our success?"
   ],
   "council": {
    "members": {
@@ -63,38 +63,38 @@
      "trend_probability": 50.0,
      "size": 1.0,
      "veto": null,
-     "reason": "High VIX (87th percentile), a -2.3% five-day drop with RSI5 near 35 (dealers likely short gamma) and normal ranges favor momentum, but the quiet overnight session and empty calendar argue against a strong trend. My track record shows I over-call trend days (29% hit rate, Brier worse than a coin flip), so I'm holding at normal size rather than sizing up."
+     "reason": "High VIX (86th percentile) and a pullback (RSI5 36.8, -1.9% over 5 days) point to dealers being short gamma, which favours momentum. But the +1.7% overnight gap is likely priced in, ranges are slightly below average, PPI is already out, and my recent calls have been overconfident on trend, so I'm staying at normal size."
     },
     "gemini": {
-     "trend_probability": 48.0,
+     "trend_probability": 52.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX (87th percentile) and a 5-day selloff (RSI 34.8) support intraday momentum via shorter dealer gamma, but a very quiet overnight session and an empty macro calendar limit conviction. Given our recent overestimation of trend days during a persistent chop regime, normal 1x sizing is warranted."
+     "reason": "High VIX (23.51, 86th percentile), a low 5-day RSI (36.8), and morning PPI data support intraday momentum, warranting at least normal sizing. However, with a +1.71% overnight bounce already retracing most of the 5-day pullback and recent sessions persistently chopping despite elevated volatility, holding size at 1x avoids over-sizing into an already extended open."
     },
     "gpt": {
      "trend_probability": 52.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX and the recent selloff support trend potential, although dealer positioning is unconfirmed. The nearly flat overnight session, average prior-day range, lack of a tracked scheduled catalyst and my poor recent calibration argue for near-neutral confidence and normal size."
+     "reason": "Elevated VIX and recent selling support trend potential, but yesterday\u2019s below-average range and the large overnight rebound leave meaningful fade risk without a confirmed post-open catalyst. My weak recent calibration warrants near-even odds and normal size rather than an aggressive trend bet."
     },
     "kimi": {
-     "trend_probability": 58.0,
-     "size": 1.0,
+     "trend_probability": 60.0,
+     "size": 1.5,
      "veto": null,
-     "reason": "High VIX and the recent selloff favor momentum via short dealer gamma, but the quiet overnight session and lack of a scheduled catalyst limit conviction; recent overconfident calls also argue for normal sizing."
+     "reason": "Elevated VIX, the recent selloff and the inflation release create favorable conditions for momentum, with no overbought multi-day rally signaling a fade. The large overnight gap and slightly below-average prior range temper conviction, so avoid maximum size given the weak trend-versus-chop record."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 52.0,
+   "trend_probability": 53.5,
    "size": 1.0
   },
   "inputs": {
-   "vix": 23.64,
-   "vix_1y_percentile": 87,
-   "range_ratio": 0.96,
-   "rsi5": 34.8,
-   "overnight_change_pct": 0.08,
+   "vix": 23.51,
+   "vix_1y_percentile": 86,
+   "range_ratio": 0.88,
+   "rsi5": 36.8,
+   "overnight_change_pct": 1.71,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
@@ -2168,6 +2168,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-15",
+   "made_at": "08:49",
+   "late": false,
+   "ai": {
+    "size": 1.0,
+    "trend_probability": 50.0,
+    "veto": null,
+    "reason": "High VIX (86th percentile) and a pullback (RSI5 36.8, -1.9% over 5 days) point to dealers being short gamma, which favours momentum. But the +1.7% overnight gap is likely priced in, ranges are slightly below average, PPI is already out, and my recent calls have been overconfident on trend, so I'm staying at normal size."
+   },
+   "dumb_size": 1.0,
+   "ai_size_used": 1.0,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 50.2,
+    "size": 1.0,
+    "members": {
+     "claude": {
+      "trend_probability": 46.0,
+      "size": 1.0,
+      "reason": "High VIX (86th percentile), a low 5-day RSI after a selloff, and this morning's PPI release favor momentum. But the +1.71% overnight gap risks a fade, and my record shows recent chop persistence and overconfidence in trend calls, so I am shading below even odds and keeping normal size."
+     },
+     "gemini": {
+      "trend_probability": 52.0,
+      "size": 1.0,
+      "reason": "Elevated VIX (86th percentile), a 5-day pullback (RSI5 36.8), and this morning's PPI release support momentum, but the large +1.71% overnight rebound may already price in much of the move and yesterday's range was below average (0.88x). Given my recent overconfidence on trend calls across six straight chop days, normal 1x sizing is warranted."
+     },
+     "gpt": {
+      "trend_probability": 52.0,
+      "size": 1.0,
+      "reason": "Elevated VIX and the recent pullback favor momentum, but yesterday\u2019s below-average range and the substantial overnight rebound leave post-open follow-through uncertain. Inflation headlines offer a possible catalyst, while my recent overprediction of trend argues for near-even odds and normal sizing rather than an increase."
+     },
+     "kimi": {
+      "trend_probability": 51.0,
+      "size": 1.0,
+      "reason": "High VIX and the recent pullback favor momentum, but the large overnight rebound may already be priced in and yesterday\u2019s range was below average. Recent persistent chop and my weak calibration argue for near-even odds and normal sizing."
+     }
+    }
+   },
+   "random_size": 2.0,
+   "headlines": [
+    "[Yahoo Finance, Tue 08:30] Berkshire Hathaway (BRKB) Stock Rose 34% in the Year After Charlie Munger Died. Can It Hold Up Without Warren Buffett?",
+    "[MarketWatch, Tue 08:35] Wholesale prices fall in November due to cheaper oil, but inflation isn\u2019t getting any better",
+    "[CNBC (Finnhub), Tue 08:30] GM promotes product chief Anderson, president Reuss amid Barra succession speculation",
+    "[Reuters (Finnhub), Tue 07:25] Gold gains 1% as US yields ease ahead of inflation data - Reuters",
+    "[Yahoo Finance, Tue 08:21] How Long Has The IVW ETF Taken To Recover?",
+    "[MarketWatch, Tue 08:30] \u2018We\u2019ll never run out of money\u2019: My husband and I are retired with $3 million. Why do I feel guilty about our success?"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 50.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "High VIX (86th percentile) and a pullback (RSI5 36.8, -1.9% over 5 days) point to dealers being short gamma, which favours momentum. But the +1.7% overnight gap is likely priced in, ranges are slightly below average, PPI is already out, and my recent calls have been overconfident on trend, so I'm staying at normal size."
+     },
+     "gemini": {
+      "trend_probability": 52.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "High VIX (23.51, 86th percentile), a low 5-day RSI (36.8), and morning PPI data support intraday momentum, warranting at least normal sizing. However, with a +1.71% overnight bounce already retracing most of the 5-day pullback and recent sessions persistently chopping despite elevated volatility, holding size at 1x avoids over-sizing into an already extended open."
+     },
+     "gpt": {
+      "trend_probability": 52.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX and recent selling support trend potential, but yesterday\u2019s below-average range and the large overnight rebound leave meaningful fade risk without a confirmed post-open catalyst. My weak recent calibration warrants near-even odds and normal size rather than an aggressive trend bet."
+     },
+     "kimi": {
+      "trend_probability": 60.0,
+      "size": 1.5,
+      "veto": null,
+      "reason": "Elevated VIX, the recent selloff and the inflation release create favorable conditions for momentum, with no overbought multi-day rally signaling a fade. The large overnight gap and slightly below-average prior range temper conviction, so avoid maximum size given the weak trend-versus-chop record."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 53.5,
+    "size": 1.0
+   },
+   "inputs": {
+    "vix": 23.51,
+    "vix_1y_percentile": 86,
+    "range_ratio": 0.88,
+    "rsi5": 36.8,
+    "overnight_change_pct": 1.71,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2265,6 +2357,6 @@
    "updated": "2026-12-15T13:43Z"
   }
  },
- "checked": "2026-12-15 13:30 UTC",
- "updated": "2026-12-15 13:43 UTC"
+ "checked": "2026-12-15 13:45 UTC",
+ "updated": "2026-12-15 13:49 UTC"
 }
