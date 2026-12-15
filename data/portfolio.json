@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14 22:38 UTC",
+ "generated": "2026-12-15 16:09 UTC",
  "config": {
   "risk_pct": 1.0,
   "start_usd": 100000,
@@ -29,10 +29,10 @@
   "2026-12"
  ],
  "main": {
-  "sharpe": 1.22,
-  "R": 330.9,
-  "final": 1408699,
-  "a_year": 61.8,
+  "sharpe": 1.21,
+  "R": 330.7,
+  "final": 1405154,
+  "a_year": 61.7,
   "worst_drop": -32.2,
   "losing_months": 27,
   "months": 66,
@@ -58,8 +58,8 @@
     "usd": 398801
    },
    "2026": {
-    "pct": 11.3,
-    "usd": 142703
+    "pct": 11.0,
+    "usd": 139159
    }
   },
   "equity": [
@@ -325,7 +325,7 @@
    ],
    [
     "2026-12",
-    1408699
+    1405154
    ]
   ],
   "monthly_R": [
@@ -394,21 +394,21 @@
    13.43,
    3.68,
    11.66,
-   2.26
+   2.0
   ]
  },
  "double_costs": {
   "sharpe": 1.06,
-  "R": 280.8,
-  "final": 889997,
-  "a_year": 48.8,
+  "R": 280.5,
+  "final": 887551,
+  "a_year": 48.7,
   "worst_drop": -34.4
  },
  "shadow": {
   "sharpe": 1.4,
-  "R": 233.4,
-  "final": 786614,
-  "a_year": 45.5,
+  "R": 233.0,
+  "final": 783478,
+  "a_year": 45.4,
   "worst_drop": -22.6,
   "equity": [
    [
@@ -673,7 +673,7 @@
    ],
    [
     "2026-12",
-    786614
+    783478
    ]
   ],
   "years": {
@@ -698,8 +698,8 @@
     "usd": 155864
    },
    "2026": {
-    "pct": 18.7,
-    "usd": 123838
+    "pct": 18.2,
+    "usd": 120702
    }
   }
  },
@@ -710,12 +710,39 @@
   "expiry": 1.7562147111467235
  },
  "trades_by_strategy": {
-  "quantlab": 1331,
+  "quantlab": 1332,
   "atrband": 782,
   "expiry": 124,
-  "noiseband": 907
+  "noiseband": 909
  },
  "recent_trades": [
+  {
+   "date": "2026-12-14",
+   "strategy": "noiseband",
+   "symbol": "NQ",
+   "side": "short",
+   "entry": "12:30",
+   "exit": "12:59",
+   "R": -0.17
+  },
+  {
+   "date": "2026-12-14",
+   "strategy": "noiseband",
+   "symbol": "NQ",
+   "side": "long",
+   "entry": "10:30",
+   "exit": "10:59",
+   "R": -0.71
+  },
+  {
+   "date": "2026-12-14",
+   "strategy": "quantlab",
+   "symbol": "NQ",
+   "side": "long",
+   "entry": "09:35",
+   "exit": "10:49",
+   "R": 0.63
+  },
   {
    "date": "2026-12-11",
    "strategy": "noiseband",
@@ -1048,33 +1075,6 @@
    "entry": "14:45",
    "exit": "15:55",
    "R": 0.02
-  },
-  {
-   "date": "2026-11-16",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "14:30",
-   "exit": "15:55",
-   "R": 0.3
-  },
-  {
-   "date": "2026-11-16",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "13:30",
-   "exit": "13:59",
-   "R": -0.24
-  },
-  {
-   "date": "2026-11-16",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "10:30",
-   "exit": "10:59",
-   "R": -0.77
   }
  ],
  "daily_R": {
@@ -9488,6 +9488,12 @@
    -0.8427,
    -0.8248,
    2,
+   0
+  ],
+  "2026-12-14": [
+   -0.2573,
+   -0.2339,
+   3,
    0
   ]
  },
