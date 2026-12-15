@@ -413,3 +413,22 @@ def test_fast_book_keeps_the_connection(loopenv, monkeypatch):
     sess = R.Session(CT.connect_from_env); R._CACHE.clear(); bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10))
     R.cycle(sess, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1}, False)
     assert len(n) == 1
+
+def test_dry_trades_end_when_argons_end(f):
+    """15 Dec review: in dry mode a 'would_open' trade must end when Argon's trade ends, or it blocks every later trade
+    (2-ticket cap, no opposing trades) and the core never comes back - dry runs would show far fewer trades than live."""
+    s = st()
+    R.reconcile(f, [trade(id='a', entry_min=615)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    R.reconcile(f, [trade(id='b', entry_min=616)], s, 617, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    assert s['trades']['a']['status'] == s['trades']['b']['status'] == 'would_open'
+    done = [trade(id='a', entry_min=615, state='closed', exit_min=640, exit=25150.0), trade(id='b', entry_min=616, state='closed', exit_min=641, exit=25150.0)]
+    R.reconcile(f, done, s, 642, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    assert s['trades']['a']['status'] == s['trades']['b']['status'] == 'would_closed'
+    R.reconcile(f, done + [trade(id='c', side=-1, entry=25100.0, stop=25130.0, entry_min=642)], s, 643, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    assert s['trades']['c']['status'] == 'would_open'                         # not blocked by the two finished longs
+
+def test_dry_trade_that_vanishes_ends(f):
+    s = st()
+    R.reconcile(f, [trade(id='a')], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    R.reconcile(f, [], s, 617, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False); R.reconcile(f, [], s, 618, INFO_FEEDS, 5000.0, 0.009, SY, SI, place=False)
+    assert s['trades']['a']['status'] == 'would_closed'

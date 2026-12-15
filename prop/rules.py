@@ -4,7 +4,7 @@ Signals: the EXACT official book code, through the same machinery as the Capital
 Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
 by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
 
-Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 0.75% in the steps, 0.5% funded - batch 106) x the
+Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 0.9% in the steps since G (b133), 0.5% funded) x the
 same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x equity / the trade's risk in points
 (1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
@@ -125,6 +125,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if v.get('status') == 'open' and tid not in seen:
             v['vanished'] = v.get('vanished', 0) + 1
             if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1
+        if v.get('status') == 'would_open' and tid not in seen:
+            v['vanished'] = v.get('vanished', 0) + 1
+            if v['vanished'] >= 2: v.update(status='would_closed', closed_at=hm(now_min), close_reason='signal vanished from the book'); changed += 1
     for t in sorted(trades, key=lambda x: x['entry_min']):
         tid = t['id']; v = state['trades'].get(tid); sym = syms.get(t['sym'])
         if v and v.get('status') == 'open':
@@ -132,6 +135,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             if t['state'] == 'closed' and place and not news:
                 close_one(c, tid, v, live, now_min, f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}"); changed += 1
             continue
+        if v and v.get('status') == 'would_open' and t['state'] == 'closed':     # 15 Dec review: a dry trade ends when Argon's does,
+            v.update(status='would_closed', closed_at=hm(now_min), close_reason=f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}")   # or it
+            event(dict(kind='would_close', id=tid, reason=v['close_reason'])); changed += 1; continue   # blocked every later trade
         if v: continue
         rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),
                    risk_pts=round(t['risk_pts'], 2), first_seen=hm(now_min))
