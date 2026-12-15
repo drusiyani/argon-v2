@@ -504,3 +504,13 @@ def test_wire_heartbeat_backlog_gets_one_reply():
         except Exception: pass
     c, th = wired(srv); t = c.trader(); th.join(3)
     assert t['balance'] == 5123.45 and got.count(51) == 1
+
+def test_null_swing_state_never_crashes():
+    """15 Dec review: state.json held "ewv": null. setdefault() keeps a null, so the 2nd live day's update_swing would
+    have crashed on 0.94 * None, and the funded vol brake on sqrt(None)."""
+    st = dict(phase='funded', start_balance=5000.0, ewv=None, last_close_equity=None)
+    P.update_swing(st, 5000.0)                                                # day 1: just records the close
+    st['last_close_day'] = '2000-01-01'; P.update_swing(st, 5100.0)          # day 2: folds in a +2% day
+    assert abs(st['ewv'] - (0.94 * P.VOL_TARGET ** 2 + 0.06 * 0.02 ** 2)) < 1e-12
+    st2 = dict(phase='funded', start_balance=5000.0, ewv=None)
+    assert P.size_mult(st2, 5000.0)[0] == 1.0                                 # null swing: no brake, no crash

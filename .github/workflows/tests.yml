@@ -1,7 +1,7 @@
 name: Tests
 on:
   push:
-    paths: ["engine/**", "research/**", "analysis/*.py", "tests/**", ".github/workflows/tests.yml"]
+    paths: ["engine/**", "research/**", "analysis/*.py", "tests/**", "prop/**", "mirror/**", ".github/workflows/tests.yml"]   # prop + mirror added 15 Dec
   workflow_dispatch:
 concurrency:
   group: argon-v2-tests

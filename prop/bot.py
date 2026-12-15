@@ -64,7 +64,8 @@ BOOK_AT = 0.0048   # batch 115 (Gemini audit): book (close + re-open) only on a 
 
 def update_swing(st, eq):
     """Once a day (the daily run): fold today's account return into the exponentially weighted (0.94) daily swing."""
-    last = st.get('last_close_equity'); st.setdefault('ewv', VOL_TARGET ** 2)
+    last = st.get('last_close_equity')
+    if st.get('ewv') is None: st['ewv'] = VOL_TARGET ** 2      # 15 Dec review: a stored null crashed this on live day 2
     if last and st.get('last_close_day') != dt.datetime.now(NY).date().isoformat():
         r = eq / last - 1; st['ewv'] = 0.94 * st['ewv'] + 0.06 * r * r
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
@@ -88,7 +89,7 @@ def size_mult(st, eq, brake=True):
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
         notes.append('no vol brake in the steps'); return m, notes
-    vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv', VOL_TARGET ** 2))))
+    vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv') or VOL_TARGET ** 2)))   # null / missing -> no brake
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
