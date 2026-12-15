@@ -148,6 +148,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
         ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
+        if opt.get('trace') is not None and N == 1:                                    # 16 Dec quick look: the day-by-day path of one run
+            opt['trace'].append(dict(t=t, j=int(j[0]), ret=float(ret[0]), eq_after=float(eq[0]), phase=int(ph[0]), passed=bool(rs[0]),
+                                     failed=bool(br[0]), guard=bool(hit[0]), flat=bool(fl[0]), prof=int(prof[0])))
         if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
         if opt.get('ewv_reset'): ewv[p1] = opt['volt'] ** 2; ewv[p2] = opt.get('volt_f', opt['volt']) ** 2   # batch 135: new account, fresh swing
         if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
