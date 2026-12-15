@@ -1,0 +1,32 @@
+name: Server fix (swap, runner auto-restart, switch off unused services)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fix:
+    runs-on: [self-hosted, argonuk]
+    timeout-minutes: 15
+    steps:
+      - name: Apply (idempotent; every change is reversible)
+        shell: bash {0}
+        run: |
+          set -u
+          echo "== 1. 2 GB swap file (kept across reboots)"
+          if ! swapon --show | grep -q /swapfile; then
+            [ -f /swapfile ] || sudo fallocate -l 2G /swapfile
+            sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+          fi
+          grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+          echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-argon-swap.conf >/dev/null && sudo sysctl -q -p /etc/sysctl.d/99-argon-swap.conf
+          swapon --show; free -m
+          echo "== 2. runner restarts itself after any kill"
+          U=$(systemctl list-units --no-legend --plain 'actions.runner*' | awk '{print $1}' | head -1); echo "unit: $U"
+          sudo mkdir -p /etc/systemd/system/$U.d
+          printf '[Service]\nRestart=always\nRestartSec=15\n' | sudo tee /etc/systemd/system/$U.d/restart.conf
+          printf '[Service]\nOOMScoreAdjust=-500\n' | sudo tee /etc/systemd/system/$U.d/oom.conf
+          sudo systemctl daemon-reload
+          systemctl show $U -p Restart -p RestartUSec
+          echo "== 3. switch off services this server never uses"
+          for s in ModemManager udisks2 multipathd multipathd.socket; do sudo systemctl disable --now $s 2>&1 | tail -1; done
+          echo "== after"; free -m; systemctl is-active ModemManager udisks2 multipathd 2>&1 | tr '\n' ' '; echo
