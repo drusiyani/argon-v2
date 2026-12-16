@@ -1,11 +1,16 @@
 {
- "updated": "2026-12-16T22:45:00Z",
+ "updated": "2026-12-16T22:50:00Z",
  "state": "searching",
- "headline": "Lab starting",
- "detail": "First check at 01:00",
+ "headline": "Waiting for ideas",
  "found": [],
  "queue": 0,
  "tested": 135,
- "last": {"batch": 135, "name": "G parity + 4 adjustments", "result": "failed"},
- "next_check": "2026-12-17T01:00:00Z"
+ "recent": [
+  {"batch": 135, "name": "G parity + 4 adjustments", "result": "failed"},
+  {"batch": 134, "name": "Taper size after funding", "result": "failed"},
+  {"batch": 133, "name": "Fast Steps, funded sizing", "result": "adopted"},
+  {"batch": 132, "name": "U1 sizing", "result": "failed"},
+  {"batch": 131, "name": "Funded target flatten", "result": "passed"}
+ ],
+ "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task."
 }
