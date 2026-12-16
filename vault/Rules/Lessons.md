@@ -1,7 +1,7 @@
 ---
 type: lessons
 written_by: Claude
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Lessons
 

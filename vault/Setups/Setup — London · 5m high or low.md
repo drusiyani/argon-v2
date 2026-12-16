@@ -1,19 +1,19 @@
 ---
 type: setup
-examples: 33
+examples: 34
 taken: 0
 ---
 # Setup — London · 5m high or low
 
 > [!info]
-> Making money so far. Needs more examples before trusting it.
+> Roughly break-even. No clear edge yet.
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 33 | 39% | +6.00R | +0.18R |
+| all examples | 34 | 38% | +5.00R | +0.15R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 7 (-1.00R), S&P 500 8 (+7.00R), the Dow 10 (-4.00R), the Russell 2000 8 (+4.00R).
+By market: Nasdaq 8 (-2.00R), S&P 500 8 (+7.00R), the Dow 10 (-4.00R), the Russell 2000 8 (+4.00R).
 
 ## Trades taken
 
