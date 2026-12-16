@@ -39,6 +39,11 @@ def era(name):
                              mean_usd=round(float(pnl[m].mean()), 1), t=round(float(pnl[m].mean() / se), 2) if se > 0 else None,
                              big_day_pct=round(100 * float((pnl[m] >= big).mean()), 1), bad_day_pct=round(100 * float((pnl[m] <= bad).mean()), 1)))
         out['features'][k] = rows
+    gq = np.quantile(on, [0.2, 0.4, 0.6, 0.8]); gb = np.searchsorted(gq, on, side='right')   # 16 Dec follow-up: is the gap link
+    out['gap_split'] = [dict(bucket=q + 1, days=int((gb == q).sum()),                           # only the core (held overnight
+                             core_usd=round(float(core[gb == q].mean()), 1), rules_usd=round(float(rules[gb == q].mean()), 1),   # through the gap)?
+                             rules_t=round(float(rules[gb == q].mean() / (rules[gb == q].std() / np.sqrt((gb == q).sum()))), 2),
+                             rules_bad_pct=round(100 * float((rules[gb == q] <= np.quantile(rules, 0.1)).mean()), 1)) for q in range(5)]
     wd = {}
     for i, x in enumerate(ds):
         k = dt.date.fromisoformat(x).strftime('%a'); wd.setdefault(k, []).append(pnl[i])
