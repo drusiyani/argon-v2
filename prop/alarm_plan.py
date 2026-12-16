@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from run_days import trading, half_day
 NY, UTC = ZoneInfo('America/New_York'), dt.timezone.utc
 HOP = 345 * 60
-LIVE_FROM = None    # ISO date: from this day on (UTC date for Gotobi, New York date for the rest) the jobs place REAL orders.
+LIVE_FROM = '2026-12-17'    # ISO date: from this day on (UTC date for Gotobi, New York date for the rest) the jobs place REAL orders.
                     # None = everything dry. Set only on Dru's explicit go (he said Thursday 17 Dec, if Wednesday's dry run is clean).
 def live(day): return LIVE_FROM is not None and day >= dt.date.fromisoformat(LIVE_FROM)
 

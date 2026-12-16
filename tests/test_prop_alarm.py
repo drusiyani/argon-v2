@@ -1,3 +1,4 @@
+import pytest
 """prop/alarm_plan.py: the prop jobs' timetable (no cron on the prop workflows; prop-alarm.yml dispatches them)."""
 import os, sys, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'prop'))
@@ -38,5 +39,12 @@ def test_live_switch_from_a_date(monkeypatch):
     assert s[3:] == [('Thu 17 00:40', 'prop-gotobi.yml', '-f mode=trade'), ('Thu 17 13:00', 'prop-rules.yml', '-f dry=no'),
                      ('Thu 17 19:00', 'prop.yml', '-f mode=trade -f timed=yes')]
 
-def test_off_by_default():
-    assert P.LIVE_FROM is None
+def test_live_from_thursday_17_dec():
+    assert REAL_LIVE_FROM == '2026-12-17'   # Dru's go (16 Dec), after the clean Wednesday dry run
+
+REAL_LIVE_FROM = P.LIVE_FROM
+
+@pytest.fixture(autouse=True)
+def _dry_unless_a_test_says_so(monkeypatch):
+    """The timetable tests check the jobs themselves; the live switch has its own tests."""
+    monkeypatch.setattr(P, 'LIVE_FROM', None)
