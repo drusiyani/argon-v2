@@ -28,6 +28,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: python prop/gotobi.py "${{ inputs.mode || 'dry' }}"
       - name: Save the log
         if: always()

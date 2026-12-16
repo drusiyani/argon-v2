@@ -514,3 +514,17 @@ def test_null_swing_state_never_crashes():
     assert abs(st['ewv'] - (0.94 * P.VOL_TARGET ** 2 + 0.06 * 0.02 ** 2)) < 1e-12
     st2 = dict(phase='funded', start_balance=5000.0, ewv=None)
     assert P.size_mult(st2, 5000.0)[0] == 1.0                                 # null swing: no brake, no crash
+
+def test_guard_writes_the_widget_feed_beside_the_state(env, monkeypatch):
+    """16 Dec: every guard read writes widget.json (balance, today, step, 30-day history); no token = no push, no error."""
+    f, tmp = env; monkeypatch.delenv('GITHUB_TOKEN', raising=False)
+    st = P.load_state(); rec = {}; P.guard(f, st, rec, 'dry')
+    w = json.load(open(tmp / 'widget.json'))
+    assert w['phase'] == 'step1' and w['start'] == 5000.0 and w['target'] == 0.10 and w['need_days'] == 3
+    assert w['equity'] == rec['equity'] and len(w['history']) == 1 and w['history'][0]['eq'] == rec['equity']
+    P.guard(f, st, {}, 'dry'); assert len(json.load(open(tmp / 'widget.json'))['history']) == 1   # one point per server day
+    assert not (tmp / 'widget.json.pushed').exists()
+
+def test_widget_feed_never_breaks_the_guard(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P, 'STATE', str(tmp / 'nodir' / 'state.json'))
+    P.write_widget(dict(phase='step1', start_balance=5000.0), 5000.0, 5000.0, {}, '2026-12-17', 0, 'dry')   # unwritable: just prints

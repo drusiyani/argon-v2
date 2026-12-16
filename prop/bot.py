@@ -21,7 +21,7 @@ Refuses to trade if: the account is not the one in state.json, the balance is fa
 currency is not USD, total exposure would pass MAX_EXPOSURE x equity, or prop/STOP exists.
 Usage: python prop/bot.py check|dry|trade|guard [--force] [--crypto]     check = read the account, print, place nothing;
 --force = outside the 15:35-16:30 window; --crypto = refresh the crypto signal now instead of once a week."""
-import os, sys, json, math, traceback, datetime as dt, statistics as stt
+import os, sys, json, math, time, traceback, datetime as dt, statistics as stt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
@@ -116,6 +116,47 @@ def load_state():
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
     s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); return s
 def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
+
+def write_widget(st, eq, bal, d, day, n_open, mode):
+    """16 Dec: prop/widget.json beside the state file - balance, equity, today, step progress and a 30-day history for
+    Dru's phone widget (public repo, like log.jsonl). Written at every guard read; never raises, never affects trading."""
+    try:
+        path = os.path.join(os.path.dirname(STATE), 'widget.json'); ph = phase_of(st); start = st['start_balance']
+        try: old = json.load(open(path))
+        except Exception: old = {}
+        hist = [h for h in old.get('history', []) if h.get('d') != day][-29:] + [dict(d=day, eq=round(eq, 2))]
+        try:
+            import alarm_plan as AP; live = bool(AP.LIVE_FROM) and dt.date.today().isoformat() >= AP.LIVE_FROM
+        except Exception: live = False
+        w = dict(updated=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), live=live, phase=ph, start=start,
+                 equity=round(eq, 2), balance=round(bal, 2), day_pnl=round(eq - d.get('bal0', bal), 2), target=TARGET.get(ph),
+                 prof_days=len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0, need_days=MIN_PROF_DAYS,
+                 open=n_open, halted=bool(d.get('halted')), history=hist)
+        tmp = path + '.tmp'; json.dump(w, open(tmp, 'w'), indent=1); os.replace(tmp, path)
+        push_widget(path)
+    except Exception as e: print('widget.json not written:', e)
+
+WIDGET_PUSH_S = 540
+def push_widget(path):
+    """Copy widget.json to the repo's `widget` branch through the GitHub API (at most every 9 min). Only inside a
+    workflow (GITHUB_TOKEN); never touches the checkout or main; never raises."""
+    import base64, urllib.request
+    tok, repo = os.environ.get('GITHUB_TOKEN'), os.environ.get('GITHUB_REPOSITORY')
+    if not tok or not repo: return
+    mark = path + '.pushed'
+    try:
+        if os.path.exists(mark) and time.time() - os.path.getmtime(mark) < WIDGET_PUSH_S: return
+        url = f'https://api.github.com/repos/{repo}/contents/prop/widget.json'
+        h = {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
+        sha = None
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url + '?ref=widget', headers=h), timeout=8) as r: sha = json.loads(r.read()).get('sha')
+        except Exception: pass
+        body = dict(message='widget: prop balance', branch='widget', content=base64.b64encode(open(path, 'rb').read()).decode())
+        if sha: body['sha'] = sha
+        urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method='PUT'), timeout=8).read()
+        open(mark, 'w').write(str(time.time()))
+    except Exception as e: print('widget push failed:', str(e)[:120])
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print(json.dumps(rec, indent=1, default=str))
@@ -228,6 +269,7 @@ def guard(c, st, rec, mode):
     rec.update(equity=round(eq, 2), balance=round(bal, 2), day_ref=round(d['ref'], 2), server_day=day,
                profitable_days=len(st.get('prof_days', [])))
     pos = c.positions()
+    write_widget(st, eq, bal, d, day, len(pos), mode)
     if eq < start * GUARD_TOTAL:
         if mode in ('trade', 'guard'):
             close_all(c, pos, f'equity {eq:.2f} < {GUARD_TOTAL:.1%} of {start}', rec); open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')

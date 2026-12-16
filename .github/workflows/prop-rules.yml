@@ -43,6 +43,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: |
           timeout 120 python prop/bot.py spreads > /dev/null || true
           python prop/wait_until.py 08:25 && timeout 120 python prop/bot.py spreads > /dev/null || true
@@ -55,6 +56,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: timeout 120 python prop/bot.py spreads > /dev/null || true
       - name: Run
         env:
@@ -62,6 +64,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
           MIRROR_FAST: '1'
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
@@ -111,6 +114,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: |
           timeout 120 python prop/bot.py spreads > /dev/null || true
           python prop/wait_until.py 08:25 && timeout 120 python prop/bot.py spreads > /dev/null || true
@@ -123,6 +127,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: timeout 120 python prop/bot.py spreads > /dev/null || true
       - name: Run
         env:
@@ -130,6 +135,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
           MIRROR_FAST: '1'
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}

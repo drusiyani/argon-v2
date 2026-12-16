@@ -34,6 +34,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: |
           MODE="${{ inputs.mode || 'dry' }}"                     # no mode given: dry
           if [ "${{ inputs.timed }}" = "yes" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)
@@ -48,6 +49,7 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: python prop/wait_until.py 21:40 UTC && timeout 120 python prop/bot.py spreads > /dev/null || true
       - name: Save the log
         if: always()
