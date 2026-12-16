@@ -257,7 +257,7 @@ def test_wire_order_waits_for_its_own_fill_not_another_positions_event():
             order=MM.ProtoOAOrder(orderId=10, tradeData=MM.ProtoOATradeData(symbolId=1, volume=24, tradeSide=MM.BUY, label='argon-core'), orderType=MM.MARKET, orderStatus=MM.ORDER_STATUS_ACCEPTED))
         s.sendall(frame(mine(MM.ORDER_ACCEPTED), env.clientMsgId)); s.sendall(frame(mine(MM.ORDER_FILLED), env.clientMsgId))
     c, th = wired(srv); r = c.market(1, 'BUY', 24, label='argon-core'); th.join(2)
-    assert r == dict(type='ORDER_FILLED', position=50) and len(c.events) == 1
+    assert {k: r[k] for k in ('type', 'position')} == dict(type='ORDER_FILLED', position=50) and 'fill' in r and len(c.events) == 1
 
 def test_wire_rejected_order_raises():
     def srv(s):

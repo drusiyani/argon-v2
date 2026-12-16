@@ -15,6 +15,14 @@ HOSTS = {True: 'live.ctraderapi.com', False: 'demo.ctraderapi.com'}; PORT = 5035
 HEARTBEAT = 51; ERROR_RES = 50; OA_ERROR = 2142; EXEC_EVENT = 2126; ORDER_ERROR_EVENT = 2132; SPOT_EVENT = 2131
 EXPECTED_BROKER = os.environ.get('CTRADER_BROKER', '5ers')      # refuse any account whose broker name lacks this
 
+def fill_price(ev):
+    """The execution price of a fill event (deal first, then order); None if the server did not send one. Never raises."""
+    try:
+        if ev.HasField('deal') and ev.deal.executionPrice: return round(float(ev.deal.executionPrice), 5)
+        if ev.HasField('order') and ev.order.executionPrice: return round(float(ev.order.executionPrice), 5)
+    except Exception: pass
+    return None
+
 class CTraderError(Exception): pass
 
 def _res_type(req):
@@ -172,6 +180,7 @@ class CTrader:
         return bars_from(r.trendbar)
 
     # ---------------------------------------------------------------- orders
+    last_fill = None                                    # 16 Dec: price of the last fill, for the slippage log (None if not reported)
     def market(self, symbol_id, side, volume, label='argon', comment='', rel_stop=None):
         """Market order; volume in cTrader units (units x 100). rel_stop: stop distance from the fill in 1/100000 of a
         price unit, sent with the order so the stop exists on the server from the first moment. Waits for this order's fill."""
@@ -184,14 +193,15 @@ class CTrader:
             req.relativeStopLoss = int(rel_stop)
         def match(ev): return (ev.HasField('order') and ev.order.tradeData.symbolId == symbol_id and ev.order.tradeData.label == label
                                and not ev.order.closingOrder)
-        ev = self.call(req, want=EXEC_EVENT, match=match, until=_done)
-        return dict(type=MM.ProtoOAExecutionType.Name(ev.executionType), position=ev.position.positionId if ev.HasField('position') else None)
+        ev = self.call(req, want=EXEC_EVENT, match=match, until=_done); self.last_fill = fill_price(ev)
+        return dict(type=MM.ProtoOAExecutionType.Name(ev.executionType), position=ev.position.positionId if ev.HasField('position') else None,
+                    fill=self.last_fill)
 
     def close_position(self, pos_id, volume):
         if int(volume) <= 0: raise CTraderError(f'refusing close volume {volume}')
         def match(ev): return ev.HasField('position') and ev.position.positionId == pos_id
         ev = self.call(M.ProtoOAClosePositionReq(ctidTraderAccountId=self.acc, positionId=pos_id, volume=int(volume)),
-                       want=EXEC_EVENT, match=match, until=_done)
+                       want=EXEC_EVENT, match=match, until=_done); self.last_fill = fill_price(ev)
         return MM.ProtoOAExecutionType.Name(ev.executionType)
 
     def set_stop(self, pos_id, price):

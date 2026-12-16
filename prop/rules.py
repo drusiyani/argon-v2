@@ -139,6 +139,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             v['vanished'] = 0
             if t['state'] == 'closed' and place and not news:
                 close_one(c, tid, v, live, now_min, f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}"); changed += 1
+                if v.get('exit_fill') and v.get('offset') is not None:           # 16 Dec: exit slippage vs Argon's exit (CFD terms)
+                    v['exit_slip_pts'] = round(t['side'] * (t['exit'] - v['offset'] - v['exit_fill']), 2)
             continue
         if v and v.get('status') == 'would_open' and t['state'] == 'closed':     # 15 Dec review: a dry trade ends when Argon's does,
             v.update(status='would_closed', closed_at=hm(now_min), close_reason=f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}")   # or it
@@ -193,6 +195,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         except Exception as e:
             done('rejected', str(e)[:300], 'rejected'); changed += 1; continue
         rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
+        if r.get('fill'):                                                        # 16 Dec: slippage log - fill vs Argon's price (CFD terms)
+            rec.update(fill=r['fill'], slip_pts=round(t['side'] * (r['fill'] - entry_cash), 2), slip_R=round(t['side'] * (r['fill'] - entry_cash) / t['risk_pts'], 3))
         pos = c.positions(); event(dict(kind='open', **rec))
     if not news: changed += core_sync(c, state, syms, now_min, place)
     return changed
@@ -270,7 +274,9 @@ def close_one(c, tid, v, live, now_min, why):
     p = live.get(v.get('position'))
     if p is None: v.update(status='closed', closed_at=hm(now_min), close_reason=why + ' (already gone)')
     else:
-        try: c.close_position(p['id'], p['volume']); v.update(status='closed', closed_at=hm(now_min), close_reason=why)
+        try:
+            c.close_position(p['id'], p['volume']); v.update(status='closed', closed_at=hm(now_min), close_reason=why)
+            if getattr(c, 'last_fill', None): v['exit_fill'] = c.last_fill            # 16 Dec: slippage log
         except Exception as e: v.update(status='close_failed', close_reason=f'{why}; {e}'[:300])
     event(dict(kind='close', id=tid, status=v['status'], reason=v.get('close_reason')))
 

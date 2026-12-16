@@ -450,3 +450,20 @@ def test_failed_close_that_went_through_is_marked_closed(f):
     s['trades']['t1']['status'] = 'close_failed'; f.pos.clear()
     R.reconcile(f, [], s, 612, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['t1']['status'] == 'closed' and 'recheck' in s['trades']['t1']['close_reason']
+
+def test_slippage_logged_on_real_fills(f):
+    """16 Dec: a real fill records its price and the slippage against Argon's entry/exit (CFD terms; + = worse)."""
+    s = st(); f.px[1] = 25000.0
+    real_m, real_c = f.market, f.close_position
+    def m(*a, **k): r = real_m(*a, **k); r['fill'] = 25002.0; f.last_fill = 25002.0; return r
+    def cl(*a, **k): out = real_c(*a, **k); f.last_fill = 25015.0; return out
+    f.market, f.close_position = m, cl
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    v = s['trades']['t1']; assert v['fill'] == 25002.0 and v['slip_pts'] == 2.0 and v['slip_R'] == round(2 / 30, 3)
+    R.reconcile(f, [trade(entry_min=590, state='closed', exit_min=610, exit=25120.0)], s, 611, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert v['exit_fill'] == 25015.0 and v['exit_slip_pts'] == 5.0
+
+def test_fill_price_never_raises():
+    class E:
+        def HasField(self, k): raise ValueError('x')
+    assert CT.fill_price(E()) is None
