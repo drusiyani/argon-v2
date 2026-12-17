@@ -492,3 +492,7 @@ $1,165 / $475, slightly slower - fails; funded_bridge (funded rules 0.6%, brake 
 -> 14%, ratio still 1.56-1.65 - bigger funded sizing kills accounts; with the 0 -> 4% buffer survival returns but net
 falls ($718, $1,071). 2-yr: on G the 0 -> 4% payout buffer is worth it - $1,323 / $627 and $2,542 / $672, 2-yr survival
 15% / 31% vs $1,205 / $646, $2,043 / $601, 4% / 9%.
+
+**Gemini ideas not run (17 Dec, Gemini 15th pass, 16 Dec email):** none offered - Gemini says every angle on our data
+has been tested; no lab idea of our own strong enough to spend a trial on. Its parity note (bot must carry ewv across
+account resets) repeats b135's decision.

@@ -1,16 +1,37 @@
 {
- "updated": "2026-12-16T22:50:00Z",
+ "updated": "2026-12-17T00:50:00Z",
  "state": "searching",
- "headline": "Waiting for ideas",
+ "headline": "No new ideas",
  "found": [],
  "queue": 0,
  "tested": 135,
  "recent": [
-  {"batch": 135, "name": "G parity + 4 adjustments", "result": "failed"},
-  {"batch": 134, "name": "Taper size after funding", "result": "failed"},
-  {"batch": 133, "name": "Fast Steps, funded sizing", "result": "adopted"},
-  {"batch": 132, "name": "U1 sizing", "result": "failed"},
-  {"batch": 131, "name": "Funded target flatten", "result": "passed"}
+  {
+   "batch": 135,
+   "name": "G parity + 4 adjustments",
+   "result": "failed"
+  },
+  {
+   "batch": 134,
+   "name": "Taper size after funding",
+   "result": "failed"
+  },
+  {
+   "batch": 133,
+   "name": "Fast Steps, funded sizing",
+   "result": "adopted"
+  },
+  {
+   "batch": 132,
+   "name": "U1 sizing",
+   "result": "failed"
+  },
+  {
+   "batch": 131,
+   "name": "Funded target flatten",
+   "result": "passed"
+  }
  ],
- "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task."
+ "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
+ "gmail_after": "2026-12-16T22:59:28Z"
 }
