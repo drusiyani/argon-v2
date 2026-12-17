@@ -530,3 +530,25 @@ def test_core_step_out_failure_blocks_the_short_and_keeps_the_core(f):
     f.close_position = real
     assert not s.get('core_off') and s['trades']['t1']['status'] == 'skipped' and 'stepped out' in s['trades']['t1']['reason']
     assert [p['side'] for p in f.pos.values()] == ['BUY']
+
+def test_core_step_out_never_closes_a_hand_placed_long(f):
+    """17 Dec: Dru's own NAS100 buy (no label) is not the core: a short-side step-out must not close it."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); r = f.market(1, 'BUY', 23, label='')
+    R.core_out(f, s, SY, 616, True, ['x'])
+    assert r['position'] in f.pos and f.pos[r['position']]['volume'] == 23 and s['core_off']['volume'] == 24
+
+def test_short_waits_while_a_hand_placed_long_is_open(f):
+    """The5ers bans opposing positions; the bot never closes his trade, so its short is skipped instead."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); r = f.market(1, 'BUY', 23, label=''); n = len(f.orders)
+    R.reconcile(f, [trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband')], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert len(f.orders) == n and 'hand-placed' in s['trades']['nb']['reason'] and not s.get('core_off')
+    assert sorted(p['volume'] for p in f.pos.values()) == [23, 24]          # core kept, his trade kept
+
+def test_long_rule_trade_still_goes_next_to_a_hand_placed_long(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 23, label=''); n = len(f.orders)
+    R.reconcile(f, [trade(id='od', side=1, entry=24990.0, stop=24960.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['od']['status'] == 'open' and f.orders[n][:3] == ('open', 1, 'BUY')
+
+def test_daily_trim_ignores_a_hand_placed_long(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); r = f.market(1, 'BUY', 23, label='')
+    assert [p['volume'] for p in B.own_positions(f)] == [24]

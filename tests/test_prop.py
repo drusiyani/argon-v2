@@ -550,3 +550,29 @@ def test_live_day_reads_prop_timetable_not_engine():
 def test_rules_loop_alarms_when_a_live_day_runs_dry():
     src = open(os.path.join(os.path.dirname(__file__), '..', 'prop', 'rules.py')).read()
     assert 'if not place and B.live_day(today)' in src and 'LIVE DAY BUT RUNNING DRY' in src
+
+def hand(f, sid=1, side='BUY', vol=23, sl=None):
+    """A trade Dru places by hand in cTrader: no label."""
+    r = f.market(sid, side, vol, label=''); f.pos[r['position']]['sl'] = sl; return r['position']
+
+def test_daily_run_leaves_a_hand_placed_trade_alone(env):
+    """17 Dec: Dru bought NAS100 by hand. The daily run sizes only its own argon-core and never trims his trade."""
+    f, tmp = env; pid = hand(f, sl=24000.0); P.main('trade', True)
+    assert f.pos[pid]['volume'] == 23 and f.pos[pid]['sl'] == 24000.0
+    core = [p for p in f.pos.values() if p['label'] == 'argon-core']
+    assert len(core) == 1 and core[0]['volume'] == round(1.2 * 5000 / 25000 * 100)      # full size, as if his trade were not there
+    assert not any(o[0] == 'close' for o in f.orders)
+
+def test_guard_stops_skip_a_hand_placed_trade_but_count_its_risk(env):
+    f, tmp = env; pid = hand(f, sl=24900.0); P.main('trade', True); rec = last_log(tmp)   # his stop: 23 x 100 points = $23
+    assert f.pos[pid]['sl'] == 24900.0 and rec['manual_positions'] == 1 and abs(rec['rule_risk'] - 23.0) < 1e-6
+    core = next(p for p in f.pos.values() if p['label'] == 'argon-core')
+    ref = state(tmp)['day'][rec['server_day']]['ref']
+    worst = 23.0 + (core['price'] - core['sl']) * core['volume'] / 100        # both stops hit
+    assert 5000 - worst >= ref - 0.05 * 5000 and 5000 - worst >= 0.90 * 5000
+
+def test_loss_guard_still_closes_a_hand_placed_trade(env):
+    """The firm's limits count the whole account: past the day guard, everything goes, his trade too."""
+    f, tmp = env; P.main('trade', True); hand(f)
+    f.extra_upl = -0.041 * 5000; P.main('guard', False)
+    assert f.pos == {}

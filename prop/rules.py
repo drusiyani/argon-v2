@@ -200,10 +200,14 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
             if any(v['side'] != t['side'] for v in mine): why = 'an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)'   # b117
             elif t['sym'] == 'NQ' and sum(v['sym'] == 'NQ' for v in mine) >= MAX_OPEN_NQ: why = f'{MAX_OPEN_NQ} Nasdaq rule trades already open (bulk-trading cap)'
+            if not why and t['sym'] in FLAT_CORE_SYMS:                      # 17 Dec: a hand-placed Nasdaq/S&P trade the other way is
+                ids_ = {syms[k]['id'] for k in FLAT_CORE_SYMS if syms.get(k)}   # never closed by the bot - so the rule trade waits
+                if any(not B.is_mine(p) and p['symbol'] in ids_ and (p['side'] == 'BUY') != (t['side'] == 1) for p in pos):
+                    why = 'a hand-placed Nasdaq/S&P trade is open the other way (The5ers: no opposing positions)'
             fc = t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS
             nq = syms.get('NQ'); notional = 0.0
             for p in pos:
-                if fc and nq and p['symbol'] == nq['id'] and not B.is_rule(p) and p['side'] == 'BUY': continue   # the core goes out for this short
+                if fc and nq and p['symbol'] == nq['id'] and B.is_core(p) and p['side'] == 'BUY': continue   # the core goes out for this short
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
             room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
@@ -270,7 +274,7 @@ def core_out(c, state, syms, now_min, place, by):
     """Close the long core (remember its size); dry runs only record it."""
     import bot as B
     sym = syms.get('NQ')
-    core = [p for p in c.positions() if p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY']
+    core = [p for p in c.positions() if p['symbol'] == sym['id'] and B.is_core(p) and p['side'] == 'BUY']   # never a hand-placed trade
     vol = sum(p['volume'] for p in core); gone = 0; err = None
     if place:
         for p in core:                                            # 17 Dec: a failed close must not lose the core for the day:
