@@ -577,3 +577,29 @@ size. Every pre-registered check passed in both eras. Live change only with Dru'
 - Sit out the rules on a new Steps account's first day (no cushion yet): no mechanism - day-1 trades are no riskier than any
   other, and the "no cushion" logic is the throttle family again; not run.
 - Result: no candidate survived the filters - no batch dispatched this run. b137 (got_fpar) still waits for Dru's OK.
+
+**Gemini ideas (17 Dec, Gemini 18th pass 18:50 UTC email - arrived after the 18:45 run - and 19th pass 21:24 UTC):**
+- pf_fpar_free (19th) - funded pre-FOMC leg at the Step size: 1.00x instead of 0.75x and no funded vol brake (= Step 1's
+  leg exactly); 0 parameters, the b127 / b137 playbook on a different leg: RUN in b138 (pf_free and pf_fpar alone, the
+  18th-pass ideas 1-2, run as its diagnostics).
+- core_back_eod (19th, core out until 15:56 after any short): already rejected in b111 ("core out for the rest of the
+  day after a short"); not run.
+- ql_early (18th, drop quantlab's 1-minute wait): reverses b93's passed quantlab delay; b118 already modelled the live
+  latency; not run.
+- steps_vxn_cap125 (18th, Steps VXN cap 1.25): the b117 cap family, 1 parameter, slower Steps by construction
+  (Gemini 20%); not run.
+- steps_vxn_floor075 (19th, Steps calm-day floor 0.75): VXN-multiplier tweak (b96 / b117 / b119 family), 1 parameter,
+  widens the Steps/funded rule-size gap The5ers polices; not run.
+
+**Lab ideas considered (17 Dec, 21:50 UTC):**
+- 3rd-Friday up-leg at Step size once funded (same parity playbook): b119 found almost no 3rd-Friday overnight effect in
+  our data (2021-26 below an ordinary night) - more size on a leg with no visible edge; not run.
+- Step 2 pre-FOMC leg exempt from x0.85: close variant of s2_got_full (b136, +0.5%); ~8 nights a year inside a short
+  Step 2 - cannot move the campaign; not run.
+- Skip rule entries when the live spread is wide (cost-aware gate): no historical minute spread series for 2015-26
+  (prop/spreads.jsonl has 13 rows) - not testable; not run.
+- Enter the pre-FOMC leg one session earlier (2-day window): Lucca-Moench drift sits in the last ~24 h; an extra day is
+  a plain long-Nasdaq stack (lesson 3) with 1 parameter; not run.
+- Result: b138 dispatched (Gemini's pf_fpar_free); no own candidate survived the filters.
+
+**b138 (17 Dec 21:55 UTC, 3-hourly lab; ref = G as b137): RUNNING.** pf_fpar_free. analysis/BATCH138_PREREG.md.
