@@ -541,6 +541,7 @@ the -1 pt floor), accounts 2.4 / 2.9 (same); 2021-26 $1,314 / $537 (ref $1,239 /
 2.06, 1.61 / 2.21); Gotobi Steps/funded ratio 1.33 -> 1.00. Diagnostic 0.875%: $868 / $502 - the gain is monotonic in
 size. Every pre-registered check passed in both eras. Live change only with Dru's OK (prop/ Gotobi funded risk 0.0075 ->
 0.010). analysis/BATCH137_PREREG.md, batch137.json.
+  **Dru, 17 Dec 23:47 UK: "do that after" - approved, but switch it on only once the account is funded (not before).**
 
 **Gemini ideas not run (17 Dec, Gemini 17th pass, 15:10 UTC email):**
 - got_fpar_be15 (got_fpar + Gotobi breakeven stop at 01:15): on top of got_fpar it is got_be15 again (+1.7% alone in
