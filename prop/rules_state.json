@@ -1,25 +1,43 @@
 {
- "date": "2026-12-16",
- "done": true,
- "trades": {},
+ "date": "2026-12-17",
+ "done": false,
+ "trades": {
+  "quantlab|NQ|2026-12-17|575|5": {
+   "id": "quantlab|NQ|2026-12-17|575|5",
+   "sym": "NQ",
+   "side": 1,
+   "entry_time": "09:35",
+   "entry": 27099.82,
+   "stop": 27046.51,
+   "risk_pts": 53.31,
+   "first_seen": "09:35",
+   "offset": 275.82,
+   "entry_cash": 26824.0,
+   "stop_cash": 26770.69,
+   "units": 1.1171,
+   "volume": 112,
+   "price_at_signal": 26812.66,
+   "size_note": "",
+   "status": "would_open"
+  }
+ },
  "carried": [],
  "watch": false,
- "vxn_mult": 1.3135,
- "core_w": 0.761349,
+ "vxn_mult": 1.3234,
+ "core_w": 0.755618,
  "f3_trimmed": true,
  "sizing": {
-  "risk_pct": 1.182,
+  "risk_pct": 1.191,
   "notes": [
    "no vol brake in the steps",
-   "VXN x1.31"
+   "VXN x1.32"
   ]
  },
  "last": {
-  "at": "15:55:15",
-  "last_min": "15:54",
-  "trades": 0,
+  "at": "10:04:19",
+  "last_min": "10:03",
+  "trades": 1,
   "open": 0,
   "changed": 0
- },
- "core_off": null
+ }
 }
