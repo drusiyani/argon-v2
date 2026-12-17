@@ -1,6 +1,6 @@
 {
  "date": "2026-12-17",
- "done": false,
+ "done": true,
  "trades": {
   "quantlab|NQ|2026-12-17|575|5": {
    "id": "quantlab|NQ|2026-12-17|575|5",
@@ -18,7 +18,9 @@
    "volume": 112,
    "price_at_signal": 26812.66,
    "size_note": "",
-   "status": "would_open"
+   "status": "would_closed",
+   "closed_at": "14:07",
+   "close_reason": "Argon exited 14:06 at 27554.06"
   },
   "atrband|NQ|2026-12-17|615|0": {
    "id": "atrband|NQ|2026-12-17|615|0",
@@ -37,14 +39,17 @@
    "volume": 16,
    "price_at_signal": 27100.1,
    "size_note": "",
-   "status": "open",
+   "status": "closed",
    "position": 5691090,
    "opened_at": "10:15",
    "late_min": 0,
    "fill": 27100.88,
    "slip_pts": -8.08,
    "slip_R": -0.021,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "15:56",
+   "close_reason": "end of day (15:56)",
+   "exit_fill": 27381.12
   },
   "atrband|NQ|2026-12-17|614|0": {
    "id": "atrband|NQ|2026-12-17|614|0",
@@ -76,14 +81,17 @@
    "volume": 40,
    "price_at_signal": 27071.55,
    "size_note": "sized off the 147.2-point stop, not 137.4",
-   "status": "open",
+   "status": "closed",
    "position": 5691282,
    "opened_at": "10:30",
    "late_min": 0,
    "fill": 27073.59,
    "slip_pts": 10.8,
    "slip_R": 0.079,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "15:56",
+   "close_reason": "end of day (15:56)",
+   "exit_fill": 27382.52
   }
  },
  "carried": [],
@@ -99,10 +107,11 @@
   ]
  },
  "last": {
-  "at": "12:46:21",
-  "last_min": "12:45",
+  "at": "15:55:17",
+  "last_min": "15:54",
   "trades": 3,
   "open": 2,
   "changed": 0
- }
+ },
+ "core_off": null
 }
