@@ -48,3 +48,15 @@ REAL_LIVE_FROM = P.LIVE_FROM
 def _dry_unless_a_test_says_so(monkeypatch):
     """The timetable tests check the jobs themselves; the live switch has its own tests."""
     monkeypatch.setattr(P, 'LIVE_FROM', None)
+
+def test_no_empty_string_ternary_in_bot_workflows():
+    """17 Dec: `x && '' || '--dry'` is ALWAYS '--dry' in GitHub Actions ('' is falsy) - the first live day ran dry."""
+    import glob, re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for f in glob.glob(os.path.join(root, '.github', 'workflows', 'prop*.yml')):
+        assert not re.search(r"&&\s*''\s*\|\|", open(f).read()), f
+
+def test_rules_workflow_maps_dry_no_to_orders():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    s = open(os.path.join(root, '.github', 'workflows', 'prop-rules.yml')).read()
+    assert s.count("inputs.dry == 'no' && 'live' || 'dry'") == 2 and s.count('F=--dry; if [ "$DRY" = "live" ]; then F=""; fi') == 2

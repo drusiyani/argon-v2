@@ -67,10 +67,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
           MIRROR_FAST: '1'
           JOB: ${{ github.job }}
-          DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
+          DRY: ${{ inputs.dry == 'no' && 'live' || 'dry' }}   # 17 Dec: the old form (empty string as the true branch) is falsy in Actions, so it was ALWAYS dry
         run: |
           (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
-          if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:47 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
+          F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
+          if [ "$JOB" = "morning" ]; then python -u prop/rules.py loop --until 12:47 $F; else python -u prop/rules.py loop --until 16:05 $F; fi
       - name: Save the log
         if: always()
         run: |
@@ -138,10 +139,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
           MIRROR_FAST: '1'
           JOB: ${{ github.job }}
-          DRY: ${{ inputs.dry == 'no' && '' || '--dry' }}
+          DRY: ${{ inputs.dry == 'no' && 'live' || 'dry' }}   # 17 Dec: the old form (empty string as the true branch) is falsy in Actions, so it was ALWAYS dry
         run: |
           (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
-          if [ "$JOB" = "morning" ]; then python prop/rules.py loop --until 12:47 $DRY; else python prop/rules.py loop --until 16:05 $DRY; fi
+          F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
+          if [ "$JOB" = "morning" ]; then python -u prop/rules.py loop --until 12:47 $F; else python -u prop/rules.py loop --until 16:05 $F; fi
       - name: Save the log
         if: always()
         run: |
