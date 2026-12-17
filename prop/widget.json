@@ -1,62 +1,23 @@
 {
- "updated": "2026-12-17T20:56:03Z",
+ "updated": "2026-12-17T22:05:11Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5238.59,
- "balance": 5168.41,
- "day_pnl": 238.59,
+ "equity": 5214.98,
+ "balance": 5230.86,
+ "day_pnl": -15.88,
  "target": 0.1,
- "prof_days": 0,
+ "prof_days": 1,
  "need_days": 3,
  "open": 1,
  "halted": false,
  "history": [
   {
-   "d": "2026-12-17",
-   "eq": 5238.59
+   "d": "2026-12-18",
+   "eq": 5214.98
   }
  ],
- "scope": "SCOPE_TRADE",
- "access": "FULL_ACCESS",
- "events": [
-  {
-   "at": "2026-12-17 15:00:23",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:13:21",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:14:21",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:15:21",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:16:22",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:34:21",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-17 15:56:01",
-   "kind": "close",
-   "id": "atrband|NQ|2026-12-17|615|0",
-   "status": "closed",
-   "reason": "end of day (15:56)"
-  },
-  {
-   "at": "2026-12-17 15:56:01",
-   "kind": "close",
-   "id": "noiseband|NQ|2026-12-17|630|1",
-   "status": "closed",
-   "reason": "end of day (15:56)"
-  }
- ]
+ "scope": null,
+ "access": null,
+ "events": []
 }
