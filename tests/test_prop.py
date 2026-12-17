@@ -538,3 +538,15 @@ def test_widget_live_flag_ignores_engine_alarm_plan(env, monkeypatch):
         st = P.load_state(); P.guard(f, st, {}, 'dry')
         assert json.load(open(tmp / 'widget.json'))['live'] == (dt.date.today().isoformat() >= '2026-12-17')
     finally: sys.path.pop(0); sys.modules.pop('alarm_plan', None)
+
+def test_live_day_reads_prop_timetable_not_engine():
+    """17 Dec: the dry-on-live-day alarm and the widget both ask prop/alarm_plan.LIVE_FROM."""
+    import importlib.util, os, datetime as dt
+    sp = importlib.util.spec_from_file_location('ap', os.path.join(os.path.dirname(__file__), '..', 'prop', 'alarm_plan.py'))
+    AP = importlib.util.module_from_spec(sp); sp.loader.exec_module(AP)
+    d = dt.date.fromisoformat(AP.LIVE_FROM)
+    assert P.live_day(d) and not P.live_day(d - dt.timedelta(days=1))
+
+def test_rules_loop_alarms_when_a_live_day_runs_dry():
+    src = open(os.path.join(os.path.dirname(__file__), '..', 'prop', 'rules.py')).read()
+    assert 'if not place and B.live_day(today)' in src and 'LIVE DAY BUT RUNNING DRY' in src

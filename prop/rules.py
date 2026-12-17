@@ -116,19 +116,19 @@ def rel_stop(dist, digits):
 
 ENTRY_TRIES = 3
 
-def recover_order(c, sym, t, vol, tid, stop_cash, inf, err):
+def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
     """17 Dec (the first live day's 09:35 entry was not placed). After a failed entry order: (1) if our position exists
     anyway (the answer was lost), adopt it; (2) on a lost answer with no position, give up (never risk a double); (3) on a
     server rejection, one retry with no attached stop, then the stop is set as a price; if that fails the position is
     closed at once. Returns (market()-like dict or None, note)."""
     import bot as B
-    msg = str(err)
+    msg = str(err); label = label or B.RULE_LABEL
     try: mine = [p for p in c.positions() if p.get('comment') == tid and p['symbol'] == sym['id']]
     except Exception: mine = []
     if mine: return dict(position=mine[0]['id'], fill=mine[0].get('price')), f'adopted our position after: {msg}'
     if 'no answer' in msg or 'connection' in msg: return None, msg
     side = 'BUY' if t['side'] == 1 else 'SELL'
-    try: r = c.market(sym['id'], side, vol, label=B.RULE_LABEL, comment=tid, rel_stop=None)
+    try: r = c.market(sym['id'], side, vol, label=label, comment=tid, rel_stop=None)
     except Exception as e2: return None, f'{msg} | retry with no attached stop: {e2}'
     px = round(stop_cash, inf.get('digits', 2))
     try: c.set_stop(r['position'], px)
@@ -213,6 +213,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
             if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
                 changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
+                if not state.get('core_off') or state['core_off'].get('partial'): why = 'the core could not be stepped out first'
         if why: done('skipped', why); changed += 1; continue
         if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
@@ -270,11 +271,16 @@ def core_out(c, state, syms, now_min, place, by):
     import bot as B
     sym = syms.get('NQ')
     core = [p for p in c.positions() if p['symbol'] == sym['id'] and not B.is_rule(p) and p['side'] == 'BUY']
-    vol = sum(p['volume'] for p in core)
+    vol = sum(p['volume'] for p in core); gone = 0; err = None
     if place:
-        for p in core: c.close_position(p['id'], p['volume'])
-    state['core_off'] = dict(volume=vol, since=hm(now_min), by=by)
-    event(dict(kind='core_out' if place else 'would_core_out', volume=vol, by=by)); return 1
+        for p in core:                                            # 17 Dec: a failed close must not lose the core for the day:
+            try: c.close_position(p['id'], p['volume']); gone += p['volume']   # remember only what really went, and say so
+            except Exception as e: err = str(e)[:200]; break
+    else: gone = vol
+    if err and not gone:                                          # nothing closed: no core_off, the short is not sent (caller checks)
+        event(dict(kind='error', error=f'core step-out failed, short not sent: {err}')); return 0
+    state['core_off'] = dict(volume=gone, since=hm(now_min), by=by, **({'partial': err} if err else {}))
+    event(dict(kind='core_out' if place else 'would_core_out', volume=gone, by=by, **({'error': err} if err else {}))); return 1
 
 def core_sync(c, state, syms, now_min, place):
     """Batches 110-111: while any rule is short the Nasdaq, the long core is out; it comes back (same size) when the last
@@ -381,6 +387,8 @@ def loop(until, place=True):
         t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
         B.WIDGET_EXTRA.update(scope=getattr(c, 'scope', None), access=t.get('access_rights'))   # 17 Dec: can this token trade?
         event(dict(kind='start', mode='ORDERS' if place else 'dry', scope=getattr(c, 'scope', None), access=t.get('access_rights')))
+        if not place and B.live_day(today):                                       # 17 Dec: a live day ran dry and nobody saw it
+            event(dict(kind='error', error='LIVE DAY BUT RUNNING DRY: no orders will be placed - check the workflow inputs'))
         if place and (getattr(c, 'scope', None) not in (None, 'SCOPE_TRADE') or t.get('access_rights') not in (None, 'FULL_ACCESS')):
             event(dict(kind='error', error=f"this token/account cannot trade: scope {getattr(c, 'scope', None)}, access {t.get('access_rights')}"))
         if t.get('account_type') != 'HEDGED': raise B.Refuse(f"account type is {t.get('account_type')}: rule shorts would net against the core; hedging accounts only")

@@ -122,7 +122,11 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if mode == 'dry': rec['kind'] = 'would_sell'
         else:
             import rules as RL
-            r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=RL.rel_stop(dist, si.get('digits', 3)))
+            try: r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=RL.rel_stop(dist, si.get('digits', 3)))
+            except Exception as e:                                    # 17 Dec: same recovery as the rule entries
+                r, note = RL.recover_order(c, dict(id=sid), dict(side=-1), vol, 'gotobi leg B', b + dist, si, e, label=LABEL)
+                rec['order_note'] = note[:300]
+                if r is None: rec.update(kind='skip', reason='order failed: ' + note[:200]); log(rec); return rec
             rec.update(kind='sold', fill=r); pos_id = r.get('position')
         wait_until(at(today, (1, 15, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:15'))
         wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:30'))

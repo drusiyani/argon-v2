@@ -135,3 +135,15 @@ def test_connects_only_from_0046(env):
     ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Fake(ck); seen = []
     G.main('dry', now=ck.now, sleep=ck.sleep, connect=lambda: (seen.append(ck.t.strftime('%H:%M')), f)[1])
     assert seen == ['00:46']
+
+def test_rejected_gotobi_order_retries_without_attached_stop(env, monkeypatch):
+    """17 Dec: a rejected entry (stop attached) is retried plain and the stop set as a price, as for the rule trades."""
+    import ctrader as CT
+    real = Fake.market
+    def m(self, sid, side, vol, label='', comment='', rel_stop=None):
+        if rel_stop is not None: raise CT.CTraderError('order ORDER_REJECTED (error TRADING_BAD_STOPS)')
+        r = real(self, sid, side, vol, label, comment); self.pos[r['position']]['comment'] = comment; return r
+    monkeypatch.setattr(Fake, 'market', m)
+    monkeypatch.setattr(Fake, 'set_stop', lambda self, pid, px: self.pos[pid].update(sl=px) or 'ORDER_REPLACED', raising=False)
+    r, f = run(dt.date(2026, 12, 15))
+    assert r['kind'] == 'sold' and 'stop then set' in r['order_note'] and any(o[0] == 'close' for o in f.orders) and f.pos == {}

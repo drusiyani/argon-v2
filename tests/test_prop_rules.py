@@ -520,3 +520,13 @@ def test_events_reach_the_widget_feed(f):
     R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     ev = B.WIDGET_EXTRA['events']; assert ev[-1]['kind'] == 'open' and ev[-1]['id'] == 't1' and B.WIDGET_EXTRA['force']
     B.WIDGET_EXTRA.clear()
+
+def test_core_step_out_failure_blocks_the_short_and_keeps_the_core(f):
+    """17 Dec review: if the core cannot be closed before a noise-band short, the short is not sent and nothing is lost."""
+    s = st(); f.px[1] = 25000.0
+    f.market(1, 'BUY', 20, label='argon-core')
+    real = f.close_position; f.close_position = lambda *a: (_ for _ in ()).throw(CT.CTraderError('close refused'))
+    R.reconcile(f, [trade(side=-1, entry=25000.0 + 100, stop=25030.0 + 100, entry_min=590, strategy='noiseband')], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    f.close_position = real
+    assert not s.get('core_off') and s['trades']['t1']['status'] == 'skipped' and 'stepped out' in s['trades']['t1']['reason']
+    assert [p['side'] for p in f.pos.values()] == ['BUY']
