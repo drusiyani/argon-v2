@@ -134,21 +134,32 @@ def write_widget(st, eq, bal, d, day, n_open, mode):
         w = dict(updated=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), live=live, phase=ph, start=start,
                  equity=round(eq, 2), balance=round(bal, 2), day_pnl=round(eq - d.get('bal0', bal), 2), target=TARGET.get(ph),
                  prof_days=len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0, need_days=MIN_PROF_DAYS,
-                 open=n_open, halted=bool(d.get('halted')), history=hist)
+                 open=n_open, halted=bool(d.get('halted')), history=hist,
+                 scope=WIDGET_EXTRA.get('scope'), access=WIDGET_EXTRA.get('access'), events=WIDGET_EXTRA.get('events', []))
         tmp = path + '.tmp'; json.dump(w, open(tmp, 'w'), indent=1); os.replace(tmp, path)
-        push_widget(path)
+        f = WIDGET_EXTRA.pop('force', False)
+        if not push_widget(path, f) and f and os.environ.get('GITHUB_TOKEN'): WIDGET_EXTRA['force'] = True   # not sent yet: next write
     except Exception as e: print('widget.json not written:', e)
 
 WIDGET_PUSH_S = 540
-def push_widget(path):
+WIDGET_EXTRA = {}                                       # 17 Dec: latest bot events + token scope, for the widget feed
+IMPORTANT = ('open', 'rejected', 'error', 'skip', 'missed', 'close', 'gone', 'start', 'core_out', 'core_back')
+def note_event(rec):
+    e = {k: rec.get(k) for k in ('at', 'kind', 'id', 'status', 'reason', 'error', 'order_note', 'scope', 'access') if rec.get(k) is not None}
+    for k in ('reason', 'error', 'order_note'):
+        if k in e: e[k] = str(e[k])[:200]
+    WIDGET_EXTRA['events'] = (WIDGET_EXTRA.get('events', []) + [e])[-8:]
+    if rec.get('kind') in IMPORTANT: WIDGET_EXTRA['force'] = True
+
+def push_widget(path, force=False):
     """Copy widget.json to the repo's `widget` branch through the GitHub API (at most every 9 min). Only inside a
     workflow (GITHUB_TOKEN); never touches the checkout or main; never raises."""
     import base64, urllib.request
     tok, repo = os.environ.get('GITHUB_TOKEN'), os.environ.get('GITHUB_REPOSITORY')
-    if not tok or not repo: return
+    if not tok or not repo: return False
     mark = path + '.pushed'
     try:
-        if os.path.exists(mark) and time.time() - os.path.getmtime(mark) < WIDGET_PUSH_S: return
+        if os.path.exists(mark) and time.time() - os.path.getmtime(mark) < (50 if force else WIDGET_PUSH_S): return False
         url = f'https://api.github.com/repos/{repo}/contents/prop/widget.json'
         h = {'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
         sha = None
@@ -158,8 +169,8 @@ def push_widget(path):
         body = dict(message='widget: prop balance', branch='widget', content=base64.b64encode(open(path, 'rb').read()).decode())
         if sha: body['sha'] = sha
         urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=h, method='PUT'), timeout=8).read()
-        open(mark, 'w').write(str(time.time()))
-    except Exception as e: print('widget push failed:', str(e)[:120])
+        open(mark, 'w').write(str(time.time())); return True
+    except Exception as e: print('widget push failed:', str(e)[:120]); return False
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print(json.dumps(rec, indent=1, default=str))

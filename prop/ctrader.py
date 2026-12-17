@@ -100,7 +100,8 @@ class CTrader:
 
     def accounts(self, token):
         r = self.call(M.ProtoOAGetAccountListByAccessTokenReq(accessToken=token))
-        return [dict(id=a.ctidTraderAccountId, live=a.isLive, login=a.traderLogin) for a in r.ctidTraderAccount]
+        scope = MM.ProtoOAClientPermissionScope.Name(r.permissionScope) if r.HasField('permissionScope') else None
+        return [dict(id=a.ctidTraderAccountId, live=a.isLive, login=a.traderLogin, scope=scope) for a in r.ctidTraderAccount]
 
     def auth_account(self, acc_id, token):
         self.call(M.ProtoOAAccountAuthReq(ctidTraderAccountId=acc_id, accessToken=token)); self.acc = acc_id; return self
@@ -111,7 +112,8 @@ class CTrader:
         self.digits = t.moneyDigits if t.HasField('moneyDigits') else 2
         return dict(balance=_money(t.balance, self.digits), login=t.traderLogin, broker=t.brokerName,
                     leverage=t.leverageInCents / 100, deposit_asset=t.depositAssetId, money_digits=self.digits,
-                    account_type=MM.ProtoOAAccountType.Name(t.accountType) if t.HasField('accountType') else None)
+                    account_type=MM.ProtoOAAccountType.Name(t.accountType) if t.HasField('accountType') else None,
+                    access_rights=MM.ProtoOAAccessRights.Name(t.accessRights) if t.HasField('accessRights') else None)
 
     def asset_name(self, asset_id):
         r = self.call(M.ProtoOAAssetListReq(ctidTraderAccountId=self.acc))
@@ -137,6 +139,7 @@ class CTrader:
         r = self.call(M.ProtoOAReconcileReq(ctidTraderAccountId=self.acc))
         return [dict(id=p.positionId, symbol=p.tradeData.symbolId, volume=p.tradeData.volume,
                      side='BUY' if p.tradeData.tradeSide == MM.BUY else 'SELL', label=p.tradeData.label, price=p.price,
+                     comment=p.tradeData.comment,
                      sl=p.stopLoss if p.HasField('stopLoss') else None)
                 for p in r.position]
 
@@ -245,4 +248,4 @@ def connect_from_env():
     t = c.trader()
     if EXPECTED_BROKER.lower() not in (t['broker'] or '').lower():
         c.close(); raise CTraderError(f'account {a["login"]} is at broker "{t["broker"]}", not {EXPECTED_BROKER}: refusing to touch it')
-    c.login = a['login']; c.is_live_host = a['live']; c.broker = t['broker']; return c
+    c.login = a['login']; c.is_live_host = a['live']; c.broker = t['broker']; c.scope = a.get('scope'); return c

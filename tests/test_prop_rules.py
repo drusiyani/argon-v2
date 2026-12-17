@@ -467,3 +467,56 @@ def test_fill_price_never_raises():
     class E:
         def HasField(self, k): raise ValueError('x')
     assert CT.fill_price(E()) is None
+
+# ---- 17 Dec: the first live entry (09:35 quantlab) was not placed - recovery, retries and the live event feed
+def _reject_with_stop(f):
+    real = f.market
+    def m(sid, side, vol, label='', comment='', rel_stop=None):
+        if rel_stop is not None: raise CT.CTraderError('order ORDER_REJECTED (error TRADING_BAD_STOPS)')
+        return real(sid, side, vol, label, comment)
+    f.market = m
+
+def test_rejected_attached_stop_retries_plain_then_sets_the_stop(f):
+    s = st(); f.px[1] = 25000.0; _reject_with_stop(f)
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    v = s['trades']['t1']; p = f.pos[v['position']]
+    assert v['status'] == 'open' and 'stop then set' in v['order_note'] and p['sl'] == v['stop_cash']
+
+def test_retry_whose_stop_fails_is_closed_at_once(f):
+    s = st(); f.px[1] = 25000.0; _reject_with_stop(f)
+    f.set_stop = lambda *a: (_ for _ in ()).throw(CT.CTraderError('amend refused'))
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'rejected' and 'closed at once' in s['trades']['t1']['reason'] and f.pos == {}
+
+def test_lost_answer_with_our_position_is_adopted(f):
+    s = st(); f.px[1] = 25000.0; real = f.market
+    def m(sid, side, vol, label='', comment='', rel_stop=None):
+        r = real(sid, side, vol, label, comment); f.pos[r['position']]['comment'] = comment
+        raise CT.CTraderError('ProtoOANewOrderReq: no answer in 20s')
+    f.market = m
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    v = s['trades']['t1']; assert v['status'] == 'open' and v['position'] in f.pos and 'adopted' in v['order_note'] and len(f.pos) == 1
+
+def test_lost_answer_without_position_is_not_doubled(f):
+    s = st(); f.px[1] = 25000.0
+    f.market = lambda *a, **k: (_ for _ in ()).throw(CT.CTraderError('ProtoOANewOrderReq: no answer in 20s'))
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'rejected' and f.pos == {}
+
+def test_rejected_entry_is_tried_again_next_minute_up_to_3_times(f):
+    s = st(); f.px[1] = 25000.0; real = f.market; calls = []
+    def m(*a, **k):
+        calls.append(1)
+        if len(calls) <= 2: raise CT.CTraderError('order ORDER_REJECTED (error MARKET_CLOSED)')
+        return real(*a[:3], k.get('label', ''), k.get('comment', ''))
+    f.market = m
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'rejected' and s['trades']['t1']['tries'] == 1
+    R.reconcile(f, [trade(entry_min=590)], s, 592, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'open' and s['trades']['t1']['tries'] == 2 and s['trades']['t1']['first_seen'] == '09:51'
+
+def test_events_reach_the_widget_feed(f):
+    B.WIDGET_EXTRA.clear(); s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    ev = B.WIDGET_EXTRA['events']; assert ev[-1]['kind'] == 'open' and ev[-1]['id'] == 't1' and B.WIDGET_EXTRA['force']
+    B.WIDGET_EXTRA.clear()

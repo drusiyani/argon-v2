@@ -74,6 +74,8 @@ def event(rec):
     rec = {'at': dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **{k: v for k, v in rec.items() if k != 'at'}}
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print('EVENT', json.dumps(rec, default=str))
+    try: import bot as B; B.note_event(rec)               # 17 Dec: the widget feed carries the latest events, so they are
+    except Exception: pass                                # visible while the job runs, not only after it
 
 SLOW_BOOK_S = 20                                     # a book slower than this gets a fresh cTrader connection after it
 
@@ -112,6 +114,30 @@ def rel_stop(dist, digits):
     import math
     step = 10 ** (5 - digits); return int(math.ceil(dist * 1e5 / step)) * step
 
+ENTRY_TRIES = 3
+
+def recover_order(c, sym, t, vol, tid, stop_cash, inf, err):
+    """17 Dec (the first live day's 09:35 entry was not placed). After a failed entry order: (1) if our position exists
+    anyway (the answer was lost), adopt it; (2) on a lost answer with no position, give up (never risk a double); (3) on a
+    server rejection, one retry with no attached stop, then the stop is set as a price; if that fails the position is
+    closed at once. Returns (market()-like dict or None, note)."""
+    import bot as B
+    msg = str(err)
+    try: mine = [p for p in c.positions() if p.get('comment') == tid and p['symbol'] == sym['id']]
+    except Exception: mine = []
+    if mine: return dict(position=mine[0]['id'], fill=mine[0].get('price')), f'adopted our position after: {msg}'
+    if 'no answer' in msg or 'connection' in msg: return None, msg
+    side = 'BUY' if t['side'] == 1 else 'SELL'
+    try: r = c.market(sym['id'], side, vol, label=B.RULE_LABEL, comment=tid, rel_stop=None)
+    except Exception as e2: return None, f'{msg} | retry with no attached stop: {e2}'
+    px = round(stop_cash, inf.get('digits', 2))
+    try: c.set_stop(r['position'], px)
+    except Exception as e3:
+        try: c.close_position(r['position'], vol)
+        except Exception as e4: return r, f'{msg} | retried OK but the stop failed ({e3}) and so did the close ({e4})'
+        return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
+    return r, f'{msg} | placed with no attached stop, stop then set at {px}'
+
 def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
@@ -145,9 +171,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if v and v.get('status') == 'would_open' and t['state'] == 'closed':     # 15 Dec review: a dry trade ends when Argon's does,
             v.update(status='would_closed', closed_at=hm(now_min), close_reason=f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}")   # or it
             event(dict(kind='would_close', id=tid, reason=v['close_reason'])); changed += 1; continue   # blocked every later trade
-        if v: continue
-        rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),
-                   risk_pts=round(t['risk_pts'], 2), first_seen=hm(now_min))
+        if v and not (place and v.get('status') == 'rejected' and v.get('tries', 1) < ENTRY_TRIES): continue   # 17 Dec: a rejected
+        rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),   # entry is
+                   risk_pts=round(t['risk_pts'], 2), first_seen=(v or {}).get('first_seen', hm(now_min)), tries=(v or {}).get('tries', 0) + 1)   # tried again
         def done(status, why=None, kind='skip'):
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
@@ -193,7 +219,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         try:
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:
-            done('rejected', str(e)[:300], 'rejected'); changed += 1; continue
+            r, note = recover_order(c, sym, t, vol, tid, stop_cash, inf, e)
+            if r is None: done('rejected', note[:300], 'rejected'); changed += 1; continue
+            rec['order_note'] = note[:300]
         rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
         if r.get('fill'):                                                        # 16 Dec: slippage log - fill vs Argon's price (CFD terms)
             rec.update(fill=r['fill'], slip_pts=round(t['side'] * (r['fill'] - entry_cash), 2), slip_R=round(t['side'] * (r['fill'] - entry_cash) / t['risk_pts'], 3))
@@ -351,6 +379,10 @@ def loop(until, place=True):
     c = ctrader.connect_from_env()
     try:
         t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
+        B.WIDGET_EXTRA.update(scope=getattr(c, 'scope', None), access=t.get('access_rights'))   # 17 Dec: can this token trade?
+        event(dict(kind='start', mode='ORDERS' if place else 'dry', scope=getattr(c, 'scope', None), access=t.get('access_rights')))
+        if place and (getattr(c, 'scope', None) not in (None, 'SCOPE_TRADE') or t.get('access_rights') not in (None, 'FULL_ACCESS')):
+            event(dict(kind='error', error=f"this token/account cannot trade: scope {getattr(c, 'scope', None)}, access {t.get('access_rights')}"))
         if t.get('account_type') != 'HEDGED': raise B.Refuse(f"account type is {t.get('account_type')}: rule shorts would net against the core; hedging accounts only")
         syms = rule_symbols(c.symbols())
         if 'NQ' not in syms: raise B.Refuse('no Nasdaq symbol on this account')
