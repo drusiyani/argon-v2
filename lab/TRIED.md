@@ -533,5 +533,34 @@ fee saving (2.4 accounts either way); 0.75 / 1.0 diagnostics the same story. ana
 - Flatten the core the day before a scheduled funded payout: no mechanism beyond f_tflat (b131) and it gives up the
   core's overnight drift; close variant.
 
-**b137 (17 Dec 12:50 UTC, 3-hourly lab; ref = G as b136) - RUNNING.** got_fpar (lab's own): funded Gotobi 1.00% (was
-0.75%), Steps unchanged; bar copied from b136 incl. the 1.5x cost check; diagnostic 0.875%. analysis/BATCH137_PREREG.md.
+**b137 (17 Dec 12:50 UTC, 3-hourly lab; ref = G as b136): PASSED CLEANLY (net path) - flagged for Dru, not live.**
+got_fpar (funded Gotobi 1.00% instead of 0.75%, Steps unchanged, 0 parameters): 2015-20 $889 / half $510 (ref $844 /
+$494, +3.3% half), funded within 3 months 47.3% (same), 1-yr funded survival 25.6% / half 16.4% (ref 26.1 / 17.0, inside
+the -1 pt floor), accounts 2.4 / 2.9 (same); 2021-26 $1,314 / $537 (ref $1,239 / $518, +6.0% / +3.6%), survival 36.5%
+(ref 36.4). At 1.5x cost half $474 vs ref $467 - holds (survival 23.7 vs 24.9). Core / rule ratios unchanged (1.51 /
+2.06, 1.61 / 2.21); Gotobi Steps/funded ratio 1.33 -> 1.00. Diagnostic 0.875%: $868 / $502 - the gain is monotonic in
+size. Every pre-registered check passed in both eras. Live change only with Dru's OK (prop/ Gotobi funded risk 0.0075 ->
+0.010). analysis/BATCH137_PREREG.md, batch137.json.
+
+**Gemini ideas not run (17 Dec, Gemini 17th pass, 15:10 UTC email):**
+- got_fpar_be15 (got_fpar + Gotobi breakeven stop at 01:15): on top of got_fpar it is got_be15 again (+1.7% alone in
+  b136, under the +3% bar); b136 said do not retry close variants of the nearest miss.
+- f_ewv_asym (funded vol brake releases at 0.97 instead of 0.94): a slower funded brake = smaller funded size, the
+  funded-throttle family that failed in b108 / b127 / b135, and it widens the Steps/funded size gap.
+- f_ewv_floor (funded brake floor 1.15% swing while equity < +3%): same funded-brake family, 2 parameters, widens the
+  rule-size gap; Gemini itself gives it 20%.
+- core_par_steps (Steps core 1.00x -> 0.85x): a compliance fallback, not an upgrade - slower by construction (Gemini 12%);
+  noted for Dru if The5ers ever flags the 1.51 / 1.60 core ratio.
+- f_tflat_early (funded flatten above +10% from day 12): close variant of f_tflat (b131); fires on a thin slice of cycles,
+  no way to clear +3%.
+
+**Lab ideas considered (17 Dec, 15:45 UTC):**
+- Funded core 0.75x -> 0.85x (narrows the 1.5x core gap, more drift once funded): funded sizing-up family - funded_bridge
+  (b135) and b132 showed bigger funded size costs survival far beyond the 1-pt floor; not run.
+- Gotobi exempt from the Steps lock-in (x0.3 at 75% of target): close variant of s2_got_full (b136, +0.5%) - the leg is too
+  small near the target to move the campaign; not run.
+- Step 1 sprint only (Step 1 rules 1.0%, Step 2 0.9%): close variant of b133 "sprint steps" and the kx tests; not run.
+- Funded day guard 3% instead of 4%: the 3% guard failed in b94 and b106; not run.
+- Rules sit out on Gotobi days once funded (cap the day's stacked risk): the gcouple idea (b126) failed; and got_fpar
+  shows the Gotobi leg should get more room, not less; not run.
+- Result: no candidate survived the filters - no batch dispatched this run.
