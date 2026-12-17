@@ -221,12 +221,20 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if why: done('skipped', why); changed += 1; continue
         if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
+        if v:                                                                    # 17 Dec review: a retry after a lost answer must
+            try: late_fill = [p for p in pos if p.get('comment') == tid and p['symbol'] == sym['id']]   # first look for a late
+            except Exception: late_fill = []                                     # fill of the first order - never a double
+            if late_fill:
+                rec.update(status='open', position=late_fill[0]['id'], opened_at=hm(now_min), late_min=late, order_note='adopted a late fill of the first order')
+                state['trades'][tid] = rec; changed += 1; event(dict(kind='open', **rec)); continue
         try:
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:
             r, note = recover_order(c, sym, t, vol, tid, stop_cash, inf, e)
             if r is None: done('rejected', note[:300], 'rejected'); changed += 1; continue
             rec['order_note'] = note[:300]
+        if not r.get('position'):                                                # cancelled / expired: no position to manage
+            done('rejected', f"order {r.get('type')} with no position", 'rejected'); changed += 1; continue
         rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
         if r.get('fill'):                                                        # 16 Dec: slippage log - fill vs Argon's price (CFD terms)
             rec.update(fill=r['fill'], slip_pts=round(t['side'] * (r['fill'] - entry_cash), 2), slip_R=round(t['side'] * (r['fill'] - entry_cash) / t['risk_pts'], 3))

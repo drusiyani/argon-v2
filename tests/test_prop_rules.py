@@ -552,3 +552,24 @@ def test_long_rule_trade_still_goes_next_to_a_hand_placed_long(f):
 def test_daily_trim_ignores_a_hand_placed_long(f):
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); r = f.market(1, 'BUY', 23, label='')
     assert [p['volume'] for p in B.own_positions(f)] == [24]
+
+def test_retry_after_a_lost_answer_adopts_a_late_fill_not_a_double(f):
+    """17 Dec review: the first order's answer is lost and its fill shows up only later - the next minute's retry must
+    adopt that position, never send a second order."""
+    s = st(); f.px[1] = 25000.0; real = f.market; pending = []
+    def m(sid, side, vol, label='', comment='', rel_stop=None):
+        pending.append((sid, side, vol, label, comment)); raise CT.CTraderError('ProtoOANewOrderReq: no answer in 20s')
+    f.market = m
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'rejected' and f.pos == {}
+    f.market = real; sid, side, vol, label, comment = pending[0]
+    r = real(sid, side, vol, label, comment); f.pos[r['position']]['comment'] = comment     # the late fill arrives
+    n = len(f.orders)
+    R.reconcile(f, [trade(entry_min=590)], s, 592, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert len(f.orders) == n and len(f.pos) == 1 and s['trades']['t1']['status'] == 'open' and s['trades']['t1']['position'] == r['position']
+
+def test_cancelled_market_order_is_not_recorded_as_open(f):
+    s = st(); f.px[1] = 25000.0
+    f.market = lambda *a, **k: dict(type='ORDER_CANCELLED', position=None, fill=None)
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert s['trades']['t1']['status'] == 'rejected' and 'no position' in s['trades']['t1']['reason']
