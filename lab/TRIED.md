@@ -497,7 +497,7 @@ falls ($718, $1,071). 2-yr: on G the 0 -> 4% payout buffer is worth it - $1,323 
 has been tested; no lab idea of our own strong enough to spend a trial on. Its parity note (bot must carry ewv across
 account resets) repeats b135's decision.
 
-**b136 (17 Dec, 3-hourly lab; ref = G + f_tflat, 0.9% build, swing carried as live) - RUNNING.** got_be15 (Gemini 17 Dec
+**b136 (17 Dec 09:45 UTC, 3-hourly lab; ref = G + f_tflat, 0.9% build, swing carried as live) - RUNNING.** got_be15 (Gemini 17 Dec
 idea 1: Gotobi stop to breakeven at 01:15 UTC if in profit, exit still 01:30), s2_got_full (Gemini idea 4: Gotobi exempt
 from Step 2 x0.85), rebuy_cool (lab's own: after a Steps breach, buy the next account only once VXN is <= ~18% above its
 1-yr median). Bar copied from b135 (+ 1.5x cost check for got_be15). analysis/BATCH136_PREREG.md.
@@ -508,7 +508,7 @@ from Step 2 x0.85), rebuy_cool (lab's own: after a Steps breach, buy the next ac
 - got_led_steps (Steps rules 0.75%, Steps Gotobi 1.25%): Gotobi x1.25 failed the 1.5x cost stress in b129 and it lifts the
   Gotobi Steps/funded gap to 1.67x - trades one size gap for another.
 
-**Lab ideas considered (17 Dec, 10:00 UTC):**
+**Lab ideas considered (17 Dec, 09:45 UTC):**
 - rebuy_cool - wait for VXN to calm before buying the next Steps account: RUN in b136.
 - Core no-trade band (resize the core only when the target moves > X%): spread is 0.6 bp on the traded change, so the
   saving is a few dollars per campaign - no mechanism big enough to clear +3%.
