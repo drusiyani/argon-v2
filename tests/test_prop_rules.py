@@ -573,3 +573,21 @@ def test_cancelled_market_order_is_not_recorded_as_open(f):
     f.market = lambda *a, **k: dict(type='ORDER_CANCELLED', position=None, fill=None)
     R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['t1']['status'] == 'rejected' and 'no position' in s['trades']['t1']['reason']
+
+def test_socket_timeout_is_a_lost_answer_not_an_instant_retry(f):
+    """A real cTrader timeout raises TimeoutError('timed out'), not 'no answer': it must not send a second order at once."""
+    s = st(); f.px[1] = 25000.0; calls = []
+    def m(*a, **k): calls.append(1); raise TimeoutError('timed out')
+    f.market = m
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    assert len(calls) == 1 and s['trades']['t1']['status'] == 'rejected'
+
+def test_late_fill_is_adopted_even_after_the_last_try(f):
+    s = st(); f.px[1] = 25000.0; real = f.market; pending = []
+    def m(sid, side, vol, label='', comment='', rel_stop=None): pending.append((sid, side, vol, label, comment)); raise TimeoutError('timed out')
+    f.market = m
+    R.reconcile(f, [trade(entry_min=590)], s, 591, INFO_FEEDS, 5000.0, 0.005, SY, SI)
+    s['trades']['t1']['tries'] = R.ENTRY_TRIES
+    f.market = real; r = real(*pending[0]); f.pos[r['position']]['comment'] = pending[0][4]
+    R.reconcile(f, [trade(entry_min=590)], s, 620, INFO_FEEDS, 5000.0, 0.005, SY, SI)        # 30 minutes on: still adopted
+    assert s['trades']['t1']['status'] == 'open' and s['trades']['t1']['position'] == r['position'] and len(f.pos) == 1

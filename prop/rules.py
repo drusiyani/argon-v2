@@ -126,7 +126,9 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
     try: mine = [p for p in c.positions() if p.get('comment') == tid and p['symbol'] == sym['id']]
     except Exception: mine = []
     if mine: return dict(position=mine[0]['id'], fill=mine[0].get('price')), f'adopted our position after: {msg}'
-    if 'no answer' in msg or 'connection' in msg: return None, msg
+    lost = isinstance(err, OSError) or any(k in msg.lower() for k in ('no answer', 'connection', 'timed out', 'broken pipe'))
+    if lost: return None, msg or type(err).__name__      # 17 Dec review: a socket timeout is a lost answer too (it raises TimeoutError,
+                                                         # not 'no answer') - the next minute adopts a late fill or tries again
     side = 'BUY' if t['side'] == 1 else 'SELL'
     try: r = c.market(sym['id'], side, vol, label=label, comment=tid, rel_stop=None)
     except Exception as e2: return None, f'{msg} | retry with no attached stop: {e2}'
@@ -171,6 +173,11 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if v and v.get('status') == 'would_open' and t['state'] == 'closed':     # 15 Dec review: a dry trade ends when Argon's does,
             v.update(status='would_closed', closed_at=hm(now_min), close_reason=f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}")   # or it
             event(dict(kind='would_close', id=tid, reason=v['close_reason'])); changed += 1; continue   # blocked every later trade
+        if v and place and v.get('status') == 'rejected' and sym is not None:    # 17 Dec review: after a lost answer the first
+            late_fill = [p for p in pos if p.get('comment') == tid and p['symbol'] == sym['id']]   # order may fill later: adopt it
+            if late_fill:                                                        # (any try, any lateness) - never send a double
+                v.update(status='open', position=late_fill[0]['id'], opened_at=hm(now_min), order_note='adopted a late fill of an earlier order')
+                v.pop('reason', None); changed += 1; event(dict(kind='open', **v)); continue
         if v and not (place and v.get('status') == 'rejected' and v.get('tries', 1) < ENTRY_TRIES): continue   # 17 Dec: a rejected
         rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),   # entry is
                    risk_pts=round(t['risk_pts'], 2), first_seen=(v or {}).get('first_seen', hm(now_min)), tries=(v or {}).get('tries', 0) + 1)   # tried again
@@ -221,12 +228,6 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if why: done('skipped', why); changed += 1; continue
         if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
-        if v:                                                                    # 17 Dec review: a retry after a lost answer must
-            try: late_fill = [p for p in pos if p.get('comment') == tid and p['symbol'] == sym['id']]   # first look for a late
-            except Exception: late_fill = []                                     # fill of the first order - never a double
-            if late_fill:
-                rec.update(status='open', position=late_fill[0]['id'], opened_at=hm(now_min), late_min=late, order_note='adopted a late fill of the first order')
-                state['trades'][tid] = rec; changed += 1; event(dict(kind='open', **rec)); continue
         try:
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:
