@@ -50,6 +50,28 @@
    "first_seen": "10:24",
    "status": "skipped",
    "reason": "no contracts at Argon's size (0)"
+  },
+  "noiseband|NQ|2026-12-17|630|1": {
+   "id": "noiseband|NQ|2026-12-17|630|1",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 1,
+   "entry_time": "10:30",
+   "entry": 27338.65,
+   "stop": 27201.21,
+   "first_seen": "10:31",
+   "desk_size": 1.0,
+   "size_used": 1.0,
+   "offset": 277.0,
+   "stop_cash": 26924.21,
+   "entry_cash": 27061.65,
+   "size": 0.01,
+   "price_at_signal": 27062.4,
+   "status": "open",
+   "dealId": "00000000-7baf-9346-04a2-70ba001c241e",
+   "opened_at": "10:31",
+   "late_min": 1
   }
  },
  "carried": [],
@@ -64,26 +86,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:24:03",
-  "last_min": "10:23",
-  "trades": 2,
+  "at": "10:31:03",
+  "last_min": "10:30",
+  "trades": 3,
   "desk": 1.0,
-  "open": 1,
+  "open": 2,
   "feeds": {
    "NQ": {
-    "offset": 276.92,
+    "offset": 277.0,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 63.72,
+    "offset": 63.95,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 14.3,
+  "seconds": 16.7,
   "fast": true,
   "fallbacks": 0
  }
