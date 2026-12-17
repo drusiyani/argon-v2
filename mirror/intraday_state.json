@@ -19,11 +19,13 @@
    "entry_cash": 26823.7,
    "size": 0.038,
    "price_at_signal": 26811.9,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7bae-9999-04a2-70ba001c241e",
    "opened_at": "09:36",
    "late_min": 1,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "14:07",
+   "close_reason": "Argon exited 14:06 at 27554.12"
   },
   "atrband|NQ|2026-12-17|615|0": {
    "id": "atrband|NQ|2026-12-17|615|0",
@@ -87,11 +89,11 @@
   "source": "desk"
  },
  "last": {
-  "at": "14:05:03",
-  "last_min": "14:04",
+  "at": "14:07:03",
+  "last_min": "14:06",
   "trades": 3,
   "desk": 1.0,
-  "open": 2,
+  "open": 1,
   "feeds": {
    "NQ": {
     "offset": 290.65,
@@ -100,13 +102,13 @@
     "note": ""
    },
    "ES": {
-    "offset": 66.6,
+    "offset": 66.58,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 18.9,
+  "seconds": 19.5,
   "fast": true,
   "fallbacks": 0
  }
