@@ -497,10 +497,14 @@ falls ($718, $1,071). 2-yr: on G the 0 -> 4% payout buffer is worth it - $1,323 
 has been tested; no lab idea of our own strong enough to spend a trial on. Its parity note (bot must carry ewv across
 account resets) repeats b135's decision.
 
-**b136 (17 Dec 09:45 UTC, 3-hourly lab; ref = G + f_tflat, 0.9% build, swing carried as live) - RUNNING.** got_be15 (Gemini 17 Dec
-idea 1: Gotobi stop to breakeven at 01:15 UTC if in profit, exit still 01:30), s2_got_full (Gemini idea 4: Gotobi exempt
-from Step 2 x0.85), rebuy_cool (lab's own: after a Steps breach, buy the next account only once VXN is <= ~18% above its
-1-yr median). Bar copied from b135 (+ 1.5x cost check for got_be15). analysis/BATCH136_PREREG.md.
+**b136 (17 Dec 09:45 UTC, 3-hourly lab; ref = G + f_tflat, 0.9% build, swing carried as live): ALL FAILED.** Ref 2015-20
+$844 / half $494, funded within 3 months 47.3%, 1-yr funded survival 26.1%; 2021-26 $1,239 / $518, 57.9%, 36.4%.
+got_be15 (Gemini: Gotobi stop to breakeven at 01:15 if in profit): $871 / half $502 (+1.7%, bar +3%), 2021-26 $1,261 /
+$525, survival 27.1% / 37.1%, speed unchanged; holds at 1.5x cost ($477 vs ref $467) - a small real gain (Gotobi 2010-20
++38.3R -> +43.6R, t 2.88 -> 3.41; 2021-26 +35.4R -> +36.8R) but under the bar; NEAREST MISS, do not retry close variants.
+s2_got_full (Gotobi exempt from Step 2 x0.85): $846 / $497 (+0.5%), 2021-26 $1,242 - nothing. rebuy_cool (wait for VXN
+to calm before buying the next account): slower, 47.3 -> 39.9% / 57.9 -> 54.3% funded within 3 months, half $483, no
+fee saving (2.4 accounts either way); 0.75 / 1.0 diagnostics the same story. analysis/BATCH136_PREREG.md, batch136.json.
 
 **Gemini ideas not run (17 Dec, Gemini 16th pass, 17 Dec 09:39 email):**
 - f_lock (funded x0.3 at +7.5% in days 10-14 before the +10% scale-up): shrinks funded size further, widening the
@@ -514,3 +518,20 @@ from Step 2 x0.85), rebuy_cool (lab's own: after a Steps breach, buy the next ac
   saving is a few dollars per campaign - no mechanism big enough to clear +3%.
 - Sit out the day after a -2% Steps day: a loss-triggered brake, same family as the downside vol brake (b127) and
   dd_brake98 (b135), both failed.
+
+**Gemini ideas not run (17 Dec 12:45 UTC):** no new "ARGON LAB IDEAS" email since 09:39 UTC (already processed).
+
+**Lab ideas considered (17 Dec, 12:45 UTC):**
+- got_fpar - funded Gotobi at the Step size (1.00% instead of 0.75%): Gotobi is unrelated to the Nasdaq book and
+  strongest recently, and parity removes the Gotobi Steps/funded size gap; 0 parameters: RUN in b137.
+- Funded rule risk scaled by distance to the max-loss line: same family as the funded throttle (b108) and dd_brake98
+  (b135) - trades money for survival, failed twice.
+- Sit out Christmas / New Year weeks (thin liquidity): a calendar skip on the rules (filters cut winners, b24/b40) with
+  ~10 days a year - no power to tell it from luck.
+- Two Steps accounts in parallel on the same signals: perfectly correlated, so it only doubles fees and risk, and
+  identical trading across accounts risks The5ers' copy-trading rule.
+- Flatten the core the day before a scheduled funded payout: no mechanism beyond f_tflat (b131) and it gives up the
+  core's overnight drift; close variant.
+
+**b137 (17 Dec 12:50 UTC, 3-hourly lab; ref = G as b136) - RUNNING.** got_fpar (lab's own): funded Gotobi 1.00% (was
+0.75%), Steps unchanged; bar copied from b136 incl. the 1.5x cost check; diagnostic 0.875%. analysis/BATCH137_PREREG.md.
