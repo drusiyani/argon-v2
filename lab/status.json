@@ -1,11 +1,16 @@
 {
- "updated": "2026-12-17T06:44:46Z",
- "state": "searching",
- "headline": "No new ideas",
+ "updated": "2026-12-17T10:05:00Z",
+ "state": "testing",
+ "headline": "b136 running",
  "found": [],
  "queue": 0,
- "tested": 135,
+ "tested": 136,
  "recent": [
+  {
+   "batch": 136,
+   "name": "Gotobi BE / S2 Gotobi / re-buy wait",
+   "result": "running"
+  },
   {
    "batch": 135,
    "name": "G parity + 4 adjustments",
@@ -33,5 +38,5 @@
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
- "gmail_after": "2026-12-16T22:59:28Z"
+ "gmail_after": "2026-12-17T09:39:14Z"
 }
