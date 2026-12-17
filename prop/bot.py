@@ -125,8 +125,11 @@ def write_widget(st, eq, bal, d, day, n_open, mode):
         try: old = json.load(open(path))
         except Exception: old = {}
         hist = [h for h in old.get('history', []) if h.get('d') != day][-29:] + [dict(d=day, eq=round(eq, 2))]
-        try:
-            import alarm_plan as AP; live = bool(AP.LIVE_FROM) and dt.date.today().isoformat() >= AP.LIVE_FROM
+        try:                                                   # by path: engine/ has its own alarm_plan.py, first on the rules loop's path
+            import importlib.util
+            sp = importlib.util.spec_from_file_location('prop_alarm_plan', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alarm_plan.py'))
+            AP = importlib.util.module_from_spec(sp); sp.loader.exec_module(AP)
+            live = bool(AP.LIVE_FROM) and dt.date.today().isoformat() >= AP.LIVE_FROM
         except Exception: live = False
         w = dict(updated=dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), live=live, phase=ph, start=start,
                  equity=round(eq, 2), balance=round(bal, 2), day_pnl=round(eq - d.get('bal0', bal), 2), target=TARGET.get(ph),

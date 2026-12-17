@@ -1,6 +1,6 @@
 """Offline tests for the prop account bot (prop/bot.py, prop/ctrader.py). No network.
 Part 1: the bot against a fake cTrader account. Part 2: the wire client against a fake server on a local socket pair."""
-import os, sys, json, struct, socket, threading, itertools
+import os, sys, json, struct, socket, threading, itertools, datetime as dt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'prop')); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 import pytest
@@ -528,3 +528,13 @@ def test_guard_writes_the_widget_feed_beside_the_state(env, monkeypatch):
 def test_widget_feed_never_breaks_the_guard(env, monkeypatch):
     f, tmp = env; monkeypatch.setattr(P, 'STATE', str(tmp / 'nodir' / 'state.json'))
     P.write_widget(dict(phase='step1', start_balance=5000.0), 5000.0, 5000.0, {}, '2026-12-17', 0, 'dry')   # unwritable: just prints
+
+def test_widget_live_flag_ignores_engine_alarm_plan(env, monkeypatch):
+    """17 Dec: engine/alarm_plan.py sits first on the rules loop's path; the widget's Live flag must read prop's."""
+    f, tmp = env; monkeypatch.delenv('GITHUB_TOKEN', raising=False)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'engine'))
+    sys.modules.pop('alarm_plan', None)
+    try:
+        st = P.load_state(); P.guard(f, st, {}, 'dry')
+        assert json.load(open(tmp / 'widget.json'))['live'] == (dt.date.today().isoformat() >= '2026-12-17')
+    finally: sys.path.pop(0); sys.modules.pop('alarm_plan', None)
