@@ -564,3 +564,16 @@ size. Every pre-registered check passed in both eras. Live change only with Dru'
 - Rules sit out on Gotobi days once funded (cap the day's stacked risk): the gcouple idea (b126) failed; and got_fpar
   shows the Gotobi leg should get more room, not less; not run.
 - Result: no candidate survived the filters - no batch dispatched this run.
+
+**Gemini ideas not run (17 Dec 18:45 UTC):** no new "ARGON LAB IDEAS" email since 15:10 UTC (already processed).
+
+**Lab ideas considered (17 Dec, 18:45 UTC):**
+- Steps cushion ramp (Steps rules 0.75% until Step profit > +2%, then 0.9%): sizing by distance to the max-loss line is the
+  throttle family (`throttle` / funded throttle b108) that the Steps lock-in already covers; close variant; not run.
+- Funded Gotobi 1.25% (push b137's monotonic gain further): Gotobi 1.25% failed the 1.5x cost stress in b129, and funded
+  above the Step size opens a reverse Steps/funded size gap; not run.
+- Staggered pipeline (buy the next Steps account at the funded account's first payout): both accounts trade the same signals
+  on the same days - correlated fees and risk, and the copy-trading concern of the 15:45 "two Steps accounts" idea; not run.
+- Sit out the rules on a new Steps account's first day (no cushion yet): no mechanism - day-1 trades are no riskier than any
+  other, and the "no cushion" logic is the throttle family again; not run.
+- Result: no candidate survived the filters - no batch dispatched this run. b137 (got_fpar) still waits for Dru's OK.
