@@ -9,149 +9,98 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-17",
-  "made_at": "08:50",
+  "date": "2026-12-18",
+  "made_at": "08:49",
   "late": false,
   "ai": {
-   "size": 1.0,
-   "trend_probability": 48.0,
+   "size": 0.5,
+   "trend_probability": 35.0,
    "veto": null,
-   "reason": "Several factors favor momentum: VIX is elevated (83rd percentile), RSI5 of 35.9 after a 5-day selloff suggests dealers are short gamma, and the Lutnick testimony is an intraday news catalyst. But the 2.6% overnight gap may already price much of the move, and my record (31% hit rate, Brier worse than a coin flip, trend days only about a third of the time) argues against sizing up, so I am staying at normal size."
+   "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
   },
-  "dumb_size": 1.0,
-  "ai_size_used": 1.0,
+  "dumb_size": 1.5,
+  "ai_size_used": 0.5,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 50.2,
-   "size": 1.0,
+   "trend_probability": 41.0,
+   "size": 0.5,
    "members": {
     "claude": {
-     "trend_probability": 45.0,
-     "size": 1.0,
-     "reason": "High VIX (83rd percentile) and a low 5-day RSI after a selloff point to short-gamma conditions that favor momentum, but the big +2.6% overnight gap is likely mostly priced in and no tracked catalyst is scheduled. My record shows I overcall trend days (only about a third of recent days trended), so I shade below the council and keep normal size."
+     "trend_probability": 40.0,
+     "size": 0.5,
+     "reason": "Elevated VIX and yesterday's wide range (1.31x average) support momentum, but the stretched 5-day rally (RSI5 77.2, +5.27%), a quiet overnight range and monthly-expiry pinning risk tilt toward chop. My track record shows recent days have mostly been chop and that I have over-called trend, so I favor half size over skipping."
     },
     "gemini": {
-     "trend_probability": 52.0,
-     "size": 1.0,
-     "reason": "Elevated VIX (83rd percentile) and a low 5-day RSI (35.9) after a multi-day selloff point to supportive short-gamma conditions, but the massive 2.6% overnight rally has already consumed 63% of an average day's range without a major scheduled macro catalyst. Given the risk of post-gap digestion and a weak recent track record, a near-neutral probability and normal 1x size are warranted."
+     "trend_probability": 40.0,
+     "size": 0.5,
+     "reason": "While VIX (20.76) and yesterday's wide range (1.31x average) show elevated baseline volatility, the steep 5-day rally (+5.27%, RSI5 77.2), quiet overnight range (0.26x), and monthly options expiry strongly point toward long-gamma dealer pinning and fading moves. With no major macro catalysts on the calendar and a recent tendency to overestimate trend frequency, scaling down to 0.5x for likely chop is warranted."
     },
     "gpt": {
-     "trend_probability": 52.0,
-     "size": 1.0,
-     "reason": "Elevated VIX and the recent selloff favor momentum, but the large overnight rebound, near-average prior range and absence of a tracked scheduled catalyst leave post-open follow-through uncertain. My weak recent calibration argues for a near-even probability and normal size rather than increased exposure."
+     "trend_probability": 42.0,
+     "size": 0.5,
+     "reason": "Elevated VIX and yesterday's expanded range support momentum, but the stretched five-day rally, quiet overnight session and expiry-related pinning risk tilt toward chop. My recent tendency to overpredict trends favors reduced size, while the volatility backdrop argues against skipping entirely."
     },
     "kimi": {
-     "trend_probability": 52.0,
-     "size": 1.0,
-     "reason": "Elevated VIX and the recent selloff favor a short-gamma, trend-friendly regime, but the large +2.6% overnight rebound and lack of a tracked catalyst leave substantial post-open chop risk. Given that balance and my poor calibration, I stay near neutral at normal size."
+     "trend_probability": 42.0,
+     "size": 0.5,
+     "reason": "Elevated VIX and yesterday\u2019s wide range support momentum, but the stretched five-day rally (RSI5 77.2), quiet overnight session, and monthly options expiry favor pinning and faded moves. With no major catalyst and a weak recent forecasting record, half size is warranted."
     }
    }
   },
   "random_size": 0.0,
   "headlines": [
-   "[Yahoo Finance, Thu 08:46] Stock Market Today: Dow Rallies Ahead Of Lutnick Testimony; Micron Jumps With Earnings On Tap (Live Coverage)",
-   "[MarketWatch, Thu 08:43] The soup aisle is getting a makeover thanks to America\u2019s unyielding quest for protein",
-   "[CNBC (Finnhub), Thu 07:55] 'Dunesday' pits Disney against Warner Bros. on Hollywood's highly anticipated opening weekend",
-   "[Reuters (Finnhub), Thu 07:08] Bank of England set to raise rates even as slowdown signs gather - Reuters",
-   "[Yahoo Finance, Thu 08:36] Nvidia and other chipmaker stocks gain as investors eye Lutnick hearing, Micron earnings",
-   "[MarketWatch, Thu 08:06] Why the E.U. just fined TikTok $2 billion for acting like a \u2018slot machine\u2019 \u2014 and ordered it to kill infinite scroll"
+   "[Yahoo Finance, Fri 08:29] What Would A Short Seller Say About Astera Labs Stock?",
+   "[MarketWatch, Fri 08:33] For the first time since the 1930s, more people left the U.S. than moved here. Here\u2019s what it means for Social Security.",
+   "[CNBC (Finnhub), Fri 08:21] Nvidia is making AI cloud providers police their customers\u2019 customer, documents show",
+   "[Reuters (Finnhub), Fri 07:33] EXCLUSIVE: India proposes airport slot shake-up to help new airlines as Adani eyes entry - Reuters",
+   "[Yahoo Finance, Fri 08:29] Costco Stock Has One Thing Left To Prove",
+   "[MarketWatch, Fri 08:15] \u2018This keeps me awake at night\u2019: Could rogue AI agents empty my bank account and life savings?"
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 48.0,
-     "size": 1.0,
+     "trend_probability": 35.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "Several factors favor momentum: VIX is elevated (83rd percentile), RSI5 of 35.9 after a 5-day selloff suggests dealers are short gamma, and the Lutnick testimony is an intraday news catalyst. But the 2.6% overnight gap may already price much of the move, and my record (31% hit rate, Brier worse than a coin flip, trend days only about a third of the time) argues against sizing up, so I am staying at normal size."
+     "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
     },
     "gemini": {
-     "trend_probability": 48.0,
+     "trend_probability": 45.0,
      "size": 1.0,
      "veto": null,
-     "reason": "Elevated VIX (22.14, 83rd percentile) and low 5-day RSI (35.9) after a multi-day selloff point to a short-gamma regime that supports big moves, but the massive +2.6% overnight rally (63% of the 20-day average range) and empty macro calendar suggest much of today's move may already be priced in by the open. With these offsetting factors and a recent track record of overestimating trend frequency, normal 1x sizing is warranted."
+     "reason": "Elevated VIX (20.76) and yesterday's wide range (1.31x average) support momentum, but a stretched 5-day rally (+5.27%, RSI5 at 77.2) into monthly options expiry suggests long-gamma pinning and potential chop. Given these conflicting signals and low recent forecast accuracy, keeping normal 1x size is prudent."
     },
     "gpt": {
-     "trend_probability": 53.0,
-     "size": 1.0,
+     "trend_probability": 45.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and the recent selloff support trend potential, but yesterday's sub-average range and the large overnight rebound leave meaningful post-open chop risk without a tracked scheduled catalyst. My weak recent calibration argues for a near-neutral forecast and normal size rather than an aggressive increase."
+     "reason": "Elevated VIX and above-average ranges support momentum, but the strong five-day rally, RSI5 of 77.2, narrow overnight range and options-expiry pinning risk tilt toward chop. Recent overprediction of trend argues against aggressive sizing, while volatility remains sufficient to favor half size over skipping."
     },
     "kimi": {
-     "trend_probability": 63.0,
-     "size": 1.5,
+     "trend_probability": 41.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "High VIX and the recent selloff favor momentum through short-gamma conditions, while the large overnight rebound indicates active participation. The substantial gap and absence of a scheduled catalyst temper conviction, so this is not a maximum-size trend call."
+     "reason": "Elevated VIX and yesterday's 1.31x range support trend potential, but the stretched 5-day rally and RSI, quiet overnight tape, and monthly options expiry tilt toward dealer-gamma pinning and chop. The mixed evidence favors reduced size rather than skipping."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 53.0,
-   "size": 1.0
+   "trend_probability": 41.5,
+   "size": 0.5
   },
   "inputs": {
-   "vix": 22.14,
-   "vix_1y_percentile": 83,
-   "range_ratio": 0.92,
-   "rsi5": 35.9,
-   "overnight_change_pct": 2.6,
+   "vix": 20.76,
+   "vix_1y_percentile": 78,
+   "range_ratio": 1.31,
+   "rsi5": 77.2,
+   "overnight_change_pct": 0.44,
    "calendar": [
-    "nothing scheduled that Argon tracks"
+    "monthly options expiry (third Friday)"
    ]
   }
  },
  "daytype_history": [
-  {
-   "date": "2026-11-04",
-   "made_at": "08:49",
-   "late": false,
-   "ai": {
-    "size": 1.0,
-    "trend_probability": null,
-    "veto": null,
-    "reason": "no forecast (no API key or all runs failed): counts as 1x"
-   },
-   "dumb_size": 0.5,
-   "ai_size_used": 1.0,
-   "shadow": true,
-   "council_r2": {
-    "counted": false,
-    "trend_probability": null,
-    "size": null,
-    "members": {}
-   },
-   "random_size": null,
-   "headlines": [
-    "This Is How the Stock Market Typically Performs After Midterm Elections",
-    "5 Dividend Stocks to Buy in 2027 and Hold for the Next 5 Years",
-    "60% of S&P 500 Stocks Are in a Bear Market, With the Index Near a Record",
-    "If a Stock Market Crash Is Coming, Warren Buffett's 7-Word Investing Advice Has Never Been Wrong",
-    "US Stock Market Today: S&P 500 Futures Edge Higher On Strong Factory And Freight Data",
-    "Earnings Gaps and a Lost 50-Day Line Set the Levels Chart Watchers Have Circled"
-   ],
-   "council": {
-    "members": {
-     "claude": null,
-     "gemini": null,
-     "llama": null,
-     "gpt": null
-    },
-    "answered": 0,
-    "counted": false,
-    "trend_probability": null,
-    "size": null
-   },
-   "inputs": {
-    "vix": 18.49,
-    "vix_1y_percentile": 68,
-    "range_ratio": 0.69,
-    "rsi5": 15.7,
-    "overnight_change_pct": 0.44,
-    "calendar": [
-     "nothing scheduled that Argon tracks"
-    ]
-   }
-  },
   {
    "date": "2026-11-05",
    "made_at": "08:45",
@@ -2393,6 +2342,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-18",
+   "made_at": "08:49",
+   "late": false,
+   "ai": {
+    "size": 0.5,
+    "trend_probability": 35.0,
+    "veto": null,
+    "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
+   },
+   "dumb_size": 1.5,
+   "ai_size_used": 0.5,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 41.0,
+    "size": 0.5,
+    "members": {
+     "claude": {
+      "trend_probability": 40.0,
+      "size": 0.5,
+      "reason": "Elevated VIX and yesterday's wide range (1.31x average) support momentum, but the stretched 5-day rally (RSI5 77.2, +5.27%), a quiet overnight range and monthly-expiry pinning risk tilt toward chop. My track record shows recent days have mostly been chop and that I have over-called trend, so I favor half size over skipping."
+     },
+     "gemini": {
+      "trend_probability": 40.0,
+      "size": 0.5,
+      "reason": "While VIX (20.76) and yesterday's wide range (1.31x average) show elevated baseline volatility, the steep 5-day rally (+5.27%, RSI5 77.2), quiet overnight range (0.26x), and monthly options expiry strongly point toward long-gamma dealer pinning and fading moves. With no major macro catalysts on the calendar and a recent tendency to overestimate trend frequency, scaling down to 0.5x for likely chop is warranted."
+     },
+     "gpt": {
+      "trend_probability": 42.0,
+      "size": 0.5,
+      "reason": "Elevated VIX and yesterday's expanded range support momentum, but the stretched five-day rally, quiet overnight session and expiry-related pinning risk tilt toward chop. My recent tendency to overpredict trends favors reduced size, while the volatility backdrop argues against skipping entirely."
+     },
+     "kimi": {
+      "trend_probability": 42.0,
+      "size": 0.5,
+      "reason": "Elevated VIX and yesterday\u2019s wide range support momentum, but the stretched five-day rally (RSI5 77.2), quiet overnight session, and monthly options expiry favor pinning and faded moves. With no major catalyst and a weak recent forecasting record, half size is warranted."
+     }
+    }
+   },
+   "random_size": 0.0,
+   "headlines": [
+    "[Yahoo Finance, Fri 08:29] What Would A Short Seller Say About Astera Labs Stock?",
+    "[MarketWatch, Fri 08:33] For the first time since the 1930s, more people left the U.S. than moved here. Here\u2019s what it means for Social Security.",
+    "[CNBC (Finnhub), Fri 08:21] Nvidia is making AI cloud providers police their customers\u2019 customer, documents show",
+    "[Reuters (Finnhub), Fri 07:33] EXCLUSIVE: India proposes airport slot shake-up to help new airlines as Adani eyes entry - Reuters",
+    "[Yahoo Finance, Fri 08:29] Costco Stock Has One Thing Left To Prove",
+    "[MarketWatch, Fri 08:15] \u2018This keeps me awake at night\u2019: Could rogue AI agents empty my bank account and life savings?"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
+     },
+     "gemini": {
+      "trend_probability": 45.0,
+      "size": 1.0,
+      "veto": null,
+      "reason": "Elevated VIX (20.76) and yesterday's wide range (1.31x average) support momentum, but a stretched 5-day rally (+5.27%, RSI5 at 77.2) into monthly options expiry suggests long-gamma pinning and potential chop. Given these conflicting signals and low recent forecast accuracy, keeping normal 1x size is prudent."
+     },
+     "gpt": {
+      "trend_probability": 45.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Elevated VIX and above-average ranges support momentum, but the strong five-day rally, RSI5 of 77.2, narrow overnight range and options-expiry pinning risk tilt toward chop. Recent overprediction of trend argues against aggressive sizing, while volatility remains sufficient to favor half size over skipping."
+     },
+     "kimi": {
+      "trend_probability": 41.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Elevated VIX and yesterday's 1.31x range support trend potential, but the stretched 5-day rally and RSI, quiet overnight tape, and monthly options expiry tilt toward dealer-gamma pinning and chop. The mixed evidence favors reduced size rather than skipping."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 41.5,
+    "size": 0.5
+   },
+   "inputs": {
+    "vix": 20.76,
+    "vix_1y_percentile": 78,
+    "range_ratio": 1.31,
+    "rsi5": 77.2,
+    "overnight_change_pct": 0.44,
+    "calendar": [
+     "monthly options expiry (third Friday)"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2490,6 +2531,6 @@
    "updated": "2026-12-18T13:43Z"
   }
  },
- "checked": "2026-12-18 13:30 UTC",
- "updated": "2026-12-18 13:43 UTC"
+ "checked": "2026-12-18 13:45 UTC",
+ "updated": "2026-12-18 13:49 UTC"
 }
