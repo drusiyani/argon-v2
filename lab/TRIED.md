@@ -648,3 +648,25 @@ analysis/BATCH138_PREREG.md, batch138.json.
 - Rules off on US early-close / half days (day after Thanksgiving, Christmas Eve, 3 July): ~3 days a year, no power to
   tell it from luck - same reason as the Christmas-week skip (17 Dec 12:45); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 06:50 UTC; 21st pass, 03:44 UTC email "Step 1/2 speed"):**
+- steps_profday_lock (core flat + rules x0.5 once a step is at target + 0.5% but short of 3 profitable days, 2 params):
+  close variant of b103's LQ lock-in (waits for the 3 profitable days - failed for the sprint) and the lock-in /
+  near-taper family (b127 lock-in 80% x0.5, b135 near_taper); b103 also showed that with the core booked daily the
+  profitable-day rule barely binds, so the window it acts in is rare; not run.
+- slot_priority_er (fill the 2 bulk-trading slots on same-minute ties by a fixed rule ranking, 0 params): clean and
+  implementable, but it only acts when 3+ Nasdaq rule entries land in the same minute - a sliver of the ~4% / ~10% bulk
+  days (b116), whose whole cap costs $40-200 - so it cannot reach the +3% half-edge or +3 pt speed bar; and ranking by
+  rule R misreads b118 (the rules earn their place via profitable days and the core stepping aside, not their own R),
+  while the only R table in TRIED.md is 2010-20, which would leak the lockbox into the ranking; not run.
+
+**Lab ideas considered (18 Dec, 06:50 UTC; ref = G + got_fpar once funded):**
+- Core flat over the Friday night in the Steps (NAS100 charges a triple swap on Friday, ~4 bp; cost-aware): close variant
+  of "weekend core at half" (b89-b90, -8% profit) and the Monday / weekend-effect rejection (LOG 8 Dec); not run.
+- Rule cool-off after the day's first rule stop-out (no new rule ticket that day): a filter on the rules (lesson 2,
+  filters cut winners) with no named loser, and the rules pay via profitable days, not R (b118); not run.
+- Half size for the first 14 funded days until the first payout clears: the after-funding taper family (b134 failed,
+  b135 near_taper); widens the Steps/funded size gap The5ers polices; not run.
+- Close rule tickets at 15:55 instead of the close to dodge the close-auction CFD spread widening: no historical spread
+  series (prop/spreads.jsonl is a few rows), so the saving cannot be measured - not testable; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
