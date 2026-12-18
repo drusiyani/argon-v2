@@ -1,7 +1,52 @@
 {
  "date": "2026-12-18",
  "core_done": false,
- "trades": {},
+ "trades": {
+  "expiry|NQ|2026-12-18|571|0": {
+   "id": "expiry|NQ|2026-12-18|571|0",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": -1,
+   "contracts": 1,
+   "entry_time": "09:31",
+   "entry": 27604.6,
+   "stop": 27842.54,
+   "first_seen": "09:33",
+   "desk_size": 0.5,
+   "size_used": 0.5,
+   "offset": 280.95,
+   "stop_cash": 27561.59,
+   "entry_cash": 27323.65,
+   "size": 0.005,
+   "price_at_signal": 27273.8,
+   "status": "open",
+   "dealId": "00000000-7c3a-73d3-04a2-70ba001c241e",
+   "opened_at": "09:33",
+   "late_min": 2
+  },
+  "expiry|ES|2026-12-18|571|0": {
+   "id": "expiry|ES|2026-12-18|571|0",
+   "sym": "ES",
+   "epic": "US500",
+   "side": -1,
+   "contracts": 2,
+   "entry_time": "09:31",
+   "entry": 7266.25,
+   "stop": 7308.99,
+   "first_seen": "09:33",
+   "desk_size": 0.5,
+   "size_used": 0.5,
+   "offset": 64.6,
+   "stop_cash": 7244.39,
+   "entry_cash": 7201.65,
+   "size": 0.03,
+   "price_at_signal": 7187.4,
+   "status": "open",
+   "dealId": "00000000-7c3a-745f-04a2-70ba001c241e",
+   "opened_at": "09:33",
+   "late_min": 2
+  }
+ },
  "carried": [],
  "start_equity": 214.66,
  "hedging": true,
@@ -14,11 +59,11 @@
   "source": "desk"
  },
  "last": {
-  "at": "09:31:58",
-  "last_min": "09:30",
-  "trades": 0,
+  "at": "09:33:03",
+  "last_min": "09:32",
+  "trades": 2,
   "desk": 0.5,
-  "open": 0,
+  "open": 2,
   "feeds": {
    "NQ": {
     "offset": 280.95,
@@ -27,13 +72,13 @@
     "note": ""
    },
    "ES": {
-    "offset": 64.4,
+    "offset": 64.6,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 16.6,
+  "seconds": 20.7,
   "fast": true,
   "fallbacks": 0
  }
