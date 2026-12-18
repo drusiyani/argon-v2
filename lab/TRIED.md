@@ -735,3 +735,16 @@ analysis/BATCH138_PREREG.md, batch138.json.
 - Faster funded vol-brake memory (EWMA 0.90 instead of 0.94, react within days of a VXN spike): tuning an adopted brake -
   same family as f_ewv_asym (17 Dec) and the brake variants of b91 / b111 / b114 / b127; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 21:45 UTC):** one new email (18:59 UTC), "none this pass" - no ideas offered.
+
+**Lab ideas considered (18 Dec, 21:45 UTC; ref = G + got_fpar once funded):**
+- Gotobi leg on every Tokyo-fix day, not only Gotobi days (more trades for the leg): already measured - non-Gotobi days
+  lose (2010-14 -12.5R, 2015-20 -26.7R); repeat; not run.
+- Same post-fix sell on EURJPY alongside USDJPY (a second yen leg): the EURJPY split was rejected (t 1.95 over 2010-20,
+  under 2.0); repeat; not run.
+- Step 2 starts with the core flat until its first daily run (no gap risk carried into the new account): skips about
+  one core night per account - a couple of nights a campaign, far under the +3% / +3 pt bar; no mechanism; not run.
+- Funded payout only when equity sits >= X% above the last payout level (skip thin payouts): the payout-buffer family
+  (b108 / b130 / b135 0 -> 4% buffer) and a payout habit, not a bot setting; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
