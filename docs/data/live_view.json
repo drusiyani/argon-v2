@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-18",
- "as_of": "2026-12-18 13:09 NY",
- "last_bar": "2026-12-18 12:59",
+ "as_of": "2026-12-18 13:16 NY",
+ "last_bar": "2026-12-18 13:06",
  "equity_used": 108381.94,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 1036,
-   "last_real": "2026-12-18 12:59",
-   "last_price": 27984.0,
+   "yahoo_bars": 1043,
+   "last_real": "2026-12-18 13:06",
+   "last_price": 27994.25,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 1036,
-   "last_real": "2026-12-18 12:59",
-   "last_price": 7355.75,
+   "yahoo_bars": 1043,
+   "last_real": "2026-12-18 13:06",
+   "last_price": 7357.75,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 1041,
-   "last_real": "2026-12-18 12:59",
-   "last_price": 50046.0,
+   "yahoo_bars": 1048,
+   "last_real": "2026-12-18 13:06",
+   "last_price": 50058.0,
    "gap_pct": 0.01
   },
   "RTY": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 1019,
-   "last_real": "2026-12-18 13:00",
-   "last_price": 2708.89990234375,
+   "yahoo_bars": 1026,
+   "last_real": "2026-12-18 13:06",
+   "last_price": 2708.699951171875,
    "gap_pct": -0.0
   }
  },
@@ -330,7 +330,21 @@
     27976.5,
     27987.25,
     27952.75,
-    27984.0
+    27985.5
+   ],
+   [
+    780,
+    27985.25,
+    28018.25,
+    27982.5,
+    28006.25
+   ],
+   [
+    785,
+    28006.5,
+    28007.5,
+    27984.75,
+    27994.25
    ]
   ],
   "ES": [
@@ -627,6 +641,20 @@
     7356.75,
     7348.5,
     7355.75
+   ],
+   [
+    780,
+    7355.5,
+    7361.25,
+    7355.0,
+    7359.5
+   ],
+   [
+    785,
+    7359.5,
+    7360.0,
+    7354.5,
+    7357.75
    ]
   ]
  },
@@ -638,9 +666,9 @@
   "note": "",
   "since": "2026-12-17",
   "from_price": 27697.5,
-  "price": 27984.0,
-  "points": 286.5,
-  "usd": 1146.0
+  "price": 27994.25,
+  "points": 296.75,
+  "usd": 1187.0
  },
  "trades": [
   {
@@ -655,7 +683,7 @@
    "stop": 27840.44,
    "exit_time": "10:47",
    "exit": 27840.69,
-   "last": 27984.0,
+   "last": 27994.25,
    "state": "closed",
    "R_now": -1.004,
    "usd_now": -961.77
@@ -672,7 +700,7 @@
    "stop": 7310.29,
    "exit_time": "10:25",
    "exit": 7310.54,
-   "last": 7355.75,
+   "last": 7357.75,
    "state": "closed",
    "R_now": -1.017,
    "usd_now": -1101.0
@@ -689,7 +717,7 @@
    "stop": 27529.66,
    "exit_time": "10:03",
    "exit": 27594.3,
-   "last": 27984.0,
+   "last": 27994.25,
    "state": "closed",
    "R_now": 0.181,
    "usd_now": 196.07
@@ -706,10 +734,10 @@
    "stop": 27584.75,
    "exit_time": null,
    "exit": null,
-   "last": 27984.0,
+   "last": 27994.25,
    "state": "open",
-   "R_now": 0.085,
-   "usd_now": 62.5
+   "R_now": 0.113,
+   "usd_now": 83.0
   },
   {
    "id": "noiseband|NQ|2026-12-18|690|1",
@@ -723,10 +751,10 @@
    "stop": 27753.96,
    "exit_time": null,
    "exit": null,
-   "last": 27984.0,
+   "last": 27994.25,
    "state": "open",
-   "R_now": 0.111,
-   "usd_now": 92.0
+   "R_now": 0.161,
+   "usd_now": 133.0
   }
  ],
  "skipped": []
