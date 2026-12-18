@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-18T16:16:01Z",
+ "updated": "2026-12-18T16:26:01Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5117.63,
+ "equity": 5118.63,
  "balance": 5101.44,
- "day_pnl": -113.23,
+ "day_pnl": -112.23,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
@@ -14,17 +14,12 @@
  "history": [
   {
    "d": "2026-12-18",
-   "eq": 5117.63
+   "eq": 5118.63
   }
  ],
  "scope": "SCOPE_TRADE",
  "access": "FULL_ACCESS",
  "events": [
-  {
-   "at": "2026-12-18 10:25:16",
-   "kind": "gone",
-   "id": "expiry|ES|2026-12-18|571|0"
-  },
   {
    "at": "2026-12-18 10:46:19",
    "kind": "gone",
@@ -55,6 +50,13 @@
    "kind": "open",
    "id": "atrband|NQ|2026-12-18|675|0",
    "status": "open"
+  },
+  {
+   "at": "2026-12-18 11:25:16",
+   "kind": "skip",
+   "id": "atrband|NQ|2026-12-18|674|0",
+   "status": "skipped",
+   "reason": "first seen 11 min after entry (max 6)"
   }
  ]
 }
