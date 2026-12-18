@@ -1,6 +1,6 @@
 {
  "date": "2026-12-18",
- "done": false,
+ "done": true,
  "trades": {
   "expiry|NQ|2026-12-18|571|0": {
    "id": "expiry|NQ|2026-12-18|571|0",
@@ -97,14 +97,17 @@
    "volume": 16,
    "price_at_signal": 27677.2,
    "size_note": "sized off the 374.3-point stop, not 367.2",
-   "status": "open",
+   "status": "closed",
    "position": 5702174,
    "opened_at": "11:15",
    "late_min": 0,
    "fill": 27678.19,
    "slip_pts": 7.05,
    "slip_R": 0.019,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "15:56",
+   "close_reason": "end of day (15:56)",
+   "exit_fill": 27809.44
   },
   "atrband|NQ|2026-12-18|674|0": {
    "id": "atrband|NQ|2026-12-18|674|0",
@@ -136,14 +139,17 @@
    "volume": 27,
    "price_at_signal": 27683.6,
    "size_note": "sized off the 212.5-point stop, not 206.3",
-   "status": "open",
+   "status": "closed",
    "position": 5702270,
    "opened_at": "11:30",
    "late_min": 0,
    "fill": 27685.49,
    "slip_pts": 7.13,
    "slip_R": 0.035,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "15:56",
+   "close_reason": "end of day (15:56)",
+   "exit_fill": 27809.93
   }
  },
  "carried": [],
@@ -160,8 +166,8 @@
  },
  "core_off": null,
  "last": {
-  "at": "12:46:14",
-  "last_min": "12:45",
+  "at": "15:55:14",
+  "last_min": "15:54",
   "trades": 5,
   "open": 2,
   "changed": 0
