@@ -670,3 +670,23 @@ analysis/BATCH138_PREREG.md, batch138.json.
 - Close rule tickets at 15:55 instead of the close to dodge the close-auction CFD spread widening: no historical spread
   series (prop/spreads.jsonl is a few rows), so the saving cannot be measured - not testable; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 09:45 UTC; 22nd pass, 09:10 UTC email "Step 1/2 speed"):**
+- midday_ext_fade_short (short NQ 11:30-13:30 NY after a >= +1.0 ATR rally from the open stalls, 0.5 ATR stop, exit
+  15:30, 2 params): the fades family rejected four times (calm-day fade b8, VWAP rejection b41, Judas sweep fade b55,
+  gap fade b69); a +1 ATR morning is exactly the trend day the live noise-band / ATR-band momentum rules ride (Zarattini
+  2024; intraday momentum, Gao et al. 2018), so the short would often sit against an open long rule ticket - an opposing
+  Nasdaq position The5ers' hedging rule forbids, or a skip that removes most trades; a brand-new rule would also need its
+  own R test in both eras before a campaign run. Gemini gives it 18%; not run.
+
+**Lab ideas considered (18 Dec, 09:45 UTC; ref = G + got_fpar once funded):**
+- Short USDJPY after the Gotobi fix (post-fix reversal, Krohn-Mueller-Whelan 2024): already the live leg - leg B IS the
+  sell 00:55 -> 01:30 UTC; a later window is the exit grid b123 already ranked (01:30 won 2015-20); not run.
+- Gotobi exit 01:15 in the Steps, 01:30 funded (b123: 01:15 best in 2021-26): picking the exit by the confirmation era is
+  lockbox leakage, and a stage-dependent exit changes the leg between evaluation and funded; not run.
+- Start a new Steps account (after a breach) only on a Gotobi day, for an early cushion: the leg makes ~0.1R on an
+  average Gotobi day - waiting days for it costs more speed than the cushion buys; no mechanism; not run.
+- Funded: no pre-FOMC leg at all (b138 showed the leg costs funded survival): drops a leg the Steps trade, a trading
+  difference between evaluation and funded that The5ers polices; and b138's pf_free / pf_fpar diagnostics put the leg's
+  funded effect inside noise; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
