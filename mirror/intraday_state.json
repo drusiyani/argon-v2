@@ -22,7 +22,8 @@
    "status": "open",
    "dealId": "00000000-7c3a-73d3-04a2-70ba001c241e",
    "opened_at": "09:33",
-   "late_min": 2
+   "late_min": 2,
+   "vanished": 0
   },
   "expiry|ES|2026-12-18|571|0": {
    "id": "expiry|ES|2026-12-18|571|0",
@@ -44,7 +45,30 @@
    "status": "open",
    "dealId": "00000000-7c3a-745f-04a2-70ba001c241e",
    "opened_at": "09:33",
-   "late_min": 2
+   "late_min": 2,
+   "vanished": 0
+  },
+  "quantlab|NQ|2026-12-18|575|5": {
+   "id": "quantlab|NQ|2026-12-18|575|5",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 5,
+   "entry_time": "09:35",
+   "entry": 27582.55,
+   "stop": 27528.46,
+   "first_seen": "09:36",
+   "desk_size": 0.5,
+   "size_used": 0.5,
+   "offset": 280.95,
+   "stop_cash": 27247.51,
+   "entry_cash": 27301.6,
+   "size": 0.025,
+   "price_at_signal": 27306.4,
+   "status": "open",
+   "dealId": "00000000-7c3a-8585-04a2-70ba001c241e",
+   "opened_at": "09:36",
+   "late_min": 1
   }
  },
  "carried": [],
@@ -59,11 +83,11 @@
   "source": "desk"
  },
  "last": {
-  "at": "09:33:03",
-  "last_min": "09:32",
-  "trades": 2,
+  "at": "09:36:03",
+  "last_min": "09:35",
+  "trades": 3,
   "desk": 0.5,
-  "open": 2,
+  "open": 3,
   "feeds": {
    "NQ": {
     "offset": 280.95,
@@ -72,13 +96,13 @@
     "note": ""
    },
    "ES": {
-    "offset": 64.6,
+    "offset": 64.5,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 20.7,
+  "seconds": 18.0,
   "fast": true,
   "fallbacks": 0
  }
