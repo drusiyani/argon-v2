@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-18T15:16:01Z",
+ "updated": "2026-12-18T15:26:01Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5166.1,
- "balance": 5219.18,
- "day_pnl": -64.76,
+ "equity": 5115.63,
+ "balance": 5159.86,
+ "day_pnl": -115.23,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
- "open": 2,
+ "open": 1,
  "halted": false,
  "history": [
   {
    "d": "2026-12-18",
-   "eq": 5166.1
+   "eq": 5115.63
   }
  ],
  "scope": "SCOPE_TRADE",
@@ -48,6 +48,11 @@
    "id": "quantlab|NQ|2026-12-18|575|5",
    "status": "skipped",
    "reason": "an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)"
+  },
+  {
+   "at": "2026-12-18 10:25:16",
+   "kind": "gone",
+   "id": "expiry|ES|2026-12-18|571|0"
   }
  ]
 }
