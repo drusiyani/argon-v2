@@ -1,5 +1,7 @@
 """Batch 138 (3-hourly lab, 17 Dec): pf_fpar_free - the funded pre-FOMC leg sized as in Step 1 (1.00x, no funded vol
-brake) on ref G (analysis/BATCH138_PREREG.md). batch106.py is not edited: its campaign() is patched in memory here."""
+brake) on ref G (analysis/BATCH138_PREREG.md). batch106.py is not edited: its campaign() is patched in memory here.
+Fix 18 Dec: the leg's worst point uses the core hull the ref uses (HA_fa under hull='fa'), as pre-registered - the first
+run crashed on a shape mismatch (HA vs HA_fa) before any result."""
 import os, sys, json, inspect
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A)
 import numpy as np
@@ -22,7 +24,7 @@ def patch_campaign():
             "            ls_ = np.where(f3, (m_nb if opt.get('pf_free') else m) * opt.get('pf_size', fu['c']), m * cfg['c'])\n"
             "            ret = ret - 0.5 * ls_ * day['pfc'][j]\n"),
            ("        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) + wg - carry, ret)",
-            "        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj + pa_[:, None] * day['HA'][j]).min(axis=1) + wg - carry, ret)")]
+            "        worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj + pa_[:, None] * day['HA_fa' if opt.get('hull') == 'fa' else 'HA'][j]).min(axis=1) + wg - carry, ret)")]
     for o, n in rep:
         assert src.count(o) == 1, o
         src = src.replace(o, n)

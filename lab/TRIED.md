@@ -604,3 +604,24 @@ size. Every pre-registered check passed in both eras. Live change only with Dru'
 - Result: b138 dispatched (Gemini's pf_fpar_free); no own candidate survived the filters.
 
 **b138 (17 Dec 21:55 UTC, 3-hourly lab; ref = G as b137): RUNNING.** pf_fpar_free. analysis/BATCH138_PREREG.md.
+
+**b138 first run (17 Dec 21:46 UTC): CRASHED before any result** - a shape mismatch in the in-memory patch (the leg's
+worst point used the plain core hull HA while ref G runs the flat-in-shorts hull HA_fa). Fixed to the hull the ref uses,
+as the pre-registration says ("the core's intraday worst"); method, runs and pass bar unchanged. Re-dispatched 18 Dec
+00:55 UTC: RUNNING.
+
+**Gemini ideas (18 Dec, 20th pass, 00:04 UTC email):**
+- got_pf_fpar_combo (b137 + b138 together, 0 params): a joint survival / 1.5x-cost check, only meaningful if b138 passes
+  alone: QUEUED, run next after b138 finishes (dropped if b138 fails).
+- pre_nfp (+1.0x NQ, Thursday close -> 08:25 Friday before jobs day): already rejected in LOG.md (5 Dec "long NQ into CPI /
+  jobs-report mornings", 2 Dec Savor-Wilson announcement-day long) - another long-Nasdaq calendar stack, lesson 3; not run.
+- pre_cpi (same before CPI): same rejection, and no CPI release calendar in engine/calendar_us.py for 2010-26; not run.
+
+**Lab ideas considered (18 Dec, 00:50 UTC):**
+- Core rebalance band (skip a core resize when the new size is within 10% of the held size - cost-aware): b115's turnover
+  costing shows the core's resize spread is a thin slice of cost, and a band drifts the core off the vol-brake / lock-in
+  sizes that make the campaign; expected gain far under the +3% bar; not run.
+- Close the pre-FOMC leg at the 09:30 open when already up (bank the drift early): Lucca-Moench drift runs into the
+  afternoon; cutting winners early gives it up - no mechanism, 1 parameter; not run.
+- Funded rules off on FOMC announcement afternoons: the Fed-day skip is already in the live rules; not run.
+- Result: no new batch this run - the slot went to re-running b138; got_pf_fpar_combo queued.
