@@ -101,7 +101,8 @@ def build():
                     lagfrac=float(flt.get('lagfrac', 0.0)), slipql=flt.get('slipql') == '1',
                     maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1',
                     cutoff=int(flt['cutoff']) if 'cutoff' in flt else None, shortx=float(flt['shortx']) if 'shortx' in flt else None,   # batch 130
-                    shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1',
+                    prio=flt.get('prio'))   # batch 139: which rule wins a long/short clash (None = the newcomer is skipped, as before)   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -140,7 +141,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             RVOL[ko[i_]] = min(1.5, max(0.5, ov[ko[i_]] / mu))
         print('quantlab RVOL days', len(RVOL), 'mean', round(sum(RVOL.values()) / max(1, len(RVOL)), 3), flush=True)
     ABOVE50 = {dl[k]: D[dl[k - 1]]['c'] >= sum(D[dl[q]]['c'] for q in range(k - 50, k)) / 50 for k in range(50, len(dl))}   # batch 130: NQ close[t-1] >= SMA50 (t-1)
-    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]
+    byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
@@ -199,8 +200,20 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if live.get('noopp'):                                              # batch 117: The5ers bans opposing positions on the same or
                 keep, opened = [], []                                          # highly correlated instruments - a rule trade against an
                 for t in sorted(ts_, key=lambda t: t['entry_min']):            # open Nasdaq/S&P rule ticket is skipped
-                    if any(x <= t['entry_min'] < y and sd != t['side'] for x, y, sd in opened): oppgone[0] += 1; continue
-                    opened.append((t['entry_min'], t['exit_min'], t['side'])); keep.append(t)
+                    clash = [k_ for k_, u in enumerate(keep) if u['entry_min'] <= t['entry_min'] < u['exit_min'] and u['side'] != t['side']]
+                    if clash:
+                        pr = live.get('prio')                                      # batch 139: the newcomer may win the clash - the open
+                        win = pr == 'new' or (pr == 'ql' and t['strat'] == 'quantlab')   # tickets are closed at its entry minute's open
+                        cut = []
+                        if win:
+                            for k_ in clash:
+                                u = keep[k_]; i_ = rth(u['sym'], u['date']).get(t['entry_min'])
+                                if i_ is None: cut = None; break
+                                px = (O if u['sym'] == 'NQ' else OE)[i_] - u['side'] * 2 * c.SL[u['sym']]   # market close pays 2 ticks
+                                cut.append((k_, dict(u, exit_min=t['entry_min'], gross=u['side'] * (px - u['entry']) / u['risk_pts'], cut=1)))
+                        if not win or cut is None: oppgone[0] += 1; continue
+                        for k_, u2 in cut: keep[k_] = u2; prioc[0] += 1
+                    keep.append(t)
                 byday[d_] = ts_ = keep
             if live.get('maxopen'):
                 keep, opened = [], []
@@ -213,7 +226,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 byday[d_] = keep
         print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
         json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
-    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0])
+    if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0], '| clash winners (open tickets cut)', prioc[0])
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
