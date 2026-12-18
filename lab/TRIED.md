@@ -748,3 +748,12 @@ analysis/BATCH138_PREREG.md, batch138.json.
 - Funded payout only when equity sits >= X% above the last payout level (skip thin payouts): the payout-buffer family
   (b108 / b130 / b135 0 -> 4% buffer) and a payout habit, not a bot setting; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Queued by the main session (18 Dec 22:56 UTC, from live day 2): conflict_priority - QUEUED, run first next run.**
+- Live 18 Dec: the 09:31 expiry SHORTS (NQ + ES) were open, so the 09:35 QuantLab LONG was skipped (no opposing positions);
+  both shorts were stopped out and QuantLab would have won. b117 only compared "opposing allowed" vs "skip the newcomer";
+  it never tested WHICH rule should win a clash. Idea (0-1 params): when a new rule signal is opposite to an open rule
+  ticket, close the open ticket and take the new one if the new rule's pre-registered expectancy (R per trade on
+  2015-20 only) is higher; otherwise skip as now. Variant to pre-register alongside (0 params): QuantLab always wins a
+  clash. Must stay compliance-clean (never both sides open, cap 2 Nasdaq tickets, core out during shorts). Judge on the
+  b135 campaign bar vs ref G + got_fpar once funded. Check first that the R-per-rule ranking is fixed on 2015-20 only.
