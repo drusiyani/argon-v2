@@ -1,6 +1,6 @@
 {
  "date": "2026-12-18",
- "core_done": false,
+ "core_done": true,
  "trades": {
   "expiry|NQ|2026-12-18|571|0": {
    "id": "expiry|NQ|2026-12-18|571|0",
@@ -120,11 +120,13 @@
    "entry_cash": 27670.45,
    "size": 0.005,
    "price_at_signal": 27690.0,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7c3c-4a2b-04a2-70ba001c241e",
    "opened_at": "11:31",
    "late_min": 1,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "15:56",
+   "close_reason": "end of day (15:56)"
   }
  },
  "carried": [],
@@ -139,26 +141,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "15:42:03",
-  "last_min": "15:41",
+  "at": "15:55:03",
+  "last_min": "15:54",
   "trades": 5,
   "desk": 0.5,
   "open": 1,
   "feeds": {
    "NQ": {
-    "offset": 295.17,
+    "offset": 295.45,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 67.85,
+    "offset": 67.9,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 19.5,
+  "seconds": 20.5,
   "fast": true,
   "fallbacks": 0
  }
