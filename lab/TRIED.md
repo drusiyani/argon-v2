@@ -703,3 +703,20 @@ analysis/BATCH138_PREREG.md, batch138.json.
 - Step 2 sizing back to x1.0 once Step 2 profit > +3% (keep the 0.85 cushion only early): the throttle / cushion-ramp family
   (b108, 17 Dec 18:45 ramp) and it moves Steps size further from funded, widening the gap The5ers polices; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 15:45 UTC):** two new emails (12:55 and 15:22 UTC), both "none this pass" - no ideas offered.
+
+**Lab ideas considered (18 Dec, 15:45 UTC; ref = G + got_fpar once funded):**
+- Steps rule risk sized off current equity instead of the starting balance (compounds after gains, faster to target):
+  pressing (lesson 2: pressing doesn't help); inside an 8% / 5% step the size moves < 8%, too small for the +3 pt speed
+  bar, and it nudges the Steps/funded size gap wider; not run.
+- Skip the rules on CPI / jobs-report mornings (The5ers news rule): the releases are at 08:30 NY, an hour before the first
+  rule entry, so the 2-minute news window never touches a rule ticket; and no historical release calendar in the repo
+  (LOG 29 Nov) - nothing to fix and not testable; not run.
+- Pause the Steps (core and rules flat) while VXN is above its 1-year 90th percentile: a second vol filter on a core that
+  already sizes by median VXN / VXN; close variant of rebuy_cool (b136: slower, no fee saving) and the risk-off
+  de-risking rejection (LOG 28 Nov); not run.
+- Take half of each rule ticket off at +1R, rest to the close (bank profitable days sooner): an exit filter that trims
+  the rules' big trend-day winners (lesson 2, b118), adds fills (lesson 1), and b103 showed the profitable-day rule
+  barely binds with the core booked daily; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
