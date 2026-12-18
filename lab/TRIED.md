@@ -720,3 +720,18 @@ analysis/BATCH138_PREREG.md, batch138.json.
   the rules' big trend-day winners (lesson 2, b118), adds fills (lesson 1), and b103 showed the profitable-day rule
   barely binds with the core booked daily; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 18:45 UTC):** no new "ARGON LAB IDEAS" email since 15:22 UTC (already processed).
+
+**Lab ideas considered (18 Dec, 18:45 UTC; ref = G + got_fpar once funded):**
+- Step 2 without the core (rules + Gotobi only toward the 5% target; the core drives the Steps drawdowns): core ratio
+  Steps/funded drops to 0 - a trading difference between evaluation and funded that The5ers polices - and the rules-only
+  fallback was already measured slower (4.3 months); not run.
+- Gotobi leg only on month-end Gotobi days (25th-30th, the biggest importer settlement flow): a filter on a passed signal
+  chosen after b122 / b123 ranked it - parameter mining; ~1 day a month, too few trades to rank; not run.
+- Decline the first funded scale-up until two payouts clear (protect survival): risk is set in % of the account, so a
+  bigger account does not change % survival - declining only cuts dollars; no mechanism, and a manual habit, not a bot
+  setting; not run.
+- Faster funded vol-brake memory (EWMA 0.90 instead of 0.94, react within days of a VXN spike): tuning an adopted brake -
+  same family as f_ewv_asym (17 Dec) and the brake variants of b91 / b111 / b114 / b127; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
