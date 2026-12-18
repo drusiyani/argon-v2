@@ -690,3 +690,16 @@ analysis/BATCH138_PREREG.md, batch138.json.
   difference between evaluation and funded that The5ers polices; and b138's pf_free / pf_fpar diagnostics put the leg's
   funded effect inside noise; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (18 Dec 12:45 UTC):** no new "ARGON LAB IDEAS" email since 09:10 UTC (already processed).
+
+**Lab ideas considered (18 Dec, 12:45 UTC; ref = G + got_fpar once funded):**
+- Hold a rule ticket overnight into the core's close-to-close drift when it is > +1R at the close (let winners run): the
+  QuantLab hold leg (b21) failed, and it stacks a second long Nasdaq position on the core (lesson 3); close variant; not run.
+- Gotobi entry 00:50 instead of 00:55 (get in before the pre-fix squeeze): the entry minute is a free choice tuned on the
+  same leg after b122 / b123 ranked the windows - parameter mining on a passed signal; leg A (00:00-00:55) already failed; not run.
+- Rule entries as stop-limit orders instead of market (cost-aware, cap slippage on the 09:30-09:35 breakout): no tick or
+  order-book data before 2021 to model fills or misses, so the saving cannot be measured - not testable; not run.
+- Step 2 sizing back to x1.0 once Step 2 profit > +3% (keep the 0.85 cushion only early): the throttle / cushion-ramp family
+  (b108, 17 Dec 18:45 ramp) and it moves Steps size further from funded, widening the gap The5ers polices; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
