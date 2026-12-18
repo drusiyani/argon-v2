@@ -625,3 +625,26 @@ as the pre-registration says ("the core's intraday worst"); method, runs and pas
   afternoon; cutting winners early gives it up - no mechanism, 1 parameter; not run.
 - Funded rules off on FOMC announcement afternoons: the Fed-day skip is already in the live rules; not run.
 - Result: no new batch this run - the slot went to re-running b138; got_pf_fpar_combo queued.
+
+**b138 (17 Dec, re-run 18 Dec 00:55 UTC, 3-hourly lab; ref = G as b137): FAILED.** pf_fpar_free (funded pre-FOMC leg at
+the Step size, 1.00x, no funded vol brake): 2015-20 $828 / half $492 (ref $844 / $494, -0.4% half), funded within 3
+months 47.3% (same), 1-yr funded survival 22.3% / half 14.6% (ref 26.1 / 17.0 - breaks the -1 pt floor); 2021-26
+$1,228 / $517 (ref $1,239 / $518), survival 34.5% (ref 36.4). Fails the safety floor, the net path and the speed path.
+Diagnostics: pf_free alone (brake off, 0.75x) 2015-20 $863 / $514 (+4.0%) but 2021-26 $1,212 / $506 (-2.4%) - era-split,
+not a lead; pf_fpar alone (1.00x, brake on) $831 / $487, survival 24.1%. Unlike Gotobi, the pre-FOMC leg is a long-Nasdaq
+stack on the core (lesson 3), so funded parity costs survival. got_pf_fpar_combo (queued 00:50) DROPPED as pre-set.
+analysis/BATCH138_PREREG.md, batch138.json.
+
+**Gemini ideas not run (18 Dec 03:45 UTC):** no new "ARGON LAB IDEAS" email since 00:04 UTC (already processed).
+
+**Lab ideas considered (18 Dec, 03:45 UTC; ref now G + got_fpar once funded, b137 approved):**
+- Stacked-Gotobi size-up (x1.5 on Gotobi days that carry a weekend / holiday settlement shift, both stages): a real flow
+  mechanism, 1 parameter, but it is a slice of b129's size-up (x1.25 on all days failed the 1.5x cost check; x1.5 cost
+  survival) on about a third of ~70 Gotobi days a year - cannot reach +3% half edge; not run.
+- Payout every 28 days instead of 14 once funded (let profit compound toward the +10% scale-up): the payout-buffer family
+  (b108 / b130 / b135) - a payout habit, not a bot setting, already Dru's call; not run.
+- Skip the Gotobi leg on low-range mornings (USDJPY 00:00-00:55 range under X, cost-aware): a pre-fix filter on the leg -
+  b131 said no more pre-fix filters, and filters cut winners (lesson 2); not run.
+- Rules off on US early-close / half days (day after Thanksgiving, Christmas Eve, 3 July): ~3 days a year, no power to
+  tell it from luck - same reason as the Christmas-week skip (17 Dec 12:45); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
