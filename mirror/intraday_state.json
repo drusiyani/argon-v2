@@ -19,11 +19,13 @@
    "entry_cash": 27323.65,
    "size": 0.005,
    "price_at_signal": 27273.8,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7c3a-73d3-04a2-70ba001c241e",
    "opened_at": "09:33",
    "late_min": 2,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "10:47",
+   "close_reason": "stop hit at Capital.com (or closed elsewhere)"
   },
   "expiry|ES|2026-12-18|571|0": {
    "id": "expiry|ES|2026-12-18|571|0",
@@ -88,26 +90,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:41:03",
-  "last_min": "10:40",
+  "at": "10:47:03",
+  "last_min": "10:46",
   "trades": 3,
   "desk": 0.5,
-  "open": 1,
+  "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 280.05,
+    "offset": 281.62,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 63.65,
+    "offset": 64.08,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 15.8,
+  "seconds": 16.6,
   "fast": true,
   "fallbacks": 0
  }
