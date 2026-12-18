@@ -42,11 +42,13 @@
    "entry_cash": 7201.65,
    "size": 0.03,
    "price_at_signal": 7187.4,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7c3a-745f-04a2-70ba001c241e",
    "opened_at": "09:33",
    "late_min": 2,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "10:25",
+   "close_reason": "stop hit at Capital.com (or closed elsewhere)"
   },
   "quantlab|NQ|2026-12-18|575|5": {
    "id": "quantlab|NQ|2026-12-18|575|5",
@@ -86,26 +88,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "10:21:03",
-  "last_min": "10:20",
+  "at": "10:25:03",
+  "last_min": "10:24",
   "trades": 3,
   "desk": 0.5,
-  "open": 2,
+  "open": 1,
   "feeds": {
    "NQ": {
-    "offset": 280.05,
+    "offset": 280.0,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 64.15,
+    "offset": 63.78,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 15.5,
+  "seconds": 15.4,
   "fast": true,
   "fallbacks": 0
  }
