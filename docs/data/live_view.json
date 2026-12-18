@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-18",
- "as_of": "2026-12-18 10:22 NY",
- "last_bar": "2026-12-18 10:12",
+ "as_of": "2026-12-18 10:29 NY",
+ "last_bar": "2026-12-18 10:19",
  "equity_used": 108381.94,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 869,
-   "last_real": "2026-12-18 10:12",
-   "last_price": 27624.5,
+   "yahoo_bars": 876,
+   "last_real": "2026-12-18 10:19",
+   "last_price": 27659.25,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 869,
-   "last_real": "2026-12-18 10:12",
-   "last_price": 7285.0,
+   "yahoo_bars": 876,
+   "last_real": "2026-12-18 10:19",
+   "last_price": 7290.0,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 874,
-   "last_real": "2026-12-18 10:12",
-   "last_price": 49726.0,
+   "yahoo_bars": 881,
+   "last_real": "2026-12-18 10:19",
+   "last_price": 49742.0,
    "gap_pct": 0.01
   },
   "RTY": {
    "databento_last": "2026-12-17 19:34",
-   "yahoo_bars": 852,
-   "last_real": "2026-12-18 10:12",
-   "last_price": 2704.60009765625,
+   "yahoo_bars": 859,
+   "last_real": "2026-12-18 10:19",
+   "last_price": 2700.800048828125,
    "gap_pct": -0.0
   }
  },
@@ -97,9 +97,16 @@
    [
     610,
     27624.0,
-    27637.75,
+    27663.25,
     27587.0,
-    27624.5
+    27655.25
+   ],
+   [
+    615,
+    27655.5,
+    27677.0,
+    27633.75,
+    27659.25
    ]
   ],
   "ES": [
@@ -162,9 +169,16 @@
    [
     610,
     7285.25,
-    7288.75,
+    7290.0,
     7281.25,
-    7285.0
+    7288.25
+   ],
+   [
+    615,
+    7288.25,
+    7294.75,
+    7284.0,
+    7290.0
    ]
   ]
  },
@@ -176,9 +190,9 @@
   "note": "",
   "since": "2026-12-17",
   "from_price": 27697.5,
-  "price": 27624.5,
-  "points": -73.0,
-  "usd": -292.0
+  "price": 27659.25,
+  "points": -38.25,
+  "usd": -153.0
  },
  "trades": [
   {
@@ -193,10 +207,10 @@
    "stop": 27840.44,
    "exit_time": null,
    "exit": null,
-   "last": 27624.5,
+   "last": 27659.25,
    "state": "open",
-   "R_now": -0.101,
-   "usd_now": -97.0
+   "R_now": -0.246,
+   "usd_now": -236.0
   },
   {
    "id": "expiry|ES|2026-12-18|571|0",
@@ -210,10 +224,10 @@
    "stop": 7310.29,
    "exit_time": null,
    "exit": null,
-   "last": 7285.0,
+   "last": 7290.0,
    "state": "open",
-   "R_now": -0.427,
-   "usd_now": -462.5
+   "R_now": -0.543,
+   "usd_now": -587.5
   },
   {
    "id": "quantlab|NQ|2026-12-18|575|5",
@@ -227,7 +241,7 @@
    "stop": 27529.66,
    "exit_time": "10:03",
    "exit": 27594.3,
-   "last": 27624.5,
+   "last": 27659.25,
    "state": "closed",
    "R_now": 0.181,
    "usd_now": 196.07
