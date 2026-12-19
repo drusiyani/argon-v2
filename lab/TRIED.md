@@ -865,3 +865,19 @@ order fires on the first tick after the bar closes (~3 s). The 3-hourly lab carr
 - Rules off on big-gap opens (|gap| > X ATR): gap-direction skip / reallocation already tested (b11, b12) and filters cut
   winners (lesson 2); repeat; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (19 Dec 12:45 UTC; 12:19 UTC email "none this pass"):** no ideas offered - it restates b141's pass
+and the REALIZE_DAILY check, and re-lists post-b141 latency variants the lab already weighed at 09:45 UTC.
+
+**Lab ideas considered (19 Dec, 12:45 UTC; ref = G + got_fpar once funded):**
+- NR4 tilt re-run on top of b141's 3 s order path (does the weak pass hold once QuantLab's latency loss is gone?): a
+  combination of two flagged results, not a new mechanism; b140 says the NR4 family can only be checked on live data now,
+  and re-testing it on the seen eras is lockbox reuse; not run.
+- Core flattened just before The5ers' server-midnight daily-loss reset when in floating profit (anchor the next day's
+  loss line on banked balance): the exact anchor rule (balance vs equity, which is higher) is not in our data or the
+  simulator, the gain would only exist on the few days the daily guard binds, and it gives up the core's overnight drift
+  (close variant of "flatten the core before payout", 17 Dec); not testable as specified; not run.
+- Weekly Steps pause (no new tickets for the rest of the week after the Steps account is -3% on the week): a
+  loss-triggered brake - same family as the downside vol brake (b127), dd_brake98 (b135) and the after-a-bad-day sit-out
+  (17 Dec 09:45), all failed or rejected; slower Steps by construction; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
