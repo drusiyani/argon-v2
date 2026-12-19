@@ -931,3 +931,18 @@ the 15:45 run and live logs unchanged over the weekend.
   place, dropping rules cuts winners (lesson 2), and a different rule set in evaluation vs funded is the kind of
   evaluation/funded strategy gap The5ers' rule warns about; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (19 Dec 21:45 UTC; 21:20 UTC email "none this pass"):** no ideas offered - no new commits since
+the 18:45 run and live logs unchanged over the weekend.
+
+**Lab ideas considered (19 Dec, 21:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Steps daily profit stop (no new rule tickets once the day's realised P&L is >= +X%): skips positive-EV tickets on the
+  strongest days, so slower Steps by construction; the daily guard never binds on a winning day, and tflat / the lock-in
+  already bank the target; close variant of day-after-win reallocation (b12) and the lock-in / throttle family; not run.
+- Same-direction heat cap (a second correlated ticket - NQ/ES or two rules the same way - at x0.5 while one is open):
+  generalises the expiry-pair half-size rejected 19 Dec; a size cut on positive-EV tickets slows the Steps and only helps
+  on the rare days the -4% guard binds; throttle family (b108 / b127 / b135) and b89-b90 (every rule earns its place); not run.
+- Cost-aware late cut-off (no noise-band entries after 15:00, when the short hold to 15:55 makes spread a bigger share of
+  R): the bot already skips tickets costing > 0.1R (cost cap), and b142 found exit handling costs ~0-1%; close variant of
+  the cost cap and of time-of-day filters that cut winners (lesson 2); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
