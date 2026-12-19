@@ -103,7 +103,8 @@ def build():
                     cutoff=int(flt['cutoff']) if 'cutoff' in flt else None, shortx=float(flt['shortx']) if 'shortx' in flt else None,   # batch 130
                     shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1',
                     prio=flt.get('prio'),   # batch 139: which rule wins a long/short clash (None = the newcomer is skipped, as before)
-                    nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1')   # batch 140   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1',   # batch 140
+                    diagr=flt.get('diagr') == '1')                                 # batch 141: per-rule net R of the trades taken   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -260,6 +261,15 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     keep.append(t)
                 byday[d_] = keep
         print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
+        if live.get('diagr'):                                                  # batch 141 diagnostic: changes no number
+            dr = collections.defaultdict(lambda: dict(n=0, sumR=0.0, riskR=0.0))
+            for d_, ts_ in byday.items():
+                for t in ts_:
+                    for k_ in (t['strat'], 'all'):
+                        x_ = dr[k_]; x_['n'] += 1; x_['sumR'] += t['gross'] - t['cost']; x_['riskR'] += t.get('scale', 1.0) * (t['gross'] - t['cost'])
+            out = {k_: dict(n=v['n'], meanR=round(v['sumR'] / max(1, v['n']), 4), sumR=round(v['sumR'], 1), riskR=round(v['riskR'], 1)) for k_, v in dr.items()}
+            print(suffix, 'batch 141 per-rule', out, flush=True)
+            json.dump(out, open(os.path.join(A, f'batch141_diag_{c.DATA}{suffix}.json'), 'w'), indent=1)
         json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
     if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0], '| clash winners (open tickets cut)', prioc[0])
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins

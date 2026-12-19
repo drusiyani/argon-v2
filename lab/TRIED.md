@@ -833,5 +833,6 @@ offered - three live-vs-simulator checks instead:
   trades on the same days, so the paths are ~1.0 correlated - no diversification, double the fees; no mechanism; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b141 RESERVED (main session, 19 Dec 08:55 UTC):** Dru's last main-session batch ("think as hard as you can").
-Pre-registration in progress. The 3-hourly lab must use 142 and up.
+**b141 RUNNING (main session, 19 Dec ~09:25 UTC):** Dru's last main-session batch. The value of a faster order path
+(live orders land ~19 s after the minute; 12 s and 3 s arms) - see analysis/BATCH141_PREREG.md. Do not re-run; the
+3-hourly lab uses 142 and up.
