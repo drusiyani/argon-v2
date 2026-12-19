@@ -801,3 +801,15 @@ offered - three live-vs-simulator checks instead:
   Steps/funded gap in calm markets): the brake family (b91 / b111 / b114 / b127, f_ewv_asym 17 Dec) and b127's
   uniform 1.25% vol-target diagnostic (faster, but survival 19% / 23%); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (19 Dec 03:45 UTC):** no new "ARGON LAB IDEAS" email since 00:15 UTC (already processed).
+
+**Lab ideas considered (19 Dec, 03:45 UTC; ref = G + got_fpar once funded):**
+- Rule-level factor momentum (size each rule by the sign of its trailing 12-month net R, mean risk kept; Gupta-Kelly 2019):
+  close to reweighting rules (b6) and the rolling-PSR kill switch (b26); b140 shows per-rule R flips between eras
+  (QuantLab -0.086 vs +0.005 on NR4 days), so trailing rule R does not persist - and 3 rules is no cross-section; not run.
+- NR7 / inside-day contraction tilt (Crabel's other range-compression days): same family as b140's nr4_tilt (its prereg
+  already covers NR4/NR7); b140 says the family can only be checked on live data now; close variant; not run.
+- Cost-share skip (skip a rule entry when round-trip cost is > X% of its stop risk on tight-stop days): already the 0.1R
+  cost cap (b109) and the minimum stop (b35); repeat; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
