@@ -1,0 +1,1030 @@
+{
+ "prereg": "analysis/BATCH141_PREREG.md",
+ "results": {
+  "lockbox2010": {
+   "live_now_18s": {
+    "edge": {
+     "single_funded_pct": 42.4,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 3.0,
+      "median_months_to_first_payout": 5.8,
+      "funded_3m_pct": 49.3,
+      "funded_6m_pct": 80.3,
+      "funded_12m_pct": 97.3,
+      "paid_2m_pct": 6.2,
+      "paid_3m_pct": 17.5,
+      "paid_4m_pct": 30.7,
+      "paid_6m_pct": 52.1,
+      "accounts_bought": 2.3,
+      "fees_usd": 105.1,
+      "funded_survive_12m_pct": 26.6,
+      "expected_net_usd": 883.1,
+      "realized": {
+       "core_steps": 0.872,
+       "core_funded": 0.574,
+       "rule_risk_steps_pct": 0.893,
+       "rule_risk_funded_pct": 0.432,
+       "core_ratio": 1.52,
+       "rule_ratio": 2.07
+      }
+     },
+     "november": null
+    },
+    "half_edge": {
+     "single_funded_pct": 34.0,
+     "campaign": {
+      "funded_pct": 99.8,
+      "median_months_to_funded": 3.5,
+      "median_months_to_first_payout": 7.4,
+      "funded_3m_pct": 42.9,
+      "funded_6m_pct": 74.0,
+      "funded_12m_pct": 94.4,
+      "paid_2m_pct": 5.0,
+      "paid_3m_pct": 13.4,
+      "paid_4m_pct": 23.2,
+      "paid_6m_pct": 40.4,
+      "accounts_bought": 2.8,
+      "fees_usd": 127.8,
+      "funded_survive_12m_pct": 17.3,
+      "expected_net_usd": 513.3,
+      "realized": {
+       "core_steps": 0.885,
+       "core_funded": 0.564,
+       "rule_risk_steps_pct": 0.903,
+       "rule_risk_funded_pct": 0.427,
+       "core_ratio": 1.57,
+       "rule_ratio": 2.12
+      }
+     },
+     "november": null
+    }
+   },
+   "cheap_12s": {
+    "edge": {
+     "single_funded_pct": 43.0,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 3.0,
+      "median_months_to_first_payout": 5.6,
+      "funded_3m_pct": 50.3,
+      "funded_6m_pct": 81.7,
+      "funded_12m_pct": 97.6,
+      "paid_2m_pct": 6.7,
+      "paid_3m_pct": 18.4,
+      "paid_4m_pct": 31.8,
+      "paid_6m_pct": 53.5,
+      "accounts_bought": 2.3,
+      "fees_usd": 103.8,
+      "funded_survive_12m_pct": 27.1,
+      "expected_net_usd": 917.5,
+      "realized": {
+       "core_steps": 0.873,
+       "core_funded": 0.571,
+       "rule_risk_steps_pct": 0.893,
+       "rule_risk_funded_pct": 0.43,
+       "core_ratio": 1.53,
+       "rule_ratio": 2.08
+      }
+     },
+     "november": null
+    },
+    "half_edge": {
+     "single_funded_pct": 34.6,
+     "campaign": {
+      "funded_pct": 99.8,
+      "median_months_to_funded": 3.5,
+      "median_months_to_first_payout": 7.2,
+      "funded_3m_pct": 44.2,
+      "funded_6m_pct": 74.9,
+      "funded_12m_pct": 94.8,
+      "paid_2m_pct": 5.4,
+      "paid_3m_pct": 14.1,
+      "paid_4m_pct": 24.2,
+      "paid_6m_pct": 41.4,
+      "accounts_bought": 2.8,
+      "fees_usd": 126.7,
+      "funded_survive_12m_pct": 17.3,
+      "expected_net_usd": 528.8,
+      "realized": {
+       "core_steps": 0.887,
+       "core_funded": 0.561,
+       "rule_risk_steps_pct": 0.904,
+       "rule_risk_funded_pct": 0.424,
+       "core_ratio": 1.58,
+       "rule_ratio": 2.13
+      }
+     },
+     "november": null
+    }
+   },
+   "fast_3s": {
+    "edge": {
+     "single_funded_pct": 44.6,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 2.9,
+      "median_months_to_first_payout": 5.4,
+      "funded_3m_pct": 52.3,
+      "funded_6m_pct": 82.9,
+      "funded_12m_pct": 98.0,
+      "paid_2m_pct": 7.4,
+      "paid_3m_pct": 20.2,
+      "paid_4m_pct": 34.1,
+      "paid_6m_pct": 55.9,
+      "accounts_bought": 2.2,
+      "fees_usd": 100.7,
+      "funded_survive_12m_pct": 27.0,
+      "expected_net_usd": 973.5,
+      "realized": {
+       "core_steps": 0.875,
+       "core_funded": 0.567,
+       "rule_risk_steps_pct": 0.891,
+       "rule_risk_funded_pct": 0.426,
+       "core_ratio": 1.54,
+       "rule_ratio": 2.09
+      }
+     },
+     "november": null
+    },
+    "half_edge": {
+     "single_funded_pct": 34.6,
+     "campaign": {
+      "funded_pct": 99.8,
+      "median_months_to_funded": 3.4,
+      "median_months_to_first_payout": 7.0,
+      "funded_3m_pct": 45.3,
+      "funded_6m_pct": 76.2,
+      "funded_12m_pct": 95.3,
+      "paid_2m_pct": 5.7,
+      "paid_3m_pct": 14.8,
+      "paid_4m_pct": 25.1,
+      "paid_6m_pct": 43.0,
+      "accounts_bought": 2.8,
+      "fees_usd": 125.6,
+      "funded_survive_12m_pct": 17.1,
+      "expected_net_usd": 555.5,
+      "realized": {
+       "core_steps": 0.887,
+       "core_funded": 0.556,
+       "rule_risk_steps_pct": 0.902,
+       "rule_risk_funded_pct": 0.421,
+       "core_ratio": 1.59,
+       "rule_ratio": 2.15
+      }
+     },
+     "november": null
+    }
+   },
+   "sim_default_24s": {
+    "edge": {
+     "single_funded_pct": 41.8,
+     "campaign": {
+      "funded_pct": 99.9,
+      "median_months_to_funded": 3.2,
+      "median_months_to_first_payout": 6.0,
+      "funded_3m_pct": 47.3,
+      "funded_6m_pct": 78.7,
+      "funded_12m_pct": 96.9,
+      "paid_2m_pct": 5.7,
+      "paid_3m_pct": 16.4,
+      "paid_4m_pct": 28.6,
+      "paid_6m_pct": 49.7,
+      "accounts_bought": 2.4,
+      "fees_usd": 108.2,
+      "funded_survive_12m_pct": 26.1,
+      "expected_net_usd": 843.9,
+      "realized": {
+       "core_steps": 0.871,
+       "core_funded": 0.577,
+       "rule_risk_steps_pct": 0.894,
+       "rule_risk_funded_pct": 0.435,
+       "core_ratio": 1.51,
+       "rule_ratio": 2.06
+      }
+     },
+     "november": null
+    },
+    "half_edge": {
+     "single_funded_pct": 33.5,
+     "campaign": {
+      "funded_pct": 99.7,
+      "median_months_to_funded": 3.7,
+      "median_months_to_first_payout": 7.8,
+      "funded_3m_pct": 41.1,
+      "funded_6m_pct": 71.7,
+      "funded_12m_pct": 93.5,
+      "paid_2m_pct": 4.7,
+      "paid_3m_pct": 12.9,
+      "paid_4m_pct": 22.3,
+      "paid_6m_pct": 39.0,
+      "accounts_bought": 2.9,
+      "fees_usd": 132.5,
+      "funded_survive_12m_pct": 17.0,
+      "expected_net_usd": 493.9,
+      "realized": {
+       "core_steps": 0.883,
+       "core_funded": 0.567,
+       "rule_risk_steps_pct": 0.903,
+       "rule_risk_funded_pct": 0.429,
+       "core_ratio": 1.56,
+       "rule_ratio": 2.1
+      }
+     },
+     "november": null
+    }
+   }
+  },
+  "databento": {
+   "live_now_18s": {
+    "edge": {
+     "single_funded_pct": 45.2,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 2.5,
+      "median_months_to_first_payout": 4.6,
+      "funded_3m_pct": 59.5,
+      "funded_6m_pct": 89.6,
+      "funded_12m_pct": 99.3,
+      "paid_2m_pct": 8.0,
+      "paid_3m_pct": 23.8,
+      "paid_4m_pct": 41.3,
+      "paid_6m_pct": 67.0,
+      "accounts_bought": 2.1,
+      "fees_usd": 95.7,
+      "funded_survive_12m_pct": 36.5,
+      "expected_net_usd": 1307.7,
+      "realized": {
+       "core_steps": 0.938,
+       "core_funded": 0.579,
+       "rule_risk_steps_pct": 0.835,
+       "rule_risk_funded_pct": 0.376,
+       "core_ratio": 1.62,
+       "rule_ratio": 2.22
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.3,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.319,
+       "core_ratio": 2.33,
+       "rule_ratio": 3.41
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0271
+     }
+    },
+    "half_edge": {
+     "single_funded_pct": 30.6,
+     "campaign": {
+      "funded_pct": 99.9,
+      "median_months_to_funded": 3.3,
+      "median_months_to_first_payout": 6.7,
+      "funded_3m_pct": 45.9,
+      "funded_6m_pct": 78.0,
+      "funded_12m_pct": 96.5,
+      "paid_2m_pct": 4.1,
+      "paid_3m_pct": 13.4,
+      "paid_4m_pct": 24.5,
+      "paid_6m_pct": 45.0,
+      "accounts_bought": 3.0,
+      "fees_usd": 135.7,
+      "funded_survive_12m_pct": 15.5,
+      "expected_net_usd": 530.6,
+      "realized": {
+       "core_steps": 0.951,
+       "core_funded": 0.571,
+       "rule_risk_steps_pct": 0.849,
+       "rule_risk_funded_pct": 0.369,
+       "core_ratio": 1.67,
+       "rule_ratio": 2.3
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.299,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.318,
+       "core_ratio": 2.33,
+       "rule_ratio": 3.42
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0217
+     }
+    }
+   },
+   "cheap_12s": {
+    "edge": {
+     "single_funded_pct": 44.7,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 2.5,
+      "median_months_to_first_payout": 4.5,
+      "funded_3m_pct": 60.5,
+      "funded_6m_pct": 89.9,
+      "funded_12m_pct": 99.3,
+      "paid_2m_pct": 8.5,
+      "paid_3m_pct": 24.9,
+      "paid_4m_pct": 42.5,
+      "paid_6m_pct": 68.2,
+      "accounts_bought": 2.1,
+      "fees_usd": 95.8,
+      "funded_survive_12m_pct": 36.1,
+      "expected_net_usd": 1340.9,
+      "realized": {
+       "core_steps": 0.937,
+       "core_funded": 0.578,
+       "rule_risk_steps_pct": 0.836,
+       "rule_risk_funded_pct": 0.374,
+       "core_ratio": 1.62,
+       "rule_ratio": 2.24
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.671,
+       "core_funded": 0.299,
+       "rule_risk_steps_pct": 1.052,
+       "rule_risk_funded_pct": 0.318,
+       "core_ratio": 2.24,
+       "rule_ratio": 3.3
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.028
+     }
+    },
+    "half_edge": {
+     "single_funded_pct": 30.4,
+     "campaign": {
+      "funded_pct": 99.9,
+      "median_months_to_funded": 3.3,
+      "median_months_to_first_payout": 6.6,
+      "funded_3m_pct": 46.0,
+      "funded_6m_pct": 77.7,
+      "funded_12m_pct": 96.3,
+      "paid_2m_pct": 4.2,
+      "paid_3m_pct": 13.7,
+      "paid_4m_pct": 24.9,
+      "paid_6m_pct": 45.6,
+      "accounts_bought": 3.1,
+      "fees_usd": 138.1,
+      "funded_survive_12m_pct": 15.3,
+      "expected_net_usd": 538.2,
+      "realized": {
+       "core_steps": 0.951,
+       "core_funded": 0.569,
+       "rule_risk_steps_pct": 0.85,
+       "rule_risk_funded_pct": 0.367,
+       "core_ratio": 1.67,
+       "rule_ratio": 2.31
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.299,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.318,
+       "core_ratio": 2.33,
+       "rule_ratio": 3.42
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0226
+     }
+    }
+   },
+   "fast_3s": {
+    "edge": {
+     "single_funded_pct": 44.8,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 2.4,
+      "median_months_to_first_payout": 4.4,
+      "funded_3m_pct": 62.4,
+      "funded_6m_pct": 90.8,
+      "funded_12m_pct": 99.4,
+      "paid_2m_pct": 9.4,
+      "paid_3m_pct": 26.6,
+      "paid_4m_pct": 44.6,
+      "paid_6m_pct": 70.5,
+      "accounts_bought": 2.1,
+      "fees_usd": 96.4,
+      "funded_survive_12m_pct": 36.6,
+      "expected_net_usd": 1418.4,
+      "realized": {
+       "core_steps": 0.936,
+       "core_funded": 0.574,
+       "rule_risk_steps_pct": 0.838,
+       "rule_risk_funded_pct": 0.371,
+       "core_ratio": 1.63,
+       "rule_ratio": 2.26
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.6,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.675,
+       "core_funded": 0.0,
+       "rule_risk_steps_pct": 1.047,
+       "rule_risk_funded_pct": 0.0,
+       "core_ratio": null,
+       "rule_ratio": null
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0
+     }
+    },
+    "half_edge": {
+     "single_funded_pct": 31.0,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 3.1,
+      "median_months_to_first_payout": 6.3,
+      "funded_3m_pct": 48.4,
+      "funded_6m_pct": 80.4,
+      "funded_12m_pct": 97.1,
+      "paid_2m_pct": 4.5,
+      "paid_3m_pct": 14.9,
+      "paid_4m_pct": 26.7,
+      "paid_6m_pct": 47.7,
+      "accounts_bought": 3.0,
+      "fees_usd": 136.6,
+      "funded_survive_12m_pct": 15.2,
+      "expected_net_usd": 557.4,
+      "realized": {
+       "core_steps": 0.949,
+       "core_funded": 0.565,
+       "rule_risk_steps_pct": 0.848,
+       "rule_risk_funded_pct": 0.364,
+       "core_ratio": 1.68,
+       "rule_ratio": 2.33
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.298,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.317,
+       "core_ratio": 2.34,
+       "rule_ratio": 3.42
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0241
+     }
+    }
+   },
+   "sim_default_24s": {
+    "edge": {
+     "single_funded_pct": 45.4,
+     "campaign": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 2.6,
+      "median_months_to_first_payout": 4.7,
+      "funded_3m_pct": 58.7,
+      "funded_6m_pct": 89.0,
+      "funded_12m_pct": 99.3,
+      "paid_2m_pct": 7.7,
+      "paid_3m_pct": 22.9,
+      "paid_4m_pct": 40.5,
+      "paid_6m_pct": 66.0,
+      "accounts_bought": 2.1,
+      "fees_usd": 95.3,
+      "funded_survive_12m_pct": 36.4,
+      "expected_net_usd": 1282.0,
+      "realized": {
+       "core_steps": 0.936,
+       "core_funded": 0.582,
+       "rule_risk_steps_pct": 0.835,
+       "rule_risk_funded_pct": 0.378,
+       "core_ratio": 1.61,
+       "rule_ratio": 2.21
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.3,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.319,
+       "core_ratio": 2.32,
+       "rule_ratio": 3.4
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0265
+     }
+    },
+    "half_edge": {
+     "single_funded_pct": 30.7,
+     "campaign": {
+      "funded_pct": 99.9,
+      "median_months_to_funded": 3.4,
+      "median_months_to_first_payout": 6.7,
+      "funded_3m_pct": 44.6,
+      "funded_6m_pct": 77.0,
+      "funded_12m_pct": 96.1,
+      "paid_2m_pct": 4.2,
+      "paid_3m_pct": 13.4,
+      "paid_4m_pct": 24.3,
+      "paid_6m_pct": 44.5,
+      "accounts_bought": 3.0,
+      "fees_usd": 135.3,
+      "funded_survive_12m_pct": 16.1,
+      "expected_net_usd": 522.8,
+      "realized": {
+       "core_steps": 0.95,
+       "core_funded": 0.574,
+       "rule_risk_steps_pct": 0.848,
+       "rule_risk_funded_pct": 0.371,
+       "core_ratio": 1.66,
+       "rule_ratio": 2.28
+      }
+     },
+     "november": {
+      "funded_pct": 100.0,
+      "median_months_to_funded": 1.0,
+      "median_months_to_first_payout": null,
+      "funded_3m_pct": 100.0,
+      "funded_6m_pct": 100.0,
+      "funded_12m_pct": 100.0,
+      "paid_2m_pct": 0.0,
+      "paid_3m_pct": 0.0,
+      "paid_4m_pct": 0.0,
+      "paid_6m_pct": 0.0,
+      "accounts_bought": 1.0,
+      "fees_usd": 45.0,
+      "funded_survive_12m_pct": 100.0,
+      "expected_net_usd": -45.0,
+      "realized": {
+       "core_steps": 0.697,
+       "core_funded": 0.299,
+       "rule_risk_steps_pct": 1.086,
+       "rule_risk_funded_pct": 0.318,
+       "core_ratio": 2.33,
+       "rule_ratio": 3.42
+      },
+      "steps_passed": 2,
+      "failures": 0,
+      "final_eq": 1.0209
+     }
+    }
+   }
+  }
+ },
+ "table": {
+  "live_now_18s": {
+   "lockbox2010": {
+    "net_edge": 883.1,
+    "net_half": 513.3,
+    "f3m": 49.3,
+    "surv": 26.6,
+    "accounts": 2.3,
+    "median_months": 3.0
+   },
+   "databento": {
+    "net_edge": 1307.7,
+    "net_half": 530.6,
+    "f3m": 59.5,
+    "surv": 36.5,
+    "accounts": 2.1,
+    "median_months": 2.5
+   }
+  },
+  "cheap_12s": {
+   "lockbox2010": {
+    "net_edge": 917.5,
+    "net_half": 528.8,
+    "f3m": 50.3,
+    "surv": 27.1,
+    "accounts": 2.3,
+    "median_months": 3.0
+   },
+   "databento": {
+    "net_edge": 1340.9,
+    "net_half": 538.2,
+    "f3m": 60.5,
+    "surv": 36.1,
+    "accounts": 2.1,
+    "median_months": 2.5
+   }
+  },
+  "fast_3s": {
+   "lockbox2010": {
+    "net_edge": 973.5,
+    "net_half": 555.5,
+    "f3m": 52.3,
+    "surv": 27.0,
+    "accounts": 2.2,
+    "median_months": 2.9
+   },
+   "databento": {
+    "net_edge": 1418.4,
+    "net_half": 557.4,
+    "f3m": 62.4,
+    "surv": 36.6,
+    "accounts": 2.1,
+    "median_months": 2.4
+   }
+  },
+  "sim_default_24s": {
+   "lockbox2010": {
+    "net_edge": 843.9,
+    "net_half": 493.9,
+    "f3m": 47.3,
+    "surv": 26.1,
+    "accounts": 2.4,
+    "median_months": 3.2
+   },
+   "databento": {
+    "net_edge": 1282.0,
+    "net_half": 522.8,
+    "f3m": 58.7,
+    "surv": 36.4,
+    "accounts": 2.1,
+    "median_months": 2.6
+   }
+  }
+ },
+ "decision": {
+  "cheap_12s": {
+   "floor": true,
+   "net_path": true,
+   "speed_path": false,
+   "passed": true
+  },
+  "fast_3s": {
+   "floor": true,
+   "net_path": true,
+   "speed_path": false,
+   "passed": true
+  },
+  "fast_beats_cheap": true,
+  "build_cheap": true,
+  "plan_triggers": true
+ },
+ "diagnostics": {
+  "batch141_diag_databento_l05.json": {
+   "quantlab": {
+    "n": 1262,
+    "meanR": 0.1802,
+    "sumR": 227.4,
+    "riskR": 193.9
+   },
+   "all": {
+    "n": 2983,
+    "meanR": 0.1092,
+    "sumR": 325.8,
+    "riskR": 289.7
+   },
+   "atrband": {
+    "n": 783,
+    "meanR": 0.0601,
+    "sumR": 47.0,
+    "riskR": 46.4
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.188,
+    "sumR": 25.6,
+    "riskR": 25.2
+   },
+   "noiseband": {
+    "n": 802,
+    "meanR": 0.0321,
+    "sumR": 25.7,
+    "riskR": 24.2
+   }
+  },
+  "batch141_diag_databento_l20.json": {
+   "quantlab": {
+    "n": 1261,
+    "meanR": 0.1783,
+    "sumR": 224.9,
+    "riskR": 177.2
+   },
+   "all": {
+    "n": 2983,
+    "meanR": 0.1078,
+    "sumR": 321.7,
+    "riskR": 269.1
+   },
+   "atrband": {
+    "n": 784,
+    "meanR": 0.0592,
+    "sumR": 46.4,
+    "riskR": 45.6
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1878,
+    "sumR": 25.5,
+    "riskR": 24.8
+   },
+   "noiseband": {
+    "n": 802,
+    "meanR": 0.031,
+    "sumR": 24.9,
+    "riskR": 21.5
+   }
+  },
+  "batch141_diag_databento_l30.json": {
+   "quantlab": {
+    "n": 1261,
+    "meanR": 0.1765,
+    "sumR": 222.6,
+    "riskR": 168.8
+   },
+   "all": {
+    "n": 2983,
+    "meanR": 0.1068,
+    "sumR": 318.6,
+    "riskR": 258.8
+   },
+   "atrband": {
+    "n": 784,
+    "meanR": 0.0589,
+    "sumR": 46.2,
+    "riskR": 45.2
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1877,
+    "sumR": 25.5,
+    "riskR": 24.6
+   },
+   "noiseband": {
+    "n": 802,
+    "meanR": 0.0303,
+    "sumR": 24.3,
+    "riskR": 20.1
+   }
+  },
+  "batch141_diag_databento_l40.json": {
+   "quantlab": {
+    "n": 1260,
+    "meanR": 0.1748,
+    "sumR": 220.2,
+    "riskR": 162.2
+   },
+   "all": {
+    "n": 2982,
+    "meanR": 0.1058,
+    "sumR": 315.4,
+    "riskR": 250.5
+   },
+   "atrband": {
+    "n": 784,
+    "meanR": 0.0586,
+    "sumR": 45.9,
+    "riskR": 44.9
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1876,
+    "sumR": 25.5,
+    "riskR": 24.4
+   },
+   "noiseband": {
+    "n": 802,
+    "meanR": 0.0295,
+    "sumR": 23.7,
+    "riskR": 19.0
+   }
+  },
+  "batch141_diag_lockbox2010_l05.json": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.066,
+    "sumR": 47.1,
+    "riskR": 28.9
+   },
+   "all": {
+    "n": 3639,
+    "meanR": 0.003,
+    "sumR": 10.9,
+    "riskR": -7.4
+   },
+   "atrband": {
+    "n": 1412,
+    "meanR": -0.0241,
+    "sumR": -34.0,
+    "riskR": -34.1
+   },
+   "noiseband": {
+    "n": 1289,
+    "meanR": -0.01,
+    "sumR": -12.9,
+    "riskR": -12.4
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.0476,
+    "sumR": 10.7,
+    "riskR": 10.2
+   }
+  },
+  "batch141_diag_lockbox2010_l20.json": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0589,
+    "sumR": 42.0,
+    "riskR": 17.4
+   },
+   "all": {
+    "n": 3639,
+    "meanR": 0.0,
+    "sumR": 0.0,
+    "riskR": -26.5
+   },
+   "atrband": {
+    "n": 1412,
+    "meanR": -0.0251,
+    "sumR": -35.5,
+    "riskR": -35.9
+   },
+   "noiseband": {
+    "n": 1289,
+    "meanR": -0.013,
+    "sumR": -16.8,
+    "riskR": -17.5
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.0457,
+    "sumR": 10.2,
+    "riskR": 9.5
+   }
+  },
+  "batch141_diag_lockbox2010_l30.json": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0542,
+    "sumR": 38.7,
+    "riskR": 9.8
+   },
+   "all": {
+    "n": 3639,
+    "meanR": -0.0018,
+    "sumR": -6.5,
+    "riskR": -38.1
+   },
+   "atrband": {
+    "n": 1413,
+    "meanR": -0.025,
+    "sumR": -35.4,
+    "riskR": -36.3
+   },
+   "noiseband": {
+    "n": 1288,
+    "meanR": -0.0153,
+    "sumR": -19.7,
+    "riskR": -20.7
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.0444,
+    "sumR": 10.0,
+    "riskR": 9.1
+   }
+  },
+  "batch141_diag_lockbox2010_l40.json": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0495,
+    "sumR": 35.3,
+    "riskR": 3.4
+   },
+   "all": {
+    "n": 3639,
+    "meanR": -0.0042,
+    "sumR": -15.1,
+    "riskR": -49.8
+   },
+   "atrband": {
+    "n": 1414,
+    "meanR": -0.0254,
+    "sumR": -36.0,
+    "riskR": -37.0
+   },
+   "noiseband": {
+    "n": 1287,
+    "meanR": -0.0187,
+    "sumR": -24.1,
+    "riskR": -25.0
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.0431,
+    "sumR": 9.7,
+    "riskR": 8.8
+   }
+  }
+ }
+}
