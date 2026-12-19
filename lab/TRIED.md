@@ -749,7 +749,7 @@ analysis/BATCH138_PREREG.md, batch138.json.
   (b108 / b130 / b135 0 -> 4% buffer) and a payout habit, not a bot setting; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**Queued by the main session (18 Dec 22:56 UTC, from live day 2): conflict_priority - RUNNING as b139 (started by the main session 18 Dec ~23:25 UTC; do not re-run).**
+**Queued by the main session (18 Dec 22:56 UTC, from live day 2): conflict_priority - DONE as b139, FAILED (see b139 below).**
 - Live 18 Dec: the 09:31 expiry SHORTS (NQ + ES) were open, so the 09:35 QuantLab LONG was skipped (no opposing positions);
   both shorts were stopped out and QuantLab would have won. b117 only compared "opposing allowed" vs "skip the newcomer";
   it never tested WHICH rule should win a clash. Idea (0-1 params): when a new rule signal is opposite to an open rule
@@ -757,3 +757,10 @@ analysis/BATCH138_PREREG.md, batch138.json.
   2015-20 only) is higher; otherwise skip as now. Variant to pre-register alongside (0 params): QuantLab always wins a
   clash. Must stay compliance-clean (never both sides open, cap 2 Nasdaq tickets, core out during shorts). Judge on the
   b135 campaign bar vs ref G + got_fpar once funded. Check first that the R-per-rule ranking is fixed on 2015-20 only.
+
+**b139 (main session, 18 Dec, live evidence 18 Dec): conflict_priority - FAILED both arms.** Which rule wins a long/short
+clash (b117 only tested skip vs allow). ql_wins (QuantLab closes open opposite tickets) vs ref G: 2015-20 net $831 / half
+$481 (ref $844 / $494), funded within 3 months 47.6% (47.3%), survival 26.1% (26.1%); 2021-26 $1,183 / $500 (ref $1,279 /
+$519), 58.2% (58.9%), survival 33.0% (36.9%). new_wins (any newcomer wins) almost identical. Floor fails (2021-26
+survival -4 pts) and net lower in both eras. Cutting the open ticket pays a second spread + slippage and gives up the
+open ticket's own winners; the skip stays. 18 Dec was the unlucky side of a rule that is right on average.
