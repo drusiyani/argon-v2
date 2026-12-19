@@ -764,3 +764,6 @@ $481 (ref $844 / $494), funded within 3 months 47.6% (47.3%), survival 26.1% (26
 $519), 58.2% (58.9%), survival 33.0% (36.9%). new_wins (any newcomer wins) almost identical. Floor fails (2021-26
 survival -4 pts) and net lower in both eras. Cutting the open ticket pays a second spread + slippage and gives up the
 open ticket's own winners; the skip stays. 18 Dec was the unlucky side of a rule that is right on average.
+
+**b140 RESERVED (main session, 19 Dec 00:45 UTC):** Dru asked for ideas from the world's top intraday algo traders,
+queued and run as b140. Research + pre-registration in progress. The 3-hourly lab must use 141 and up.
