@@ -900,3 +900,19 @@ touches, 139 QuantLab EMA exits, 590 close-based (noise band checks, expiry 12:0
   on the noise band is real in 2 markets x 2 eras, but the noise band carries too little of the campaign for the tilt to
   move it at x1.5. Not adoptable by the pre-set rule; logged as a real, small effect (no stronger tilt without a fresh
   pre-registration and live data).
+
+**Gemini ideas not run (19 Dec 15:45 UTC; 15:15 UTC email "none this pass"):** no ideas offered - no new commits since
+b142 and live logs unchanged over the weekend.
+
+**Lab ideas considered (19 Dec, 15:45 UTC; ref = G + got_fpar once funded; b142 read first):**
+- Noise band x2 after NR4 / x0.5 otherwise (push b142's ES-confirmed NR4 effect harder so it moves the campaign): b142's
+  pre-set rule says no stronger tilt without a fresh pre-registration AND live data - both seen eras are now spent on
+  the NR4 family (b140, b142), so a stronger version is a close variant on reused data; not run.
+- QuantLab entries as resting server-side stop orders at the trigger price (0 s, beyond b141's 3 s pre-armed path): fills
+  on the intrabar touch instead of the close-confirmed breakout, i.e. a different rule, not a faster one; b142's
+  server_trails showed touch-execution is slightly worse than the bot's close-based handling, and b141's pre-armed build
+  already captures most of the latency gain; not run.
+- Buy a new Steps account only at the turn of the month (start each campaign on the core's turn-of-month drift for an
+  early cushion): turn of month is a b40 near miss, and "start a new Steps account only on a Gotobi day" was rejected
+  (19 Dec) - waiting days to start costs more time-to-fund than a small drift edge buys; close variant; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
