@@ -881,3 +881,6 @@ and the REALIZE_DAILY check, and re-lists post-b141 latency variants the lab alr
   loss-triggered brake - same family as the downside vol brake (b127), dd_brake98 (b135) and the after-a-bad-day sit-out
   (17 Dec 09:45), all failed or rejected; slower Steps by construction; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**b142 RESERVED (main session, 19 Dec 14:10 UTC):** Dru's final main-session stretch ("strengthen the top algos").
+Pre-registration in progress. The 3-hourly lab must use 143 and up.
