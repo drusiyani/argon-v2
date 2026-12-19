@@ -849,3 +849,19 @@ live bot): (1) cheap - the worker's history trimmed to 270 days (mirror/speedtes
 trades on 17/17 days; set from prop/, mirror/ untouched) so the book fits well under the 20 s reconnect line; verify on
 the droplet across many days first. (2) pre-armed triggers - each rule's trigger prices computed a minute ahead, the
 order fires on the first tick after the bar closes (~3 s). The 3-hourly lab carries on from 142.
+
+**Gemini ideas not run (19 Dec 09:45 UTC):** no new "ARGON LAB IDEAS" email since 06:18 UTC (already processed).
+
+**Lab ideas considered (19 Dec, 09:45 UTC; ref = G + got_fpar once funded; b141 latency result read first):**
+- Chase filter (skip a rule entry when the late fill is already > X R past the trigger; cost-aware, from b141): b141 puts
+  the latency cost in the fast QuantLab breakouts, i.e. the trades that ran furthest in 18 s are the trend-day winners -
+  skipping them drops the whole winner to save the missed slice (lesson 2, filters cut winners); and b141's pre-armed
+  triggers remove the cause outright; not run.
+- QuantLab orders sent first inside the entry minute (0 params, it is the most latency-sensitive rule): saves ~1-2 s on
+  one rule - an order-path detail already covered by b141's build plan (engineering in prop/, not a lab trial); not run.
+- Rule stop measured from the trigger price instead of the fill (keep stop distance tied to structure under latency):
+  rewrites frozen rule exits like the b120 TWAP-stop change, and changes risk-per-ticket vs "risk off the real stop"
+  (b117 compliance build); not run.
+- Rules off on big-gap opens (|gap| > X ATR): gap-direction skip / reallocation already tested (b11, b12) and filters cut
+  winners (lesson 2); repeat; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
