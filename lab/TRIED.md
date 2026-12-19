@@ -882,6 +882,21 @@ and the REALIZE_DAILY check, and re-lists post-b141 latency variants the lab alr
   (17 Dec 09:45), all failed or rejected; slower Steps by construction; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b142 RUNNING (main session, 19 Dec ~14:50 UTC):** Dru's final main-session batch. Exits as the live bot really
-executes them (only initial stops sit on the server), server-side trailing stops, the full fast path, and the noise
-band's NR4 effect with ES as a fresh holdout - see analysis/BATCH142_PREREG.md. Do not re-run; the lab uses 143 and up.
+**b142 (main session, 19 Dec, Dru's final stretch): exits + NR4 holdout - fast path confirmed (entries only), rest fails.**
+All on entries at the live 18 s (b141 ref). Exit types (2021-26): 779 initial stops (server), 512 QuantLab trailing
+touches, 139 QuantLab EMA exits, 590 close-based (noise band checks, expiry 12:00), 1,127 at 15:55.
+- live_true (exits as the bot does them: only initial stops on the server, everything else after the minute + 18 s) vs
+  ref (simulator's instant exits): 2015-20 $885 / half $512 vs $883 / $513; 2021-26 $1,307 / $525 vs $1,308 / $531 -
+  exit latency costs ~0-1%: the simulator does NOT flatter the live bot on exits. (Late QuantLab trailing exits are
+  slightly better than exiting at the touch; the late expiry 12:00 exit slightly worse.)
+- server_trails (QuantLab's trailing stop on the server): FAILS vs live_true ($874 / $507, 2021-26 $1,298 / $529) -
+  exiting exactly at the touch is a little worse than the bot's late exit. Do not build.
+- fast_full (entries AND exits 3 s): PASSES vs live_true - 2015-20 $972 / $553 (+9.9% / +7.9%), funded <=3 m 52.3% vs
+  49.2%; 2021-26 $1,417 / $557 (+8.4% / +6.1%), 62.1% vs 59.5% - the same as b141's entries-only fast arm ($974 / $556,
+  $1,418 / $557): ALL the value of the fast path is in the entries. The pre-armed trigger build can be entries-only.
+- nb_nr4 (noise band only x1.5 after NR4, mean kept): campaign FAILS (2015-20 $884 / half $504 vs $883 / $513;
+  2021-26 $1,354 / $541 vs $1,308 / $531). ES holdout AGREES strongly: ES noise band net R after an ES NR4 day +0.122 vs
+  -0.077 (2011-20) and +0.121 vs +0.002 (2021-26), with NQ +0.059 vs -0.034 and +0.129 vs +0.052 - Crabel's NR4 effect
+  on the noise band is real in 2 markets x 2 eras, but the noise band carries too little of the campaign for the tilt to
+  move it at x1.5. Not adoptable by the pre-set rule; logged as a real, small effect (no stronger tilt without a fresh
+  pre-registration and live data).
