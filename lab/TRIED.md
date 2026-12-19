@@ -767,3 +767,23 @@ open ticket's own winners; the skip stays. 18 Dec was the unlucky side of a rule
 
 **b140 RESERVED (main session, 19 Dec 00:45 UTC):** Dru asked for ideas from the world's top intraday algo traders,
 queued and run as b140. Research + pre-registration in progress. The 3-hourly lab must use 141 and up.
+
+**Gemini ideas not run (19 Dec 00:50 UTC; 00:15 UTC email "3 simulator checks from live logs"):** no strategy ideas
+offered - three live-vs-simulator checks instead:
+- live_entry_slippage_vs_sim (+0.05R adverse slippage per rule entry over 6 live fills; stress the ref at +0.05R): a
+  stress check, not an edge; Gemini's own condition is 20-30 live fills and only 6 exist - deferred until >= 20 fills.
+- atrband_1min_early_phantom_skip (a t-1 min atrband duplicate arrives 10-11 min late, blocked by the 6-min guard) and
+  rth_reconnect_churn_and_fill_latency (73% of rules_log lines are reconnects; fills 16-21 s past the minute): live
+  mirror / feed plumbing, outside the lab's remit (prop/, mirror/ untouchable) - left for the main session / Dru.
+
+**Lab ideas considered (19 Dec, 00:50 UTC; ref = G + got_fpar once funded; b140 is the main session's):**
+- Expiry rule's NQ + ES pair at half size each (the two tickets are ~0.9 correlated, so expiry days carry ~2x the risk
+  of any other rule; live 18 Dec both stopped): monthly expiry days only (~12 a year) - a size cut on that slice cannot
+  reach +3% half edge or +3 pts speed; not run.
+- Rule time stop (close a rule ticket still <= 0R at 13:00 NY, free the slot, save the late give-back): the rules are
+  intraday momentum whose payoff comes late on trend days (Gao et al. last-half-hour; lesson 2, filters cut winners),
+  and it rewrites frozen rule exits, like the b120 TWAP-stop change; not run.
+- Funded vol brake allowed to size UP to 1.25x when the swing is under target (two-way vol targeting, narrows the
+  Steps/funded gap in calm markets): the brake family (b91 / b111 / b114 / b127, f_ewv_asym 17 Dec) and b127's
+  uniform 1.25% vol-target diagnostic (faster, but survival 19% / 23%); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
