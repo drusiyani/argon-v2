@@ -833,6 +833,19 @@ offered - three live-vs-simulator checks instead:
   trades on the same days, so the paths are ~1.0 correlated - no diversification, double the fees; no mechanism; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b141 RUNNING (main session, 19 Dec ~09:25 UTC):** Dru's last main-session batch. The value of a faster order path
-(live orders land ~19 s after the minute; 12 s and 3 s arms) - see analysis/BATCH141_PREREG.md. Do not re-run; the
-3-hourly lab uses 142 and up.
+**b141 (main session, 19 Dec, Dru: "think as hard as you can"): faster order path - PASSED, both arms (clean).**
+Same rules, stops, exits and sizing; only the entry lag changes. Live today fills 16-21 s after the minute (book 20-23 s
+a minute on the droplet; 73% of rules_log lines are reconnects because of it). vs ref = live now (18 s):
+- 24 s (sim default since b118): 2015-20 $844 / half $494, funded <=3 m 47.3%; 2021-26 $1,282 / $523, 58.7%.
+- 18 s (live now, ref):           2015-20 $883 / $513, 49.3%, survival 26.6%; 2021-26 $1,308 / $531, 59.5%, 36.5%.
+- 12 s (cheap_12s):               2015-20 $918 / $529 (+3.9% / +3.0%), 50.3%; 2021-26 $1,341 / $538, 60.5% - PASS (net path).
+- 3 s (fast_3s):                  2015-20 $974 / $556 (+10.2% / +8.2%), 52.3%, median 2.9 months; 2021-26 $1,418 / $557
+  (+8.5% / +5.1%), 62.4%, 2.4 months; survival unchanged - PASS (net path), and beats 12 s by +5% half edge.
+Monotone in latency in BOTH eras (24 > 18 > 12 > 3 s, every metric) - a mechanism, not a fit. Per rule (risk-weighted
+net R, 24 s -> 3 s): quantlab 3 -> 29R (2010-20) and 162 -> 194R (2021-26) - by far the most latency-sensitive; noise
+band -25 -> -12R / 19 -> 24R; ATR band about flat; expiry flat.
+Pre-registered decision: build_cheap = yes, plan_triggers = yes. Engineering (no rule change; needs Dru's OK for the
+live bot): (1) cheap - the worker's history trimmed to 270 days (mirror/speedtest.json: book 11.7 s -> 5.0 s, identical
+trades on 17/17 days; set from prop/, mirror/ untouched) so the book fits well under the 20 s reconnect line; verify on
+the droplet across many days first. (2) pre-armed triggers - each rule's trigger prices computed a minute ahead, the
+order fires on the first tick after the bar closes (~3 s). The 3-hourly lab carries on from 142.
