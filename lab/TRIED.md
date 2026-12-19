@@ -916,3 +916,18 @@ b142 and live logs unchanged over the weekend.
   early cushion): turn of month is a b40 near miss, and "start a new Steps account only on a Gotobi day" was rejected
   (19 Dec) - waiting days to start costs more time-to-fund than a small drift edge buys; close variant; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (19 Dec 18:45 UTC; 18:15 UTC email "none this pass"):** no ideas offered - no new commits since
+the 15:45 run and live logs unchanged over the weekend.
+
+**Lab ideas considered (19 Dec, 18:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Steps rule risk capped at the distance left to the Step target (tflat already truncates a day's upside at the target, so a
+  0.9% ticket chasing the last 0.3% risks more than it can win): close variant of the lock-in cliff (x0.3 above 75% of the
+  target, in the ref) and b135's near_taper (linear shrink inside the last 2.5%, failed); not run.
+- Abandon a slow Steps account after N weeks without passing and buy a fresh one: The5ers Steps have no time limit and the
+  campaign is memoryless in time - a fresh account starts at the same balance with one more fee; the drawdown-based
+  version (abandon, b111) already failed; no mechanism; not run.
+- Stage-split rule mix (Steps trade only the fastest-paying rules, funded trades all): b89-b90 found every rule earns its
+  place, dropping rules cuts winners (lesson 2), and a different rule set in evaluation vs funded is the kind of
+  evaluation/funded strategy gap The5ers' rule warns about; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
