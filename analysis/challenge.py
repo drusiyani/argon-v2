@@ -87,6 +87,20 @@ def build():
             else: NBV[mode] = c.noiseband('NQ', freqs=(30,), mults=(1.0,), stops=('vwap',))    # one canonical spec: 30 min, 1.0x, (T/V)WAP stop
         finally: c._NB['NQ'] = (D_, RL_)
         print('noise band', mode, len(NBV[mode]), 'trades', flush=True); return NBV[mode]
+    if any(f.get('esnr') == '1' for _, f in variants):                         # batch 142: NR4 holdout on a market it was not found on
+        out_ = {}
+        try:
+            DE, dlE, _ = c.daily('ES'); rgE = {d_: DE[d_]['h'] - DE[d_]['l'] for d_ in dlE}
+            NR4E = {dlE[k]: rgE[dlE[k - 1]] < min(rgE[dlE[k - 2]], rgE[dlE[k - 3]], rgE[dlE[k - 4]]) for k in range(4, len(dlE))}
+            tES = c.walkforward(c.noiseband('ES', **KW['noiseband']), 1.0)
+            for f_ in (True, False):
+                xs = [t['gross'] - t['cost'] for t in tES if NR4E.get(t['date']) is f_]
+                out_['ES noiseband|' + ('NR4' if f_ else 'other')] = dict(n=len(xs), netR=round(sum(xs) / max(1, len(xs)), 4))
+            out_['ES nr4_share_of_days'] = round(sum(NR4E.values()) / max(1, len(NR4E)), 4)
+            out_['ES years'] = sorted({t['date'][:4] for t in tES})
+        except Exception as e: out_['error'] = str(e)[:400]
+        print('batch 142 ES holdout', out_, flush=True)
+        json.dump(out_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch142')}_esholdout_{c.DATA}.json"), 'w'), indent=1)
     for suffix, flt in variants:
         hold = int(flt.get('hold', 0)); drop = set(filter(None, flt.get('drop', '').split('+'))); delay = int(flt.get('delay', 0))
         confirm = float(flt['confirm']) if 'confirm' in flt else None; nofomc = flt.get('nofomc') == '1'
@@ -104,7 +118,9 @@ def build():
                     shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1',
                     prio=flt.get('prio'),   # batch 139: which rule wins a long/short clash (None = the newcomer is skipped, as before)
                     nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1',   # batch 140
-                    diagr=flt.get('diagr') == '1')                                 # batch 141: per-rule net R of the trades taken   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
+                    xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
+                    nrstrats=flt.get('nrstrats'))                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -130,6 +146,28 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if sym == 'NQ': return {mins[i]: i for i in D[d]['r']} if d in D else {}
         a, b = bisect.bisect_left(daysE, d), bisect.bisect_right(daysE, d)
         return {minsE[i]: i for i in range(a, b) if 570 <= minsE[i] < 960}
+    XK = collections.Counter()
+    def exit_adj(t):                                                           # batch 142: exits as the live bot executes them
+        sym = t['sym']; side = t['side']; TKs = c.SL[sym]; m = t['exit_min']; rr = rth(sym, t['date']); i = rr.get(m)
+        OO = O if sym == 'NQ' else OE; st = t['strat']
+        if i is None: XK['no bar'] += 1; return t
+        if m >= 955: XK['time (15:55, close_rules)'] += 1; return t
+        def px(mm, xl):                                                        # xl of the way into minute mm (linear between opens)
+            a = rr.get(mm); b_ = rr.get(mm + 1)
+            if a is None: return None
+            return OO[a] + (xl * (OO[b_] - OO[a]) if b_ is not None else 0.0)
+        at_stop = abs(t['exit'] - t['stop']) <= 3.5 * TKs + 1e-9
+        if st in ('quantlab', 'atrband', 'expiry') and at_stop: XK['initial stop (server)'] += 1; return t
+        xl = live['xlag']
+        if st == 'noiseband' or (st == 'expiry' and m >= 720): new = px(m + 1, xl); k_ = 'close-based'
+        elif st == 'quantlab' and abs(t['exit'] + side * TKs - OO[i]) < 1e-6: new = px(m, xl); k_ = 'close-based (QuantLab EMA)'
+        elif st == 'quantlab':
+            if live.get('srvtrail'): XK['trailing stop (server)'] += 1; return t
+            new = px(m + 1, xl); k_ = 'trailing touch (book)'
+        else: XK['other ' + st] += 1; return t
+        if new is None: XK['no next bar'] += 1; return t
+        new -= side * TKs; XK[k_] += 1
+        return dict(t, exit=new, gross=t['gross'] + side * (new - t['exit']) / t['risk_pts'])
     RVOL = {}
     if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
         D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
@@ -150,10 +188,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live.get('nrtilt'):                                                 # Crabel NR4: the previous session's range is the
             rg_ = {d_: D[d_]['h'] - D[d_]['l'] for d_ in dl}                   # narrowest of the last 4 sessions
             NR4 = {dl[k]: rg_[dl[k - 1]] < min(rg_[dl[k - 2]], rg_[dl[k - 3]], rg_[dl[k - 4]]) for k in range(4, len(dl))}
-            cand = [t for t in tr if t['strat'] in ('quantlab', 'noiseband', 'atrband') and t['date'] in NR4]
+            S4 = tuple(live['nrstrats'].split('+')) if live.get('nrstrats') else ('quantlab', 'noiseband', 'atrband')   # batch 142
+            cand = [t for t in tr if t['strat'] in S4 and t['date'] in NR4]
             raw = [live['nrtilt'] if NR4[t['date']] else 1.0 for t in cand]; mu = sum(raw) / max(1, len(raw))
             for t, r_ in zip(cand, raw): MULT[id(t)] = MULT.get(id(t), 1.0) * r_ / mu
-            for st_ in ('quantlab', 'noiseband', 'atrband'):
+            for st_ in S4:
                 for f_ in (True, False):
                     xs = [net_(t) for t in cand if t['strat'] == st_ and NR4[t['date']] == f_]
                     dg140[f'{st_}|{"NR4" if f_ else "other"}'] = dict(n=len(xs), netR=round(sum(xs) / max(1, len(xs)), 4))
@@ -175,7 +214,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                                                 mult=round(sum(raw[j] for j in ix) / max(1, len(ix)) / mu, 4))
             dg140['nb_norm'] = round(mu, 4)
         print(suffix, 'batch 140 diagnostics', dg140, flush=True)
-        json.dump(dg140, open(os.path.join(A, f'batch140_diag_{c.DATA}{suffix}.json'), 'w'), indent=1)
+        json.dump(dg140, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch140')}_nrdiag_{c.DATA}{suffix}.json"), 'w'), indent=1)
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
@@ -207,6 +246,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)
+        if live and live.get('xlag') is not None and t.get('exit') is not None and t.get('stop') is not None: t = exit_adj(t)   # batch 142
         if live and live.get('samebar') and t['strat'] != 'quantlab' and t['exit_min'] <= t['entry_min']:   # batch 109: over within its
             samegone[0] += 1; continue                                       # entry bar - the bot first sees it closed and misses it
         if live and live.get('minstop') is not None:                         # batch 109: the bot's 'stop within 3 spreads' skip
@@ -269,7 +309,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                         x_ = dr[k_]; x_['n'] += 1; x_['sumR'] += t['gross'] - t['cost']; x_['riskR'] += t.get('scale', 1.0) * (t['gross'] - t['cost'])
             out = {k_: dict(n=v['n'], meanR=round(v['sumR'] / max(1, v['n']), 4), sumR=round(v['sumR'], 1), riskR=round(v['riskR'], 1)) for k_, v in dr.items()}
             print(suffix, 'batch 141 per-rule', out, flush=True)
-            json.dump(out, open(os.path.join(A, f'batch141_diag_{c.DATA}{suffix}.json'), 'w'), indent=1)
+            if XK: out['exit_kinds'] = dict(XK)                               # batch 142
+            json.dump(out, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch141')}_diag_{c.DATA}{suffix}.json"), 'w'), indent=1)
         json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
     if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0], '| clash winners (open tickets cut)', prioc[0])
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins

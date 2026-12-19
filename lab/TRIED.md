@@ -882,5 +882,6 @@ and the REALIZE_DAILY check, and re-lists post-b141 latency variants the lab alr
   (17 Dec 09:45), all failed or rejected; slower Steps by construction; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b142 RESERVED (main session, 19 Dec 14:10 UTC):** Dru's final main-session stretch ("strengthen the top algos").
-Pre-registration in progress. The 3-hourly lab must use 143 and up.
+**b142 RUNNING (main session, 19 Dec ~14:50 UTC):** Dru's final main-session batch. Exits as the live bot really
+executes them (only initial stops sit on the server), server-side trailing stops, the full fast path, and the noise
+band's NR4 effect with ES as a fresh holdout - see analysis/BATCH142_PREREG.md. Do not re-run; the lab uses 143 and up.
