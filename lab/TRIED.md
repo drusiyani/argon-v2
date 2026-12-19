@@ -813,3 +813,22 @@ offered - three live-vs-simulator checks instead:
 - Cost-share skip (skip a rule entry when round-trip cost is > X% of its stop risk on tight-stop days): already the 0.1R
   cost cap (b109) and the minimum stop (b35); repeat; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (19 Dec 06:45 UTC; emails 03:55 and 06:18 UTC):** no strategy ideas, one simulator check:
+- realize_daily_off_vs_prof_days_assumption (does the campaign simulator book core profit daily for the 3 profitable
+  days, when live REALIZE_DAILY = False since b117?): checked in code - no batch needed. b133's ref G is built with
+  batch117's NB = nobook=1 (analysis/batch106.py: core profit stays unrealized; a day counts only if
+  min(closed, closed + open core) >= 0.5%, as The5ers counts it). So b133-b140 match the live bot; the "core booked
+  daily" wording in the 18 Dec notes (citing b103) is stale, but b103 was run before b117 and the steps_profday_lock
+  rejection stands on its lock-in / near-taper-family grounds.
+- 06:18 email: "none this pass" (no new ideas).
+
+**Lab ideas considered (19 Dec, 06:45 UTC; ref = G + got_fpar once funded):**
+- Funded post-payout re-cushion (rules x0.75 for the cycle after each payout until profit > +2%): throttle /
+  cushion-ramp family (Steps cushion ramp 18 Dec, Step 2 back to x1.0) and it widens the Steps/funded size gap The5ers
+  polices; not run.
+- Year-end thin-liquidity sit-out (rules off 24 Dec - 2 Jan; wide spreads, holiday tape): ~5-6 trading days a year,
+  close to the pre-holiday flag (b40); a slice that small cannot reach the +3% half-edge or +3 pt speed bar; not run.
+- Two staggered Step 1 accounts at half size each (spread the time-to-fund risk): both accounts would take the same
+  trades on the same days, so the paths are ~1.0 correlated - no diversification, double the fees; no mechanism; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
