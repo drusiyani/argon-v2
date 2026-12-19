@@ -1,0 +1,39 @@
+{
+ "quantlab": {
+  "n": 714,
+  "meanR": 0.0558,
+  "sumR": 39.9,
+  "riskR": 11.2
+ },
+ "all": {
+  "n": 3639,
+  "meanR": -0.0031,
+  "sumR": -11.1,
+  "riskR": -42.3
+ },
+ "atrband": {
+  "n": 1413,
+  "meanR": -0.025,
+  "sumR": -35.4,
+  "riskR": -36.3
+ },
+ "noiseband": {
+  "n": 1288,
+  "meanR": -0.017,
+  "sumR": -21.9,
+  "riskR": -22.7
+ },
+ "expiry": {
+  "n": 224,
+  "meanR": 0.0278,
+  "sumR": 6.2,
+  "riskR": 5.5
+ },
+ "exit_kinds": {
+  "trailing touch (book)": 242,
+  "initial stop (server)": 662,
+  "close-based (QuantLab EMA)": 145,
+  "time (15:55, close_rules)": 1730,
+  "close-based": 962
+ }
+}
