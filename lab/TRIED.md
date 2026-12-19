@@ -832,3 +832,6 @@ offered - three live-vs-simulator checks instead:
 - Two staggered Step 1 accounts at half size each (spread the time-to-fund risk): both accounts would take the same
   trades on the same days, so the paths are ~1.0 correlated - no diversification, double the fees; no mechanism; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**b141 RESERVED (main session, 19 Dec 08:55 UTC):** Dru's last main-session batch ("think as hard as you can").
+Pre-registration in progress. The 3-hourly lab must use 142 and up.
