@@ -102,7 +102,8 @@ def build():
                     maxlong=int(flt['maxlong']) if 'maxlong' in flt else None, cb945=flt.get('cb945') == '1',
                     cutoff=int(flt['cutoff']) if 'cutoff' in flt else None, shortx=float(flt['shortx']) if 'shortx' in flt else None,   # batch 130
                     shortsma=float(flt['shortsma']) if 'shortsma' in flt else None, qlrvol=flt.get('qlrvol') == '1',
-                    prio=flt.get('prio'))   # batch 139: which rule wins a long/short clash (None = the newcomer is skipped, as before)   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    prio=flt.get('prio'),   # batch 139: which rule wins a long/short clash (None = the newcomer is skipped, as before)
+                    nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1')   # batch 140   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
@@ -141,11 +142,45 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             RVOL[ko[i_]] = min(1.5, max(0.5, ov[ko[i_]] / mu))
         print('quantlab RVOL days', len(RVOL), 'mean', round(sum(RVOL.values()) / max(1, len(RVOL)), 3), flush=True)
     ABOVE50 = {dl[k]: D[dl[k - 1]]['c'] >= sum(D[dl[q]]['c'] for q in range(k - 50, k)) / 50 for k in range(50, len(dl))}   # batch 130: NQ close[t-1] >= SMA50 (t-1)
+    MULT = {}                                                                  # batch 140: per-trade size multipliers, mean 1 per era
+    if live and (live.get('nrtilt') or live.get('nbpaper')):
+        dg140 = {}
+        net_ = lambda t: t['gross'] - t['cost']
+        if live.get('nrtilt'):                                                 # Crabel NR4: the previous session's range is the
+            rg_ = {d_: D[d_]['h'] - D[d_]['l'] for d_ in dl}                   # narrowest of the last 4 sessions
+            NR4 = {dl[k]: rg_[dl[k - 1]] < min(rg_[dl[k - 2]], rg_[dl[k - 3]], rg_[dl[k - 4]]) for k in range(4, len(dl))}
+            cand = [t for t in tr if t['strat'] in ('quantlab', 'noiseband', 'atrband') and t['date'] in NR4]
+            raw = [live['nrtilt'] if NR4[t['date']] else 1.0 for t in cand]; mu = sum(raw) / max(1, len(raw))
+            for t, r_ in zip(cand, raw): MULT[id(t)] = MULT.get(id(t), 1.0) * r_ / mu
+            for st_ in ('quantlab', 'noiseband', 'atrband'):
+                for f_ in (True, False):
+                    xs = [net_(t) for t in cand if t['strat'] == st_ and NR4[t['date']] == f_]
+                    dg140[f'{st_}|{"NR4" if f_ else "other"}'] = dict(n=len(xs), netR=round(sum(xs) / max(1, len(xs)), 4))
+            dg140['nr4_share_of_days'] = round(sum(NR4.values()) / max(1, len(NR4)), 4); dg140['nr_norm'] = round(mu, 4)
+        if live.get('nbpaper'):                                                # Zarattini et al. 2024: one notional per day
+            M30 = list(range(629, 930, 30)); mp_ = {d_: {mins[i]: i for i in D[d_]['r']} for d_ in dl}; sref = {}
+            for k in range(14, len(dl)):
+                acc = []
+                for m in M30:
+                    v = [abs(C[mp_[q][m]] / D[q]['o'] - 1) for q in dl[k - 14:k] if m in mp_[q]]
+                    if v: acc.append(sum(v) / len(v))
+                if acc: sref[dl[k]] = sum(acc) / len(acc)
+            cand = [t for t in tr if t['strat'] == 'noiseband' and sref.get(t['date'])]
+            raw = [min(3.0, max(1 / 3, (t['risk_pts'] / D[t['date']]['o']) / sref[t['date']])) for t in cand]; mu = sum(raw) / max(1, len(raw))
+            for t, r_ in zip(cand, raw): MULT[id(t)] = MULT.get(id(t), 1.0) * r_ / mu
+            for nm, lo_, hi_ in (('before 12:00', 0, 720), ('12:00-14:00', 720, 840), ('after 14:00', 840, 9999)):
+                ix = [j for j, t in enumerate(cand) if lo_ <= t['entry_min'] < hi_]
+                dg140[f'noiseband|{nm}'] = dict(n=len(ix), netR=round(sum(net_(cand[j]) for j in ix) / max(1, len(ix)), 4),
+                                                mult=round(sum(raw[j] for j in ix) / max(1, len(ix)) / mu, 4))
+            dg140['nb_norm'] = round(mu, 4)
+        print(suffix, 'batch 140 diagnostics', dg140, flush=True)
+        json.dump(dg140, open(os.path.join(A, f'batch140_diag_{c.DATA}{suffix}.json'), 'w'), indent=1)
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
+        if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         lfr = (live or {}).get('lagfrac', 0.0)

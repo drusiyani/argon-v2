@@ -765,8 +765,10 @@ $519), 58.2% (58.9%), survival 33.0% (36.9%). new_wins (any newcomer wins) almos
 survival -4 pts) and net lower in both eras. Cutting the open ticket pays a second spread + slippage and gives up the
 open ticket's own winners; the skip stays. 18 Dec was the unlucky side of a rule that is right on average.
 
-**b140 RESERVED (main session, 19 Dec 00:45 UTC):** Dru asked for ideas from the world's top intraday algo traders,
-queued and run as b140. Research + pre-registration in progress. The 3-hourly lab must use 141 and up.
+**b140 RUNNING (main session, 19 Dec ~01:00 UTC):** Dru asked for ideas from the world's top intraday algo traders.
+Arms: Crabel NR4 tilt (rules x1.5 after an NR4 day, mean risk kept) and the noise band sized as Zarattini's paper (one
+notional per day). See analysis/BATCH140_PREREG.md (also logs breadth / stocks-in-play / stop-entry as blocked). Do not
+re-run; the 3-hourly lab uses 141 and up.
 
 **Gemini ideas not run (19 Dec 00:50 UTC; 00:15 UTC email "3 simulator checks from live logs"):** no strategy ideas
 offered - three live-vs-simulator checks instead:
