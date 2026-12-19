@@ -765,10 +765,22 @@ $519), 58.2% (58.9%), survival 33.0% (36.9%). new_wins (any newcomer wins) almos
 survival -4 pts) and net lower in both eras. Cutting the open ticket pays a second spread + slippage and gives up the
 open ticket's own winners; the skip stays. 18 Dec was the unlucky side of a rule that is right on average.
 
-**b140 RUNNING (main session, 19 Dec ~01:00 UTC):** Dru asked for ideas from the world's top intraday algo traders.
-Arms: Crabel NR4 tilt (rules x1.5 after an NR4 day, mean risk kept) and the noise band sized as Zarattini's paper (one
-notional per day). See analysis/BATCH140_PREREG.md (also logs breadth / stocks-in-play / stop-entry as blocked). Do not
-re-run; the 3-hourly lab uses 141 and up.
+**b140 (main session, 19 Dec, Dru: "what are the top traders doing that we're not"): nr4_tilt WEAK PASS, nb_paper FAILED.**
+Research: Crabel, Unger, Davey, Zarattini/Aziz/Barbon, Gao 2018, Baltussen 2021 vs this file - most practices already
+tried (b9, b18, b40, b76); breadth on DAX/FTSE blocked by The5ers' correlated-opposing-positions ban; stocks-in-play
+needs data we lack (all logged in analysis/BATCH140_PREREG.md).
+- nr4_tilt (Crabel: QuantLab / noise band / ATR band x1.5 after an NR4 session, mean risk kept): passes the bar on the
+  net path. 2015-20 $916 / half $513 (ref $844 / $494: +8.6% / +3.9%, just over the +3% bar), funded within 3 months
+  48.1% (47.3%), survival 29.2% (26.1%), accounts 2.3 (2.4); 2021-26 $1,292 / half $516 (ref $1,279 / $519: +1.0% /
+  -0.6%), 59.0% (58.9%), survival 37.5% (36.9%). WEAK: the gain is almost all 2015-20 and sits at the bar's edge.
+  Per rule (net R, NR4 vs other days): noise band +0.059 vs -0.034 (2010-20) and +0.129 vs +0.051 (2021-26) -
+  consistent; ATR band about equal; QuantLab -0.086 vs -0.207 (2010-20) but +0.005 vs +0.215 (2021-26) - it REVERSES.
+  A noise-band-only NR4 tilt looks better but is post-hoc (both eras seen) - only live data can check it now.
+  Flagged for Dru; not adopted.
+- nb_paper (noise band one notional per day, as the paper sizes it): fails - 2015-20 half edge $466 vs $494 (-5.7%) and
+  funded within 3 months 43.9% vs 47.3%; 2021-26 better ($1,337 vs $1,279, survival 39.5% vs 36.9%). Noise-band net R by
+  entry time: 2010-20 about 0 at all times (-0.023 / +0.003 / -0.004R); 2021-26 +0.049 before 12:00, +0.116 12-14,
+  +0.074 after 14:00 - later entries only better recently.
 
 **Gemini ideas not run (19 Dec 00:50 UTC; 00:15 UTC email "3 simulator checks from live logs"):** no strategy ideas
 offered - three live-vs-simulator checks instead:
