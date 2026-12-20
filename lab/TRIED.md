@@ -1048,3 +1048,17 @@ rejections; status and live logs unchanged over the weekend.
   the compliance-clean bot already takes the core out during index shorts and skips opposing tickets (b117 / b139), and
   b115 shows spread is a thin slice of cost; no mechanism left; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 21:45 UTC):** no new "ARGON LAB IDEAS" email since the 15:08 UTC "none this pass" note.
+
+**Lab ideas considered (20 Dec, 21:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Funded: no new rule tickets on the day a payout is requested (a late loser cannot shrink the payout): close variant of
+  "flatten the core the day before a scheduled payout" (17 Dec) and the payout-buffer family (b108 / b130 / b135), a
+  payout habit more than a bot rule, and it gives up positive-EV rule days (lesson 2); not run.
+- Skip the Gotobi leg when USDJPY has already risen > 0.3% in the Asian session by the 00:55 entry (the fix flow priced
+  in early): a filter on a passed, positive-EV leg (lesson 2), Gotobi entry-timing family (b123 / b125 grid, 00:50 entry
+  rejection), and the threshold is tuned on a seen slice; not run.
+- Steps: one rule ticket open at a time once equity is within 1% of the max-loss line (stop two losers stacking into a
+  breach): drawdown-brake family (b94 peak brake, b111, 20 Dec 03:45 floor brake, 18:45 daily loss guard) and the
+  same-direction heat cap rejection (19-20 Dec); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
