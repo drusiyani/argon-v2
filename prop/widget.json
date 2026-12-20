@@ -1,48 +1,23 @@
 {
- "updated": "2026-12-18T20:56:02Z",
+ "updated": "2026-12-20T22:05:17Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5196.21,
+ "equity": 5197.37,
  "balance": 5156.04,
- "day_pnl": -34.65,
+ "day_pnl": 41.33,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
- "open": 1,
+ "open": 2,
  "halted": false,
  "history": [
   {
-   "d": "2026-12-18",
-   "eq": 5196.21
+   "d": "2026-12-21",
+   "eq": 5197.37
   }
  ],
- "scope": "SCOPE_TRADE",
- "access": "FULL_ACCESS",
- "events": [
-  {
-   "at": "2026-12-18 12:47:39",
-   "kind": "start",
-   "scope": "SCOPE_TRADE",
-   "access": "FULL_ACCESS"
-  },
-  {
-   "at": "2026-12-18 12:48:36",
-   "kind": "reconnect"
-  },
-  {
-   "at": "2026-12-18 15:56:01",
-   "kind": "close",
-   "id": "atrband|NQ|2026-12-18|675|0",
-   "status": "closed",
-   "reason": "end of day (15:56)"
-  },
-  {
-   "at": "2026-12-18 15:56:01",
-   "kind": "close",
-   "id": "noiseband|NQ|2026-12-18|690|1",
-   "status": "closed",
-   "reason": "end of day (15:56)"
-  }
- ]
+ "scope": null,
+ "access": null,
+ "events": []
 }
