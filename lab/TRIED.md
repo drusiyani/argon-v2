@@ -1034,3 +1034,17 @@ rejections; status and live logs unchanged over the weekend.
   campaign is memoryless across accounts (19 Dec 18:45 "abandon a slow account"), it is the cushion-ramp / throttle family
   (b108, 17 Dec ramp, 18 Dec 12:45 Step 2 back to x1.0), and it slows Step 1 by construction; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 18:45 UTC):** no new "ARGON LAB IDEAS" email since the 15:08 UTC "none this pass" note.
+
+**Lab ideas considered (20 Dec, 18:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Daily loss guard (no new rule tickets once the day is -1.5% from the start-of-day balance, far inside The5ers' daily
+  limit): with 0.5% rule tickets and ~1-3 a day it binds almost only on core gap-down days, so it is a core-vol filter in
+  the drawdown-brake family (b91 vol brake, b94 peak brake, b111, 20 Dec 03:45 floor brake, 12:45 loss-streak pause); not run.
+- Coast near the Step target (rule size x0.5 once within 1% of the Step 1 / Step 2 target, so one loser cannot push the
+  finish back): throttle / cushion family (b108, b135, 18 Dec ramp and Step 2 size) and slows the finish by construction;
+  the step already ends the minute the target is hit; 2 tuned thresholds on a seen slice; not run.
+- Net short NQ rule tickets against the core (trim the core instead of opening a separate short, saving one spread):
+  the compliance-clean bot already takes the core out during index shorts and skips opposing tickets (b117 / b139), and
+  b115 shows spread is a thin slice of cost; no mechanism left; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
