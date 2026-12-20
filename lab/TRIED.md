@@ -946,3 +946,16 @@ the 18:45 run and live logs unchanged over the weekend.
   R): the bot already skips tickets costing > 0.1R (cost cap), and b142 found exit handling costs ~0-1%; close variant of
   the cost cap and of time-of-day filters that cut winners (lesson 2); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 00:45 UTC):** no new "ARGON LAB IDEAS" email since the 21:20 UTC "none this pass" note.
+
+**Lab ideas considered (20 Dec, 00:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Sit out the quarterly index-futures roll week (Mar/Jun/Sep/Dec, the week before the 3rd Friday; broker CFD basis jumps
+  and thinner front-month books): a day filter on the rules (lesson 2, filters cut winners), the roll moves the CFD quote,
+  not the signal, and our back-adjusted futures carry no broker roll dates or CFD basis; not testable exactly; not run.
+- US/EU clock-change mismatch weeks (~3 weeks a year when New York and London are 4 h apart): every rule and the core are
+  keyed to New York time, the European session is not traded (b9), so there is no mechanism for the bot; not run.
+- Front-loaded Step 2 (rule risk x1.15 for Step 2's first 5 trading days, then G): Steps size-up family (b106 / b133 /
+  b135), widens the Steps/funded rule-size gap The5ers polices, and b135 showed the carried swing already shapes the
+  account's first weeks; 2 parameters for a small slice of the campaign; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
