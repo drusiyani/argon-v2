@@ -1006,3 +1006,16 @@ commits since 14486ce and live logs unchanged over the weekend.
   0.5% of an equity that moved <= 2% intraday differs by <= 0.01% of the account - no measurable mechanism, and sizing
   tweaks sit in the throttle family (b108 / b127 / b135); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 12:45 UTC; 12:26 UTC email "none this pass"):** no ideas offered - status and live logs
+unchanged over the weekend.
+
+**Lab ideas considered (20 Dec, 12:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Sit out rule tickets on US early-close half-days (3 Jul, day after Thanksgiving, 24 Dec; the afternoon momentum window
+  is cut off): ~3 days a year, no power; a day filter on positive-EV rules (lesson 2) in the holiday family (b40); not run.
+- Loss-streak pause (skip the next session's rule tickets after 3 losing rule tickets in a row): drawdown-brake family
+  (b94 peak brake, b111 abandon, 20 Dec 03:45 floor brake) and rule R does not persist (factor-momentum note); not run.
+- Skip rule tickets on monthly options-expiry Fridays (dealer gamma pinning damps intraday momentum): a day filter (lesson
+  2), close to the quarterly roll-week rejection (20 Dec 00:45), and no options / gamma data before 2021, so the mechanism
+  cannot be measured on lockbox2010; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
