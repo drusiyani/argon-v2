@@ -979,3 +979,16 @@ commits since 14486ce and live logs unchanged over the weekend.
   cost-aware late cut-off (19 Dec 21:45) and of the live 0.1R cost cap, which already skips the expensive tickets;
   time-of-day filters cut winners (lesson 2); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 06:45 UTC):** no new "ARGON LAB IDEAS" email since the 03:38 UTC "none this pass" note.
+
+**Lab ideas considered (20 Dec, 06:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Quarter-end Gotobi size-up (leg x1.5 on Gotobi days in Mar / Jun / Sep / Dec, Japanese fiscal-quarter settlement peak):
+  close variant of the stacked-Gotobi size-up and the month-end-only Gotobi filter (both rejected 17-18 Dec); ~8 days a
+  year, no power; not run.
+- Funded core on US500 instead of NAS100 (lower vol, shallower funded drawdowns, better survival): a different core
+  instrument in funded than in the Steps is the evaluation/funded strategy gap The5ers polices, and core choice is the
+  b9 / b38 family; not run.
+- Rule tickets routed to ES instead of NQ on high-VXN days (smaller notional swings in the Steps): tickets are sized by
+  stop distance, so risk per R is unchanged - no mechanism; ES/NQ split already lives in the expiry pair; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
