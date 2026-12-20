@@ -1019,3 +1019,18 @@ unchanged over the weekend.
   2), close to the quarterly roll-week rejection (20 Dec 00:45), and no options / gamma data before 2021, so the mechanism
   cannot be measured on lockbox2010; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 15:45 UTC; 15:08 UTC email "none this pass"):** no ideas offered - it restated the 12:45 UTC
+rejections; status and live logs unchanged over the weekend.
+
+**Lab ideas considered (20 Dec, 15:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Gotobi leg risk scaled to USDJPY's overnight realised vol (smaller on jumpy Asian mornings, cost-aware): the leg is already
+  sized off its stop distance, and b127's `got_free` deliberately took the leg OUT of vol braking (it passed); a vol tilt
+  on a passed leg is the Moreira-Muir sizing family (LOG 6 Dec) and the Gotobi size grid (b129); not run.
+- Delay the first rule entry to 09:35 NY on days NQ gaps > 1% at the open (let the opening auction settle): a time-of-day
+  filter on positive-EV breakout rules (lesson 2), gap family (b69 gap fade, b40 open filters), and the opening-spread
+  cut-off was already rejected (20 Dec 03:45); a threshold + delay is 2 tuned parameters on a seen slice; not run.
+- After a Steps breach, start the next account straight at Step-2 sizing (x0.85) until it is +2% (cushion the restart): the
+  campaign is memoryless across accounts (19 Dec 18:45 "abandon a slow account"), it is the cushion-ramp / throttle family
+  (b108, 17 Dec ramp, 18 Dec 12:45 Step 2 back to x1.0), and it slows Step 1 by construction; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
