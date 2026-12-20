@@ -959,3 +959,9 @@ the 18:45 run and live logs unchanged over the weekend.
   b135), widens the Steps/funded rule-size gap The5ers polices, and b135 showed the carried swing already shapes the
   account's first weeks; 2 parameters for a small slice of the campaign; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Nightly lab (20 Dec, 01:15 UTC; queue empty, #1 is a "none tonight" note):** five own candidates weighed against the
+Gemini filters, none survived - long ZN into US holidays (no loser, close to b40 pre-holiday); Friday weekend-carry in
+ZN / GC (carry is already in the futures basis); ZN drift into monthly Treasury options expiry (no options data before
+2021); gold / ZN around TIPS auctions (no calendar, close to b49); fading / front-running CTA flips in GC / ZN (close to
+b42). No batch dispatched; count stays about 364.
