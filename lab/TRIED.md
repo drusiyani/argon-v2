@@ -965,3 +965,17 @@ Gemini filters, none survived - long ZN into US holidays (no loser, close to b40
 ZN / GC (carry is already in the futures basis); ZN drift into monthly Treasury options expiry (no options data before
 2021); gold / ZN around TIPS auctions (no calendar, close to b49); fading / front-running CTA flips in GC / ZN (close to
 b42). No batch dispatched; count stays about 364.
+
+**Gemini ideas not run (20 Dec 03:45 UTC; 00:58 and 03:38 UTC emails both "none this pass"):** no ideas offered - no new
+commits since 14486ce and live logs unchanged over the weekend.
+
+**Lab ideas considered (20 Dec, 03:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Sit out Mondays during the Steps (weekend-gap news lands at Monday's open): a day filter on positive-EV rules (lesson 2,
+  filters cut winners), and a Steps-only filter is the evaluation/funded strategy gap The5ers polices; not run.
+- Max-loss proximity brake (rules x0.5 while equity sits within 2% of the overall loss floor, back to G once clear): the
+  drawdown-brake family (b94 peak brake failed, b111 abandon failed) - shrinking near the floor slows the recovery that
+  saves the account; close variant; not run.
+- No noise-band entries in the first 15 min after the 09:30 open (widest spreads of the day): close variant of the
+  cost-aware late cut-off (19 Dec 21:45) and of the live 0.1R cost cap, which already skips the expensive tickets;
+  time-of-day filters cut winners (lesson 2); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
