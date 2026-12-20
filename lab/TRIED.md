@@ -992,3 +992,17 @@ commits since 14486ce and live logs unchanged over the weekend.
 - Rule tickets routed to ES instead of NQ on high-VXN days (smaller notional swings in the Steps): tickets are sized by
   stop distance, so risk per R is unchanged - no mechanism; ES/NQ split already lives in the expiry pair; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (20 Dec 09:45 UTC):** no new "ARGON LAB IDEAS" email since the 03:38 UTC "none this pass" note.
+
+**Lab ideas considered (20 Dec, 09:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- No idle days at the Step handover (start Step 2 / funded trading the same session the previous stage passes): the gap
+  is The5ers' review / account-issue time, not a bot setting, and the simulator has no data on real issue delays; not
+  implementable by the bot; not run.
+- Core entry moved from the 15:55 close to the 16:15 post-close CFD session (dodge the closing-minute spread): timing
+  family of the day/night split (b29) and overnight-only core (b40), and b115's costing shows the core's resize spread is a
+  thin slice of cost (core rebalance band, 18 Dec); no mechanism beyond that; not run.
+- Rule risk anchored to the start-of-day balance instead of live equity (The5ers' daily loss counts from the day's start):
+  0.5% of an equity that moved <= 2% intraday differs by <= 0.01% of the account - no measurable mechanism, and sizing
+  tweaks sit in the throttle family (b108 / b127 / b135); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
