@@ -1094,3 +1094,18 @@ nightly lab's 01:15 UTC rejections; live logs unchanged (no Monday session entri
 - Use b140's NR4 tilt in Step 1 only (where speed matters most), plain sizing in Step 2 and funded: a stage-split variant
   of a weak pass whose holdout already failed (b142); a second look at the same slice; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 06:45 UTC; 06:09 UTC email "none this pass"):** no ideas offered - status and live logs
+unchanged since 03:50 UTC.
+
+**Lab ideas considered (21 Dec, 06:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Account-reset gate: after a breached Steps account, start the replacement only once the core's own equity curve is back
+  above its 20-day mean (don't restart into the same drawdown): an equity-curve filter in the drawdown-brake family (b91,
+  b94, b111, 20 Dec 03:45 floor brake), account purchase is manual (bot cannot implement it exactly); not run.
+- Sit out rule tickets on the CFD index roll days (quarterly futures roll, CFD price adjustment + wider spreads): no
+  historical CFD spread / roll-adjustment data in the repo (same gap as the 15:55 close-auction rejection), ~4 days a year
+  cannot reach the bar, and a day filter on positive-EV rules (lesson 2); not run.
+- Step 2 pace throttle (rule size x0.7 while Step 2 equity is ahead of a straight-line path to the target in the minimum
+  days, back to full when behind): throttle / cushion family (b108, b135, 18 Dec ramp, 20 Dec 18:45 coast-near-target),
+  slows the finish by construction and adds a Steps-vs-funded size gap; 2 tuned knobs; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
