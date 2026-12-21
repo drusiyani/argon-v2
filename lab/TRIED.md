@@ -1110,8 +1110,21 @@ unchanged since 03:50 UTC.
   slows the finish by construction and adds a Steps-vs-funded size gap; 2 tuned knobs; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b143 RESERVED (main session, 21 Dec 01:10 UTC):** Dru reopened the lab ("look deeper into more strategies").
-Pre-registration in progress. The 3-hourly lab must use 144 and up.
+**b143 FAILED (main session, 21 Dec; Dru reopened the lab "look deeper into more strategies"): the FX business-hours
+pattern as a EURUSD leg beside Gotobi** (Breedon & Ranaldo 2013, QuantRocket's out-of-sample windows: sell EURUSD
+03:00-11:00 NY, buy 11:00-16:00 NY, stop 1 ATR14, 0.7 pip all-in, x1.5 stress; analysis/BATCH143_PREREG.md,
+analysis/flows_eu.py, analysis/batch143.json, run 50773654554). The 3-hourly lab uses 144 and up.
+- EURUSD legs, net R: 2010-14 +37.4 (t 1.8), 2015-20 +30.6 (t 1.35), 2021-26 -16.8 (t -0.74). Faded after 2020 (2025
+  -24.6R); the afternoon long is the part that died (2021-26 -22.3R).
+- Campaign (live-latency build; the ref reproduced b141/b142 exactly): eu07 (0.7 / 0.7 / 0.525% per R) 2015-20 half edge
+  $481 vs $513, 2021-26 net $1,146 vs $1,308, 1-year funded survival 21.5% vs 26.6% and 30.1% vs 36.5%; eu14 worse
+  ($443 / $883, survival 13.3% / 15.6%); the 1.5x-cost arms worse again. Fails every part of the bar.
+- Diagnostics: GBPUSD the same shape but weaker (+10.8 / +10.4 / -22.9R). USDCHF with the franc as the home currency loses
+  in every era (the franc rises in European hours: the opposite of the theory). Breedon-Ranaldo's own morning short
+  (02:00-08:00 NY) is positive in all three eras (t 1.89 / 2.26 / 1.19; all years t 3.08, 2.33 at 1.5x cost), but it is
+  the best of 12 diagnostic series, worth ~0.018R a day, and eu07 shows a leg that weak costs funded survival (it adds
+  variance against the 10% max loss): not worth a follow-up batch.
+- Lesson: an added non-Nasdaq leg needs a high Sharpe in 2021-26 itself or it lowers funded survival.
 
 **Gemini ideas not run (21 Dec 09:45 UTC):** no new "ARGON LAB IDEAS" email since 06:09 UTC (already processed).
 
