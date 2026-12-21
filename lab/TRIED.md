@@ -1109,3 +1109,6 @@ unchanged since 03:50 UTC.
   days, back to full when behind): throttle / cushion family (b108, b135, 18 Dec ramp, 20 Dec 18:45 coast-near-target),
   slows the finish by construction and adds a Steps-vs-funded size gap; 2 tuned knobs; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**b143 RESERVED (main session, 21 Dec 01:10 UTC):** Dru reopened the lab ("look deeper into more strategies").
+Pre-registration in progress. The 3-hourly lab must use 144 and up.
