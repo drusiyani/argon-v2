@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-20T22:05:17Z",
+ "updated": "2026-12-21T14:31:01Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5197.37,
+ "equity": 5224.43,
  "balance": 5156.04,
- "day_pnl": 41.33,
+ "day_pnl": 68.39,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
@@ -14,10 +14,17 @@
  "history": [
   {
    "d": "2026-12-21",
-   "eq": 5197.37
+   "eq": 5224.43
   }
  ],
- "scope": null,
- "access": null,
- "events": []
+ "scope": "SCOPE_TRADE",
+ "access": "FULL_ACCESS",
+ "events": [
+  {
+   "at": "2026-12-21 08:25:11",
+   "kind": "start",
+   "scope": "SCOPE_TRADE",
+   "access": "FULL_ACCESS"
+  }
+ ]
 }
