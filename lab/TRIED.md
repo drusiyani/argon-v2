@@ -1185,3 +1185,15 @@ no ideas offered.
   wide open, b115 shows spread is a thin slice of cost, and the early QuantLab breakouts are its best trades (b105, b141);
   not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 21:45 UTC; 21:19 UTC email "none this pass"):** no ideas offered - it only repeats the 18:45
+run's sizing correction / b91 rejection and gives Monday's live EOD snapshot (core 17 -> 19, stop 3.97% away; one restart).
+
+**Lab ideas considered (21 Dec, 21:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Core daily resize at 15:30 instead of near the close (full new size rides the last half hour's drift): the last-half-hour
+  momentum family (b40) and the timing is a tuned knob with no paper behind it; not run.
+- Tighter core protective stop in Steps only (~2% instead of today's ~4%, cap a gap through max loss): b39's intraday core
+  stop failed, and a Steps-only stop is a Steps-vs-funded behaviour gap (The5ers rule risk); not run.
+- No new rule tickets for the rest of the day after a live restart / reconnect (today's 47 s book rebuild): plumbing, not
+  testable (the 1-minute data has no outage record) and b141's order-path work covers it; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
