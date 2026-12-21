@@ -1151,3 +1151,18 @@ session's):**
   activation is a manual / The5ers-side step the bot cannot implement exactly, no mechanism for an edge, and the re-buy
   wait in b136 already failed; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 15:45 UTC):** two new "ARGON LAB IDEAS" emails (12:59 and 15:23 UTC), both "none this pass" -
+no ideas offered.
+
+**Lab ideas considered (21 Dec, 15:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Step 1 rules + Gotobi only until the account is +1%, core joins after (no early core drawdown in a fresh account): close
+  variant of "Step 2 without the core" and "Step 2 starts with the core flat until its first daily run" (both rejected),
+  and a 0-vs-full core is a big Steps-vs-funded size gap (The5ers rule risk); not run.
+- Rule tickets off on FOMC-minutes afternoons (14:00 NY, 3 weeks after each meeting; headline whipsaw): news-day filter
+  family (Fed-day skip, CPI / jobs skip, FOMC-afternoon rules off all rejected), ~8 days a year cannot reach the bar, and a
+  day filter on positive-EV rules (lesson 2); not run.
+- Core resized only on Fridays instead of daily (fewer resize tickets, less spread and commission; cost-aware): close
+  variant of the core rebalance band (skip a resize within 10%, rejected) and b115 shows spread is a thin slice of cost;
+  not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
