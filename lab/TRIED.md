@@ -1112,3 +1112,17 @@ unchanged since 03:50 UTC.
 
 **b143 RESERVED (main session, 21 Dec 01:10 UTC):** Dru reopened the lab ("look deeper into more strategies").
 Pre-registration in progress. The 3-hourly lab must use 144 and up.
+
+**Gemini ideas not run (21 Dec 09:45 UTC):** no new "ARGON LAB IDEAS" email since 06:09 UTC (already processed).
+
+**Lab ideas considered (21 Dec, 09:45 UTC; ref = G + got_fpar once funded; no lab batch running, b143 is the main
+session's):**
+- London-open NQ breakout (trade the 03:00-03:15 NY range break to 09:25, a new overnight rule): no paper behind it, thin
+  overnight NAS100 CFD liquidity makes cost a big share of a small move (lesson 1), and it sits in the overnight-session
+  family of b57's Asia reversal (weak pass) and b40's overnight-only core; not run.
+- Gotobi leg sized by days since the previous fix day (more settlement flow piled up after long gaps, e.g. the 30th -> 5th
+  over a month turn): close variant of the stacked-Gotobi weekend / holiday size-up and the quarter-end Gotobi size-up
+  rejections; a sizing tilt on a passed leg with ~1 tuned knob and few long-gap days; not run.
+- QuantLab stop at the far side of the 09:30-09:35 opening range instead of its current stop (structure-based stop):
+  every stop rule was tried in b28 and b142's exit changes failed; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
