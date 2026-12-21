@@ -1166,3 +1166,22 @@ no ideas offered.
   variant of the core rebalance band (skip a resize within 10%, rejected) and b115 shows spread is a thin slice of cost;
   not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 18:45 UTC; 18:31 UTC email "SIMULATOR CHECK: quantlab_late_entry_and_tight_stop_sizing"):**
+- Skip a rule entry when the late fill is already > X of the original risk toward the stop (today's live QuantLab fill was
+  0.60R adverse, 0.40R from the stop): repeat of b91's confirmation filter (skip if 0.25R against after 1 min, not
+  adopted); not run.
+- "Adverse late fills get ~2.5x notional" (sim may miss it): does not hold - prop/rules.py sizes off max(risk_pts, dist), so
+  a fill closer to the stop keeps the planned units (smaller $ risk), the same as the simulator's qcap (b117); no batch.
+- Why QuantLab was first seen at 09:36 (late_min 1, 75 s): live feed / order-path plumbing - the main session's area
+  (b141's pre-armed triggers target exactly this gap); not a lab trial.
+
+**Lab ideas considered (21 Dec, 18:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Second same-direction NQ rule ticket at half size while one is already open (cut correlated losses): close variant of
+  b116's open-ticket caps (cap 2 / cap 1 cost $40-430 net) and the live maxopen=2; not run.
+- Rule-ticket stop to break-even after +1R open profit (protect Step progress): exit-rule family (b28 stops, b136 Gotobi
+  BE, b142 exits all failed) and it rewrites frozen rule exits; not run.
+- Skip rule entries 09:30-09:34 while the opening spread is wide (cost-aware): b109's openspr / minstop already model the
+  wide open, b115 shows spread is a thin slice of cost, and the early QuantLab breakouts are its best trades (b105, b141);
+  not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
