@@ -1080,3 +1080,17 @@ Gemini filters, none survived - same-calendar-month return seasonality across th
 history before 2011, futures start 2010); long ZN on Treasury buyback days (restarted 2024, no discovery era); Asian-close
 lead-lag into the NQ open (news already in NQ overnight, lesson 1); gold vs euro divergence (no paper, no loser, 2 tuned
 thresholds); VXN implied-minus-realised sizing of the rules (b5 / b9 / b58 family). No batch dispatched; count stays about 364.
+
+**Gemini ideas not run (21 Dec 03:45 UTC; 03:31 UTC email "none this pass"):** no ideas offered - it restated the
+nightly lab's 01:15 UTC rejections; live logs unchanged (no Monday session entries yet).
+
+**Lab ideas considered (21 Dec, 03:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Funded: drop rule size back to Step 2 sizing (x0.85) for the first week after each payout (the cushion is gone): payout
+  buffer / cushion-ramp family (b108, b130, b135, 18 Dec ramp) and it adds a Steps-vs-funded size switch that b133 was built
+  to remove; not run.
+- Rule entries wait up to 60 s for the spread to fall back under 2x its median when the signal fires on a wide spread
+  (cost-aware): b109's cost cap never binds, b115 shows spread is a thin slice of cost, b141 already sped the order path,
+  and waiting misses the best breakouts; 2 tuned thresholds; not run.
+- Use b140's NR4 tilt in Step 1 only (where speed matters most), plain sizing in Step 2 and funded: a stage-split variant
+  of a weak pass whose holdout already failed (b142); a second look at the same slice; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
