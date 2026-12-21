@@ -88,163 +88,163 @@
  },
  "label": "trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00",
  "latest_call": {
-  "date": "2026-12-18",
-  "made_at": "08:49",
+  "date": "2026-12-21",
+  "made_at": "08:47",
   "late": false,
   "inputs": {
-   "yesterday_range_pts": 1209.0,
-   "avg20_range_pts": 920.3,
-   "range_ratio": 1.31,
-   "rsi5": 77.2,
-   "last_5_closes_change_pct": 5.27,
-   "overnight_change_pct": 0.44,
-   "overnight_range_vs_avg20": 0.26,
-   "vix": 20.76,
-   "vix_1y_percentile": 78,
+   "yesterday_range_pts": 282.2,
+   "avg20_range_pts": 864.3,
+   "range_ratio": 0.33,
+   "rsi5": 73.5,
+   "last_5_closes_change_pct": 3.98,
+   "overnight_change_pct": 3.19,
+   "overnight_range_vs_avg20": 0.41,
+   "vix": 17.42,
+   "vix_1y_percentile": 49,
    "calendar": [
-    "monthly options expiry (third Friday)"
+    "nothing scheduled that Argon tracks"
    ],
    "headlines": [
-    "[Yahoo Finance, Fri 08:29] What Would A Short Seller Say About Astera Labs Stock?",
-    "[MarketWatch, Fri 08:33] For the first time since the 1930s, more people left the U.S. than moved here. Here\u2019s what it means for Social Security.",
-    "[CNBC (Finnhub), Fri 08:21] Nvidia is making AI cloud providers police their customers\u2019 customer, documents show",
-    "[Reuters (Finnhub), Fri 07:33] EXCLUSIVE: India proposes airport slot shake-up to help new airlines as Adani eyes entry - Reuters",
-    "[Yahoo Finance, Fri 08:29] Costco Stock Has One Thing Left To Prove",
-    "[MarketWatch, Fri 08:15] \u2018This keeps me awake at night\u2019: Could rogue AI agents empty my bank account and life savings?",
-    "[CNBC (Finnhub), Fri 07:10] Micron offers year-end reassurance on AI buildout. But skepticism remains",
-    "[Reuters (Finnhub), Fri 05:46] Eight nations discuss shipping security in Berlin - Reuters",
-    "[Yahoo Finance, Fri 08:25] Veteran Strategist Flags Rare S&P 500 Pattern for 2027",
-    "[MarketWatch, Fri 08:14] Move over, Wegovy. Americans will have a new weight-loss shot to choose from.",
-    "[CNBC (Finnhub), Fri 07:00] Airlines bet on the rich like never before to fuel profits for years to come",
-    "[Reuters (Finnhub), Fri 05:10] Oil prices pull back after gains on Middle East tanker attacks - Reuters"
+    "[Yahoo Finance, Mon 08:30] Cheniere to Ring Opening Bell at the New York Stock Exchange",
+    "[MarketWatch, Mon 08:04] SpaceX is taking another shot at an elusive move that could unlock rocketry\u2019s biggest prize",
+    "[CNBC (Finnhub), Mon 08:00] How wealthy investors use stock-market volatility to save on taxes",
+    "[Reuters (Finnhub), Mon 07:36] Stocks post gains as investors weigh AI, inflation risks - Reuters",
+    "[Bloomberg (Finnhub), Sat 06:43] Bitcoin paper losses top $400 billion after painful rout",
+    "[Yahoo Finance, Mon 08:30] Nuclear stocks rally as AI funding fears ease, Wedbush says",
+    "[MarketWatch, Mon 07:24] Look past the Santa Claus rally. Here\u2019s where two Wall Street strategists see buying opportunities for 2027.",
+    "[CNBC (Finnhub), Mon 05:55] Microsoft CEO warns AI could impose a 'permanent tax' on businesses defending against cyberattacks",
+    "[Reuters (Finnhub), Mon 06:24] US Senate passes export-control legislation amid Nvidia concerns - Reuters",
+    "[Bloomberg (Finnhub), Sat 03:34] Bessent spoke to Nvidia board on security, company tells Senator",
+    "[Yahoo Finance, Mon 08:13] Stock Futures Rise as Traders Await Key Inflation Report",
+    "[MarketWatch, Mon 07:24] Citadel Securities dodged the AI-stock slump. Now a sudden shift in how companies use the service has it turning bullish."
    ],
    "headline_flags": []
   },
   "ai": {
    "size": 0.5,
-   "trend_probability": 35.0,
+   "trend_probability": 32.0,
    "veto": null,
-   "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
+   "reason": "Several chop signals line up: yesterday's range was only a third of normal, 5-day RSI is high after a roughly 4% multi-day rally (dealers likely long gamma), VIX is mid-range, and no tracked event is scheduled, so a large overnight gap is more likely to fade than extend. My track record shows chop days outnumber trend days and my confidence has run too high, so I am staying small rather than skipping."
   },
   "ai_runs": [
    {
-    "trend_probability": 35.0,
+    "trend_probability": 30.0,
     "size": 0.5,
     "veto": null,
-    "reason": "High volatility (VIX at the 78th percentile, yesterday's range 1.31x average) favors momentum, but the strong 5-day rally (RSI5 77, +5.3%), monthly options expiry pinning and a quiet overnight session point to long-gamma chop. My track record shows I have overestimated trend odds, with only about 30% of recent days trending, so I lean lower."
+    "reason": "The checklist points to chop: yesterday's range was only 0.33x the 20-day average, 5-day RSI is 73.5 after a ~4% rally (dealers likely long gamma, so moves tend to fade), VIX is mid-range, and nothing Argon tracks is scheduled. The +3.19% overnight change looks larger than the 0.41x overnight range would allow, a possible data inconsistency, and my track record shows I overestimate trend days, so I am sizing down rather than skipping."
    },
    {
-    "trend_probability": 37.0,
+    "trend_probability": 32.0,
     "size": 0.5,
     "veto": null,
-    "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size."
+    "reason": "Several chop signals line up: yesterday's range was only a third of normal, 5-day RSI is high after a roughly 4% multi-day rally (dealers likely long gamma), VIX is mid-range, and no tracked event is scheduled, so a large overnight gap is more likely to fade than extend. My track record shows chop days outnumber trend days and my confidence has run too high, so I am staying small rather than skipping."
    },
    {
-    "trend_probability": 35.0,
+    "trend_probability": 33.0,
     "size": 0.5,
     "veto": null,
-    "reason": "Elevated volatility (VIX 78th percentile, range ratio 1.31) favors momentum, but RSI5 of 77 after a 5.3% five-day rally, a very quiet overnight session (0.26x range), no market-moving headlines and options-expiry pinning all point to fading moves. My record shows I overestimate trend days (only 6 of the last 20 trended), so I'm shading lower."
+    "reason": "Five-day RSI is high (73.5) after a roughly 4% multi-day rally and a big overnight gap up, with a very compressed prior range (0.33x average), mid-range VIX and no tracked catalyst, which points to a fading, long-gamma chop day. Chop has dominated my recent record and my calibration is weak, so I'm leaning small rather than skipping."
    }
   ],
   "council": {
    "members": {
     "claude": {
      "size": 0.5,
-     "trend_probability": 35.0,
+     "trend_probability": 32.0,
      "veto": null,
-     "reason": "High VIX and an expanded range favour momentum, but a 5-day rally of over 5% (RSI5 77), a quiet overnight session and an options-expiry Friday all point to long-gamma pinning and fading moves. My recent record has overestimated trend days, and only 6 of the last 20 were trends, so I'm shading down to half size.",
+     "reason": "Several chop signals line up: yesterday's range was only a third of normal, 5-day RSI is high after a roughly 4% multi-day rally (dealers likely long gamma), VIX is mid-range, and no tracked event is scheduled, so a large overnight gap is more likely to fade than extend. My track record shows chop days outnumber trend days and my confidence has run too high, so I am staying small rather than skipping.",
      "model_reported": "claude-opus-5-5"
     },
     "gemini": {
-     "trend_probability": 45.0,
-     "size": 1.0,
+     "trend_probability": 32.0,
+     "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX (20.76) and yesterday's wide range (1.31x average) support momentum, but a stretched 5-day rally (+5.27%, RSI5 at 77.2) into monthly options expiry suggests long-gamma pinning and potential chop. Given these conflicting signals and low recent forecast accuracy, keeping normal 1x size is prudent.",
-     "raw": "{\"trend_probability\": 45, \"size\": 1, \"veto\": null, \"reason\": \"Elevated VIX (20.76) and yesterday's wide range (1.31x average) support momentum, but a stretched 5-day rally (+5.27%, RSI5 at 77.2) into monthly options expiry suggests long-gamma pinning and potential chop. Given these conflicting signals and low recent forecast accuracy, keeping normal 1x size is prudent.\"}",
+     "reason": "After a nearly 4% five-day rally with 5-day RSI at 73.5, yesterday's range compressed to just 0.33x the 20-day average, and nothing is on the macro calendar, dealers are likely long gamma and intraday moves are prone to fade. Given these textbook chop signals alongside my modest 31% historical accuracy, I am scaling down to 0.5x rather than skipping completely.",
+     "raw": "{\"trend_probability\": 32, \"size\": 0.5, \"veto\": null, \"reason\": \"After a nearly 4% five-day rally with 5-day RSI at 73.5, yesterday's range compressed to just 0.33x the 20-day average, and nothing is on the macro calendar, dealers are likely long gamma and intraday moves are prone to fade. Given these textbook chop signals alongside my modest 31% historical accuracy, I am scaling down to 0.5x rather than skipping completely.\"}",
      "model_reported": "google/gemini-4-argon",
      "provider": "Google"
     },
     "gpt": {
-     "trend_probability": 45.0,
+     "trend_probability": 40.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and above-average ranges support momentum, but the strong five-day rally, RSI5 of 77.2, narrow overnight range and options-expiry pinning risk tilt toward chop. Recent overprediction of trend argues against aggressive sizing, while volatility remains sufficient to favor half size over skipping.",
-     "raw": "{\"trend_probability\":45,\"size\":0.5,\"veto\":null,\"reason\":\"Elevated VIX and above-average ranges support momentum, but the strong five-day rally, RSI5 of 77.2, narrow overnight range and options-expiry pinning risk tilt toward chop. Recent overprediction of trend argues against aggressive sizing, while volatility remains sufficient to favor half size over skipping.\"}",
+     "reason": "Yesterday\u2019s 0.33x normal range, elevated RSI5 after a strong five-day rally, and no tracked scheduled catalyst favor chop; VIX is middling rather than elevated. The 3.19% overnight gap leaves meaningful trend potential but does not establish post-open follow-through, and my weak forecasting record argues for half size rather than a confident skip.",
+     "raw": "{\"trend_probability\":40,\"size\":0.5,\"veto\":null,\"reason\":\"Yesterday\u2019s 0.33x normal range, elevated RSI5 after a strong five-day rally, and no tracked scheduled catalyst favor chop; VIX is middling rather than elevated. The 3.19% overnight gap leaves meaningful trend potential but does not establish post-open follow-through, and my weak forecasting record argues for half size rather than a confident skip.\"}",
      "model_reported": "openai/gpt-6-astra",
      "provider": "OpenAI"
     },
     "kimi": {
-     "trend_probability": 41.0,
+     "trend_probability": 28.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and yesterday's 1.31x range support trend potential, but the stretched 5-day rally and RSI, quiet overnight tape, and monthly options expiry tilt toward dealer-gamma pinning and chop. The mixed evidence favors reduced size rather than skipping.",
-     "raw": "{\"trend_probability\":41,\"size\":0.5,\"veto\":null,\"reason\":\"Elevated VIX and yesterday's 1.31x range support trend potential, but the stretched 5-day rally and RSI, quiet overnight tape, and monthly options expiry tilt toward dealer-gamma pinning and chop. The mixed evidence favors reduced size rather than skipping.\"}",
+     "reason": "Yesterday's range was extremely compressed and the high 5-day RSI after a 4% rally favors long-gamma fading and chop. VIX is only average and the large overnight gain is mostly priced by the open, with no scheduled catalyst to drive continuation.",
+     "raw": "{\"trend_probability\":28,\"size\":0.5,\"veto\":null,\"reason\":\"Yesterday's range was extremely compressed and the high 5-day RSI after a 4% rally favors long-gamma fading and chop. VIX is only average and the large overnight gain is mostly priced by the open, with no scheduled catalyst to drive continuation.\"}",
      "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "Doubleword"
+     "provider": "PrimaLabs"
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 41.5,
+   "trend_probability": 33.0,
    "size": 0.5
   },
-  "asked_at_utc": "2026-12-18T13:49:55+00:00",
-  "dumb_size": 1.5,
+  "asked_at_utc": "2026-12-21T13:47:42+00:00",
+  "dumb_size": 0.5,
   "council_r2": {
    "members": {
     "claude": {
-     "trend_probability": 40.0,
+     "trend_probability": 37.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and yesterday's wide range (1.31x average) support momentum, but the stretched 5-day rally (RSI5 77.2, +5.27%), a quiet overnight range and monthly-expiry pinning risk tilt toward chop. My track record shows recent days have mostly been chop and that I have over-called trend, so I favor half size over skipping."
+     "reason": "Yesterday's range was only 0.33x the 20-day average, 5-day RSI is 73.5 after a near-4% rally (dealers likely long gamma, so moves tend to fade), VIX is middling and no tracked event is scheduled, all of which favor chop. The large overnight gap adds some trend risk, and my below-coin-flip track record argues for keeping the estimate near 50% rather than skipping the day."
     },
     "gemini": {
-     "trend_probability": 40.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "While VIX (20.76) and yesterday's wide range (1.31x average) show elevated baseline volatility, the steep 5-day rally (+5.27%, RSI5 77.2), quiet overnight range (0.26x), and monthly options expiry strongly point toward long-gamma dealer pinning and fading moves. With no major macro catalysts on the calendar and a recent tendency to overestimate trend frequency, scaling down to 0.5x for likely chop is warranted.",
-     "raw": "{\"trend_probability\": 40, \"size\": 0.5, \"veto\": null, \"reason\": \"While VIX (20.76) and yesterday's wide range (1.31x average) show elevated baseline volatility, the steep 5-day rally (+5.27%, RSI5 77.2), quiet overnight range (0.26x), and monthly options expiry strongly point toward long-gamma dealer pinning and fading moves. With no major macro catalysts on the calendar and a recent tendency to overestimate trend frequency, scaling down to 0.5x for likely chop is warranted.\"}",
+     "reason": "Yesterday's compressed range (0.33x average), elevated 5-day RSI (73.5) following a nearly 4% multi-day rally, middling VIX, and lack of scheduled catalysts all point to long-gamma chop after the large overnight move is priced in at the open. Given our modest forecasting accuracy and the high cost of missing surprise trend days, sizing down to 0.5x is preferable to skipping completely.",
+     "raw": "{\"trend_probability\": 32, \"size\": 0.5, \"veto\": null, \"reason\": \"Yesterday's compressed range (0.33x average), elevated 5-day RSI (73.5) following a nearly 4% multi-day rally, middling VIX, and lack of scheduled catalysts all point to long-gamma chop after the large overnight move is priced in at the open. Given our modest forecasting accuracy and the high cost of missing surprise trend days, sizing down to 0.5x is preferable to skipping completely.\"}",
      "model_reported": "google/gemini-4-argon",
      "provider": "Google"
     },
     "gpt": {
-     "trend_probability": 42.0,
+     "trend_probability": 35.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and yesterday's expanded range support momentum, but the stretched five-day rally, quiet overnight session and expiry-related pinning risk tilt toward chop. My recent tendency to overpredict trends favors reduced size, while the volatility backdrop argues against skipping entirely.",
-     "raw": "{\"trend_probability\":42,\"size\":0.5,\"veto\":null,\"reason\":\"Elevated VIX and yesterday's expanded range support momentum, but the stretched five-day rally, quiet overnight session and expiry-related pinning risk tilt toward chop. My recent tendency to overpredict trends favors reduced size, while the volatility backdrop argues against skipping entirely.\"}",
+     "reason": "Yesterday's 0.33x range, elevated RSI after a 4% rally, middling VIX and no tracked catalyst favor chop over sustained intraday momentum. The 3.19% overnight gap keeps a trend plausible, and my weak forecasting record argues for reduced size rather than a confident full-day skip.",
+     "raw": "{\"trend_probability\":35,\"size\":0.5,\"veto\":null,\"reason\":\"Yesterday's 0.33x range, elevated RSI after a 4% rally, middling VIX and no tracked catalyst favor chop over sustained intraday momentum. The 3.19% overnight gap keeps a trend plausible, and my weak forecasting record argues for reduced size rather than a confident full-day skip.\"}",
      "model_reported": "openai/gpt-6-astra",
      "provider": "OpenAI"
     },
     "kimi": {
-     "trend_probability": 42.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Elevated VIX and yesterday\u2019s wide range support momentum, but the stretched five-day rally (RSI5 77.2), quiet overnight session, and monthly options expiry favor pinning and faded moves. With no major catalyst and a weak recent forecasting record, half size is warranted.",
-     "raw": "{\"trend_probability\":42,\"size\":0.5,\"veto\":null,\"reason\":\"Elevated VIX and yesterday\u2019s wide range support momentum, but the stretched five-day rally (RSI5 77.2), quiet overnight session, and monthly options expiry favor pinning and faded moves. With no major catalyst and a weak recent forecasting record, half size is warranted.\"}",
+     "reason": "Yesterday\u2019s 0.33x normal range, RSI5 of 73.5 after a strong rally, middling VIX, and empty macro calendar favor chop and faded moves. The large overnight gain is mostly priced in and does not establish post-open follow-through.",
+     "raw": "{\"trend_probability\":32,\"size\":0.5,\"veto\":null,\"reason\":\"Yesterday\u2019s 0.33x normal range, RSI5 of 73.5 after a strong rally, middling VIX, and empty macro calendar favor chop and faded moves. The large overnight gain is mostly priced in and does not establish post-open follow-through.\"}",
      "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "DigitalOcean"
+     "provider": "Io Net"
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 41.0,
+   "trend_probability": 34.0,
    "size": 0.5
   },
   "random_size": 0.0,
   "market": {
-   "trend_probability": 38.9,
-   "size": 1.0
+   "trend_probability": 40.0,
+   "size": 2.0
   },
-  "cost_usd": 0.2266,
+  "cost_usd": 0.229,
   "usage": [
    {
     "who": "claude",
-    "usd": 0.01822,
+    "usd": 0.02138,
     "tokens": {
-     "prompt_tokens": 2335,
-     "completion_tokens": 444,
-     "total_tokens": 2779,
+     "prompt_tokens": 2344,
+     "completion_tokens": 600,
+     "total_tokens": 2944,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -253,12 +253,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.01822,
-      "upstream_inference_prompt_cost": 0.00934,
-      "upstream_inference_completions_cost": 0.00888
+      "upstream_inference_cost": 0.021376,
+      "upstream_inference_prompt_cost": 0.009376,
+      "upstream_inference_completions_cost": 0.012
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 286,
+      "reasoning_tokens": 404,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -266,11 +266,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.01708,
+    "usd": 0.0184,
     "tokens": {
-     "prompt_tokens": 2335,
-     "completion_tokens": 387,
-     "total_tokens": 2722,
+     "prompt_tokens": 2344,
+     "completion_tokens": 451,
+     "total_tokens": 2795,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -279,12 +279,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.01708,
-      "upstream_inference_prompt_cost": 0.00934,
-      "upstream_inference_completions_cost": 0.00774
+      "upstream_inference_cost": 0.018396,
+      "upstream_inference_prompt_cost": 0.009376,
+      "upstream_inference_completions_cost": 0.00902
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 243,
+      "reasoning_tokens": 296,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -292,11 +292,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.01776,
+    "usd": 0.01938,
     "tokens": {
-     "prompt_tokens": 2335,
-     "completion_tokens": 421,
-     "total_tokens": 2756,
+     "prompt_tokens": 2344,
+     "completion_tokens": 500,
+     "total_tokens": 2844,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -305,12 +305,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.01776,
-      "upstream_inference_prompt_cost": 0.00934,
-      "upstream_inference_completions_cost": 0.00842
+      "upstream_inference_cost": 0.019376,
+      "upstream_inference_prompt_cost": 0.009376,
+      "upstream_inference_completions_cost": 0.01
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 256,
+      "reasoning_tokens": 332,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -318,11 +318,11 @@
    },
    {
     "who": "kimi",
-    "usd": 0.00866,
+    "usd": 0.00809,
     "tokens": {
-     "prompt_tokens": 1602,
-     "completion_tokens": 874,
-     "total_tokens": 2476,
+     "prompt_tokens": 1613,
+     "completion_tokens": 486,
+     "total_tokens": 2099,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -331,12 +331,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0086594,
-      "upstream_inference_prompt_cost": 0.0023229,
-      "upstream_inference_completions_cost": 0.0063365
+      "upstream_inference_cost": 0.008086,
+      "upstream_inference_prompt_cost": 0.003226,
+      "upstream_inference_completions_cost": 0.00486
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 788,
+      "reasoning_tokens": 403,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -344,25 +344,29 @@
    },
    {
     "who": "gpt",
-    "usd": 0.03829,
+    "usd": 0.03499,
     "tokens": {
-     "prompt_tokens": 1496,
-     "completion_tokens": 392,
-     "total_tokens": 1888,
+     "prompt_tokens": 1512,
+     "completion_tokens": 322,
+     "total_tokens": 1834,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 1493,
+      "cache_write_tokens": 1509,
       "audio_tokens": 0,
-      "video_tokens": 0
+      "video_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1509
+      }
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0382925,
-      "upstream_inference_prompt_cost": 0.0186925,
-      "upstream_inference_completions_cost": 0.0196
+      "upstream_inference_cost": 0.0349925,
+      "upstream_inference_prompt_cost": 0.0188925,
+      "upstream_inference_completions_cost": 0.0161
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 305,
+      "reasoning_tokens": 223,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -370,11 +374,11 @@
    },
    {
     "who": "gemini",
-    "usd": 0.04078,
+    "usd": 0.03742,
     "tokens": {
-     "prompt_tokens": 1755,
-     "completion_tokens": 1688,
-     "total_tokens": 3443,
+     "prompt_tokens": 1764,
+     "completion_tokens": 1518,
+     "total_tokens": 3282,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -383,12 +387,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.04078,
-      "upstream_inference_prompt_cost": 0.00702,
-      "upstream_inference_completions_cost": 0.03376
+      "upstream_inference_cost": 0.037416,
+      "upstream_inference_prompt_cost": 0.007056,
+      "upstream_inference_completions_cost": 0.03036
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 1580,
+      "reasoning_tokens": 1395,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -396,11 +400,11 @@
    },
    {
     "who": "kimi",
-    "usd": 0.00791,
+    "usd": 0.00569,
     "tokens": {
-     "prompt_tokens": 1900,
-     "completion_tokens": 453,
-     "total_tokens": 2353,
+     "prompt_tokens": 1912,
+     "completion_tokens": 349,
+     "total_tokens": 2261,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -409,12 +413,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0079135,
-      "upstream_inference_prompt_cost": 0.00361,
-      "upstream_inference_completions_cost": 0.0043035
+      "upstream_inference_cost": 0.0056934,
+      "upstream_inference_prompt_cost": 0.0032504,
+      "upstream_inference_completions_cost": 0.002443
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 362,
+      "reasoning_tokens": 261,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -422,11 +426,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.01659,
+    "usd": 0.0197,
     "tokens": {
-     "prompt_tokens": 2777,
-     "completion_tokens": 274,
-     "total_tokens": 3051,
+     "prompt_tokens": 2771,
+     "completion_tokens": 431,
+     "total_tokens": 3202,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -435,12 +439,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.016588,
-      "upstream_inference_prompt_cost": 0.011108,
-      "upstream_inference_completions_cost": 0.00548
+      "upstream_inference_cost": 0.019704,
+      "upstream_inference_prompt_cost": 0.011084,
+      "upstream_inference_completions_cost": 0.00862
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 121,
+      "reasoning_tokens": 261,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -448,25 +452,29 @@
    },
    {
     "who": "gpt",
-    "usd": 0.03497,
+    "usd": 0.03923,
     "tokens": {
-     "prompt_tokens": 1790,
-     "completion_tokens": 252,
-     "total_tokens": 2042,
+     "prompt_tokens": 1795,
+     "completion_tokens": 336,
+     "total_tokens": 2131,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 1787,
+      "cache_write_tokens": 1792,
       "audio_tokens": 0,
-      "video_tokens": 0
+      "video_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1792
+      }
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0349675,
-      "upstream_inference_prompt_cost": 0.0223675,
-      "upstream_inference_completions_cost": 0.0126
+      "upstream_inference_cost": 0.03923,
+      "upstream_inference_prompt_cost": 0.02243,
+      "upstream_inference_completions_cost": 0.0168
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 174,
+      "reasoning_tokens": 246,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -474,11 +482,11 @@
    },
    {
     "who": "gemini",
-    "usd": 0.02629,
+    "usd": 0.02474,
     "tokens": {
-     "prompt_tokens": 2043,
-     "completion_tokens": 906,
-     "total_tokens": 2949,
+     "prompt_tokens": 2054,
+     "completion_tokens": 826,
+     "total_tokens": 2880,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -487,12 +495,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.026292,
-      "upstream_inference_prompt_cost": 0.008172,
-      "upstream_inference_completions_cost": 0.01812
+      "upstream_inference_cost": 0.024736,
+      "upstream_inference_prompt_cost": 0.008216,
+      "upstream_inference_completions_cost": 0.01652
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 771,
+      "reasoning_tokens": 704,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -506,5 +514,5 @@
   "prompt_hash": "a0e10beb88cb9953",
   "shadow": true
  },
- "updated": "2026-12-21 13:41 UTC"
+ "updated": "2026-12-21 13:47 UTC"
 }
