@@ -1139,3 +1139,15 @@ session's):**
 - QuantLab stop at the far side of the 09:30-09:35 opening range instead of its current stop (structure-based stop):
   every stop rule was tried in b28 and b142's exit changes failed; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 12:45 UTC):** no new "ARGON LAB IDEAS" email since 06:09 UTC (already processed).
+
+**Lab ideas considered (21 Dec, 12:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Halt new rule tickets for the day once the first rule ticket of the day is stopped out at -1R (chop-day clustering): the
+  daily loss guard / drawdown-brake family (20 Dec 18:45, b94, b111) and a day filter on positive-EV rules (lesson 2); not run.
+- Skip rule tickets whose stop is under 3x the live spread (spread eats too much of 1R on tight-range signals): close
+  variant of b109's cost cap (never binds), b115 shows spread is a thin slice of cost, and the 3x is a tuned knob; not run.
+- Start each new Step 2 account only on the next Monday (a full week for the core before the first weekend): Step 2
+  activation is a manual / The5ers-side step the bot cannot implement exactly, no mechanism for an edge, and the re-buy
+  wait in b136 already failed; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
