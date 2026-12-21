@@ -1062,3 +1062,15 @@ rejections; status and live logs unchanged over the weekend.
   breach): drawdown-brake family (b94 peak brake, b111, 20 Dec 03:45 floor brake, 18:45 daily loss guard) and the
   same-direction heat cap rejection (19-20 Dec); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (21 Dec 00:45 UTC; 20 Dec 21:59 UTC email "none this pass"):** no ideas offered - status and live
+logs unchanged over the weekend.
+
+**Lab ideas considered (21 Dec, 00:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Steps: close every open ticket the moment equity touches the Step target (bank the pass before a reversal): already in the
+  bot as `tflat` (b119b) and `f_tflat` once funded (b131); not run.
+- Core flat over Wednesday night in the Steps (FX / CFD triple-swap day, cost-aware): close variant of the Friday
+  triple-swap rejection and "weekend core at half" (b89-b90, -8% profit); a day filter on the positive-EV core; not run.
+- Rule entries as a limit at the signal price instead of market (save the spread on fills): b141 already fixed the order
+  path, b115 / b109 show spread is a thin slice of cost, and missed fills on the best breakouts bias against it; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
