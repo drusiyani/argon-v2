@@ -1074,3 +1074,9 @@ logs unchanged over the weekend.
 - Rule entries as a limit at the signal price instead of market (save the spread on fills): b141 already fixed the order
   path, b115 / b109 show spread is a thin slice of cost, and missed fills on the best breakouts bias against it; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Nightly lab (21 Dec, 01:15 UTC; queue empty, #1 is a "none tonight" note):** five own candidates weighed against the
+Gemini filters, none survived - same-calendar-month return seasonality across the b66 futures (needs 10+ years of
+history before 2011, futures start 2010); long ZN on Treasury buyback days (restarted 2024, no discovery era); Asian-close
+lead-lag into the NQ open (news already in NQ overnight, lesson 1); gold vs euro divergence (no paper, no loser, 2 tuned
+thresholds); VXN implied-minus-realised sizing of the rules (b5 / b9 / b58 family). No batch dispatched; count stays about 364.
