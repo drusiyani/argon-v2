@@ -1,6 +1,6 @@
 ---
 type: level
-updated: 2026-12-19
+updated: 2026-12-21
 built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 ---
 # Equal lows
