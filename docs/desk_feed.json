@@ -9,149 +9,98 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-21",
-  "made_at": "08:47",
+  "date": "2026-12-22",
+  "made_at": "08:48",
   "late": false,
   "ai": {
    "size": 0.5,
-   "trend_probability": 32.0,
+   "trend_probability": 33.0,
    "veto": null,
-   "reason": "Several chop signals line up: yesterday's range was only a third of normal, 5-day RSI is high after a roughly 4% multi-day rally (dealers likely long gamma), VIX is mid-range, and no tracked event is scheduled, so a large overnight gap is more likely to fade than extend. My track record shows chop days outnumber trend days and my confidence has run too high, so I am staying small rather than skipping."
+   "reason": "A very overbought tape (5-day RSI 90.6 after an 8.4% rally), a compressed range (0.46 of the 20-day average), a mid-level VIX and no scheduled catalysts all point to fading, chop-prone trading, even with the -1.4% overnight dip on chip and Middle East headlines. My recent record shows chop days have been more common than I expected, so I'm sizing down rather than skipping."
   },
   "dumb_size": 0.5,
   "ai_size_used": 0.5,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 34.0,
+   "trend_probability": 38.5,
    "size": 0.5,
    "members": {
     "claude": {
-     "trend_probability": 37.0,
+     "trend_probability": 38.0,
      "size": 0.5,
-     "reason": "Yesterday's range was only 0.33x the 20-day average, 5-day RSI is 73.5 after a near-4% rally (dealers likely long gamma, so moves tend to fade), VIX is middling and no tracked event is scheduled, all of which favor chop. The large overnight gap adds some trend risk, and my below-coin-flip track record argues for keeping the estimate near 50% rather than skipping the day."
+     "reason": "The 8.4% five-day rally (RSI5 90.6), a range at 0.46x average and no scheduled catalyst point to long-gamma fading and chop. The -1.38% overnight gap on chip-export news and middling VIX add some trend risk, and my weak track record argues against a confident call, so half size rather than skip."
     },
     "gemini": {
-     "trend_probability": 32.0,
+     "trend_probability": 38.0,
      "size": 0.5,
-     "reason": "Yesterday's compressed range (0.33x average), elevated 5-day RSI (73.5) following a nearly 4% multi-day rally, middling VIX, and lack of scheduled catalysts all point to long-gamma chop after the large overnight move is priced in at the open. Given our modest forecasting accuracy and the high cost of missing surprise trend days, sizing down to 0.5x is preferable to skipping completely."
+     "reason": "An extreme five-day rally (+8.43%, RSI5 at 90.6), a compressed prior-day range (0.46x average), a moderate VIX, and no scheduled macro catalysts strongly point to long-gamma mean reversion and chop. The -1.38% overnight drop on semiconductor legislation adds some follow-through risk, warranting a 0.5x size rather than a full skip."
     },
     "gpt": {
-     "trend_probability": 35.0,
+     "trend_probability": 40.0,
      "size": 0.5,
-     "reason": "Yesterday's 0.33x range, elevated RSI after a 4% rally, middling VIX and no tracked catalyst favor chop over sustained intraday momentum. The 3.19% overnight gap keeps a trend plausible, and my weak forecasting record argues for reduced size rather than a confident full-day skip."
+     "reason": "RSI5 of 90.6 after an 8.43% rally, yesterday\u2019s 0.46x average range, and no tracked scheduled catalyst favor fading moves over sustained momentum. The 1.38% overnight selloff and semiconductor-policy headlines preserve meaningful trend potential; given my weak forecasting record, half size is preferable to a confident skip."
     },
     "kimi": {
-     "trend_probability": 32.0,
+     "trend_probability": 38.0,
      "size": 0.5,
-     "reason": "Yesterday\u2019s 0.33x normal range, RSI5 of 73.5 after a strong rally, middling VIX, and empty macro calendar favor chop and faded moves. The large overnight gain is mostly priced in and does not establish post-open follow-through."
+     "reason": "The extremely overbought five-day rally, compressed prior range, middling VIX, and absence of scheduled catalysts favor mean-reverting chop. The overnight selloff and chip/geopolitical headlines add some trend risk, but not enough to justify normal size."
     }
    }
   },
   "random_size": 0.0,
   "headlines": [
-   "[Yahoo Finance, Mon 08:30] Cheniere to Ring Opening Bell at the New York Stock Exchange",
-   "[MarketWatch, Mon 08:04] SpaceX is taking another shot at an elusive move that could unlock rocketry\u2019s biggest prize",
-   "[CNBC (Finnhub), Mon 08:00] How wealthy investors use stock-market volatility to save on taxes",
-   "[Reuters (Finnhub), Mon 07:36] Stocks post gains as investors weigh AI, inflation risks - Reuters",
-   "[Bloomberg (Finnhub), Sat 06:43] Bitcoin paper losses top $400 billion after painful rout",
-   "[Yahoo Finance, Mon 08:30] Nuclear stocks rally as AI funding fears ease, Wedbush says"
+   "[Yahoo Finance, Tue 08:40] Will Bitcoin's Decline Spread to Stocks in 2027? Two Wall Street Views",
+   "[MarketWatch, Tue 08:27] SpaceX shares are landing in \u2018Trump accounts.\u2019 This is the best way to use that investment.",
+   "[CNBC (Finnhub), Tue 08:12] What 20 years of CNBC polling reveal about how Americans see the economy and themselves",
+   "[Reuters (Finnhub), Tue 07:16] Trump, Israel's Eisenkot to meet for first time, with Iran and Gaza on agenda - Reuters",
+   "[Yahoo Finance, Tue 08:37] Nvidia, ASML ADRs drop premarket; Gilead Sciences jumps",
+   "[MarketWatch, Tue 08:11] Nvidia and ASML\u2019s stocks fall after Congress passes the Match Act. Why Beijing may hold its fire."
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 32.0,
+     "trend_probability": 33.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Several chop signals line up: yesterday's range was only a third of normal, 5-day RSI is high after a roughly 4% multi-day rally (dealers likely long gamma), VIX is mid-range, and no tracked event is scheduled, so a large overnight gap is more likely to fade than extend. My track record shows chop days outnumber trend days and my confidence has run too high, so I am staying small rather than skipping."
+     "reason": "A very overbought tape (5-day RSI 90.6 after an 8.4% rally), a compressed range (0.46 of the 20-day average), a mid-level VIX and no scheduled catalysts all point to fading, chop-prone trading, even with the -1.4% overnight dip on chip and Middle East headlines. My recent record shows chop days have been more common than I expected, so I'm sizing down rather than skipping."
     },
     "gemini": {
-     "trend_probability": 32.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "After a nearly 4% five-day rally with 5-day RSI at 73.5, yesterday's range compressed to just 0.33x the 20-day average, and nothing is on the macro calendar, dealers are likely long gamma and intraday moves are prone to fade. Given these textbook chop signals alongside my modest 31% historical accuracy, I am scaling down to 0.5x rather than skipping completely."
-    },
-    "gpt": {
      "trend_probability": 40.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Yesterday\u2019s 0.33x normal range, elevated RSI5 after a strong five-day rally, and no tracked scheduled catalyst favor chop; VIX is middling rather than elevated. The 3.19% overnight gap leaves meaningful trend potential but does not establish post-open follow-through, and my weak forecasting record argues for half size rather than a confident skip."
+     "reason": "After an 8.43% five-day rally pushing 5-day RSI to 90.6 and yesterday's range compressing to 0.46x average, dealers are likely long gamma and moves are prone to fade, especially with no scheduled macro catalysts. While the -1.38% overnight drop on semiconductor news could spark some early volatility, the strong post-rally setup and our modest forecasting track record favor sizing down to 0.5x rather than skipping entirely."
     },
-    "kimi": {
-     "trend_probability": 28.0,
+    "gpt": {
+     "trend_probability": 42.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Yesterday's range was extremely compressed and the high 5-day RSI after a 4% rally favors long-gamma fading and chop. VIX is only average and the large overnight gain is mostly priced by the open, with no scheduled catalyst to drive continuation."
+     "reason": "The extreme five-day rally, RSI5 of 90.6 and yesterday\u2019s 0.46x range favor chop, with no tracked scheduled catalyst and only middling VIX. The overnight selloff and semiconductor news provide a meaningful trend counterweight, so my weak forecasting record supports half size rather than a confident full skip."
+    },
+    "kimi": {
+     "trend_probability": 34.0,
+     "size": 0.5,
+     "veto": null,
+     "reason": "Yesterday's range was only 46% of average, while the 8.43% five-day rally and RSI of 90.6 strongly favor fading and chop. The overnight tech-led drop adds some trend risk, but with no scheduled catalyst and news largely priced in, it does not justify normal size."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 33.0,
+   "trend_probability": 37.2,
    "size": 0.5
   },
   "inputs": {
-   "vix": 17.42,
-   "vix_1y_percentile": 49,
-   "range_ratio": 0.33,
-   "rsi5": 73.5,
-   "overnight_change_pct": 3.19,
+   "vix": 17.89,
+   "vix_1y_percentile": 55,
+   "range_ratio": 0.46,
+   "rsi5": 90.6,
+   "overnight_change_pct": -1.38,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
   }
  },
  "daytype_history": [
-  {
-   "date": "2026-11-06",
-   "made_at": "08:47",
-   "late": false,
-   "ai": {
-    "size": 1.0,
-    "trend_probability": null,
-    "veto": null,
-    "reason": "no forecast (no API key or all runs failed): counts as 1x"
-   },
-   "dumb_size": 1.5,
-   "ai_size_used": 1.0,
-   "shadow": true,
-   "council_r2": {
-    "counted": false,
-    "trend_probability": null,
-    "size": null,
-    "members": {}
-   },
-   "random_size": null,
-   "headlines": [
-    "Equity Futures Mostly Point Higher Following Tech-Led Selloff",
-    "Jobs Report Due As Fed Rate Hike Looms Despite Sell-Off (Live Coverage)",
-    "Yardeni explains why Thursday\u2019s selloff is a buying opportunity",
-    "Cathie Wood Just Dumped $134 Million of Broadcom and Bought Nvidia and SpaceX",
-    "Healthcare and Staples Hold the Line Against Tech. The Time to Be Fearful When Others Are Greedy Has Arrived.",
-    "US Equity Futures Mixed Pre-Bell as Traders Buy Dip Following Post-Election Tech Stock Rout"
-   ],
-   "council": {
-    "members": {
-     "claude": null,
-     "gemini": null,
-     "llama": null,
-     "gpt": null
-    },
-    "answered": 0,
-    "counted": false,
-    "trend_probability": null,
-    "size": null
-   },
-   "inputs": {
-    "vix": 26.86,
-    "vix_1y_percentile": 97,
-    "range_ratio": 2.94,
-    "rsi5": 11.9,
-    "overnight_change_pct": 1.32,
-    "calendar": [
-     "first Friday: jobs report at 8:30am"
-    ]
-   }
-  },
   {
    "date": "2026-11-09",
    "made_at": "08:46",
@@ -2475,6 +2424,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-22",
+   "made_at": "08:48",
+   "late": false,
+   "ai": {
+    "size": 0.5,
+    "trend_probability": 33.0,
+    "veto": null,
+    "reason": "A very overbought tape (5-day RSI 90.6 after an 8.4% rally), a compressed range (0.46 of the 20-day average), a mid-level VIX and no scheduled catalysts all point to fading, chop-prone trading, even with the -1.4% overnight dip on chip and Middle East headlines. My recent record shows chop days have been more common than I expected, so I'm sizing down rather than skipping."
+   },
+   "dumb_size": 0.5,
+   "ai_size_used": 0.5,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 38.5,
+    "size": 0.5,
+    "members": {
+     "claude": {
+      "trend_probability": 38.0,
+      "size": 0.5,
+      "reason": "The 8.4% five-day rally (RSI5 90.6), a range at 0.46x average and no scheduled catalyst point to long-gamma fading and chop. The -1.38% overnight gap on chip-export news and middling VIX add some trend risk, and my weak track record argues against a confident call, so half size rather than skip."
+     },
+     "gemini": {
+      "trend_probability": 38.0,
+      "size": 0.5,
+      "reason": "An extreme five-day rally (+8.43%, RSI5 at 90.6), a compressed prior-day range (0.46x average), a moderate VIX, and no scheduled macro catalysts strongly point to long-gamma mean reversion and chop. The -1.38% overnight drop on semiconductor legislation adds some follow-through risk, warranting a 0.5x size rather than a full skip."
+     },
+     "gpt": {
+      "trend_probability": 40.0,
+      "size": 0.5,
+      "reason": "RSI5 of 90.6 after an 8.43% rally, yesterday\u2019s 0.46x average range, and no tracked scheduled catalyst favor fading moves over sustained momentum. The 1.38% overnight selloff and semiconductor-policy headlines preserve meaningful trend potential; given my weak forecasting record, half size is preferable to a confident skip."
+     },
+     "kimi": {
+      "trend_probability": 38.0,
+      "size": 0.5,
+      "reason": "The extremely overbought five-day rally, compressed prior range, middling VIX, and absence of scheduled catalysts favor mean-reverting chop. The overnight selloff and chip/geopolitical headlines add some trend risk, but not enough to justify normal size."
+     }
+    }
+   },
+   "random_size": 0.0,
+   "headlines": [
+    "[Yahoo Finance, Tue 08:40] Will Bitcoin's Decline Spread to Stocks in 2027? Two Wall Street Views",
+    "[MarketWatch, Tue 08:27] SpaceX shares are landing in \u2018Trump accounts.\u2019 This is the best way to use that investment.",
+    "[CNBC (Finnhub), Tue 08:12] What 20 years of CNBC polling reveal about how Americans see the economy and themselves",
+    "[Reuters (Finnhub), Tue 07:16] Trump, Israel's Eisenkot to meet for first time, with Iran and Gaza on agenda - Reuters",
+    "[Yahoo Finance, Tue 08:37] Nvidia, ASML ADRs drop premarket; Gilead Sciences jumps",
+    "[MarketWatch, Tue 08:11] Nvidia and ASML\u2019s stocks fall after Congress passes the Match Act. Why Beijing may hold its fire."
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 33.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "A very overbought tape (5-day RSI 90.6 after an 8.4% rally), a compressed range (0.46 of the 20-day average), a mid-level VIX and no scheduled catalysts all point to fading, chop-prone trading, even with the -1.4% overnight dip on chip and Middle East headlines. My recent record shows chop days have been more common than I expected, so I'm sizing down rather than skipping."
+     },
+     "gemini": {
+      "trend_probability": 40.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "After an 8.43% five-day rally pushing 5-day RSI to 90.6 and yesterday's range compressing to 0.46x average, dealers are likely long gamma and moves are prone to fade, especially with no scheduled macro catalysts. While the -1.38% overnight drop on semiconductor news could spark some early volatility, the strong post-rally setup and our modest forecasting track record favor sizing down to 0.5x rather than skipping entirely."
+     },
+     "gpt": {
+      "trend_probability": 42.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "The extreme five-day rally, RSI5 of 90.6 and yesterday\u2019s 0.46x range favor chop, with no tracked scheduled catalyst and only middling VIX. The overnight selloff and semiconductor news provide a meaningful trend counterweight, so my weak forecasting record supports half size rather than a confident full skip."
+     },
+     "kimi": {
+      "trend_probability": 34.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Yesterday's range was only 46% of average, while the 8.43% five-day rally and RSI of 90.6 strongly favor fading and chop. The overnight tech-led drop adds some trend risk, but with no scheduled catalyst and news largely priced in, it does not justify normal size."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 37.2,
+    "size": 0.5
+   },
+   "inputs": {
+    "vix": 17.89,
+    "vix_1y_percentile": 55,
+    "range_ratio": 0.46,
+    "rsi5": 90.6,
+    "overnight_change_pct": -1.38,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2572,6 +2613,6 @@
    "updated": "2026-12-22T13:41Z"
   }
  },
- "checked": "2026-12-22 13:30 UTC",
- "updated": "2026-12-22 13:42 UTC"
+ "checked": "2026-12-22 13:45 UTC",
+ "updated": "2026-12-22 13:48 UTC"
 }
