@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T18:52:00Z",
+ "updated": "2026-12-22T18:46:44Z",
  "state": "found",
- "headline": "5 ideas weighed",
+ "headline": "b148 failed",
  "found": [
   {
    "batch": 137,
@@ -10,19 +10,21 @@
   {
    "batch": 140,
    "name": "NR4 tilt (weak pass)"
-  },
-  {
-   "batch": 141,
-   "name": "Faster order path (build)"
-  },
-  {
-   "batch": 144,
-   "name": "Noise trend rule (confirmed)"
   }
  ],
  "queue": 0,
- "tested": 147,
+ "tested": 148,
  "recent": [
+  {
+   "batch": 148,
+   "name": "Core vs rules sizing",
+   "result": "failed"
+  },
+  {
+   "batch": 147,
+   "name": "Second trade, S&P, ATR half",
+   "result": "failed"
+  },
   {
    "batch": 146,
    "name": "Noise trend checks",
@@ -36,7 +38,7 @@
   {
    "batch": 144,
    "name": "Noise trend rule",
-   "result": "passed"
+   "result": "adopted"
   },
   {
    "batch": 143,
@@ -72,16 +74,6 @@
    "batch": 137,
    "name": "Funded Gotobi parity",
    "result": "passed"
-  },
-  {
-   "batch": 136,
-   "name": "Gotobi BE / S2 Gotobi / re-buy wait",
-   "result": "failed"
-  },
-  {
-   "batch": 135,
-   "name": "G parity + 4 adjustments",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",

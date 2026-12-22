@@ -1320,9 +1320,16 @@ $1,144 and $1,018 -> $1,403; (5) 14 of 14 neighbouring settings positive in both
 on 2020+ data, so 2021-26 is flattered. Live view proven on 115 real days (prop/noisetrend_parity.json). WAITS FOR DRU'S OK
 (prop/rules.py NOISE_TREND, off).
 
-**b147 / b148 RESERVED (main session, 22 Dec 18:35 UTC):** Dru approved b144's swap for the live bot from 23 Dec ("swap it nd keep looking
-max it out"). New reference N = QuantLab + noise trend + ATR band + expiry. b147 = second noise-trend trade, ES ticket, ATR band at half; b148 = moving
-size from the core to the rules. analysis/BATCH147_PREREG.md (running). The 3-hourly lab: use N as the reference from now on, and 150 and up.
+**b147 / b148 ALL FAILED (main session, 22 Dec): nothing beats the new setup N** (Dru approved b144's swap for the live bot from 23 Dec:
+"swap it nd keep looking max it out"; analysis/BATCH147_PREREG.md, batch147.json). The 3-hourly lab: use N (QuantLab + noise trend + ATR band +
+expiry, lagfrac 0.10) as the reference from now on, and batch numbers 150 and up. N: 2015-20 $1,399 / half $688, 2021-26 $1,839 / $695.
+- nt_twice (second noise-trend trade a day): 43 / 75 extra trades worth +1R / -0.5R; $1,393 / $1,770. No edge in the second trade.
+- nt_es (same rule on ES as well): own +34R / +80R but the same days as NQ: survival 35.1% -> 27.2%, 39.3% -> 23.2%, net lower in both.
+- atr_half (ATR band at half size): $1,431 / $678, $1,808 / $684, survival 38.9% / 39.2%: a wash.
+- Sizing: f_core50 (funded core 0.50x) $1,283 / $663, $1,873 / $739, survival 40.3% / 48.6%; all_c75 $1,285 / $661, $1,877 / $759, 40.2% /
+  48.6%; f_c50_r60 $1,328 / $695, $1,971 / $755; f_r60 $1,433 / $707, $1,897 / $715 but survival 28.9% / 30.5%. Smaller core buys funded
+  survival (+5 / +9 pts) for ~8% less net in 2015-20 and widens the steps/funded core ratio (1.6 -> 2.3): fails; a question for the funded
+  stage, not now. N sits on a plateau: no more size or ticket variants of the noise-trend rule on these eras - the next evidence is live.
 
 **Gemini ideas not run (22 Dec 18:45 UTC; 18:00 UTC email "b144/b146 confirmed + SIMULATOR CHECK: quantlab_stop_sizing_gap"):**
 - "Narrow-stop rules sized ~6% smaller live than simulated" (today's QuantLab ticket sized off 58.7 points, not 55.2): this is
