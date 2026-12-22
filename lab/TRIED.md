@@ -1319,3 +1319,7 @@ $1,144 and $1,018 -> $1,403; (5) 14 of 14 neighbouring settings positive in both
 0.51 / 0.56), so it adds edge, not diversification; worst drawdown -12R / -18R, longest losing streak 12; the rule was picked by its author
 on 2020+ data, so 2021-26 is flattered. Live view proven on 115 real days (prop/noisetrend_parity.json). WAITS FOR DRU'S OK
 (prop/rules.py NOISE_TREND, off).
+
+**b147 / b148 RESERVED (main session, 22 Dec 18:35 UTC):** Dru approved b144's swap for the live bot from 23 Dec ("swap it nd keep looking
+max it out"). New reference N = QuantLab + noise trend + ATR band + expiry. b147 = second noise-trend trade, ES ticket, ATR band at half; b148 = moving
+size from the core to the rules. analysis/BATCH147_PREREG.md (running). The 3-hourly lab: use N as the reference from now on, and 150 and up.
