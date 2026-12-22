@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T15:50:00Z",
- "state": "found",
- "headline": "3 ideas weighed",
+ "updated": "2026-12-22T16:58:59Z",
+ "state": "testing",
+ "headline": "b144 passed",
  "found": [
   {
    "batch": 137,
@@ -17,8 +17,13 @@
   }
  ],
  "queue": 0,
- "tested": 143,
+ "tested": 144,
  "recent": [
+  {
+   "batch": 144,
+   "name": "Noise trend rule",
+   "result": "passed"
+  },
   {
    "batch": 143,
    "name": "EURUSD session legs",
@@ -73,11 +78,6 @@
    "batch": 133,
    "name": "Fast Steps, funded sizing",
    "result": "adopted"
-  },
-  {
-   "batch": 132,
-   "name": "U1 sizing",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",

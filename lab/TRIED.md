@@ -1291,8 +1291,16 @@ live log lines since the 09:55 UTC email.
   (lesson 2), ~12 days a year - no power; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
 
-**b144 RESERVED (main session, 22 Dec 16:45 UTC):** Dru reopened the lab ("heavy research into what can improve this
-strategy"). Noise-trend rule (published Noise Band Trend) beside / instead of the band rules: analysis/BATCH144_PREREG.md.
-The 3-hourly lab must use 150 and up (145-149 are kept for this session).
+**b144 PASSED (main session, 22 Dec; Dru reopened the lab: "heavy research into what can improve this strategy"): the published
+"Noise Band Trend" rule replacing the noise band** (analysis/BATCH144_PREREG.md, analysis/noisetrend.py, batch144.json). The
+3-hourly lab must use 150 and up (145-149 are kept for this session). Not live: waits for b146's checks and Dru's OK.
+- Rule: NQ 5-minute close 09:40-14:55, EMA16 rising, 8-candle breakout, 20-candle efficiency > 0.40, outside the 14-day noise band;
+  first signal of the day, stop 2 ATR14, out 15:55. Own net R: 2015-20 +178 (586 trades, +0.30R), 2021-26 +199 (750, +0.27R);
+  2010-14 -14. Longs and shorts both pay in both eras. 100% of 1,000 coin-flip runs beaten (median +81R vs +377R). ES holdout
+  +0.18 / +0.16R gross.
+- Campaign at 6 s latency, ref -> nt_for_nb: 2015-20 net $956 -> $1,399, half $547 -> $688, funded <=3 m 51.7% -> 64.1%, 1-yr survival
+  27.1% -> 35.1%; 2021-26 $1,364 -> $1,839, $544 -> $695, 61.1% -> 72.5%, 36.2% -> 39.3%. PASSES everything.
+- nt_add (all five rules): $1,201 / $1,757 but survival -1.6 / -2.2 pts: fails the floor. nt_for_both (also replacing the ATR band):
+  $1,574 / $1,515, survival 46.3% / 29.3%: fails the floor in 2021-26. drop_both (no replacement): worse in both, as b119.
 
 **b145 RESERVED (main session, 22 Dec 17:00 UTC):** DAX overnight-range breakout leg, analysis/BATCH145_PREREG.md (running).
