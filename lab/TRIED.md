@@ -1232,3 +1232,19 @@ in ZN / GC (b42 / b66 / b48 family, no paper); NQ overnight after 3 down days (l
   filter on a passed signal (lesson 2), ~10 days a year - no power - and close to the "skip if USDJPY already up > 0.3%"
   Gotobi filter rejected on 20 Dec; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (22 Dec 06:45 UTC; 06:11 UTC email "none this pass"):** no ideas offered - no new batch, idea or
+live log lines since the 03:46 UTC email.
+
+**Lab ideas considered (22 Dec, 06:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Staggered twin Step 1 accounts (buy a second account ~2 weeks after the first, same bot, to spread the start-date luck
+  and reach funded sooner on average): a purchase decision, not a bot rule (like the 03:45 one-step idea); both accounts
+  run the same signals, so the gain is only start-date diversification at double the fee, and copying one strategy
+  across accounts needs The5ers' own OK; not run.
+- Carry a rule ticket overnight when it is > +1R at the 15:55 flat (let winners ride the core's overnight drift):
+  QuantLab hold leg (b21) and the overnight-drift family (b59) already failed, and it rewrites frozen rule exits (b28 /
+  b142); not run.
+- Funded: request the payout as soon as profit reaches a fixed +X% instead of on the 14-day timer: payout-timing family
+  (b127 timer fix, b135 0 -> 4% buffer, 20 Dec payout-day ideas); the earlier, smaller payouts cut the cushion b127 showed
+  survival depends on; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
