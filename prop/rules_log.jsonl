@@ -111,3 +111,11 @@
 {"at": "2026-12-21 09:37:16", "kind": "gone", "id": "quantlab|NQ|2026-12-21|575|5"}
 {"at": "2026-12-21 12:47:36", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
 {"at": "2026-12-21 12:48:25", "kind": "reconnect", "why": "book took 47s"}
+{"at": "2026-12-22 08:25:12", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
+{"at": "2026-12-22 09:35:15", "kind": "core_out", "volume": 19, "by": ["quantlab|NQ|2026-12-22|575|5"]}
+{"at": "2026-12-22 09:35:15", "kind": "open", "id": "quantlab|NQ|2026-12-22|575|5", "sym": "NQ", "side": -1, "entry_time": "09:35", "entry": 27774.92, "stop": 27830.14, "risk_pts": 55.22, "first_seen": "09:35", "tries": 1, "offset": 293.44, "entry_cash": 27481.49, "stop_cash": 27536.7, "units": 0.76, "volume": 76, "price_at_signal": 27479.03, "size_note": "sized off the 58.7-point stop, not 55.2", "flat_core": true, "status": "open", "position": 5725954, "opened_at": "09:35", "late_min": 0, "fill": 27479.43, "slip_pts": 2.06, "slip_R": 0.037}
+{"at": "2026-12-22 09:37:13", "kind": "gone", "id": "quantlab|NQ|2026-12-22|575|5"}
+{"at": "2026-12-22 09:37:13", "kind": "core_back", "volume": 19}
+{"at": "2026-12-22 09:37:13", "kind": "stops", "stops": [[5726016, 26935.62, "ORDER_ACCEPTED"]], "rule_risk": 0.0, "stop_move_pct": 2.1}
+{"at": "2026-12-22 12:30:16", "kind": "core_out", "volume": 19, "by": ["noiseband|NQ|2026-12-22|750|1"]}
+{"at": "2026-12-22 12:30:17", "kind": "open", "id": "noiseband|NQ|2026-12-22|750|1", "sym": "NQ", "side": -1, "entry_time": "12:30", "entry": 27582.33, "stop": 27835.46, "risk_pts": 253.13, "first_seen": "12:30", "tries": 1, "offset": 293.44, "entry_cash": 27288.89, "stop_cash": 27542.02, "units": 0.1731, "volume": 17, "price_at_signal": 27290.83, "size_note": "", "flat_core": true, "status": "open", "position": 5728022, "opened_at": "12:30", "late_min": 0, "fill": 27290.32, "slip_pts": -1.43, "slip_R": -0.006}
