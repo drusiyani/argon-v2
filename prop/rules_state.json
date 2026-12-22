@@ -1,6 +1,6 @@
 {
  "date": "2026-12-22",
- "done": false,
+ "done": true,
  "trades": {
   "quantlab|NQ|2026-12-22|575|5": {
    "id": "quantlab|NQ|2026-12-22|575|5",
@@ -49,14 +49,18 @@
    "price_at_signal": 27290.83,
    "size_note": "",
    "flat_core": true,
-   "status": "open",
+   "status": "closed",
    "position": 5728022,
    "opened_at": "12:30",
    "late_min": 0,
    "fill": 27290.32,
    "slip_pts": -1.43,
    "slip_R": -0.006,
-   "vanished": 0
+   "vanished": 0,
+   "closed_at": "13:00",
+   "close_reason": "Argon exited 12:59 at 27648.06",
+   "exit_fill": 27371.39,
+   "exit_slip_pts": 16.77
   }
  },
  "carried": [],
@@ -72,17 +76,11 @@
   ]
  },
  "last": {
-  "at": "12:46:13",
-  "last_min": "12:45",
+  "at": "15:55:14",
+  "last_min": "15:54",
   "trades": 2,
-  "open": 1,
+  "open": 0,
   "changed": 0
  },
- "core_off": {
-  "volume": 19,
-  "since": "12:30",
-  "by": [
-   "noiseband|NQ|2026-12-22|750|1"
-  ]
- }
+ "core_off": null
 }
