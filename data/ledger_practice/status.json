@@ -1,19 +1,20 @@
 {
  "book": "practice",
  "start": "2026-11-16",
- "run_at": "2026-12-21T17:22:09-05:00",
- "code": "92f842c98105",
+ "run_at": "2026-12-21T21:37:41-05:00",
+ "code": "22dde0ed7a06",
  "checks": {
   "kill": "off",
   "chain": "ok",
   "replay": "ok (25 days re-derived)",
   "positions": "flat (ledger and engine agree: no open trades)"
  },
+ "waiting_for": "2026-12-21",
  "data_last_bar_utc": {
-  "NQ": "2026-12-21 14:19",
-  "ES": "2026-12-21 14:19",
-  "YM": "2026-12-21 14:19",
-  "RTY": "2026-12-21 14:19"
+  "NQ": "2026-12-21 18:34",
+  "ES": "2026-12-21 18:34",
+  "YM": "2026-12-21 18:34",
+  "RTY": "2026-12-21 18:34"
  },
  "booked_now": [],
  "last_booked": "2026-12-18",
@@ -37,6 +38,6 @@
   "verdict": "consistent with backtest"
  },
  "missed_morning_calls": [],
- "state": "ok",
+ "state": "ok (waiting for data)",
  "alerts": []
 }
