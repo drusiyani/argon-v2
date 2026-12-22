@@ -1303,4 +1303,10 @@ live log lines since the 09:55 UTC email.
 - nt_add (all five rules): $1,201 / $1,757 but survival -1.6 / -2.2 pts: fails the floor. nt_for_both (also replacing the ATR band):
   $1,574 / $1,515, survival 46.3% / 29.3%: fails the floor in 2021-26. drop_both (no replacement): worse in both, as b119.
 
-**b145 RESERVED (main session, 22 Dec 17:00 UTC):** DAX overnight-range breakout leg, analysis/BATCH145_PREREG.md (running).
+**b145 FAILED (main session, 22 Dec): DAX overnight-range breakout as a European-morning leg** (break of the 03:00-09:00 Frankfurt
+range, stop 1 range, target 2, out 13:00; Dukascopy, 2 points a round trip; analysis/BATCH145_PREREG.md, flows_dax.py, batch145.json).
+- Published +0.094R a trade (a VPS seller) -> ours +0.015R 2015-20 (t 0.49), +0.028R 2021-26 (t 1.15); at 1.5x cost about 0. FTSE same
+  rule -90R 2015-26. Beats 99% of coin flips, so there is a small real effect, but costs eat it.
+- Campaign (ref $956 / $547, 2021-26 $1,364 / $544): both sides at 0.5% $914 / $507, $1,500 / $578, survival 20.4% vs 27.1% in 2015-20;
+  longs only $967 / $538, $1,491 / $581, survival 24.8%. Fails the floor, the paths, the cost check and its own t >= 2. Closed: no
+  other range hours, targets or index list.

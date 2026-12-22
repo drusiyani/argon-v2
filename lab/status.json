@@ -17,8 +17,13 @@
   }
  ],
  "queue": 0,
- "tested": 144,
+ "tested": 145,
  "recent": [
+  {
+   "batch": 145,
+   "name": "DAX morning breakout",
+   "result": "failed"
+  },
   {
    "batch": 144,
    "name": "Noise trend rule",
@@ -73,11 +78,6 @@
    "batch": 134,
    "name": "Taper size after funding",
    "result": "failed"
-  },
-  {
-   "batch": 133,
-   "name": "Fast Steps, funded sizing",
-   "result": "adopted"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
