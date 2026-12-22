@@ -33,7 +33,7 @@ MI.PARALLEL_YAHOO = True                                # 17/17 past days and cu
 
 FAST = os.environ.get('PROP_FAST', '1') == '1'          # 22 Dec (b141, Dru's OK): prop/fastbook.py - today's trades only, ~1 s instead of
                                                         # ~14; gated every morning against the full book, falls back to it on any doubt
-NOISE_TREND = False                                     # batch 144 (22 Dec): the noise-trend rule instead of the noise band. OFF until Dru says yes
+NOISE_TREND = True                                      # batches 144 + 146: the noise-trend rule instead of the noise band. Dru's OK 22 Dec 18:07 ("swap it")
 EARLY_ENTRY = True                                      # batch 118: act on a rule trade as soon as its entry minute STARTS (its
                                                         # signal uses finished bars only) instead of ~80 s later. b118: +$34-58 net.
 ENTRY_WAIT_MIN = 0 if EARLY_ENTRY else 1                # batch 90: entering 1 minute late (as `delay1`) was the tested live case

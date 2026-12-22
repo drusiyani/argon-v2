@@ -74,7 +74,7 @@ def test_book_now_falls_back_and_switches_off_after_three(f, monkeypatch):
 def test_warm_fast_reuses_the_mornings_check(f, monkeypatch):
     did = []
     class W(Fake):
-        def __init__(self, bars, ev): super().__init__(); did.append('new')
+        def __init__(self, bars, ev, nt=False): super().__init__(); did.append('new')
         def warm_up(self, d): did.append('warm'); self.picks = {'2026-12': {}}; return True
         def resume(self, d, p): did.append(('resume', p)); self.picks = p; return True
     monkeypatch.setattr(FB, 'FastBook', W); monkeypatch.setattr(R, 'event', lambda r: None); st = {}
@@ -86,7 +86,7 @@ def test_warm_fast_reuses_the_mornings_check(f, monkeypatch):
     R._FB.clear()
 
 def test_warm_fast_never_raises(f, monkeypatch):
-    monkeypatch.setattr(FB, 'FastBook', lambda *a: (_ for _ in ()).throw(OSError('disk'))); ev = []; monkeypatch.setattr(R, 'event', ev.append)
+    monkeypatch.setattr(FB, 'FastBook', lambda *a, **k: (_ for _ in ()).throw(OSError('disk'))); ev = []; monkeypatch.setattr(R, 'event', ev.append)
     assert R.warm_fast(DAY, {}, None) is False and ev[0]['ok'] is False and 'fb' not in R._FB
 
 def test_widget_push_waits_until_after_the_orders(tmp_path, monkeypatch):
@@ -109,9 +109,18 @@ def test_cycle_trades_from_the_fast_path(loopenv, monkeypatch):
     assert [v['status'] for v in st['trades'].values()] == ['open']
     R._FB.clear()
 
-def test_noise_trend_is_off():
-    """Batch 144's rule swap needs Dru's explicit yes."""
-    assert R.NOISE_TREND is False and 'noisetrend' in R.FLAT_CORE_STRATS
+def test_noise_trend_is_on_and_takes_the_core_out():
+    """Batch 144's rule swap, live on Dru's explicit yes (22 Dec 2026)."""
+    assert R.NOISE_TREND is True and 'noisetrend' in R.FLAT_CORE_STRATS
+
+def test_noise_trend_short_steps_the_core_out_and_long_does_not(f):
+    import test_prop_rules as T
+    f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); s = T.st()
+    R.reconcile(f, [T.trade(id='noisetrend|NQ|a', side=-1, entry=25100.0, stop=25160.0, strategy='noisetrend')], s, 616, T.INFO_FEEDS, 5000.0, 0.005, T.SY, T.SI)
+    assert [(p['label'], p['side']) for p in f.pos.values()] == [(B.RULE_LABEL, 'SELL')] and s['core_off']['volume'] == 24
+    g = T.FakeR(); g.px[1] = 25000.0; g.market(1, 'BUY', 24, label='argon-core'); s = T.st()
+    R.reconcile(g, [T.trade(id='noisetrend|NQ|b', side=1, entry=25100.0, stop=25040.0, strategy='noisetrend')], s, 616, T.INFO_FEEDS, 5000.0, 0.005, T.SY, T.SI)
+    assert sorted(p['label'] for p in g.pos.values()) == ['argon-core', B.RULE_LABEL] and not s.get('core_off')
 
 def test_noise_trend_open_trades_survive_a_failed_check(f, monkeypatch):
     fb = Fake(); fb.nt = True; nt = dict(id='noisetrend|x', strategy='noisetrend'); q = dict(id='q', strategy='quantlab'); n = dict(id='n', strategy='noiseband')
