@@ -1347,3 +1347,17 @@ expiry, lagfrac 0.10) as the reference from now on, and batch numbers 150 and up
 - Funded: noise trend only (other rules off) until the first payout, to build the cushion with the lowest-drawdown rule: rule-set
   gap between Steps and funded (b137 / b138 parity family) and a day/rule filter on positive-EV rules (lesson 2); not run.
 - Result: no candidate survived the filters - no batch dispatched this run (no free slot either); queue empty.
+
+**Gemini ideas (22 Dec 21:45 UTC):** no new "ARGON LAB IDEAS" email since 18:00 UTC (already handled).
+
+**Lab ideas considered (22 Dec, 21:45 UTC; ref = N, now live; no batch running, both slots free):**
+- Skip a rule ticket when its stop is so narrow that the CFD spread is a big share of 1R (cost-aware minimum stop): the bot's
+  0.1R cost cap and 3-spread minimum stop already do this and never bind (b109, b35); repeat; not run.
+- Noise-trend ticket only on days QuantLab did not already trade the same side (de-stack the 96% overlap): conflict / priority
+  family (b139 failed) and b148 closed size and ticket variants of the noise-trend rule on these eras; not run.
+- Sit out the first trading day of each new account (Step 2 start, funded start) to let the new account settle: no mechanism
+  (the market does not know the account is new) and a day filter on positive-EV rules (lesson 2); not run.
+- Request payouts at every 14-day window vs monthly to bank profit before drawdowns: a payout habit, not a bot setting, and the
+  payout-buffer work (U1 + buffer) already covers withdraw-timing; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty. N is live from 23 Dec: the next real
+  evidence is its live log.
