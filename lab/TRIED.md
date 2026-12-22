@@ -1290,3 +1290,7 @@ live log lines since the 09:55 UTC email.
   an options-expiry rule, and option-expiry-week effects failed both eras (edges3.py); a day filter on positive-EV rules
   (lesson 2), ~12 days a year - no power; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**b144 RESERVED (main session, 22 Dec 16:45 UTC):** Dru reopened the lab ("heavy research into what can improve this
+strategy"). Noise-trend rule (published Noise Band Trend) beside / instead of the band rules: analysis/BATCH144_PREREG.md.
+The 3-hourly lab must use 150 and up (145-149 are kept for this session).
