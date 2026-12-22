@@ -1276,3 +1276,17 @@ live log lines since the 09:55 UTC email.
   tests (b10) and The5ers' news-rule handling adopted with the FOMC-day skip; a day filter on positive-EV rules (lesson 2),
   ~12 days a year; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (22 Dec 15:45 UTC):** no new "ARGON LAB IDEAS" email since the 12:01 UTC "none this pass" note.
+
+**Lab ideas considered (22 Dec, 15:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Partial scale-out on rule tickets (bank half at +1R and move the rest to break-even, rest rides to the 15:55 flat):
+  rewrites frozen rule exits (b28 / b142 exit family failed; b136 Gotobi break-even failed) and adds 2 tuned knobs with
+  no paper; not run.
+- Funded: skip the first 14-day payout and take the first withdrawal at the second window (build the cushion first):
+  payout-timing family (b127 timer fix, b135 0 -> 4% buffer, 22 Dec 06:45 fixed-+X% payout); a close variant of the
+  payout buffer, and it delays net by construction; not run.
+- Rules off on monthly options-expiry Fridays (dealer pinning damps the intraday breakout): the live rules already carry
+  an options-expiry rule, and option-expiry-week effects failed both eras (edges3.py); a day filter on positive-EV rules
+  (lesson 2), ~12 days a year - no power; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
