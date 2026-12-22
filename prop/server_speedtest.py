@@ -31,5 +31,8 @@ if fb.ok:
         print(f'fast check: {time.time() - t:.2f}s in all, book {info.get("book_s")}s, {len(tr)} trades', flush=True)
     full = R.MI.compute_fast(day, fb.last_feeds[0], {}, None, 100000.0, 1)[0]; print('same trades as the full book:', fastbook.norm_trades(tr) == fastbook.norm_trades(full), flush=True)
     p_ = fb.picks; t = time.time(); print('afternoon restart ok:', fb.resume(day, p_), f'{time.time() - t:.1f}s', flush=True)
+    fb.nt = True; t = time.time(); tr2 = fb.compute(day, int(dt.datetime.combine(day, dt.time(15, 55), NY).timestamp()) + 1)[0]      # the live setup from 23 Dec
+    rest = lambda x: fastbook.norm_trades([q for q in x if q['strategy'] not in ('noiseband', 'noisetrend')])
+    print(f'with the noise-trend rule: {time.time() - t:.2f}s, other rules unchanged: {rest(tr2) == rest(tr)}, today:', [(q['id'], q['state'], q['exit_min']) for q in tr2 if q['strategy'] == 'noisetrend'], flush=True)
     t = time.time(); c = sess(); c.positions(); c.equity(); print(f'guard reads: {time.time() - t:.2f}s', flush=True)
 fb.close(); R.MI.close_roots(); sess.drop()
