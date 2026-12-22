@@ -164,8 +164,8 @@ WIDGET_PUSH_S = 540
 WIDGET_EXTRA = {}                                       # 17 Dec: latest bot events + token scope, for the widget feed
 IMPORTANT = ('open', 'rejected', 'error', 'skip', 'missed', 'close', 'gone', 'start', 'core_out', 'core_back')
 def note_event(rec):
-    e = {k: rec.get(k) for k in ('at', 'kind', 'id', 'status', 'reason', 'error', 'order_note', 'scope', 'access') if rec.get(k) is not None}
-    for k in ('reason', 'error', 'order_note'):
+    e = {k: rec.get(k) for k in ('at', 'kind', 'id', 'status', 'reason', 'error', 'order_note', 'scope', 'access', 'ok', 'why', 'took_s') if rec.get(k) is not None}
+    for k in ('reason', 'error', 'order_note', 'why'):
         if k in e: e[k] = str(e[k])[:200]
     WIDGET_EXTRA['events'] = (WIDGET_EXTRA.get('events', []) + [e])[-8:]
     if rec.get('kind') in IMPORTANT: WIDGET_EXTRA['force'] = True

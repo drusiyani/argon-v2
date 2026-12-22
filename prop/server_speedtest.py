@@ -21,4 +21,15 @@ for hhmm in ('10:30', '12:00', '15:00'):
     trades, skipped, info = R.MI.compute(day, ep, None, 100000.0, ahead=1)
     print(f'check as of {hhmm}: {time.time() - t:.1f}s, {len(trades)} trades, fast={info.get("fast")}, worker {info.get("worker_s")}s '
           f'(min available {low["avail"]} MB, swap used {low["swap"]} MB)', flush=True)
-R.MI.close_roots(); sess.drop()
+# 22 Dec: the fast path (prop/fastbook.py) - morning check, minute checks, afternoon restart, and the same trades as the full book
+import fastbook
+fb = fastbook.FastBook(lambda epic, d, upto: R.ct_bars(sess, ids, epic, d, upto), lambda r: print('EVENT', r, flush=True))
+t = time.time(); print('fast warm-up ok:', fb.warm_up(day), fb.why, f'{time.time() - t:.1f}s (min available {low["avail"]} MB, swap used {low["swap"]} MB)', flush=True)
+if fb.ok:
+    for _ in range(4):
+        ep = int(dt.datetime.combine(day, dt.time(15, 55), NY).timestamp()); fb.prefetch(); time.sleep(6); t = time.time(); tr, sk, info = fb.compute(day, ep + 1)
+        print(f'fast check: {time.time() - t:.2f}s in all, book {info.get("book_s")}s, {len(tr)} trades', flush=True)
+    full = R.MI.compute_fast(day, fb.last_feeds[0], {}, None, 100000.0, 1)[0]; print('same trades as the full book:', fastbook.norm_trades(tr) == fastbook.norm_trades(full), flush=True)
+    p_ = fb.picks; t = time.time(); print('afternoon restart ok:', fb.resume(day, p_), f'{time.time() - t:.1f}s', flush=True)
+    t = time.time(); c = sess(); c.positions(); c.equity(); print(f'guard reads: {time.time() - t:.2f}s', flush=True)
+fb.close(); R.MI.close_roots(); sess.drop()
