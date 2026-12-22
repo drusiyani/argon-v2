@@ -1310,3 +1310,12 @@ range, stop 1 range, target 2, out 13:00; Dukascopy, 2 points a round trip; anal
 - Campaign (ref $956 / $547, 2021-26 $1,364 / $544): both sides at 0.5% $914 / $507, $1,500 / $578, survival 20.4% vs 27.1% in 2015-20;
   longs only $967 / $538, $1,491 / $581, survival 24.8%. Fails the floor, the paths, the cost check and its own t >= 2. Closed: no
   other range hours, targets or index list.
+
+**b146 CONFIRMED b144 (main session, 22 Dec): six checks trying to break the noise-trend pass, all held** (analysis/BATCH146_PREREG.md,
+noisetrend_check.py, batch146.json). (1) second, separately written version: 669 / 669 and 750 / 750 trades identical; (2) no look-ahead,
+0 of 120 days change; (3) at 18 s fills $883 -> $1,309 (half $513 -> $660) and $1,290 -> $1,753 ($519 -> $672); (4) at double spread $756 ->
+$1,144 and $1,018 -> $1,403; (5) 14 of 14 neighbouring settings positive in both eras (0.22-0.35R); (6) without the best 10 trades still
++99R / +127R. Known weaknesses: lost a little in 2010-14 (-14R); trades the same days and side as the other rules (96%, daily correlation
+0.51 / 0.56), so it adds edge, not diversification; worst drawdown -12R / -18R, longest losing streak 12; the rule was picked by its author
+on 2020+ data, so 2021-26 is flattered. Live view proven on 115 real days (prop/noisetrend_parity.json). WAITS FOR DRU'S OK
+(prop/rules.py NOISE_TREND, off).

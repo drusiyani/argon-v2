@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T16:58:59Z",
- "state": "testing",
- "headline": "b144 passed",
+ "updated": "2026-12-22T17:46:54Z",
+ "state": "found",
+ "headline": "b144 confirmed",
  "found": [
   {
    "batch": 137,
@@ -14,11 +14,20 @@
   {
    "batch": 141,
    "name": "Faster order path (build)"
+  },
+  {
+   "batch": 144,
+   "name": "Noise trend rule (confirmed)"
   }
  ],
  "queue": 0,
- "tested": 145,
+ "tested": 146,
  "recent": [
+  {
+   "batch": 146,
+   "name": "Noise trend checks",
+   "result": "passed"
+  },
   {
    "batch": 145,
    "name": "DAX morning breakout",
@@ -72,11 +81,6 @@
   {
    "batch": 135,
    "name": "G parity + 4 adjustments",
-   "result": "failed"
-  },
-  {
-   "batch": 134,
-   "name": "Taper size after funding",
    "result": "failed"
   }
  ],
