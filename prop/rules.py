@@ -462,7 +462,7 @@ def loop(until, place=True):
     print(f'rules loop until {until} NY | phase {B.phase_of(bst)} | base risk {B.SIZES[B.phase_of(bst)]["K"]:.2%} | {"ORDERS" if place else "dry"}')
     warmed = False; bars_ = lambda epic, day, upto: ct_bars(sess, ids, epic, day, upto); B.WIDGET_DEFER = True; _FB.clear()
     sv = state.get('fastbook') or {}                                               # afternoon job: only if the morning's check passed
-    if dt.datetime.now(NY).time() >= dt.time(9, 31) and sv.get('ok') and sv.get('day') == today.isoformat(): warm_fast(today, state, bars_)
+    if dt.datetime.now(NY).time() >= dt.time(9, 31) and sv.get('ok') and sv.get('day') == today.isoformat(): warm_fast(today, state, bars_); sess.drop()   # fresh connection after the wait
     while dt.datetime.now(NY) < end and not state.get('done') and not state.get('halted'):
         now = dt.datetime.now(NY); mins = now.hour * 60 + now.minute
         if mins < 9 * 60 + 31:
