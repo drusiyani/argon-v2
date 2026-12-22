@@ -33,6 +33,7 @@ MI.PARALLEL_YAHOO = True                                # 17/17 past days and cu
 
 FAST = os.environ.get('PROP_FAST', '1') == '1'          # 22 Dec (b141, Dru's OK): prop/fastbook.py - today's trades only, ~1 s instead of
                                                         # ~14; gated every morning against the full book, falls back to it on any doubt
+NOISE_TREND = False                                     # batch 144 (22 Dec): the noise-trend rule instead of the noise band. OFF until Dru says yes
 EARLY_ENTRY = True                                      # batch 118: act on a rule trade as soon as its entry minute STARTS (its
                                                         # signal uses finished bars only) instead of ~80 s later. b118: +$34-58 net.
 ENTRY_WAIT_MIN = 0 if EARLY_ENTRY else 1                # batch 90: entering 1 minute late (as `delay1`) was the tested live case
@@ -41,7 +42,7 @@ RULES_VXN = (0.5, 1.5)                                  # batch 96: rule risk x 
 def vxn_mult(w): return min(RULES_VXN[1], max(RULES_VXN[0], 1.0 / max(w, 1e-6)))
 MIN_STOP_SPREADS = 3                                    # skip a trade whose stop is closer than 3 spreads (the open is wide)
 LATE_MAX_MIN = MI.LATE_MAX_MIN; SLIP_MAX_R = MI.SLIP_MAX_R; EOD_MIN = MI.EOD_MIN
-FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
+FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry', 'noisetrend'}   # batches 110-111: the core steps aside while ANY rule is short the Nasdaq
 FLAT_CORE_SYMS = ('NQ', 'ES')                           # batch 117: ... or the S&P (The5ers bans opposing positions on highly correlated markets)
 TARGET_FLAT = True                                      # batch 119: in Steps 1-2, close EVERYTHING the minute equity reaches the
 TARGET_OVER = 0.0005                                    # target + 0.05% and the step has (or today makes) its 3 profitable days
@@ -344,20 +345,24 @@ def book_now(today, connect, ids):
     fb = _FB.get('fb')
     if fb is not None and fb.ok:
         try:
-            r = fb.compute(today, int(time.time()), ahead=1 if EARLY_ENTRY else 0); fb.fails = 0; return r
+            r = fb.compute(today, int(time.time()), ahead=1 if EARLY_ENTRY else 0); fb.fails = 0
+            _FB['nt'] = [t for t in r[0] if t['strategy'] == 'noisetrend']; return r
         except Exception as e:
             fb.fails += 1; event(dict(kind='fastbook', ok=False, why=f'check failed ({fb.fails}), full book used: {type(e).__name__}: {e}'[:300]))
             if fb.fails >= 3: fb.ok = False; fb.why = '3 failed checks in a row'
-    return MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
+    tr, sk, info = MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
+    if fb is not None and getattr(fb, 'nt', False) and _FB.get('nt_day'):     # the full book has no noise-trend rule: no new ones and no noise
+        tr = [t for t in tr if t['strategy'] != 'noiseband'] + _FB.get('nt', [])   # band today; open ones stay as last seen (their stop is on
+    return tr, sk, info                                                       # the server, and 15:56 closes them)
 
 def warm_fast(today, state, connect_bars):
     """Set up the fast path (once per job). The afternoon job reuses the morning's checked picks, so it starts in seconds."""
     if not FAST or not EARLY_ENTRY or state.get('watch'): return False
     try:
         import fastbook
-        fb = fastbook.FastBook(connect_bars, event); saved = state.get('fastbook') or {}
+        fb = fastbook.FastBook(connect_bars, event, nt=NOISE_TREND) if NOISE_TREND else fastbook.FastBook(connect_bars, event); saved = state.get('fastbook') or {}
         ok = fb.resume(today, saved['picks']) if saved.get('ok') and saved.get('day') == today.isoformat() else fb.warm_up(today)
-        state['fastbook'] = dict(ok=ok, day=today.isoformat(), picks=fb.picks, why=fb.why); _FB['fb'] = fb; return ok
+        state['fastbook'] = dict(ok=ok, day=today.isoformat(), picks=fb.picks, why=fb.why); _FB['fb'] = fb; _FB['nt_day'] = bool(ok and NOISE_TREND); return ok
     except Exception as e:
         event(dict(kind='fastbook', ok=False, why=f'{type(e).__name__}: {e}'[:300])); _FB.pop('fb', None); return False
 
@@ -369,6 +374,7 @@ def audit_fast(today):
         import fastbook
         feeds = fb.last_feeds[0]; fast = fb.compute(today, int(time.time()), feeds=fb.last_feeds)[0]
         full = MI.compute_fast(today, feeds, {}, None, 100000.0, 1)[0]
+        if getattr(fb, 'nt', False): fast, full = ([t for t in x if t['strategy'] not in ('noiseband', 'noisetrend')] for x in (fast, full))
         same = fastbook.norm_trades(fast) == fastbook.norm_trades(full)
         event(dict(kind='fastbook_audit', ok=same, trades=len(full), **({} if same else dict(fast=[t['id'] for t in fast], full=[t['id'] for t in full]))))
     except Exception as e: event(dict(kind='fastbook_audit', ok=None, why=f'{type(e).__name__}: {e}'[:300]))

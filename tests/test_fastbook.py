@@ -58,17 +58,18 @@ class Fake:
     def compute(self, day, ep, ahead=1, feeds=None):
         self.n += 1
         if self.n <= self.fail: raise RuntimeError('boom')
-        return ['fast'], [], dict(last_min=600)
+        return [dict(id='fast', strategy='quantlab')], [], dict(last_min=600)
     def prefetch(self): self.pre += 1
     def close(self): self.closed = True
 
 def test_book_now_falls_back_and_switches_off_after_three(f, monkeypatch):
-    monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: (['full'], [], {})); monkeypatch.setattr(R, 'event', lambda r: None)
+    monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: ([dict(id='full', strategy='quantlab')], [], {})); monkeypatch.setattr(R, 'event', lambda r: None)
     fb = Fake(fail=2); monkeypatch.setitem(R._FB, 'fb', fb)
-    assert [R.book_now(DAY, None, {})[0] for _ in range(3)] == [['full'], ['full'], ['fast']] and fb.ok and fb.fails == 0
+    ids = lambda n: [R.book_now(DAY, None, {})[0][0]['id'] for _ in range(n)]
+    assert ids(3) == ['full', 'full', 'fast'] and fb.ok and fb.fails == 0
     fb = Fake(fail=9); R._FB['fb'] = fb
-    assert [R.book_now(DAY, None, {})[0] for _ in range(4)] == [['full']] * 4 and not fb.ok and fb.n == 3
-    R._FB.clear(); assert R.book_now(DAY, None, {})[0] == ['full']
+    assert ids(4) == ['full'] * 4 and not fb.ok and fb.n == 3
+    R._FB.clear(); assert ids(1) == ['full']
 
 def test_warm_fast_reuses_the_mornings_check(f, monkeypatch):
     did = []
@@ -107,3 +108,14 @@ def test_cycle_trades_from_the_fast_path(loopenv, monkeypatch):
     assert st['last']['fast'] is True and set(st['last']['secs']) == {'guard', 'book', 'orders', 'bar_wait'}
     assert [v['status'] for v in st['trades'].values()] == ['open']
     R._FB.clear()
+
+def test_noise_trend_is_off():
+    """Batch 144's rule swap needs Dru's explicit yes."""
+    assert R.NOISE_TREND is False and 'noisetrend' in R.FLAT_CORE_STRATS
+
+def test_noise_trend_open_trades_survive_a_failed_check(f, monkeypatch):
+    fb = Fake(); fb.nt = True; nt = dict(id='noisetrend|x', strategy='noisetrend'); q = dict(id='q', strategy='quantlab'); n = dict(id='n', strategy='noiseband')
+    fb.compute = lambda *a, **k: ([nt, q], [], {}); monkeypatch.setattr(R, 'event', lambda r: None); monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: ([q, n], [], {}))
+    R._FB.update(fb=fb, nt_day=True); assert R.book_now(DAY, None, {})[0] == [nt, q]
+    fb.compute = lambda *a, **k: (_ for _ in ()).throw(RuntimeError('x')); assert R.book_now(DAY, None, {})[0] == [q, nt]
+    R._FB.clear(); R._FB.update(fb=fb, nt_day=False); fb.ok = False; assert R.book_now(DAY, None, {})[0] == [q, n]; R._FB.clear()     # the old four rules if the day started on the full book
