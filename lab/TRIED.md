@@ -1261,3 +1261,18 @@ live log lines since the 03:46 UTC email.
   passed signal (lesson 2), b136 says no close variants of the Gotobi tweaks, and the range cut is a tuned knob with no
   paper; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (22 Dec 12:45 UTC; 12:01 UTC email "none this pass"):** no ideas offered - no new batch, idea or
+live log lines since the 09:55 UTC email.
+
+**Lab ideas considered (22 Dec, 12:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Laddered rule entries (half the ticket at the trigger minute, half 5 minutes later, to soften the trigger-minute fill):
+  b141 just showed that a FASTER order path is what helps the rules - a deliberate delay works against that mechanism, and
+  the 5-minute lag is a tuned knob with no paper; not run.
+- Precision finish in the Steps (once within 1R of the target, size the next rule ticket so +1R lands exactly on the
+  target): close variant of the Steps lock-in (x0.3 at 75% of target) and of the 17 Dec "small near the target" note -
+  the legs near the target are too small to move the campaign; not run.
+- Rules off until 10:00 on US CPI mornings (8:30 print whipsaws the open range): already covered by the 8:30 news-shock
+  tests (b10) and The5ers' news-rule handling adopted with the FOMC-day skip; a day filter on positive-EV rules (lesson 2),
+  ~12 days a year; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
