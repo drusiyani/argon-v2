@@ -1,0 +1,69 @@
+name: Prop bot - fast signals give the same trades as the full book (past days, no orders)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {n: '0', days: '2026-02-02 2026-03-10 2026-03-31 2026-05-08 2026-06-11 2026-07-10 2026-08-20 2026-09-16 2026-10-16 2026-11-24 2026-12-14'}
+          - {n: '1', days: '2026-02-03 2026-03-11 2026-04-01 2026-05-13 2026-06-12 2026-07-15 2026-08-21 2026-09-17 2026-10-19 2026-11-30 2026-12-15'}
+          - {n: '2', days: '2026-02-06 2026-03-12 2026-04-07 2026-05-15 2026-06-15 2026-07-17 2026-08-26 2026-09-18 2026-10-22 2026-12-01 2026-12-16'}
+          - {n: '3', days: '2026-02-11 2026-03-13 2026-04-10 2026-05-19 2026-06-16 2026-07-21 2026-08-31 2026-09-21 2026-10-27 2026-12-02 2026-12-17'}
+          - {n: '4', days: '2026-02-17 2026-03-16 2026-04-15 2026-05-22 2026-06-17 2026-07-24 2026-09-01 2026-09-22 2026-10-30 2026-12-03 2026-12-18'}
+          - {n: '5', days: '2026-02-18 2026-03-17 2026-04-17 2026-05-26 2026-06-18 2026-07-29 2026-09-04 2026-09-24 2026-11-02 2026-12-04'}
+          - {n: '6', days: '2026-02-20 2026-03-18 2026-04-21 2026-05-29 2026-06-22 2026-08-03 2026-09-08 2026-09-29 2026-11-05 2026-12-07'}
+          - {n: '7', days: '2026-02-24 2026-03-19 2026-04-24 2026-06-01 2026-06-25 2026-08-04 2026-09-10 2026-10-01 2026-11-10 2026-12-08'}
+          - {n: '8', days: '2026-02-27 2026-03-20 2026-04-29 2026-06-04 2026-06-30 2026-08-07 2026-09-11 2026-10-05 2026-11-13 2026-12-09'}
+          - {n: '9', days: '2026-03-02 2026-03-23 2026-05-01 2026-06-09 2026-07-01 2026-08-12 2026-09-14 2026-10-08 2026-11-18 2026-12-10'}
+          - {n: '10', days: '2026-03-05 2026-03-26 2026-05-05 2026-06-10 2026-07-07 2026-08-17 2026-09-15 2026-10-13 2026-11-20 2026-12-11'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data
+          for d in databento extra; do if [ -d "/tmp/argon-data/$d" ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - run: python prop/fastbook_parity.py /tmp/parity_${{ matrix.n }}.json ${{ matrix.days }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity_${{ matrix.n }}
+          path: /tmp/parity_${{ matrix.n }}.json
+  save:
+    needs: parity
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/p
+          merge-multiple: true
+      - run: |
+          python - <<'PY'
+          import json, glob
+          r = sorted((x for f in glob.glob('/tmp/p/*.json') for x in json.load(open(f))), key=lambda x: x['day'])
+          ok = [x for x in r if not x['diffs']]
+          s = dict(days=len(r), identical=len(ok), minutes=sum(x.get('minutes', 0) for x in r), trades=sum(x.get('trades', 0) for x in r),
+                   full_s=round(sum(x.get('full_s', 0) for x in ok) / max(1, len(ok)), 2), fast_s=round(sum(x.get('fast_s', 0) for x in ok) / max(1, len(ok)), 2))
+          json.dump(dict(summary=s, days=r), open('prop/fastbook_parity.json', 'w'), indent=1); print(s)
+          PY
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add prop/fastbook_parity.json; git diff --cached --quiet && exit 0
+          git commit -qm "prop: fast signals parity results"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*7)); done; exit 1
