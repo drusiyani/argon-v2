@@ -1211,3 +1211,9 @@ the 21:19 UTC email.
   a direction filter on positive-EV rules (lesson 2) and b110 / b111 / b139 already settle how core and shorts interact
   (core flat during every rule short); not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Nightly lab (22 Dec, 01:15 UTC; queue empty, #1 is a "none tonight" note):** five own candidates weighed against the
+Gemini filters, none survived - year-end G-SIB window long ZN (flow shows in repo / basis, not the outright; 1 window a year);
+short-gamma-conditioned last-half-hour NQ momentum (no options data before 2021; b40 / b18 family); month-start CTA rebalancing
+in ZN / GC (b42 / b66 / b48 family, no paper); NQ overnight after 3 down days (long-Nasdaq, b9 / b59); gold miners leading gold
+(no loser, no paper, no data). No batch dispatched; count stays about 364.
