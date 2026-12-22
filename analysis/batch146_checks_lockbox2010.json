@@ -1,0 +1,96 @@
+{
+ "second": {
+  "first_impl": 669,
+  "second_impl": 669,
+  "identical": 669,
+  "pct": 100.0,
+  "examples": []
+ },
+ "lookahead": {
+  "days": 60,
+  "changed": 0,
+  "examples": []
+ },
+ "base": {
+  "n": 586,
+  "netR": 178.1,
+  "mean": 0.3039
+ },
+ "neighbours": {
+  "er0.35": {
+   "n": 641,
+   "netR": 159.8,
+   "mean": 0.2492
+  },
+  "er0.45": {
+   "n": 502,
+   "netR": 175.4,
+   "mean": 0.3494
+  },
+  "brk6": {
+   "n": 588,
+   "netR": 177.8,
+   "mean": 0.3023
+  },
+  "brk10": {
+   "n": 586,
+   "netR": 178.0,
+   "mean": 0.3038
+  },
+  "ema12": {
+   "n": 586,
+   "netR": 178.1,
+   "mean": 0.3039
+  },
+  "ema20": {
+   "n": 586,
+   "netR": 178.1,
+   "mean": 0.3039
+  },
+  "slope2": {
+   "n": 586,
+   "netR": 178.1,
+   "mean": 0.3039
+  },
+  "slope4": {
+   "n": 586,
+   "netR": 178.1,
+   "mean": 0.3039
+  },
+  "look10": {
+   "n": 597,
+   "netR": 149.0,
+   "mean": 0.2496
+  },
+  "look20": {
+   "n": 584,
+   "netR": 159.1,
+   "mean": 0.2724
+  },
+  "band0.75": {
+   "n": 657,
+   "netR": 145.9,
+   "mean": 0.2221
+  },
+  "band1.25": {
+   "n": 506,
+   "netR": 160.0,
+   "mean": 0.3161
+  },
+  "stop1.5": {
+   "n": 487,
+   "netR": 150.6,
+   "mean": 0.3093
+  },
+  "stop2.5": {
+   "n": 630,
+   "netR": 150.2,
+   "mean": 0.2384
+  }
+ },
+ "without_best_10": 98.6,
+ "daily_corr_with_other_rules": 0.508,
+ "worst_drawdown_R": -11.6,
+ "worst_losing_streak": 9,
+ "same_direction_days_pct": 96.8
+}
