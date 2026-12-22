@@ -120,11 +120,13 @@ def build():
                     nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1',   # batch 140
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
-                    nrstrats=flt.get('nrstrats'))                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
             import noisetrend as NTR
-            tr_v = tr_v + NTR.trades(c, 'NQ', flt['nt'])
+            tr_v = tr_v + NTR.trades(c, 'NQ', 'trail' if flt['nt'] == 'trail' else 'plain')
+            if flt['nt'] == 'twice': tr_v = tr_v + NTR.second_trades(c, 'NQ')            # batch 147
+            if flt['nt'] == 'es': tr_v = tr_v + NTR.trades(c, 'ES')                      # batch 147
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
             tr_v = [t for t in tr if t['strat'] != 'noiseband']                # just steps aside while the single-spec noise band is short
@@ -224,6 +226,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
+        if live and live.get('atrx') is not None and t['strat'] == 'atrband': t = dict(t, scale=t.get('scale', 1.0) * live['atrx'])   # batch 147
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         lfr = (live or {}).get('lagfrac', 0.0)

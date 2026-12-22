@@ -76,3 +76,35 @@ def report(c, first='2015-09-01', runs=1000):
         t, u = one(c, 'NQ', d, side, e, a), one(c, 'NQ', d, -side, e, a)
         if t and u and t['cost'] <= 0.10: pr.append((round(net(t), 4), round(net(u), 4)))
     out['flip_pairs'] = pr; return out
+
+def second_trades(c, s='NQ'):
+    """Batch 147 (nt_twice): after the first trade ends and a later 5-minute close is back inside the band, the next signal of
+    the same day. Returns only the second trades."""
+    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; b5, EMA, _, _ = c.bars5(s, 16); D, RL = c.nb_load(s); K = sorted(D); ki = {d: i for i, d in enumerate(K)}; out = []
+    first = {t['date']: t for t in trades(c, s) if t['cost'] <= 0.10}; byday = collections.defaultdict(list)
+    for j, b in enumerate(b5):
+        if days[b[1]] in first and 575 <= mins[b[1]] // 5 * 5 < 895: byday[days[b[1]]].append(j)
+    for d, t0 in first.items():
+        i = ki[d]; op = D[d][0][1]; pc = D[K[i - 1]][-1][4]; mv = {}
+        for k in K[i - 14:i]:
+            for x in D[k]: mv.setdefault(x[0], []).append(abs(x[4] / D[k][0][1] - 1))
+        armed = False
+        for j in byday[d]:
+            b = b5[j]; cm = mins[b[1]] // 5 * 5 + 4; sg = mv.get(cm)
+            if cm < t0['exit_min'] or not sg or mins[b[2]] > cm or j < 25: continue
+            m_ = sum(sg) / len(sg); cl = b[6]; up, dn = max(op, pc) * (1 + m_), min(op, pc) * (1 - m_)
+            if dn <= cl <= up: armed = True; continue
+            if not armed: continue
+            den = sum(abs(b5[q][6] - b5[q - 1][6]) for q in range(j - 19, j + 1))
+            if den <= 0 or abs(cl - b5[j - 20][6]) / den <= 0.40: continue
+            hh = max(x[4] for x in b5[j - 8:j]); ll = min(x[5] for x in b5[j - 8:j]); side = 0
+            if cl > EMA[j] > EMA[j - 3] and cl > hh and cl > up: side = 1
+            elif cl < EMA[j] < EMA[j - 3] and cl < ll and cl < dn: side = -1
+            if not side: continue
+            e = b[2] + 1
+            if e >= n or days[e] != d or mins[e] >= 900: continue
+            atr = sum(max(b5[q][4] - b5[q][5], abs(b5[q][4] - b5[q - 1][6]), abs(b5[q][5] - b5[q - 1][6])) for q in range(j - 13, j + 1)) / 14
+            t = one(c, s, d, side, e, atr)
+            if t: out.append(t)
+            break
+    return out
