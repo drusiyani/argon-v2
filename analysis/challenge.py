@@ -15,7 +15,7 @@ def _es_close_idx(x):
 NEWS_WIN = ((598, 602), (838, 842))                       # batch 107: the prop bot's no-order windows (09:58-10:02, 13:58-14:02 NY)
 ERAS = ('lockbox2010', 'databento')
 N_BOOT = int(os.environ.get('CHAL_N', 10000)); BLOCK = 21; T_CH = 504; T_FUND = 252
-SPREAD = 0.00006; MARKUP = 0.025; SLIP = 0.0025; FEE_EUR = 345; EURUSD = 1.15; SPLIT = 0.80; SIZE = 50000
+SPREAD = float(os.environ.get('CHAL_SPREAD', 0.00006)); MARKUP = 0.025; SLIP = 0.0025; FEE_EUR = 345; EURUSD = 1.15; SPLIT = 0.80; SIZE = 50000
 DAILY, MAXLOSS, T1, T2, MIN_DAYS = 0.05, 0.10, 0.10, 0.05, 4
 CONFIGS = {
     'book_as_is': dict(c=1.0, k=0.5),

@@ -1,9 +1,9 @@
 """Batch 144: the published "Noise Band Trend" rule as trades in Argon's format (analysis/BATCH144_PREREG.md for the spec)."""
 import collections
 
-def signals(c, s='NQ'):
+def signals(c, s='NQ', er=0.40, brk=8, ema=16, slope=3, look=14, mult=1.0):
     """First signal of each day: (date, side, index of the entry minute's bar, ATR14 of 5-minute bars at the signal)."""
-    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; b5, EMA, _, _ = c.bars5(s, 16); D, RL = c.nb_load(s); K = sorted(D); out = []
+    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; b5, EMA, _, _ = c.bars5(s, ema); D, RL = c.nb_load(s); K = sorted(D); out = []
     tr = [b[4] - b[5] if j == 0 else max(b[4] - b[5], abs(b[4] - b5[j - 1][6]), abs(b[5] - b5[j - 1][6])) for j, b in enumerate(b5)]
     chg = [0.0] + [abs(b5[j][6] - b5[j - 1][6]) for j in range(1, len(b5))]
     cs = [0.0]; ct = [0.0]
@@ -18,7 +18,7 @@ def signals(c, s='NQ'):
         i = ki.get(d)
         if i is None or i < 21 or d in RL or d in bad or not c.allowed(d): continue
         if d in c.FOMC: continue
-        rows = D[d]; op = rows[0][1]; pc = D[K[i - 1]][-1][4]; hist = K[i - 14:i]; mv = {}
+        rows = D[d]; op = rows[0][1]; pc = D[K[i - 1]][-1][4]; hist = K[i - look:i]; mv = {}
         for k in hist:
             o = D[k][0][1]
             for x in D[k]: mv.setdefault(x[0], []).append(abs(x[4] / o - 1))
@@ -26,19 +26,19 @@ def signals(c, s='NQ'):
             if j < 25: continue
             b = b5[j]; cm = mins[b[1]] // 5 * 5 + 4; sg = mv.get(cm)
             if not sg or mins[b[2]] > cm: continue
-            m_ = sum(sg) / len(sg); cl = b[6]; den = cs[j + 1] - cs[j - 19]
-            if den <= 0 or abs(cl - b5[j - 20][6]) / den <= 0.40: continue
-            hh = max(x[4] for x in b5[j - 8:j]); ll = min(x[5] for x in b5[j - 8:j]); side = 0
-            if cl > EMA[j] > EMA[j - 3] and cl > hh and cl > max(op, pc) * (1 + m_): side = 1
-            elif cl < EMA[j] < EMA[j - 3] and cl < ll and cl < min(op, pc) * (1 - m_): side = -1
+            m_ = mult * sum(sg) / len(sg); cl = b[6]; den = cs[j + 1] - cs[j - 19]
+            if den <= 0 or abs(cl - b5[j - 20][6]) / den <= er: continue
+            hh = max(x[4] for x in b5[j - brk:j]); ll = min(x[5] for x in b5[j - brk:j]); side = 0
+            if cl > EMA[j] > EMA[j - slope] and cl > hh and cl > max(op, pc) * (1 + m_): side = 1
+            elif cl < EMA[j] < EMA[j - slope] and cl < ll and cl < min(op, pc) * (1 - m_): side = -1
             if not side: continue
             e = b[2] + 1
             if e >= n or days[e] != d or mins[e] >= 900: continue
             out.append((d, side, e, (ct[j + 1] - ct[j - 13]) / 14)); break
     return out
 
-def one(c, s, d, side, e, atr5, exit='plain', flat=955):
-    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; TK = c.SL[s]; entry = O[e] + side * TK; risk = 2 * atr5
+def one(c, s, d, side, e, atr5, exit='plain', flat=955, stopk=2.0):
+    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; TK = c.SL[s]; entry = O[e] + side * TK; risk = stopk * atr5
     if risk <= 2 * TK: return None
     sess = []; x = e
     while x < n and days[x] == d and mins[x] < flat + 1: sess.append(x); x += 1
