@@ -79,6 +79,14 @@ def picks_of(c, P, month):
         out[strat] = got.pop()
     return out
 
+def _nt():
+    """analysis/noisetrend.py (the code batch 144 / 146 tested), loaded by path."""
+    sp = importlib.util.spec_from_file_location('noisetrend', os.path.join(ROOT, 'analysis', 'noisetrend.py')); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+
+def with_noise_trend(c, P, tr):
+    """Batch 144's nt_for_nb: the noise-trend rule instead of the noise band (its own 0.1R cost cap)."""
+    return sorted([t for t in tr if t['strat'] != 'noiseband'] + [t for t in _nt().trades(c, 'NQ') if t['cost'] <= P.CONFIG['cost_cap_R']], key=lambda t: (t['date'], t['entry_min']))
+
 def short_book(c, P, day, picks):
     """Portfolio.book(1.0) for the days near `day`, with the monthly picks given. {month: {strategy: variant}}."""
     kw = P.CONFIG['strategies']; out = []; mon = lambda t: picks.get(t['month'], {})
@@ -115,6 +123,7 @@ def answer(root, MI, q):
         return dict(picks=picks, gate={x: shape([t for t in book if t['date'] == x and t['strat'] != 'expiry'], live, risk, eq, 959, 0) for x in days_})
     tr, sk = short_book(c, P, day, q['picks'])
     if q.get('gate'): return dict(gate={x: shape([t for t in tr if t['date'] == x and t['strat'] != 'expiry'], live, risk, eq, 959, 0) for x in q['gate']})
+    if q.get('nt'): tr = with_noise_trend(c, P, tr); sk = [t for t in sk if t['strat'] != 'noiseband']
     lm, ah = q['last_min'], q.get('ahead', 0)
     return dict(trades=shape([t for t in tr if t['date'] == d], live, risk, eq, lm, ah),
                 skipped=[live.tid(t) for t in sk if t['date'] == d and t['entry_min'] <= lm + ah], risk_pct=risk)
@@ -180,7 +189,8 @@ def norm_trades(x): return sorted(tuple(t.get(k) for k in F) for t in x)
 
 class FastBook:
     """compute(day, now_ep) like mirror/intraday.compute: (trades, skipped, info). ok=False -> callers use the old path."""
-    def __init__(self, bars, event=None):
+    def __init__(self, bars, event=None, nt=False):
+        self.nt = nt                                                          # batch 144's rule swap (prop/rules.py NOISE_TREND)
         self.bars = bars; self.event = event or (lambda r: None)              # bars(epic, day, upto) -> finished CFD bars
         self.ok = False; self.day = None; self.tmp = None; self.w = None; self.picks = None; self.want = ('NQ',); self.why = 'not warmed up'
         self.ycache = {}; self.fut = None; self.fails = 0; self.last_feeds = None
@@ -210,7 +220,7 @@ class FastBook:
         try:
             self.day = day; self.picks = picks; self.tmp, self.want = short_root(day, cut); self.w = Worker(self.tmp)
             write_feeds(self.tmp, day, {}, self.want)
-            self.w.ask(dict(op='short', day=day.isoformat(), picks=picks, last_min=569, ahead=1), timeout=300); self.ok = True; self.why = 'ok (morning check)'
+            self.w.ask(dict(op='short', day=day.isoformat(), picks=picks, last_min=569, ahead=1, nt=self.nt), timeout=300); self.ok = True; self.why = 'ok (morning check)'
             self.event(dict(kind='fastbook', ok=True, why=self.why, took_s=round(time.time() - t0, 1)))
         except Exception as e:
             self.ok = False; self.why = f'{type(e).__name__}: {e}'[:300]; self.event(dict(kind='fastbook', ok=False, why=self.why))
@@ -248,7 +258,7 @@ class FastBook:
         last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
         base = dict(last_min=last_min, feeds=fi, markets=info, risk_pct=None, waited=waited, fastbook=True)
         if last_min < 570: return [], [], base
-        r = self.w.ask(dict(op='short', day=day.isoformat(), picks=self.picks, last_min=last_min, ahead=ahead, equity=equity), timeout=20)
+        r = self.w.ask(dict(op='short', day=day.isoformat(), picks=self.picks, last_min=last_min, ahead=ahead, equity=equity, nt=self.nt), timeout=20)
         return r['trades'], r['skipped'], dict(base, risk_pct=r['risk_pct'], worker_s=r.get('worker_s'), book_s=round(time.time() - t0, 2))
 
     def close(self):
