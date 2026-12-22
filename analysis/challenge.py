@@ -122,6 +122,9 @@ def build():
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     nrstrats=flt.get('nrstrats'))                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
+        if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
+            import noisetrend as NTR
+            tr_v = tr_v + NTR.trades(c, 'NQ', flt['nt'])
         ghost = None
         if flt.get('nbcore'):                                                  # batch 121 arm A: no noise-band tickets at all; the core
             tr_v = [t for t in tr if t['strat'] != 'noiseband']                # just steps aside while the single-spec noise band is short
