@@ -31,6 +31,8 @@ MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)       
 MI.KEEP_DAYS = 300                                      # 12 Dec (mirror/speedtest.json): 270 days of history gave identical trades on
 MI.PARALLEL_YAHOO = True                                # 17/17 past days and cut the book run 11.7s -> 5.0s; 300 for headroom. Prop bot only.
 
+FAST = os.environ.get('PROP_FAST', '1') == '1'          # 22 Dec (b141, Dru's OK): prop/fastbook.py - today's trades only, ~1 s instead of
+                                                        # ~14; gated every morning against the full book, falls back to it on any doubt
 EARLY_ENTRY = True                                      # batch 118: act on a rule trade as soon as its entry minute STARTS (its
                                                         # signal uses finished bars only) instead of ~80 s later. b118: +$34-58 net.
 ENTRY_WAIT_MIN = 0 if EARLY_ENTRY else 1                # batch 90: entering 1 minute late (as `delay1`) was the tested live case
@@ -335,11 +337,47 @@ def close_rules(c, state, now_min, why):
         v = state['trades'].setdefault(tid, dict(id=tid, position=p['id'], status='open'))
         close_one(c, tid, v, {p['id']: p}, now_min, why)
 
+_FB = {}                                                # the session's fastbook.FastBook, if any
+def book_now(today, connect, ids):
+    """Today's official trades right now: the fast path if its morning check passed, else the full book. A failed fast check
+    falls back for this minute; three in a row switch the fast path off for the day."""
+    fb = _FB.get('fb')
+    if fb is not None and fb.ok:
+        try:
+            r = fb.compute(today, int(time.time()), ahead=1 if EARLY_ENTRY else 0); fb.fails = 0; return r
+        except Exception as e:
+            fb.fails += 1; event(dict(kind='fastbook', ok=False, why=f'check failed ({fb.fails}), full book used: {type(e).__name__}: {e}'[:300]))
+            if fb.fails >= 3: fb.ok = False; fb.why = '3 failed checks in a row'
+    return MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
+
+def warm_fast(today, state, connect_bars):
+    """Set up the fast path (once per job). The afternoon job reuses the morning's checked picks, so it starts in seconds."""
+    if not FAST or not EARLY_ENTRY or state.get('watch'): return False
+    try:
+        import fastbook
+        fb = fastbook.FastBook(connect_bars, event); saved = state.get('fastbook') or {}
+        ok = fb.resume(today, saved['picks']) if saved.get('ok') and saved.get('day') == today.isoformat() else fb.warm_up(today)
+        state['fastbook'] = dict(ok=ok, day=today.isoformat(), picks=fb.picks, why=fb.why); _FB['fb'] = fb; return ok
+    except Exception as e:
+        event(dict(kind='fastbook', ok=False, why=f'{type(e).__name__}: {e}'[:300])); _FB.pop('fb', None); return False
+
+def audit_fast(today):
+    """After the close, orders done: the day's fast trades against the full official book on the same bars. Log only."""
+    fb = _FB.get('fb')
+    if fb is None or not fb.last_feeds: return
+    try:
+        import fastbook
+        feeds = fb.last_feeds[0]; fast = fb.compute(today, int(time.time()), feeds=fb.last_feeds)[0]
+        full = MI.compute_fast(today, feeds, {}, None, 100000.0, 1)[0]
+        same = fastbook.norm_trades(fast) == fastbook.norm_trades(full)
+        event(dict(kind='fastbook_audit', ok=same, trades=len(full), **({} if same else dict(fast=[t['id'] for t in fast], full=[t['id'] for t in full]))))
+    except Exception as e: event(dict(kind='fastbook_audit', ok=None, why=f'{type(e).__name__}: {e}'[:300]))
+
 _CACHE = {}
 def cycle(connect, state, bst, now_min, today, ids, place):
     """One minute. Returns True when the session is finished for this account (end of day or a guard stop)."""
     import bot as B
-    c = connect()
+    t_start = time.time(); c = connect()
     try:
         rec = dict(ts_ny=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M'), mode='rules')
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
@@ -361,7 +399,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
     finally: _done(connect, c)
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
     t_book = time.time()
-    trades, skipped, info = MI.compute(today, int(time.time()), None, 100000.0, ahead=1 if EARLY_ENTRY else 0)
+    trades, skipped, info = book_now(today, connect, ids); t_done = time.time()
     if time.time() - t_book > SLOW_BOOK_S and hasattr(connect, 'drop'):    # 14 Dec dry run: while the book ran for minutes the idle
         connect.drop(); event(dict(kind='reconnect', why=f'book took {time.time() - t_book:.0f}s'))   # socket was closed by cTrader: fresh one
     c = connect()
@@ -375,7 +413,9 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: _done(connect, c)
     state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
-                         trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed)
+                         trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed,
+                         secs=dict(guard=round(t_book - t_start, 1), book=round(t_done - t_book, 1), orders=round(time.time() - t_done, 1), bar_wait=info.get('waited')),
+                         fast=bool(info.get('fastbook')))
     print(json.dumps(state['last'])); return False
 
 def loop(until, place=True):
@@ -414,12 +454,15 @@ def loop(until, place=True):
     finally: c.close()
     save_state(state); errors = 0; sess = Session(ctrader.connect_from_env); _CACHE.clear()
     print(f'rules loop until {until} NY | phase {B.phase_of(bst)} | base risk {B.SIZES[B.phase_of(bst)]["K"]:.2%} | {"ORDERS" if place else "dry"}')
-    warmed = False
+    warmed = False; bars_ = lambda epic, day, upto: ct_bars(sess, ids, epic, day, upto); B.WIDGET_DEFER = True; _FB.clear()
+    sv = state.get('fastbook') or {}                                               # afternoon job: only if the morning's check passed
+    if dt.datetime.now(NY).time() >= dt.time(9, 31) and sv.get('ok') and sv.get('day') == today.isoformat(): warm_fast(today, state, bars_)
     while dt.datetime.now(NY) < end and not state.get('done') and not state.get('halted'):
         now = dt.datetime.now(NY); mins = now.hour * 60 + now.minute
         if mins < 9 * 60 + 31:
             if os.environ.get('MIRROR_FAST') == '1' and mins >= 9 * 60 + 15 and not warmed:   # parse the history once before the
                 warmed = True                                                               # open, so 9:35 takes seconds, not a minute
+                warm_fast(today, state, bars_); save_state(state); sess.drop()
                 try: MI.warm_up(today, 100000.0)
                 except Exception as e: print('warm-up failed (checks fall back to the slow path):', str(e)[:300])
                 continue
@@ -436,15 +479,23 @@ def loop(until, place=True):
                     c = ctrader.connect_from_env(); close_rules(c, state, mins, f'{errors} failed cycles in a row'); c.close()
                 except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400]))
                 state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); break
-        save_state(state)
+        save_state(state); B.flush_widget()
         took = time.time() - t0                       # start each check 1s after the minute closes (its bar is then final)
         wake = time.time() + (0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))
-        while time.time() < wake - 0.5: sess.ping(); time.sleep(min(10, max(0.1, wake - time.time())))   # keep the session alive
+        fb = _FB.get('fb'); pre = False
+        while time.time() < wake - 0.5:
+            sess.ping()                                                                                # keep the session alive
+            if fb is not None and not pre and wake - time.time() < 14: pre = True; fb.prefetch()       # Yahoo's (old) bars ahead of the minute
+            time.sleep(min(10, max(0.1, wake - time.time() - (0 if pre or fb is None else 13))))
         time.sleep(max(0.0, wake - time.time()))
-    sess.drop(); MI.close_roots(); save_state(state)
+    if _FB.get('fb') is not None and state.get('fastbook'): state['fastbook'].update(ok=_FB['fb'].ok, why=_FB['fb'].why)   # for the afternoon job
+    sess.drop(); save_state(state); B.WIDGET_DEFER = False; B.flush_widget()
     if state.get('done') and place:                                                # rules flat: re-set the daily legs now
         try: B.main('trade', True)
         except Exception as e: event(dict(kind='error', error=f'daily legs after the close failed: {e}'[:400]))
+    if state.get('done'): audit_fast(today)
+    if _FB.get('fb') is not None: _FB['fb'].close()
+    _FB.clear(); MI.close_roots()
 
 if __name__ == '__main__':
     a = sys.argv[1:]

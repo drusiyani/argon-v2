@@ -164,10 +164,10 @@ class Worker:
 def short_root(day, cut=None, keep=KEEP):
     """mirror/intraday.make_root with `keep` days, minus the markets the rules do not trade today (YM, RTY; ES except on
     a 3rd Friday)."""
-    MI = _mi(); tmp = MI.make_root(day, cut, keep=keep); want = ('NQ', 'ES') if third_friday(day) else ('NQ',)
-    for f in glob.glob(os.path.join(tmp, 'data', 'databento', '*.csv.gz')):
-        if os.path.basename(f).split('_')[0] not in want: os.remove(f)      # links or trimmed copies inside the temporary root only
-    return tmp, want
+    import live_view as LV
+    MI = _mi(); want = ('NQ', 'ES') if third_friday(day) else ('NQ',); allm = LV.YAHOO; LV.YAHOO = {s: allm[s] for s in want}
+    try: return MI.make_root(day, cut, keep=keep), want
+    finally: LV.YAHOO = allm
 
 def write_feeds(tmp, day, feeds, want):
     """mirror/intraday.write_feeds for the markets in the short root (same file, same padding)."""
@@ -183,7 +183,7 @@ class FastBook:
     def __init__(self, bars, event=None):
         self.bars = bars; self.event = event or (lambda r: None)              # bars(epic, day, upto) -> finished CFD bars
         self.ok = False; self.day = None; self.tmp = None; self.w = None; self.picks = None; self.want = ('NQ',); self.why = 'not warmed up'
-        self.ycache = {}; self.fut = None; self.fails = 0
+        self.ycache = {}; self.fut = None; self.fails = 0; self.last_feeds = None
 
     def warm_up(self, day, cut=None):
         """Before the open: picks from the full book, then the gate. Never raises; ok stays False if anything differs."""
@@ -200,6 +200,18 @@ class FastBook:
             n = sum(len(v) for v in a['gate'].values()); self.ok = not bad and len(a['gate']) >= 5
             self.why = 'ok' if self.ok else (f'different trades on {bad}' if bad else f'only {len(a["gate"])} sessions to compare')
             self.event(dict(kind='fastbook', ok=self.ok, why=self.why, picks=self.picks.get(day.strftime('%Y-%m')), sessions=len(a['gate']), trades=n, took_s=round(time.time() - t0, 1)))
+        except Exception as e:
+            self.ok = False; self.why = f'{type(e).__name__}: {e}'[:300]; self.event(dict(kind='fastbook', ok=False, why=self.why))
+        return self.ok
+
+    def resume(self, day, picks, cut=None):
+        """A later job of the same day: the morning's gate passed, so only the short root is built. Never raises."""
+        t0 = time.time(); self.close()
+        try:
+            self.day = day; self.picks = picks; self.tmp, self.want = short_root(day, cut); self.w = Worker(self.tmp)
+            write_feeds(self.tmp, day, {}, self.want)
+            self.w.ask(dict(op='short', day=day.isoformat(), picks=picks, last_min=569, ahead=1), timeout=300); self.ok = True; self.why = 'ok (morning check)'
+            self.event(dict(kind='fastbook', ok=True, why=self.why, took_s=round(time.time() - t0, 1)))
         except Exception as e:
             self.ok = False; self.why = f'{type(e).__name__}: {e}'[:300]; self.event(dict(kind='fastbook', ok=False, why=self.why))
         return self.ok
@@ -231,7 +243,7 @@ class FastBook:
     def compute(self, day, now_ep, equity=100000.0, ahead=1, feeds=None):
         MI = _mi()
         if not self.ok or day != self.day: raise RuntimeError(f'fast book not ready: {self.why}')
-        fd, fi, waited = feeds if feeds is not None else self.feeds(day, now_ep); t0 = time.time()
+        fd, fi, waited = self.last_feeds = feeds if feeds is not None else self.feeds(day, now_ep); t0 = time.time()
         info = write_feeds(self.tmp, day, fd, self.want); lr = info['NQ']['last_real']
         last_min = int(lr[11:13]) * 60 + int(lr[14:16]) if lr and lr[:10] == day.isoformat() else -1
         base = dict(last_min=last_min, feeds=fi, markets=info, risk_pct=None, waited=waited, fastbook=True)
