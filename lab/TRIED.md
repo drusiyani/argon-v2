@@ -1323,3 +1323,20 @@ on 2020+ data, so 2021-26 is flattered. Live view proven on 115 real days (prop/
 **b147 / b148 RESERVED (main session, 22 Dec 18:35 UTC):** Dru approved b144's swap for the live bot from 23 Dec ("swap it nd keep looking
 max it out"). New reference N = QuantLab + noise trend + ATR band + expiry. b147 = second noise-trend trade, ES ticket, ATR band at half; b148 = moving
 size from the core to the rules. analysis/BATCH147_PREREG.md (running). The 3-hourly lab: use N as the reference from now on, and 150 and up.
+
+**Gemini ideas not run (22 Dec 18:45 UTC; 18:00 UTC email "b144/b146 confirmed + SIMULATOR CHECK: quantlab_stop_sizing_gap"):**
+- "Narrow-stop rules sized ~6% smaller live than simulated" (today's QuantLab ticket sized off 58.7 points, not 55.2): this is
+  prop/rules.py's max(risk_pts, dist) cap working as designed (a stop-out never costs > 1R), already modelled by the simulator's
+  qcap (b117) and answered in the 21 Dec 18:45 note; one ticket, no batch.
+
+**Lab ideas considered (22 Dec, 18:45 UTC; ref = N = QuantLab + noise trend + ATR band + expiry; b147 / b148 running = both slots full):**
+- Hold the noise-trend ticket overnight to the next 09:35 when the day closes in the top/bottom 10% of its range in the trade's
+  direction (trend-day continuation): late-day momentum failed (b40), longs stack on the overnight long-Nasdaq core (lesson 3),
+  2 tuned knobs; not run.
+- Noise-trend exit on the published band / VWAP trailing stop instead of the fixed 2 ATR: rule-exit family failed (b28, b136 BE,
+  b142, 22 Dec scale-out) and it re-tunes a rule confirmed hours ago by b146; not run.
+- Drop the ATR band now that the noise trend is in (the two overlap): already inside b147 (ATR band at half) and b144 drop_both;
+  wait for b147; not run.
+- Funded: noise trend only (other rules off) until the first payout, to build the cushion with the lowest-drawdown rule: rule-set
+  gap between Steps and funded (b137 / b138 parity family) and a day/rule filter on positive-EV rules (lesson 2); not run.
+- Result: no candidate survived the filters - no batch dispatched this run (no free slot either); queue empty.
