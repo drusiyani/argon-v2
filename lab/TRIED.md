@@ -1197,3 +1197,17 @@ run's sizing correction / b91 rejection and gives Monday's live EOD snapshot (co
 - No new rule tickets for the rest of the day after a live restart / reconnect (today's 47 s book rebuild): plumbing, not
   testable (the 1-minute data has no outage record) and b141's order-path work covers it; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (22 Dec 00:45 UTC; 00:04 UTC email "none this pass"):** no ideas offered - live logs unchanged since
+the 21:19 UTC email.
+
+**Lab ideas considered (22 Dec, 00:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Inside-day tilt (rule size x1.25 the day after a session whose range sits inside the prior day's; compression before
+  expansion): close variant of b140's NR4 tilt (weak pass, flagged) - b140 says the NR4 / NR7 family can only be checked
+  on live data now; not run.
+- Funded core scaled by headroom to the max-loss line (core x min(1, headroom / 6%), full size again once the cushion is
+  back): throttle / drawdown-brake family (b94, b111, b134 taper, 20 Dec cushion rules all failed or rejected); not run.
+- Rule shorts on the Nasdaq only when the core's own trend signal is also off (stop fighting the long core in uptrends):
+  a direction filter on positive-EV rules (lesson 2) and b110 / b111 / b139 already settle how core and shorts interact
+  (core flat during every rule short); not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
