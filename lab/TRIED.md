@@ -1217,3 +1217,18 @@ Gemini filters, none survived - year-end G-SIB window long ZN (flow shows in rep
 short-gamma-conditioned last-half-hour NQ momentum (no options data before 2021; b40 / b18 family); month-start CTA rebalancing
 in ZN / GC (b42 / b66 / b48 family, no paper); NQ overnight after 3 down days (long-Nasdaq, b9 / b59); gold miners leading gold
 (no loser, no paper, no data). No batch dispatched; count stays about 364.
+
+**Gemini ideas not run (22 Dec 03:45 UTC):** no new "ARGON LAB IDEAS" email since the 00:04 UTC "none this pass" note.
+
+**Lab ideas considered (22 Dec, 03:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Buy The5ers' one-step program instead of the two-step High Stakes (one handover fewer, faster to funded): b85 only
+  compared the two High Stakes variants, but a one-step account has a different loss frame, so every sizing knob (Steps rule
+  risk, brake, Step 2 x0.85, funded sizing) would need re-tuning - far more than 2 free parameters - and it is a purchase
+  decision, not a bot rule; not run.
+- Close rule tickets at 15:50 instead of the 15:55 flat (dodge the CFD closing-minute spread; cost-aware): rewrites frozen
+  rule exits (b28 / b142 exit family all failed), the 5-minute shift is a tuned knob with no paper, and b115 shows spread is
+  a thin slice of cost; not run.
+- Skip the Gotobi leg the morning after a Nasdaq close below -2% (risk-off yen strength swamps the importer fix flow): a
+  filter on a passed signal (lesson 2), ~10 days a year - no power - and close to the "skip if USDJPY already up > 0.3%"
+  Gotobi filter rejected on 20 Dec; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
