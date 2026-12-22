@@ -1248,3 +1248,16 @@ live log lines since the 03:46 UTC email.
   (b127 timer fix, b135 0 -> 4% buffer, 20 Dec payout-day ideas); the earlier, smaller payouts cut the cushion b127 showed
   survival depends on; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty.
+
+**Gemini ideas not run (22 Dec 09:45 UTC):** no new "ARGON LAB IDEAS" email since the 06:11 UTC "none this pass" note.
+
+**Lab ideas considered (22 Dec, 09:45 UTC; ref = G + got_fpar once funded; no batch running):**
+- Build the core in three daily thirds on a brand-new Steps account (no cushion in week 1, so average in rather than take
+  the start-date gap at full size): slows the Steps by construction and is the ramp / throttle family (18 Dec ramp,
+  b108, b135 near_taper); a Steps-only start rule also adds a Steps-vs-funded behaviour gap; not run.
+- Skip a rule entry when the live CFD spread is > 2x its usual level at the trigger minute (cost-aware): no spread or
+  tick history before 2021, so it cannot be ranked on lockbox2010, and b115 shows spread is a thin slice of cost; not run.
+- Gotobi leg only when the Tokyo pre-fix USDJPY range is narrow (flow shows more cleanly in a quiet book): a filter on a
+  passed signal (lesson 2), b136 says no close variants of the Gotobi tweaks, and the range cut is a tuned knob with no
+  paper; not run.
+- Result: no candidate survived the filters - no batch dispatched this run; queue empty.
