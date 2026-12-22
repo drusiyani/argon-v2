@@ -147,9 +147,19 @@ def write_widget(st, eq, bal, d, day, n_open, mode):
                  scope=WIDGET_EXTRA.get('scope'), access=WIDGET_EXTRA.get('access'), events=WIDGET_EXTRA.get('events', []))
         tmp = path + '.tmp'; json.dump(w, open(tmp, 'w'), indent=1); os.replace(tmp, path)
         f = WIDGET_EXTRA.pop('force', False)
+        if WIDGET_DEFER:                                    # 22 Dec: the rules loop sends it after the minute's orders, never before
+            WIDGET_EXTRA['pending'] = (path, f or (WIDGET_EXTRA.get('pending') or ('', False))[1]); return
         if not push_widget(path, f) and f and os.environ.get('GITHUB_TOKEN'): WIDGET_EXTRA['force'] = True   # not sent yet: next write
     except Exception as e: print('widget.json not written:', e)
 
+def flush_widget():
+    """Send the widget file a deferred write_widget left behind. Never raises."""
+    try:
+        p = WIDGET_EXTRA.pop('pending', None)
+        if p and not push_widget(p[0], p[1]) and p[1] and os.environ.get('GITHUB_TOKEN'): WIDGET_EXTRA['force'] = True
+    except Exception as e: print('widget flush failed:', str(e)[:120])
+
+WIDGET_DEFER = False
 WIDGET_PUSH_S = 540
 WIDGET_EXTRA = {}                                       # 17 Dec: latest bot events + token scope, for the widget feed
 IMPORTANT = ('open', 'rejected', 'error', 'skip', 'missed', 'close', 'gone', 'start', 'core_out', 'core_back')
