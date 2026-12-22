@@ -1294,3 +1294,5 @@ live log lines since the 09:55 UTC email.
 **b144 RESERVED (main session, 22 Dec 16:45 UTC):** Dru reopened the lab ("heavy research into what can improve this
 strategy"). Noise-trend rule (published Noise Band Trend) beside / instead of the band rules: analysis/BATCH144_PREREG.md.
 The 3-hourly lab must use 150 and up (145-149 are kept for this session).
+
+**b145 RESERVED (main session, 22 Dec 17:00 UTC):** DAX overnight-range breakout leg, analysis/BATCH145_PREREG.md (running).
