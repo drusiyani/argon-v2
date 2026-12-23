@@ -32,8 +32,8 @@ def runner(era, TMP='batch183_tmp'):
     from batch165 import second
     from batch167 import tweak
     b.T_CH = 0; orig = ch.boot_idx; BL = ch.BLOCK; b.simulate = lambda day, c_, idx, o: b6.campaign(day, c_, idx, o)
-    def go(a, c, mk=.0073, x=''):
-        s, k, fs, fk = ARMS[a][:4]; xo = ARMS[a][4] if len(ARMS[a]) > 4 else GD[GUARD]; keep = {}; q = c.split()[0]; seed = {'5': 11, '6': 22}.get(q); ch.BLOCK = 5 if q == '9' else BL; b.T_FUND = 504 if q == '10' else 756; b.MARKUP = mk
+    def go(a, c, mk=.0073, x='', T=756):
+        s, k, fs, fk = ARMS[a][:4]; xo = ARMS[a][4] if len(ARMS[a]) > 4 else GD[GUARD]; keep = {}; q = c.split()[0]; seed = {'5': 11, '6': 22}.get(q); ch.BLOCK = 5 if q == '9' else BL; b.T_FUND = 504 if q == '10' else T; b.MARKUP = mk
         opt = k3.S('x', kx=k / .5, brake_funded_only=1, two=1, renew=1, salvage=1, scale_true=1, volt_f=.015, buf_seq=.04)[2]; b.RUNS = [('x', b13.cfg(1.0, .75, fk), dict(opt, **xo))]; f2 = '_' + rec(fs, fk, 'f', x)
         def hook(day):
             k1.hook(day); second(day, era, f2); d2 = ch.load(era, f2); n = len(day['d']); day['RX'] = (day['Rn'] - day['R'])[-n:]; day['RX2'] = (d2['Rn'] - d2['R'])[-n:]

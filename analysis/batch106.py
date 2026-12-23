@@ -49,7 +49,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         m *= np.where(ph == 2, opt['step2'], 1.0)
         fl_ = opt.get('flv'); u2 = f3                                                    # batch 180: funded size by account level and room above the floor:
         if fl_:                                                                          # (start multiple, exponent on the account multiple, 1 = shrink near the floor)
-            fm = fl_[0] * macc ** (-fl_[1]) * (np.clip(.4 + .6 * (eq - .9) / .1, .4, 1.2) if fl_[2] else 1.0); m *= np.where(f3, fm, 1.0); u2 = f3 & (fm < 1.15)   # near steps size: their day records
+            fm = fl_[0] * macc ** (-fl_[1]) * (np.clip(.4 + .6 * (eq - .9) / .1, .4, 1.2) if fl_[2] else 1.0); m *= np.where(f3, fm, 1.0); u2 = f3 & (fm < (fl_[3] if len(fl_) > 3 else 1.15))   # near steps size: their day records
         m_nb = m.copy()                                                                  # batch 127: size before the vol brake
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
         if opt.get('volt_f'): br_ = np.where(f3, np.clip(opt['volt_f'] / np.sqrt(ewv), 0.5, 1.0), br_)   # batch 114: funded brake target

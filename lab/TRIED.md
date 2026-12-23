@@ -1583,3 +1583,11 @@ equity, so a core loss carried from earlier days already uses up part of it: ove
 (+5 / +13%, +10 / +19%, +16 / +28%, +24 / +37%, +30 / +43%) at full and half edge in both eras; the same with the smaller QuantLab tickets. Speed to funded does not change, only how often the account is thrown away (12.8 -> 9.2 and 13.7 -> 9.3 accounts in
 3 years). Diagnostics: a day stop at 3.5% is no better, 4.5% a little better (+3 / +6%) but too close to the firm's 5% for a check once a minute: not a candidate. WAITS FOR DRU: prop/bot.py GUARD_TOTAL 0.915 -> 0.90.
 
+**b183 PASSED, pick "no QuantLab, 1.3% per ticket in the steps, 0.9% once funded" (main session, 23 Dec; analysis/BATCH183_PREREG.md, batch183.json): which rules deserve a place, and at what size.** With the guard fixed and the carried core loss counted,
+net a year full / half: full QuantLab at 0.9 / 0.7 $3,051 / $1,333 and $3,983 / $1,381; QuantLab at most 2.5x +15 / +18% (with 1.1% tickets +18 / +21%); QuantLab only in the steps +36 / +20%; **none, 1.3 / 0.9% $4,911 / $1,704 and $6,087 / $1,609
+(+51 / +44%)**, funded within 3 months 65 / 53% and 68 / 52% against 60 / 50% and 68 / 55%, a third fewer accounts lost. No-QuantLab at every size tried is +42 to +51% and +33 to +44% (a plateau); the bigger ticket only buys the speed back.
+22 of 22 stress cells (+19 to +77%); with the noise trend at half its edge still +35 / +14%; with QuantLab 0.05R a ticket better than history +36 / +18%; diagnostic, the noise trend worth nothing at all: +12 / -11%. Also without the ATR band (noise trend +
+expiry only): great in 2015-20, no better in 2021-26, 10-20 points slower: the ATR band stays.
+Why QuantLab hurts although it has the biggest R total in 2021-26: a ticket almost every day with the narrowest stop, on the same side as the noise trend 96% of the time - it doubles the bet, not the edge - and it takes the room under the 8x cap first.
+**CLOSED on these eras: rule set and ticket sizes. The next evidence is live.**
+
