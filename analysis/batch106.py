@@ -25,6 +25,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
     hlt = np.zeros(N, bool); idl = np.zeros(N, np.int64)                                # batch 185: core out for a day after a day stop; days lost between accounts / steps
+    RB = [0, 0]                                                                        # batch 187: days a core loss was booked / all days
     CL = [0] * 5                                                                       # batch 182: account-days with a carried core loss over 1% / 2%, day stops then / in all
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
@@ -148,6 +149,8 @@ def campaign(day, cfg, idx, opt, retry=True):
             good = np.where(fl, cflat >= pdm, good)
             if nb: cu = np.where(fl, 0.0, cu)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
+        if nb and opt.get('rebook'):                                                    # batch 187: at 15:56 a core loss still open beyond this share is booked (closed and
+            rb_ = ok & (cu < -opt['rebook']); eq = np.where(rb_, eq * (1 - ch.SPREAD * e), eq); cu = np.where(rb_, 0.0, cu); RB[0] += rb_.sum(); RB[1] += ok.sum()   # reopened for one spread)
         if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
             ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < T_END)
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
@@ -197,6 +200,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if rn: npay_all += int(npay.sum())
+    if opt.get('rebook'): out['rebooked_per_year'] = round(252 * float(RB[0]) / max(1, RB[1]), 1)
     if opt.get('cl'): out['carried'] = dict(over_1pct=round(CL[0] / CL[4], 4), over_2pct=round(CL[1] / CL[4], 4), day_stops_with=round(CL[2] / CL[4], 5), day_stops=round(CL[3] / CL[4], 5))
     if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), payouts=round(float(npay_all) / N / (TT / 252), 2), net_p90=round(float(np.percentile(net, 90)), 0),
                       losing_pct=round(100 * float((net < 0).mean()), 1), funded_days_pct=round(100 * fday_all / (N * TT), 1), end_account=round(float(np.where(ph == 3, macc, 0).sum() / max(1, (ph == 3).sum())) * b.SIZE, 0))

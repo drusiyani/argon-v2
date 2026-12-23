@@ -1594,5 +1594,9 @@ Why QuantLab hurts although it has the biggest R total in 2021-26: a ticket almo
 **b185 NOT CONFIRMED BY ONE LINE (main session, 23 Dec; analysis/BATCH185_PREREG.md, batch185.json): the whole recipe (no QuantLab, 1.3 / 0.9%, no own total stop) with every real-life detail on** (new campaign options halt = the core is out for a day after
 a day stop, idle = 2 trading days lost after every passed step and lost account). Net a year full / half: the bot today $2,355 / $1,016 and $2,850 / $1,044, the recipe $4,818 / $1,654 and $5,717 / $1,487 (+92% / +85% on the score), accounts lost in 3 years
 11 -> 6 and 12 -> 6 (half edge 15 -> 10, 18 -> 12). But funded within 3 months at half edge in 2021-26 falls from 54.5 to 46.9%: 7.6 points, 5 allowed (the other three cells +5.5, +3.9, -3.8). The two details themselves cost at most 7% and hardly touch today's
-setup. The funded habits stand with the new setup too: vol brake 1.5%, first payout in full then 4% left in; leaving 8% in is +4 / +5%, taking everything out -14 / -13%. -> b186 re-reads the five arms that qualified in b183.
+setup. The funded habits stand with the new setup too: vol brake 1.5%, first payout in full then 4% left in; leaving 8% in is +3 / +5%, taking everything out -14 / -13%. -> b186 re-reads the five arms that qualified in b183.
+
+**b180 FAILED (main session, 23 Dec; analysis/BATCH180_PREREG.md, batch180.json): funded size by account level and by the room above the loss floor.** 17 ways to shrink the funded size as the account is scaled up (^-0.25, ^-0.5) or as it nears the floor,
+at 1 / 1.15 / 1.3x today's size. None earns 5% more over 3 years in 2015-20 (best 1.15x with ^-0.25: -1.3% / +3.8%). A hard shrink costs 15-35%; shrinking near the floor costs the poor-luck tenth. Over 5 years the mild shrink is worth +3 to +7% and +13 to +19%
+(the account grows further), so it is worth one new look on the day the account reaches $10K, not before. No other shapes on these eras.
 
