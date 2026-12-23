@@ -1,4 +1,4 @@
-# Batch 160 pre-registration (main session, 23 Dec 2026 ~11:50 UTC) - sizing the funded stage for the plan we would really run
+# Batch 160 pre-registration (main session, 23 Dec 2026 ~11:25 UTC) - sizing the funded stage for the plan we would really run
 
 Written before any result. Every sizing choice so far was judged on ONE funded account over one funded year: after a funded account is lost the model stops. In real life a lost $5K account is replaced for
 $45 and the bot starts again. That changes the trade-off (survival is worth less, time spent re-passing is worth more), so the funded sizes chosen in b108-b151 may be too careful - or not.

@@ -1,4 +1,4 @@
-# Batch 158 pre-registration (main session, 23 Dec 2026 ~11:35 UTC) - how much profit to leave in the funded account
+# Batch 158 pre-registration (main session, 23 Dec 2026 ~11:18 UTC) - how much profit to leave in the funded account
 
 Written before any result. Not a bot setting: this is the account owner's habit at each payout (The5ers' FAQ lets profit stay in the account). b130 / b131 / b135 found "take the first payout in
 full, then leave 4%" worth it on OLDER setups over 2 funded years; the setup (noise trend) and the financing cost (0.73% measured, not 6%) have changed, so the answer is re-measured once on N.

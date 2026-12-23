@@ -1,4 +1,4 @@
-# Batch 162 pre-registration (main session, 23 Dec 2026 ~12:10 UTC) - the steps' sizes when a lost account is always replaced
+# Batch 162 pre-registration (main session, 23 Dec 2026 ~12:00 UTC) - the steps' sizes when a lost account is always replaced
 
 Written before any result. b161 confirmed that judging 3 years with lost accounts replaced changes the funded-stage answer (rules 0.7% with a 1.5% brake, leave profit inside: about +30% a year against
 0.5% / 1% and taking everything, both eras, full and half edge, harsh reading of the scale-up rule). The steps' sizes (core 1.0x, rules 0.9%, Step 2 x0.85, x0.3 once 75% of a step's target is made

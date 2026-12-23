@@ -1,4 +1,4 @@
-# Batch 159 pre-registration (main session, 23 Dec 2026 ~11:35 UTC) - how the stops are executed
+# Batch 159 pre-registration (main session, 23 Dec 2026 ~11:20 UTC) - how the stops are executed
 
 Written before any result. (b28 was about switching rules off after losses, not about stop orders; b136 / b142 tested break-even stops and exit delay. How a stop itself is triggered has not been
 tested on any rule, and the noise trend is new.) Question: is it better to leave when a candle CLOSES beyond the stop than when the price touches it? Short spikes through obvious levels often come

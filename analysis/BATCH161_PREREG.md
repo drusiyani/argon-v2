@@ -1,4 +1,4 @@
-# Batch 161 pre-registration (main session, 23 Dec 2026 ~12:00 UTC) - do b158 and b160 survive the other reading of the scale-up rule?
+# Batch 161 pre-registration (main session, 23 Dec 2026 ~11:43 UTC) - do b158 and b160 survive the other reading of the scale-up rule?
 
 Written after b158 (leaving profit in the account beats taking everything in all 24 comparisons) and b160 (with "first payout in full, then leave 4%", funded rules 0.7% and a 1.5% vol brake
 beat 0.5% / 1%: +15% / +25% and +13% / +19% a year). Both rest on one assumption nobody at The5ers has confirmed: that profit left in the account is still there after a scale-up. Their FAQ only

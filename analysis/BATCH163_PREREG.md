@@ -1,4 +1,4 @@
-# Batch 163 pre-registration (main session, 23 Dec 2026 ~12:15 UTC) - trying to break b161 (funded rules 0.7% with a 1.5% brake; profit left inside)
+# Batch 163 pre-registration (main session, 23 Dec 2026 ~12:01 UTC) - trying to break b161 (funded rules 0.7% with a 1.5% brake; profit left inside)
 
 Written before any result. b161 says: funded rules 0.7% / brake 1.5% beat 0.5% / 1% with every payout habit, and leaving profit in beats taking it all out. Twelve attempts to make that go away, same
 model (3 years, lost accounts replaced, harsh scale-up reading, 0.73% financing), full edge, each era on its own:

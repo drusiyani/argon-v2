@@ -1513,3 +1513,20 @@ out, bigger account starts with no cushion; 3 years, lost accounts replaced for 
 - funded rules 0.7% with a 1.5% vol brake instead of 0.5% / 1%: beats base with EVERY payout habit on every line and at 6% financing: take all $2,983 / $1,344 and $3,942 / $1,440; first payout in
   full then 4% left in $3,418 / $1,479 and $4,762 / $1,553; hold $3,576 / $1,519 and $5,051 / $1,631 (about +30% on today's plan). 0.9% / 1.5% fails 2021-26. Also closes the steps/funded size gap
   (0.9% vs 0.7% = 1.29, was 1.8). For the day the account is funded: Dru's OK needed, nothing to switch in the steps.
+
+**b162 ALL FAILED = the steps are already sized right (main session, 23 Dec; analysis/BATCH162_PREREG.md, batch162.json).** Same model as b161. Twelve other ways to run the steps (rules 0.7 / 1.1 /
+1.3%, core 0.75 / 1.25 / 1.5x, combinations, Step 2 at full size, no lock-in, giving up a Step 1 that is down 5 or 6%) all land within about 3% of today's setting (base $3,418 / $1,479 and
+$4,762 / $1,553 a year). Bigger is 2-7 points faster to funded and buys 1 more account in 3 years for the same money; smaller is slower and worse. A plateau: no more steps sizing on these eras.
+
+**b163 HELD (main session, 23 Dec; analysis/BATCH163_PREREG.md, batch163.json): twelve attempts to break b161, two eras each.** Double spread, rules or core earning half, other random draws, without the
+violent year, without the rules' best year, short and long bootstrap blocks, 2 years. Funded rules 0.7% / brake 1.5% better in 23 of 24 (worst -2.6%, size of the gain +0.2 to +20%); leaving profit
+inside better in 24 of 24 (+6 to +23%); both together +13 to +33%. Ready to be put to Dru for the day the account is funded.
+
+**b164 FAILED, nearest miss yet (main session, 23 Dec; analysis/BATCH164_PREREG.md, batch164.json): the Tokyo leg bigger, lost accounts replaced.** Against 1.00% everywhere (b137's approved funded
+size, itself +4.5% / +2.8% and +6.1% / +2.5% on today's 0.75%): 2.0% earns +17% / +7% in 2015-20 and +9.5% / -0.6% in 2021-26 - the last half-edge line fails; 1.25% and 1.5% are too small a gain
+or do not cover a 1.5x cost. Closed on these eras; the only new evidence that counts is the real fills (first order 25 or 30 Dec).
+
+**FOR THE DAY THE ACCOUNT IS FUNDED (needs Dru's yes; nothing of this is live):** prop/bot.py SIZES funded K 0.005 -> 0.007 and VOL_TARGET 0.01 -> 0.015 (b161, b163); prop/gotobi.py funded 0.0075 ->
+0.010 (b137, already approved); `reset-cycle` must keep the official start balance (loss floor, 10% scale-up) when profit is left in the account - today it takes the new balance as the start; ask
+The5ers what happens to profit left inside at a scale-up (the result holds either way, b161).
+b155-b164 are finished; b165-b169 are still held by the main session.

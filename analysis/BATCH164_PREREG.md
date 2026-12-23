@@ -1,4 +1,4 @@
-# Batch 164 pre-registration (main session, 23 Dec 2026 ~12:35 UTC) - the Tokyo leg's size in the model that replaces lost accounts
+# Batch 164 pre-registration (main session, 23 Dec 2026 ~12:02 UTC) - the Tokyo leg's size in the model that replaces lost accounts
 
 Written before any result. b152 tried the USDJPY Tokyo-fix leg at 1.25 / 1.5 / 2% risk at its measured cost: more money in both eras on full and half edge (x1.5 +11% / +6% and +11% / +5%) but it failed
 on ONE line, 1-year funded survival (36.0 -> 33.2%). b161 has since shown that survival is the wrong yardstick once a lost $5K account is simply replaced for $45 - the model below prices it. So the
