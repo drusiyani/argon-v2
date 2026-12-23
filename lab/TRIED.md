@@ -1435,3 +1435,17 @@ batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same mo
 - Add a EURJPY / AUDJPY short next to the Gotobi USDJPY leg: the fix flow is importers buying dollars, so the crosses move only
   through USDJPY - same bet at a wider spread, no mechanism of its own; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty.
+
+**Gemini ideas (23 Dec 06:45 UTC):** one new email (03:58 UTC, "none this pass") - a recap of b150-b154 and the carry / entry-second measurements, no new idea; nothing to run.
+
+**Lab ideas considered (23 Dec, 06:45 UTC; ref = N at the real 0.73% financing; no batch running, both slots free; b155 held by the main session):**
+- Bigger Step 1 core now that holding it costs 0.73% a year, not 6% (speed to funding): core-size family, which b151 closed at the
+  real cost ("core / rules balance closed") and b148 / b9 before it; not run.
+- Re-run b152's Gotobi x1.5 with the core at the real financing (the survival floor was missed by under 3 pts): a retry of a failed
+  batch on the same eras, which b152 itself rules out ("do not retry sizes on these eras"); not run.
+- After a Step breach, restart the new account at half core for its first week (no early drawdown on a fresh cushion): close variant
+  of "Step 1 rules + Gotobi until +1%" and "new account only on a Gotobi day" (both rejected), and the market does not know the
+  account is new (reset-timing rejection, 23 Dec 00:45); not run.
+- Rule tickets as resting limit orders at the breakout level to cut slippage: entry-order family (stop-limit and resting-stop ideas
+  rejected); minute bars cannot say whether a limit fills, so not testable exactly; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty.
