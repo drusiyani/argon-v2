@@ -1477,3 +1477,9 @@ eras > 0) -> campaign in b157. C. rolling clock (all five 5-minute phases, first
 the :00 / :05 grid lose 0.9R each (-101R / -89R); net NQ 178 -> 140R and 198 -> 242R. D. information: noise-trend trades on the OPENING CANDLE'S side (QuantLab's direction) +0.38 / +0.35R on NQ
 and +0.25 / +0.17R on ES, against it +0.13 / +0.03R and -0.20 / -0.01R (2010-15 same sign) -> the one follow-up, b157. Also seen, not followed (the plan allows one): against the previous
 day's candle better in all four cells; gap with the trade best in all four; efficiency ratio, relative volatility, distance beyond the band and time of day not monotone.
+
+**b157 ALL FAILED (main session, 23 Dec; analysis/BATCH157_PREREG.md, batch157.json): the opening-candle side and the 16:45 exit.**
+- Opening candle: strong where it was found (NQ + ES noise trend, same side minus against +0.28R, permutation p 0.0016) but it does NOT repeat: ATR band 2015-20 yes, 2021-26 no on NQ and ES;
+  noise trend on YM and RTY the WRONG way round (-0.07 vs +0.09R, -0.11 vs +0.19R). 2 of 6 cells. Campaign: skip $1,334 / $638 and $1,849 / $711 (N $1,399 / $688, $1,851 / $715); tilt 1.25 / 0.35
+  $1,465 / $701 and $1,958 / $730 (+2% half edge, bar +5%). Closed: no opening-candle, QuantLab-agreement or gap-side split of the noise trend on these eras.
+- Exit at 16:45 instead of 15:55 (stop active): 2015-20 +12% net / +6% half, 2021-26 -4% / -2% and survival -3.8 points. One-era. Closed with every other exit time.
