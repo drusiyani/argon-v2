@@ -1,0 +1,110 @@
+{
+ "days": 1066,
+ "official": 2060,
+ "day_correlation": 0.9914,
+ "day_R_sim": 161.8,
+ "day_R_live": 183.9,
+ "days_off_by_more_than_0_5R": 97,
+ "reasons": {
+  "bot: exposure cap": 67,
+  "bot: 2 Nasdaq rule trades already open": 40,
+  "bot: an opposite Nasdaq/S&P rule trade is open": 16,
+  "bot: price already 0.64R past the entry": 1,
+  "bot: price already 0.81R past the entry": 1,
+  "bot: price already 0.76R past the entry": 1,
+  "bot: price already 0.69R past the entry": 1,
+  "bot: price already 0.59R past the entry": 1,
+  "bot: price already 1.28R past the entry": 1,
+  "day without bars": 1,
+  "bot: price already 0.60R past the entry": 1
+ },
+ "rules": {
+  "atrband": {
+   "official": 709,
+   "both": 644,
+   "only_sim": 3,
+   "only_live": 2,
+   "neither": 60,
+   "simR": -2.4,
+   "liveR": -1.5,
+   "mean_diff": 0.0014,
+   "median_abs_diff": 0.0513,
+   "over_0_25R": 30,
+   "size_diff_mean": 0.0022,
+   "size_off_5pct": 19,
+   "only_simR": -0.1,
+   "only_liveR": 0.4,
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 529,
+    "('stop', 'same')": 115
+   }
+  },
+  "expiry": {
+   "official": 122,
+   "both": 122,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 0,
+   "simR": -5.6,
+   "liveR": -5.6,
+   "mean_diff": 0.0003,
+   "median_abs_diff": 0.0086,
+   "over_0_25R": 0,
+   "size_diff_mean": 0.0173,
+   "size_off_5pct": 7,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "other_minute": 0,
+   "exits": {
+    "('stop', 'same')": 35,
+    "('market', 'next')": 87
+   }
+  },
+  "noisetrend": {
+   "official": 585,
+   "both": 531,
+   "only_sim": 2,
+   "only_live": 1,
+   "neither": 51,
+   "simR": 123.3,
+   "liveR": 127.2,
+   "mean_diff": 0.0073,
+   "median_abs_diff": 0.0282,
+   "over_0_25R": 92,
+   "size_diff_mean": 0.0083,
+   "size_off_5pct": 18,
+   "only_simR": 2.4,
+   "only_liveR": 0.5,
+   "other_minute": 0,
+   "exits": {
+    "('stop', 'same')": 299,
+    "('market', 'next')": 232
+   }
+  },
+  "quantlab": {
+   "official": 644,
+   "both": 610,
+   "only_sim": 0,
+   "only_live": 20,
+   "neither": 14,
+   "simR": 44.2,
+   "liveR": 61.3,
+   "mean_diff": 0.0282,
+   "median_abs_diff": 0.047,
+   "over_0_25R": 102,
+   "size_diff_mean": 0.0059,
+   "size_off_5pct": 1,
+   "only_simR": 0,
+   "only_liveR": 1.5,
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 245,
+    "('stop', 'same')": 329,
+    "('stop', 'next')": 4,
+    "('stop', 'other')": 2,
+    "('market', 'other')": 30
+   }
+  }
+ }
+}
