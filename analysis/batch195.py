@@ -1,4 +1,4 @@
-"""Batches 195 and 196 (analysis/BATCH195_PREREG.md, BATCH196_PREREG.md): the Tokyo leg's size, and two pre-New-York legs, on the corrected day.
+"""Batches 195 and 196 (analysis/BATCH195_PREREG.md, BATCH196_PREREG.md): the Tokyo leg's size, and three pre-New-York legs, on the corrected day.
 python analysis/batch195.py variants | legs | arms <i> | pick | stress <i> | combine (one era per process, ARGON_DATA)"""
 import os, sys, json, bisect
 import numpy as np
@@ -10,11 +10,11 @@ def legs():
     try: S = json.load(open(f'{A}/flows7_summary.json'))
     except FileNotFoundError: return {}
     out = {}
-    for k in ('au', 'eu'):
+    for k in ('au', 'eu', 'nq'):
         a, b, c = (S[k][x] for x in ('2010-14', '2015-20', '2021-26')); ok = all('sharpe' in x for x in (a, b, c)) and b['sharpe'] >= .4 and c['sharpe'] >= .4 and a['R'] > 0 and S[k + '15']['2015-20']['R'] > 0 and S[k + '15']['2021-26']['R'] > 0
         if ok: out[k] = round(.25 / a['sd'], 3)
     return out
-LG = legs(); COMBO = {**{k: (k,) for k in LG}, **({'both': tuple(LG)} if len(LG) == 2 else {})}
+LG = legs(); COMBO = {**{k: (k,) for k in LG}, **({'all': tuple(LG)} if len(LG) > 1 else {})}
 g = lambda s, key='d_gR': dict(p.g(dg=D4, dgt=1), x2=(key, s, s, s)); q.ARMS = {}; EXTRA = {}
 for r in BASE:
     for s in SZ:

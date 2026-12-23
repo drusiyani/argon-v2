@@ -1,4 +1,4 @@
-name: One-off analysis - batches 195 and 196 (Tokyo size; two legs before New York)
+name: One-off analysis - batches 195 and 196 (Tokyo size; three legs before New York)
 on:
   workflow_dispatch:
 permissions:
@@ -36,6 +36,7 @@ jobs:
       - name: Flow legs
         run: |
           python analysis/flows5.py > /tmp/f5.txt 2>&1; tail -n 3 /tmp/f5.txt | cut -c1-300
+          for e in lockbox2010 databento; do ARGON_FULL=1 ARGON_DATA=$e python analysis/flows7.py nq 2>&1 | tail -n 1 | cut -c1-300; done
           python analysis/flows7.py | cut -c1-700
           python analysis/batch195.py legs | cut -c1-900
       - name: Per-day and per-minute records, both private eras (kept in /tmp)
