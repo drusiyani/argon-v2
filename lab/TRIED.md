@@ -1605,3 +1605,10 @@ Closing the core at 15:56 and buying it straight back whenever its open loss is 
 there is to win. WORTH A QUESTION TO THE5ERS' SUPPORT, nothing else before their answer: they ban closing and reopening the same idea across days to inflate profitable days; this books a loss, which does the opposite. (b) Buying the core back the morning
 after a day stop instead of at 15:56: +1.6 to +2.9%, under the 3% bar, not built.
 
+**b186 PASSED, the arm for Dru (main session, 23 Dec; analysis/BATCH186_PREREG.md, batch186.json): QuantLab at most 2.5x equity in the steps and off once funded, every ticket 1.1% in the steps and 0.9% once funded ("q25>q0 11/9").** b183's five qualified arms
+re-read with every real-life detail on. Net a year full / half, 3 years, lost accounts replaced: the bot today $2,355 / $1,016 and $2,850 / $1,044; only the guard moved to 90% $2,980 / $1,303 and $4,024 / $1,401 (+27 / +39% on the score); **guard and this arm
+$4,556 / $1,635 and $5,160 / $1,513 (+84 / +71%)**. Accounts lost 11.1 -> 6.8 and 11.9 -> 6.4 (half edge 15.0 -> 10.2, 17.7 -> 10.8); funded within 3 months 59 / 48 -> 63 / 50% and 68 / 55 -> 67 / 52%. 22 of 22 stress cells better than the guard fix alone (+15 to
++67%); noise trend at half its edge +31 / 0%; QuantLab 0.05R better +31 / +3%. Weak spot, diagnostic: if the noise trend earned nothing at all, +11 / -22%. No QuantLab at all earns a little more but misses the speed line again.
+Replay of the changed bot code (branch ql-max, not live) over 2,417 days: same decision on 99.2-100% of the tickets, daily correlation 0.992-0.993, both stages.
+WAITS FOR DRU (two changes, he can take one): (1) prop/bot.py GUARD_TOTAL 0.915 -> 0.90; (2) prop/rules.py QL_EXPO_MAX 2.5 / 2.5 / 0 with SIZES K 0.011 / 0.011 / 0.009. Ready with tests on the branch ql-max. Push only after ~21:10 UK (the rules job picks its code up at 13:00 UK).
+

@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-23T12:46:48Z",
+ "updated": "2026-12-23T15:34:24Z",
  "state": "found",
- "headline": "3 ideas weighed",
+ "headline": "Found 2 of 16",
  "found": [
   {
-   "batch": 161,
-   "name": "Funded: rules 0.7%, leave profit in (OK: at funding)"
+   "batch": 186,
+   "name": "QuantLab halved, off once funded"
   },
   {
-   "batch": 137,
-   "name": "Funded Gotobi parity (OK: at funding)"
+   "batch": 184,
+   "name": "No early stop at -8.5%"
   },
   {
    "batch": 140,
@@ -17,12 +17,67 @@
   }
  ],
  "queue": 0,
- "tested": 165,
+ "tested": 187,
  "recent": [
+  {
+   "batch": 186,
+   "name": "The arm that clears all",
+   "result": "passed"
+  },
+  {
+   "batch": 187,
+   "name": "Two leaks that are left",
+   "result": "failed"
+  },
+  {
+   "batch": 185,
+   "name": "The whole recipe",
+   "result": "failed"
+  },
+  {
+   "batch": 180,
+   "name": "Funded size by level",
+   "result": "failed"
+  },
+  {
+   "batch": 184,
+   "name": "Breaking the guard find",
+   "result": "passed"
+  },
+  {
+   "batch": 183,
+   "name": "Which rules, what size",
+   "result": "passed"
+  },
+  {
+   "batch": 182,
+   "name": "The guards as they are",
+   "result": "passed"
+  },
+  {
+   "batch": 169,
+   "name": "Smaller QuantLab tickets",
+   "result": "passed"
+  },
+  {
+   "batch": 168,
+   "name": "News windows",
+   "result": "failed"
+  },
+  {
+   "batch": 167,
+   "name": "Breaking the 4x limit",
+   "result": "passed"
+  },
   {
    "batch": 165,
    "name": "Exposure cap as counted",
-   "result": "running"
+   "result": "passed"
+  },
+  {
+   "batch": 161,
+   "name": "Funded plan, harsh rules",
+   "result": "adopted"
   },
   {
    "batch": 164,
@@ -40,11 +95,6 @@
    "result": "failed"
   },
   {
-   "batch": 161,
-   "name": "Funded plan, harsh rules",
-   "result": "passed"
-  },
-  {
    "batch": 159,
    "name": "Stops on a close",
    "result": "failed"
@@ -57,31 +107,6 @@
   {
    "batch": 156,
    "name": "In before the close",
-   "result": "failed"
-  },
-  {
-   "batch": 155,
-   "name": "Nasdaq rule squeezes",
-   "result": "failed"
-  },
-  {
-   "batch": 153,
-   "name": "Buy into the Tokyo fix",
-   "result": "failed"
-  },
-  {
-   "batch": 152,
-   "name": "Bigger Tokyo leg",
-   "result": "failed"
-  },
-  {
-   "batch": 151,
-   "name": "Less core",
-   "result": "failed"
-  },
-  {
-   "batch": 154,
-   "name": "Quiet-hours FX fades",
    "result": "failed"
   }
  ],
