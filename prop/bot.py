@@ -14,7 +14,7 @@ and The5ers forbids executing orders from 2 minutes before to 2 minutes after hi
   - equity below GUARD_TOTAL of the start balance -> close everything and write prop/STOP (delete by hand to restart);
   - every position gets a server-side stop, set so that all of them stopping together still leaves the account above
     the firm's limits less a buffer (a backstop for moves between guard runs).
-The firm's own limits are 5% a day and 10% in total; the guards trip first.
+The firm's own limits are 5% a day and 10% in total; the day guard trips first, the total guard is the firm's own floor (b182).
 Sizing on top (batches 86-91): throttle, lock-in, Step 2 x0.6, and a volatility brake (size x clip(1% / the account's
 recent daily swing, 0.5, 1)), shared with the intraday rules (prop/rules.py), which also skip Fed decision days.
 Refuses to trade if: the account is not the one in state.json, the balance is far from the start balance, the account
