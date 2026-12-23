@@ -1,8 +1,12 @@
 {
- "updated": "2026-12-23T09:45:58Z",
+ "updated": "2026-12-23T12:16:47Z",
  "state": "found",
- "headline": "4 ideas weighed",
+ "headline": "Found 1 of 10",
  "found": [
+  {
+   "batch": 161,
+   "name": "Funded: rules 0.7%, leave profit in (OK: at funding)"
+  },
   {
    "batch": 137,
    "name": "Funded Gotobi parity (OK: at funding)"
@@ -13,8 +17,48 @@
   }
  ],
  "queue": 0,
- "tested": 154,
+ "tested": 164,
  "recent": [
+  {
+   "batch": 164,
+   "name": "Bigger Tokyo leg, again",
+   "result": "failed"
+  },
+  {
+   "batch": 163,
+   "name": "Breaking the funded plan",
+   "result": "passed"
+  },
+  {
+   "batch": 162,
+   "name": "12 other step sizes",
+   "result": "failed"
+  },
+  {
+   "batch": 161,
+   "name": "Funded plan, harsh rules",
+   "result": "passed"
+  },
+  {
+   "batch": 159,
+   "name": "Stops on a close",
+   "result": "failed"
+  },
+  {
+   "batch": 157,
+   "name": "Opening candle, 16:45 exit",
+   "result": "failed"
+  },
+  {
+   "batch": 156,
+   "name": "In before the close",
+   "result": "failed"
+  },
+  {
+   "batch": 155,
+   "name": "Nasdaq rule squeezes",
+   "result": "failed"
+  },
   {
    "batch": 153,
    "name": "Buy into the Tokyo fix",
@@ -33,46 +77,6 @@
   {
    "batch": 154,
    "name": "Quiet-hours FX fades",
-   "result": "failed"
-  },
-  {
-   "batch": 150,
-   "name": "Core out over breaks",
-   "result": "failed"
-  },
-  {
-   "batch": 149,
-   "name": "Rules on 8 other markets",
-   "result": "failed"
-  },
-  {
-   "batch": 148,
-   "name": "Core vs rules sizing",
-   "result": "failed"
-  },
-  {
-   "batch": 147,
-   "name": "Second trade, S&P, ATR half",
-   "result": "failed"
-  },
-  {
-   "batch": 146,
-   "name": "Noise trend checks",
-   "result": "passed"
-  },
-  {
-   "batch": 145,
-   "name": "DAX morning breakout",
-   "result": "failed"
-  },
-  {
-   "batch": 144,
-   "name": "Noise trend rule",
-   "result": "adopted"
-  },
-  {
-   "batch": 143,
-   "name": "EURUSD session legs",
    "result": "failed"
   }
  ],
