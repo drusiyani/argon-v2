@@ -24,6 +24,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
+    CL = [0] * 5                                                                       # batch 182: account-days with a carried core loss over 1% / 2%, day stops then / in all
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
     wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
@@ -45,6 +46,9 @@ def campaign(day, cfg, idx, opt, retry=True):
             m *= np.where(((ph == 1) | (ph == 2)) & (prof >= b.MIN_PROF) & (rem < 0.025), np.clip(rem / 0.025, 0.45, 1.0), 1.0)   # 3 days are in
         else: m *= np.where(lc, opt.get('lock_x', 0.3), 1.0)
         m *= np.where(ph == 2, opt['step2'], 1.0)
+        fl_ = opt.get('flv'); u2 = f3                                                    # batch 180: funded size by account level and room above the floor:
+        if fl_:                                                                          # (start multiple, exponent on the account multiple, 1 = shrink near the floor)
+            fm = fl_[0] * macc ** (-fl_[1]) * (np.clip(.4 + .6 * (eq - .9) / .1, .4, 1.2) if fl_[2] else 1.0); m *= np.where(f3, fm, 1.0); u2 = f3 & (fm < 1.15)   # near steps size: their day records
         m_nb = m.copy()                                                                  # batch 127: size before the vol brake
         br_ = np.clip(opt['volt'] / np.sqrt(ewv), 0.5, 1.0)
         if opt.get('volt_f'): br_ = np.where(f3, np.clip(opt['volt_f'] / np.sqrt(ewv), 0.5, 1.0), br_)   # batch 114: funded brake target
@@ -75,8 +79,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
-        Rj = np.where(f3, day['R2'][j], day['R'][j]) if two else day['R'][j]
-        if two: HAj, HBj = np.where(f3[:, None], day['HA_fa2'][j], HAj), np.where(f3[:, None], day['HB_fa2'][j], HBj)
+        Rj = np.where(u2, day['R2'][j], day['R'][j]) if two else day['R'][j]
+        if two: HAj, HBj = np.where(u2[:, None], day['HA_fa2'][j], HAj), np.where(u2[:, None], day['HB_fa2'][j], HBj)
         if opt.get('hscale'): HAj = HAj * day[opt['hscale']][j][:, None]                 # batch 119: extra core legs widen the worst point
         ret = e * crj + kk * Rj + rg - carry
         rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if (cturn and not nb) else None   # batch 115: book the core only on days that make
@@ -86,9 +90,12 @@ def campaign(day, cfg, idx, opt, retry=True):
         worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) + wg - carry, ret)   # (sleeve's worst added: conservative)
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
         RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
-        hit = act & (eq * worst < -GL)
-        ret = np.where(hit, -(GL + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
-        br = act & ((eq * worst < -b.DAILY) | (eq * (1 + worst) < 1 - b.MAXLOSS))
+        ol = np.maximum(0.0, -cu) if nb and opt.get('cl') else 0.0                    # batch 182: the day's limit runs from the higher of balance and equity, so
+        hit = act & (eq * worst < -(GL - ol))                                        # a core loss still open from earlier days is already used up of it
+        ret = np.where(hit, -(np.maximum(GL - ol, 0.0) + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
+        br = act & ((eq * worst < -(b.DAILY - (np.minimum(ol, GL) if opt.get('cl') else 0.0))) | (eq * (1 + worst) < 1 - b.MAXLOSS))
+        if opt.get('cl'): CL[0] += (act & (ol > 0.01)).sum(); CL[1] += (act & (ol >= 0.02)).sum(); CL[2] += (hit & (ol > 0.01)).sum(); CL[3] += hit.sum(); CL[4] += act.sum()
+        if opt.get('tguard'): br = br | (act & (eq * (1 + worst) < 1 - opt['tguard']))   # batch 182: the live bot closes everything and stops for good there
         fl = np.zeros(N, bool)
         if opt.get('tflat'):                                                           # batch 119: flatten everything the minute a step's
             best = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry   # target + 0.05% is reached
@@ -100,7 +107,8 @@ def campaign(day, cfg, idx, opt, retry=True):
             bfx = opt.get('buf', 0.0)                                                  # profit reaches the scale-up (+10.05% since the last
             if opt.get('buf_seq'): bfx = np.where(npay == 0, 0.0, opt['buf_seq'])      # scale, counting paid-out profit), when today's payout
             if opt.get('buf_prog'): bfx = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # would then happen
-            bestf = (e[:, None] * day['UA_fa2' if two else 'UA_fa'][j] + kk[:, None] * day['UB_fa2' if two else 'UB_fa'][j]).max(axis=1) - carry
+            UAx, UBx = [np.where(u2[:, None], day[z + '2'][j], day[z][j]) if two else day[z][j] for z in ('UA_fa', 'UB_fa')]
+            bestf = (e[:, None] * UAx + kk[:, None] * UBx).max(axis=1) - carry
             lvf = 1.0 + bfx + (b.SCALE_AT + 0.0005 - cum)
             cff = lvf - eq + (cu if nb else 0.0)
             if opt.get('scale_true'): lvf = 1.0 + (b.SCALE_AT + 0.0005 - cum); cff = lvf - eq + (cu if nb else 0.0)   # batch 161: any day, total profit
@@ -184,6 +192,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if rn: npay_all += int(npay.sum())
+    if opt.get('cl'): out['carried'] = dict(over_1pct=round(CL[0] / CL[4], 4), over_2pct=round(CL[1] / CL[4], 4), day_stops_with=round(CL[2] / CL[4], 5), day_stops=round(CL[3] / CL[4], 5))
     if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), payouts=round(float(npay_all) / N / (TT / 252), 2), net_p90=round(float(np.percentile(net, 90)), 0),
                       losing_pct=round(100 * float((net < 0).mean()), 1), funded_days_pct=round(100 * fday_all / (N * TT), 1), end_account=round(float(np.where(ph == 3, macc, 0).sum() / max(1, (ph == 3).sum())) * b.SIZE, 0))
     if N == 1: out.update(steps_passed=int(2 if t_fund[0] >= 0 else (1 if ph[0] == 2 else 0)), failures=int(fails[0]), final_eq=round(float(eq[0]), 4))
