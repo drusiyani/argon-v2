@@ -1,6 +1,6 @@
 {
  "date": "2026-12-23",
- "done": false,
+ "done": true,
  "trades": {
   "quantlab|NQ|2026-12-23|575|5": {
    "id": "quantlab|NQ|2026-12-23|575|5",
@@ -54,7 +54,7 @@
     "noiseband": 1
    }
   },
-  "why": "ok"
+  "why": "ok (morning check)"
  },
  "f3_trimmed": true,
  "sizing": {
@@ -65,17 +65,18 @@
   ]
  },
  "last": {
-  "at": "12:46:02",
-  "last_min": "12:45",
+  "at": "15:55:02",
+  "last_min": "15:54",
   "trades": 1,
   "open": 0,
   "changed": 0,
   "secs": {
    "guard": 0.1,
-   "book": 0.9,
+   "book": 1.7,
    "orders": 0.0,
-   "bar_wait": 0.0
+   "bar_wait": 0.6
   },
   "fast": true
- }
+ },
+ "core_off": null
 }
