@@ -1,0 +1,30 @@
+name: Reopening spread (read-only - Nasdaq CFD quotes 18:00-19:00 New York)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: [self-hosted, argonuk]       # the UK server (the account is never read from GitHub's US runners)
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ctrader-open-api
+      - name: Quotes only
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: python analysis/reopen_spread.py
+      - name: Save
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          git add analysis/reopen_spread.jsonl; git diff --cached --quiet && exit 0
+          git commit -qm "analysis: reopening spread"
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1
