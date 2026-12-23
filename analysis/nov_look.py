@@ -1,19 +1,32 @@
-"""One real path, 2 Nov 2026 to the last day of data: the bot today, the stop fix, both changes. A look, no test. python analysis/nov_look.py variants | run"""
-import os, sys, json
+"""One real path, 2 Nov 2026 to the last day of data: the bot today, the stop fix, both changes. A look, no test: nothing is picked from it.
+python analysis/nov_look.py variants | run"""
+import os, sys, json, collections
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import batch183 as q
-g = lambda t: dict(cl=1, halt=1, **({'tguard': t} if t else {}))
+q.V += ',dumptr=1'
+g = lambda t: dict(cl=1, halt=1, idle=2, **({'tguard': t} if t else {}))
 q.ARMS = {'today': ('base', .9, 'base', .7, g(.085)), 'stop fixed': ('base', .9, 'base', .7, g(None)), 'both': ('q25', 1.1, 'q0', .9, g(None))}
 if sys.argv[1] == 'variants': print(q.variants(q.ARMS, ['']))
 else:
-    import batch86 as b, batch106 as b6
+    import batch86 as b, batch106 as b6, challenge as ch
     go = q.runner('databento', 'nov_tmp'); out = {}
     for a in q.ARMS:
         got = []
         def sim(day, c, idx, o):
             if not got:
-                ds = day['d']; i0 = next(i for i, d in enumerate(ds) if d >= '2026-11-01'); tr = []; b6.campaign(day, c, np.array([list(range(i0, len(ds)))]), dict(o, trace=tr))
-                got.append([dict(d=ds[x['j']], ret=round(100 * x['ret'], 2), eq=round(5000 * x['eq_after']), phase=x['phase'], passed=x['passed'], failed=x['failed'], day_stop=x['guard'], rules_R=round(float(day['R'][x['j']]), 2)) for x in tr])
+                ds = day['d']; first = next(i for i, d in enumerate(ds) if d >= '2026-11-01'); starts = {}
+                for i0 in range(first, len(ds) - 1):
+                    tr = []; r = b6.campaign(day, c, np.array([list(range(i0, len(ds)))]), dict(o, trace=tr))
+                    starts[ds[i0]] = dict(steps=r['steps_passed'], lost=r['failures'], eq=round(5000 * r['final_eq']), net=r.get('net_median'))
+                    if ds[i0] in (ds[first], '2026-12-17'):
+                        got.append([dict(d=ds[x['j']], ret=round(100 * x['ret'], 2), eq=round(5000 * x['eq_after']), phase=x['phase'], passed=x['passed'], failed=x['failed'], day_stop=x['guard'], rules_R=round(float(day['R'][x['j']]), 2)) for x in tr])
+                got.append(starts)
             return b6.campaign(day, c, idx, o)
-        b.simulate = sim; go(a, q.CELLS[0]); out[a] = got[0]
-    json.dump(out, open(f'{A}/nov_look.json', 'w'), indent=0)
+        b.simulate = sim; go(a, q.CELLS[0]); out[a] = dict(path=got[0], from_17_dec=got[1], other_start_days=got[2])
+    R = {}
+    for s, k, st in sorted({(x[0], x[1], 's') for x in q.ARMS.values()} | {(x[2], x[3], 'f') for x in q.ARMS.values()}):
+        T = json.load(open(f'{ch.TMP}/tr_databento_{q.rec(s, k, st)}.json'))['sim']; z = collections.defaultdict(dict)
+        for t in T:
+            if str(t['date']) >= '2026-11-01': z[str(t['date'])][t['strat']] = round(z[str(t['date'])].get(t['strat'], 0) + (t['scale'] or 1.0) * (t['gross'] - t['cost']), 2)
+        R[q.rec(s, k, st)] = dict(sorted(z.items()))
+    json.dump(dict(paths=out, rule_R_by_day=R), open(f'{A}/nov_look.json', 'w'), indent=0)
