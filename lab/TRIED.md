@@ -1625,3 +1625,20 @@ WAITS FOR DRU (two changes, he can take one): (1) prop/bot.py GUARD_TOTAL 0.915 
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. Rule set and ticket sizes are closed on these eras (b183), and Dru's yes or no on b186 decides the reference the next batch must beat.
 
 **A look, not a test (23 Dec, Dru asked for the results since 1 November; analysis/nov_look.py, nov_look.json).** One path from 2 Nov to 22 Dec, all real-life details on: the bot today and the stop fix are the same here (Step 1 passed 10 Nov, Step 2 on 23 Nov, one payout, +$402 after fees); b186's recipe passed Step 1 on 10 Nov, lost the account on 30 Nov and is at $5,406 in Step 1 of a second one (-$90). Over 15 start days (2-20 Nov) b186's recipe lost an account every time, today's bot 9 times (funded the other 6). QuantLab made 15.9R of the rules' 23.7R in these weeks, and three days (5 Nov, 9 Nov, 17 Dec) made nearly all of the profit. 35 days decide nothing against eleven years and nothing is picked from this, but it goes to Dru together with the question.
+
+**Leak finder (main session, 23 Dec 16:42 UTC, a look, 0 trials; analysis/leaks.py, leaks_<era>.json; Dru: "keep looking deep find what its missing").** What it says, both eras:
+- AN UNRELATED EXTRA LEG IS NOT WHAT IS MISSING. A made-up leg with no correlation at all, 0.3% a day of swing: Sharpe 0.5 costs money (0 to -11%), Sharpe 1.0 is about 0 (-6 to +11%), only Sharpe 1.5 pays (+5 to +22% full, -2 to +8% half). At 0.6% a day the same.
+  The main engine is so hot that a leg must be as strong as the noise trend to matter. So gold hours, crypto hours, FX patterns, baskets of weak edges: closed without a test, whatever the market.
+- THE NOISE TREND IS LOCKED OUT ON ITS BEST DAYS: refused because two tickets are open 21 / 38 times at +0.80 / +0.65R each, for lack of room under the cap (QuantLab fills it) 24 / 63 times at +0.77 / +0.60R; its average signal is +0.30 / +0.26R. -> b189.
+- Any number of tickets instead of two: +2 to +5% (the firm's bulk-trading rule: not worth it). Trading Fed days: -1 to -2%. Waiting for profitable days: 2-3% of step days, no leak.
+- Lost accounts lose on QuantLab most (-3.9 to -4.9 of the -9.5 points on today's bot), then the core (-1.5 to -2.3); on b186's recipe on the core and the noise trend. The rules lose on the three least directional fifths of the days (-0.4 to -0.8R a day) and earn it all on the top
+  two (+0.4 to +0.5R and +2.1 to +2.4R).
+
+**b188 FAILED, and it corrects the simulator (main session, 23 Dec; analysis/BATCH188_PREREG.md, batch188.json): the day stop as it really works.** The live bot looks at its equity once a minute; every simulation since b86 closed the day at the first touch of -4%, at -4.3%, with the
+Tokyo leg's worst point added on top of the New York session. Walked minute by minute (new per-minute records, option dg in batch106):
+- The bot's real stop is much kinder than the simulated one: today's sizes +6 / +10% on the score, b186's recipe +14 / +18%. Almost no account is lost between two looks (0 to 2 per 100 stops), against ticks the price never ran past -4.9% (139 stops, average fill -4.61% at a 4.6% stop).
+- A stop on the broker's server (4.0 to 4.7%) is no better than the look once a minute: -2 to +2%. The earlier "+3 / +6% at 4.5%" (b182) and the leak finder's +7 to +15% were the harsh touch, not a leak. Day stop closed: it stays at 4%, once a minute.
+- FROM NOW ON the reference is dg=('poll', .04, .0005). Net a year full / half: the bot today (own total stop 8.5%) $2,493 / $1,090 and $3,184 / $1,206; stop fix only $3,159 / $1,408 and $4,542 / $1,589; b186's recipe $5,134 / $1,841 and $6,585 / $1,748. b186's gain over the stop fix
+  is as large as before (+53 / +36% on the score).
+- The 2 Nov - 22 Dec look is WRONG in nov_look.json (harsh stop). Walked minute by minute: from 2 November today's bot +$409 and funded, b186's recipe +$165 and funded (it did not lose the account on 30 November); over 15 start days today's bot 8 funded, no account lost, the recipe 6 funded, 9 lost.
+
