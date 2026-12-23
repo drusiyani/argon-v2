@@ -8,6 +8,9 @@ on:
       force:
         description: run outside the 15:35-16:30 New York window (yes/no)
         default: 'no'
+      paid:
+        description: reset-cycle after a payout on the same level - the profit that left the account, before the split (0 if none)
+        default: ''
       timed:
         description: started by prop-alarm.yml - wait for the daily-legs window, then take the 21:40 UTC spreads sample (yes/no)
         default: 'no'
@@ -35,6 +38,7 @@ jobs:
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
+          PAID: ${{ inputs.paid }}
         run: |
           MODE="${{ inputs.mode || 'dry' }}"                     # no mode given: dry
           if [ "${{ inputs.timed }}" = "yes" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)

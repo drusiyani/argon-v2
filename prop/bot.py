@@ -39,6 +39,7 @@ SIZES = {'step1': dict(C=1.0, S=0.0, K=0.011), 'step2': dict(C=1.0, S=0.0, K=0.0
 # 23 Dec, later (batches 169, 182-186): QuantLab's tickets are held to 2.5x equity in the steps and off once funded (prop/rules.py QL_EXPO_MAX), so the
 # others can carry more: 1.1% in the steps (was 0.9%), 0.9% funded (was 0.7%). About as fast, far fewer lost accounts. Steps / funded 1.22x.
 TARGET = {'step1': 0.10, 'step2': 0.05}
+SCALE_AT = 0.10                                        # funded: the next level comes at +10% in total (paid out + still inside) with 3 profitable days
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
 THROTTLE = False                                       # batch 99
@@ -356,7 +357,8 @@ def safety(c, st, t, ccy):
 def main(mode, force, crypto_refresh=False):
     import ctrader
     now = dt.datetime.now(NY); today = now.date(); rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
-    if os.path.exists(STOP) and mode not in ('check', 'spreads'): rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
+    # reset-cycle places no order and comes BEFORE the STOP file is deleted, so it may run while the bot is stopped
+    if os.path.exists(STOP) and mode not in ('check', 'spreads', 'reset-cycle'): rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
     st = load_state(); rec['phase'] = st['phase']
     if mode in ('dry', 'trade'):
         from run_days import trading, next_session
@@ -405,13 +407,16 @@ def main(mode, force, crypto_refresh=False):
             return print(json.dumps(out))
         if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count
             if st.get('login_tag') not in (None, login_tag(c.login)): raise Refuse('different account than state.json: not resetting')
-            eq, bal = c.equity(); old = st['start_balance']
-            st.update(start_balance=official_start(bal), prof_days=[], prof_phase=phase_of(st))
+            eq, bal = c.equity(); old = st['start_balance']; new = official_start(bal); paid = os.environ.get('PAID', '').strip()
+            if phase_of(st) == 'funded' and new <= old * 1.0005 and not paid:   # a payout, not a new level: what left the account still counts towards the +10%
+                raise Refuse(f'balance {bal:.2f} is still level {old:g}: give the profit that left the account (the whole amount before the split) as "paid"; 0 if none')
+            lp = 0.0 if phase_of(st) != 'funded' or new > old * 1.0005 else round(float(st.get('level_paid') or 0) + float(paid), 2)
+            st.update(start_balance=new, prof_days=[], prof_phase=phase_of(st), level_paid=lp)
             st['last_close_equity'] = round(eq, 2)                          # (Gemini 11th) no fake -x% swing for the vol brake,
             sday = dt.datetime.now(SERVER).date().isoformat()                # and no same-day guard trip from the payout itself
             st.setdefault('day', {})[sday] = dict(st['day'].get(sday, {}), ref=max(eq, bal), bal0=round(bal, 2), first_seen=dt.datetime.now(SERVER).strftime('%H:%M'))
             save_state(st)
-            rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared'); return log(rec)
+            rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared, paid out on this level so far {lp}'); return log(rec)
         safety(c, st, t, ccy)
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:

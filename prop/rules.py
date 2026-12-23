@@ -46,6 +46,7 @@ FLAT_CORE_STRATS = {'noiseband', 'atrband', 'quantlab', 'expiry', 'noisetrend'} 
 FLAT_CORE_SYMS = ('NQ', 'ES')                           # batch 117: ... or the S&P (The5ers bans opposing positions on highly correlated markets)
 TARGET_FLAT = True                                      # batch 119: in Steps 1-2, close EVERYTHING the minute equity reaches the
 TARGET_OVER = 0.0005                                    # target + 0.05% and the step has (or today makes) its 3 profitable days
+FUNDED_LOCK = True                                      # once funded the same at +10% in total (b131, b161, b191: worth +12 to +17% a year; every funded result since b131 assumes it)
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
@@ -257,12 +258,14 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
 def flat_at_target(c, state, bst, now_min, place, eq):
     """Batch 119: in Steps 1-2, the first minute equity >= start x (1 + target + 0.05%) and the step has its 3 profitable
     days (or today makes the 3rd), close every position and stop - the step is passed. +$23-32 half-edge net a campaign,
-    funded within 3 months 12% -> 16% (2015-20) and 18% -> 25% (2021-26)."""
+    funded within 3 months 12% -> 16% (2015-20) and 18% -> 25% (2021-26). FUNDED_LOCK: once funded the same at +10% since the
+    level began, counting what was paid out from it (state.json level_paid, kept by reset-cycle)."""
     import bot as B
     ph = B.phase_of(bst)
-    if ph not in B.TARGET or in_news(now_min) or state.get('target_flat'): return False
-    start = bst['start_balance']
-    if eq < start * (1 + B.TARGET[ph] + TARGET_OVER): return False
+    fun = FUNDED_LOCK and ph == 'funded'
+    if not (ph in B.TARGET or fun) or in_news(now_min) or state.get('target_flat'): return False
+    start = bst['start_balance']; paid = float(bst.get('level_paid') or 0) if fun else 0.0
+    if eq + paid < start * (1 + (B.SCALE_AT if fun else B.TARGET[ph]) + TARGET_OVER): return False
     booked = len(bst.get('prof_days', [])) if bst.get('prof_phase') == ph else 0
     bal0 = bst.get('day', {}).get(dt.datetime.now(B.SERVER).date().isoformat(), {}).get('bal0')
     if not (booked >= B.MIN_PROF_DAYS or (booked == B.MIN_PROF_DAYS - 1 and bal0 is not None and eq - bal0 >= B.PROF_DAY * start)): return False
@@ -274,7 +277,8 @@ def flat_at_target(c, state, bst, now_min, place, eq):
             if v.get('status') == 'open': v.update(status='closed', closed_at=hm(now_min), close_reason='target reached: everything flat')
         state['core_off'] = None
         with open(B.STOP, 'w') as f: f.write(f'{ph} target reached {dt.datetime.now(NY):%Y-%m-%d %H:%M} NY at equity {eq:.2f}: flat and stopped. '
-                                           'Check The5ers moved the account on, then reset-cycle / new account before deleting this file.\n')
+                                           + ('The account owner asks The5ers for the next level; once it is there: reset-cycle, then delete this file.\n' if fun else
+                                              'Check The5ers moved the account on, then reset-cycle / new account before deleting this file.\n'))
     event(rec); return place
 
 def trim_extra(c, state, bst, key, tag, now_min, place):
