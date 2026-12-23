@@ -24,6 +24,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     ewv = np.full(N, opt.get('volt', 0.01) ** 2); nacc = np.ones(N); fails = np.zeros(N, np.int64)
     t_fund = np.full(N, -1); t_pay = np.full(N, -1); fdays = np.zeros(N, np.int64); paid = np.zeros(N); npay = np.zeros(N, np.int64); lost = np.zeros(N, bool)
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
+    hlt = np.zeros(N, bool); idl = np.zeros(N, np.int64)                                # batch 185: core out for a day after a day stop; days lost between accounts / steps
     CL = [0] * 5                                                                       # batch 182: account-days with a carried core loss over 1% / 2%, day stops then / in all
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
@@ -71,6 +72,8 @@ def campaign(day, cfg, idx, opt, retry=True):
             kk = np.where(f3, m_nb * rv * (sg * cfg['k'] * opt.get('kx1', 1.0) * bs + (1 - sg) * fu['k'] * bfz) / 100, kk)
             if x2: kg = np.where(f3, (m_nb if opt.get('got_free') else m_nb * bfz) * (sg * x2[1] + (1 - sg) * x2[3]) / 100, kg)
                                                                                        # scaling (got_free, b127: no Nasdaq vol brake either)
+        if opt.get('halt'): e = np.where(hlt, 0.0, e)                                    # batch 185: the bot only buys the core back at the next day's 15:56
+        if opt.get('idle'): wt_ = idl > 0; e = np.where(wt_, 0.0, e); kk = np.where(wt_, 0.0, kk); kg = np.where(wt_, 0.0, kg) if x2 else kg; idl = np.maximum(idl - 1, 0)
         rg = kg * day[x2[0]][j] if x2 else 0.0; wg = kg * day['w_' + x2[0][2:]][j] if x2 else 0.0
         if x2 and opt.get('gcouple'):                                                  # batch 126: a Gotobi loss earlier in the same server
             kk = kk * np.where(rg < 0, np.clip((0.04 + rg) / 0.04, 0.5, 1.0), 1.0)      # day shrinks the US rule risk (Gemini 10th)
@@ -96,6 +99,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         br = act & ((eq * worst < -(b.DAILY - (np.minimum(ol, GL) if opt.get('cl') else 0.0))) | (eq * (1 + worst) < 1 - b.MAXLOSS))
         if opt.get('cl'): CL[0] += (act & (ol > 0.01)).sum(); CL[1] += (act & (ol >= 0.02)).sum(); CL[2] += (hit & (ol > 0.01)).sum(); CL[3] += hit.sum(); CL[4] += act.sum()
         if opt.get('tguard'): br = br | (act & (eq * (1 + worst) < 1 - opt['tguard']))   # batch 182: the live bot closes everything and stops for good there
+        hlt = hit & ~br
         fl = np.zeros(N, bool)
         if opt.get('tflat'):                                                           # batch 119: flatten everything the minute a step's
             best = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry   # target + 0.05% is reached
@@ -178,6 +182,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
         ph[p1] = 2; ph[p2] = 3; t_fund[p2 & (t_fund < 0)] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0; wref[rs] = 1.0
         if wp: wpd[rs] = 0; wsum[rs] = 0; wmax[rs] = 0; ptim[rs] = 0
+        if opt.get('idle'): idl[rs | cb | fb] = opt['idle']                              # batch 185: waiting for the next step's account, or for a new one
         if opt.get('trace') is not None and N == 1:                                    # 16 Dec quick look: the day-by-day path of one run
             opt['trace'].append(dict(t=t, j=int(j[0]), ret=float(ret[0]), eq_after=float(eq[0]), phase=int(ph[0]), passed=bool(rs[0]),
                                      failed=bool(br[0]), guard=bool(hit[0]), flat=bool(fl[0]), prof=int(prof[0])))

@@ -3,7 +3,7 @@ minute through every day of an era with a fake broker, against the trades of the
 for (nearly) the same result; what differs is listed by reason. Prices stay on the runner, only counts and averages are saved.
 CHAL_VARIANTS must hold a variant 'rp' with dumptr=1. python analysis/replay.py (ARGON_DATA = era) | combine"""
 import os, sys, json, collections, statistics as S
-A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A); K = .009; EQ = 5000.0
+A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A); K = float(os.environ.get('RP_K', .009)); EQ = 5000.0
 
 class Broker:
     """cTrader's part: fills at bid / ask (plus the simulator's 2 ticks of entry slippage), server-side stops, hedged positions."""

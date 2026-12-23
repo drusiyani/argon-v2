@@ -265,7 +265,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
     NWD = collections.defaultdict(list); WHY = {}
     if live and live.get('dumptr'):                                            # batch 181: the trades handed to the live bot's own code (stay in /tmp)
         tr = [dict(t, id0=f"{t['strat']}|{t['sym']}|{t['date']}|{t['entry_min']}|{t['side']}") for t in tr]
-        official_ = [t for t in tr if t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and not (nofomc and t['date'] in c.FOMC)]
+        official_ = [t for t in tr if t['cost'] <= CAP and 'entry' in t and t['strat'] != 'noiseband' and not (nofomc and t['date'] in c.FOMC)]   # also rules this variant drops: the bot must skip them itself
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue

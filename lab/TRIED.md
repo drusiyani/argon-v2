@@ -1570,3 +1570,16 @@ minute by minute, beside the simulator: same decision on 99.3 to 100% of 4,994 o
 slightly better than the simulator says (182.5 against 161.8R, 326.7 against 313.3R), nearly all of it QuantLab's own exits, which are better one minute later (+0.03 to +0.05R, that cell misses the 0.02R bar). Run it again after every change to
 prop/rules.py: variant 'rp' with dumptr=1, workflow batch181.
 
+**b182 = THE BIGGEST FIND SO FAR, and it is no trading idea (main session, 23 Dec; analysis/BATCH182_PREREG.md, batch182.json): the bot's own account guards, as they really are.** Two more differences between prop/bot.py guard() and
+batch106.campaign(), now options there: tguard (the bot closes everything and stops for good under 91.5% of the start; the firm's floor is 90%, and the simulator always traded on to it) and cl (the day's limit runs from the higher of balance and
+equity, so a core loss carried from earlier days already uses up part of it: over 1% on 4-10% of the days). Net a year, full / half, 3-year model:
+- as simulated so far $3,252 / $1,434 and $4,283 / $1,475; **the bot as it really is $2,345 / $1,042 and $2,760 / $983**; own stop at 90.4% $2,828 / $1,261 and $3,725 / $1,296; **no own stop $3,051 / $1,333 and $3,983 / $1,381** (+29% / +43% on the
+  bot today, a third fewer accounts lost). The pre-set rule picks "no own stop": giving up at -8.5% loses the account just as surely as the firm's -10%. Confirmation: b184. Then for Dru.
+- QuantLab again on that ground (no own stop), against the bot with full QuantLab: at most 2.5x +15 / +18%, none at all +42 / +33%, only in the steps +36 / +20%. NOT PASSED by the letter: each misses the speed line (funded within 3 months 5.1 points
+  lower at half edge, 5 allowed) or does not beat the smaller change by 5% in both eras -> b183 with bigger tickets.
+**REFERENCE FROM NOW ON: campaign option cl=1 always, tguard=.085 for the bot as it is until the guard is changed.**
+
+**b184 HELD (main session, 23 Dec; analysis/BATCH184_PREREG.md, batch184.json): trying to break b182's guard result.** No own total stop beats the stop at 91.5% in 22 of 22 stress cells (+24 to +45%); the curve climbs at every step from 91.5% to 90%
+(+5 / +13%, +10 / +19%, +16 / +28%, +24 / +37%, +30 / +43%) at full and half edge in both eras; the same with the smaller QuantLab tickets. Speed to funded does not change, only how often the account is thrown away (12.8 -> 9.2 and 13.7 -> 9.3 accounts in
+3 years). Diagnostics: a day stop at 3.5% is no better, 4.5% a little better (+3 / +6%) but too close to the firm's 5% for a check once a minute: not a candidate. WAITS FOR DRU: prop/bot.py GUARD_TOTAL 0.915 -> 0.90.
+
