@@ -1361,3 +1361,7 @@ expiry, lagfrac 0.10) as the reference from now on, and batch numbers 150 and up
   payout-buffer work (U1 + buffer) already covers withdraw-timing; not run.
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty. N is live from 23 Dec: the next real
   evidence is its live log.
+
+**b149-b155 RESERVED (main session, 23 Dec 00:25 UTC):** Dru reopened the lab ("keep looking for more ideas hypercharge it"). b149 = QuantLab and the
+noise trend, unchanged, on eight other sessions (gold, EURUSD, GBPUSD, USDJPY, DAX, FTSE, Nikkei, Nasdaq in the European morning):
+analysis/BATCH149_PREREG.md. The 3-hourly lab must use 156 and up.
