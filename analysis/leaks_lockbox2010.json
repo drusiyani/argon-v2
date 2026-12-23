@@ -1,0 +1,1826 @@
+{
+ "trades": {
+  "base70f": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 667,
+    "R_taken_unscaled": 0.0089,
+    "mean_size": 0.9829,
+    "R_booked": 1.0428,
+    "R_lost_to_size": 4.865,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "two tickets open": {
+      "n": 38,
+      "R_each": 0.3824,
+      "R_total": 14.5328,
+      "open_then": {
+       "noisetrend same side": 36,
+       "quantlab same side": 35,
+       "expiry same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     },
+     "cap": {
+      "n": 2,
+      "R_each": -0.1423,
+      "R_total": -0.2845,
+      "open_then": {
+       "noisetrend same side": 1,
+       "quantlab same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 558,
+    "R_taken_unscaled": 0.2741,
+    "mean_size": 0.9427,
+    "R_booked": 134.6673,
+    "R_lost_to_size": 18.2843,
+    "skipped": {
+     "two tickets open": {
+      "n": 21,
+      "R_each": 0.8017,
+      "R_total": 16.8356,
+      "open_then": {
+       "quantlab same side": 21,
+       "atrband same side": 13,
+       "expiry same side": 3
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 610,
+    "R_taken_unscaled": 0.0858,
+    "mean_size": 0.9742,
+    "R_booked": 37.9964,
+    "R_lost_to_size": 14.3513,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "base90s": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 647,
+    "R_taken_unscaled": -0.0124,
+    "mean_size": 0.9714,
+    "R_booked": -8.2224,
+    "R_lost_to_size": 0.1741,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "two tickets open": {
+      "n": 38,
+      "R_each": 0.3824,
+      "R_total": 14.5328,
+      "open_then": {
+       "quantlab same side": 35,
+       "noisetrend same side": 26,
+       "expiry same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     },
+     "cap": {
+      "n": 22,
+      "R_each": 0.6191,
+      "R_total": 13.6194,
+      "open_then": {
+       "quantlab same side": 16,
+       "noisetrend same side": 6
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 534,
+    "R_taken_unscaled": 0.2492,
+    "mean_size": 0.9167,
+    "R_booked": 113.1579,
+    "R_lost_to_size": 19.916,
+    "skipped": {
+     "two tickets open": {
+      "n": 21,
+      "R_each": 0.8017,
+      "R_total": 16.8356,
+      "open_then": {
+       "quantlab same side": 21,
+       "atrband same side": 6,
+       "expiry same side": 3
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     },
+     "cap": {
+      "n": 24,
+      "R_each": 0.7659,
+      "R_total": 18.3809,
+      "open_then": {
+       "quantlab same side": 24
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 610,
+    "R_taken_unscaled": 0.0858,
+    "mean_size": 0.9496,
+    "R_booked": 31.1209,
+    "R_lost_to_size": 21.2267,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "baseM70f": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 689,
+    "R_taken_unscaled": 0.0193,
+    "mean_size": 0.9783,
+    "R_booked": 6.9674,
+    "R_lost_to_size": 6.3169,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     },
+     "cap": {
+      "n": 18,
+      "R_each": 0.3555,
+      "R_total": 6.3987,
+      "open_then": {
+       "quantlab same side": 17,
+       "noisetrend same side": 16,
+       "expiry same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 570,
+    "R_taken_unscaled": 0.2724,
+    "mean_size": 0.9364,
+    "R_booked": 136.4641,
+    "R_lost_to_size": 18.8148,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     },
+     "cap": {
+      "n": 9,
+      "R_each": 1.6245,
+      "R_total": 14.6204,
+      "open_then": {
+       "quantlab same side": 9,
+       "atrband same side": 4,
+       "expiry same side": 3
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 610,
+    "R_taken_unscaled": 0.0858,
+    "mean_size": 0.9742,
+    "R_booked": 37.9964,
+    "R_lost_to_size": 14.3513,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "baseM90s": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 652,
+    "R_taken_unscaled": -0.0115,
+    "mean_size": 0.9691,
+    "R_booked": -9.085,
+    "R_lost_to_size": 1.6132,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "cap": {
+      "n": 55,
+      "R_each": 0.5017,
+      "R_total": 27.5911,
+      "open_then": {
+       "quantlab same side": 47,
+       "noisetrend same side": 28,
+       "expiry same side": 4
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 538,
+    "R_taken_unscaled": 0.2551,
+    "mean_size": 0.9155,
+    "R_booked": 115.9854,
+    "R_lost_to_size": 21.2426,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     },
+     "cap": {
+      "n": 41,
+      "R_each": 0.7572,
+      "R_total": 31.047,
+      "open_then": {
+       "quantlab same side": 41,
+       "expiry same side": 3,
+       "atrband same side": 2
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 610,
+    "R_taken_unscaled": 0.0858,
+    "mean_size": 0.9496,
+    "R_booked": 31.1209,
+    "R_lost_to_size": 21.2267,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "q090f": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 696,
+    "R_taken_unscaled": 0.0213,
+    "mean_size": 0.9783,
+    "R_booked": 12.4374,
+    "R_lost_to_size": 2.3763,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "two tickets open": {
+      "n": 5,
+      "R_each": 0.4763,
+      "R_total": 2.3813,
+      "open_then": {
+       "expiry same side": 5,
+       "noisetrend same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "noisetrend same side": 1
+      }
+     },
+     "cap": {
+      "n": 6,
+      "R_each": 0.4159,
+      "R_total": 2.4951,
+      "open_then": {
+       "noisetrend same side": 6
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 579,
+    "R_taken_unscaled": 0.2938,
+    "mean_size": 0.9689,
+    "R_booked": 160.7236,
+    "R_lost_to_size": 9.38,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {}
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 0,
+    "R_taken_unscaled": null,
+    "mean_size": null,
+    "R_booked": 0.0,
+    "R_lost_to_size": 0.0,
+    "skipped": {
+     "rule dropped / other": {
+      "n": 644,
+      "R_each": 0.0734,
+      "R_total": 47.2391,
+      "open_then": {
+       "expiry same side": 16,
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "q0F90f": {
+   "atrband": {
+    "signals": 716,
+    "R_per_signal": 0.0319,
+    "taken": 703,
+    "R_taken_unscaled": 0.0185,
+    "mean_size": 0.9785,
+    "R_booked": 10.6225,
+    "R_lost_to_size": 2.3702,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "two tickets open": {
+      "n": 5,
+      "R_each": 0.4763,
+      "R_total": 2.3813,
+      "open_then": {
+       "expiry same side": 5,
+       "noisetrend same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "noisetrend same side": 1
+      }
+     },
+     "cap": {
+      "n": 6,
+      "R_each": 0.4159,
+      "R_total": 2.4951,
+      "open_then": {
+       "noisetrend same side": 6
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 579,
+    "R_taken_unscaled": 0.2938,
+    "mean_size": 0.9689,
+    "R_booked": 160.7236,
+    "R_lost_to_size": 9.38,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {}
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 0,
+    "R_taken_unscaled": null,
+    "mean_size": null,
+    "R_booked": 0.0,
+    "R_lost_to_size": 0.0,
+    "skipped": {
+     "rule dropped / other": {
+      "n": 644,
+      "R_each": 0.0734,
+      "R_total": 47.2391,
+      "open_then": {
+       "expiry same side": 16,
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "q0M90f": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 697,
+    "R_taken_unscaled": 0.0211,
+    "mean_size": 0.9783,
+    "R_booked": 12.3011,
+    "R_lost_to_size": 2.3763,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "cap": {
+      "n": 10,
+      "R_each": 0.5025,
+      "R_total": 5.0252,
+      "open_then": {
+       "noisetrend same side": 10,
+       "expiry same side": 4
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "noisetrend same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.979,
+    "R_booked": -8.5393,
+    "R_lost_to_size": 0.043,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 579,
+    "R_taken_unscaled": 0.2938,
+    "mean_size": 0.9689,
+    "R_booked": 160.7236,
+    "R_lost_to_size": 9.38,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {}
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 0,
+    "R_taken_unscaled": null,
+    "mean_size": null,
+    "R_booked": 0.0,
+    "R_lost_to_size": 0.0,
+    "skipped": {
+     "rule dropped / other": {
+      "n": 644,
+      "R_each": 0.0734,
+      "R_total": 47.2391,
+      "open_then": {
+       "expiry same side": 16,
+       "expiry other side": 14
+      }
+     }
+    }
+   }
+  },
+  "q25110s": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 648,
+    "R_taken_unscaled": 0.0024,
+    "mean_size": 0.9652,
+    "R_booked": -0.8914,
+    "R_lost_to_size": 2.4479,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "cap": {
+      "n": 21,
+      "R_each": 0.2164,
+      "R_total": 4.5439,
+      "open_then": {
+       "noisetrend same side": 21
+      }
+     },
+     "two tickets open": {
+      "n": 38,
+      "R_each": 0.3824,
+      "R_total": 14.5328,
+      "open_then": {
+       "noisetrend same side": 36,
+       "quantlab same side": 35,
+       "expiry same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.9759,
+    "R_booked": -8.5746,
+    "R_lost_to_size": 0.0784,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 558,
+    "R_taken_unscaled": 0.2741,
+    "mean_size": 0.943,
+    "R_booked": 137.334,
+    "R_lost_to_size": 15.6176,
+    "skipped": {
+     "two tickets open": {
+      "n": 21,
+      "R_each": 0.8017,
+      "R_total": 16.8356,
+      "open_then": {
+       "quantlab same side": 21,
+       "atrband same side": 13,
+       "expiry same side": 3
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 609,
+    "R_taken_unscaled": 0.0879,
+    "mean_size": 0.3583,
+    "R_booked": 7.7955,
+    "R_lost_to_size": 45.7506,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     },
+     "cap": {
+      "n": 1,
+      "R_each": -1.1984,
+      "R_total": -1.1984,
+      "open_then": {
+       "expiry same side": 1
+      }
+     }
+    }
+   }
+  },
+  "q25F110s": {
+   "atrband": {
+    "signals": 716,
+    "R_per_signal": 0.0319,
+    "taken": 655,
+    "R_taken_unscaled": -0.0004,
+    "mean_size": 0.9655,
+    "R_booked": -2.7064,
+    "R_lost_to_size": 2.4419,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "cap": {
+      "n": 21,
+      "R_each": 0.2164,
+      "R_total": 4.5439,
+      "open_then": {
+       "noisetrend same side": 21
+      }
+     },
+     "two tickets open": {
+      "n": 38,
+      "R_each": 0.3824,
+      "R_total": 14.5328,
+      "open_then": {
+       "noisetrend same side": 36,
+       "quantlab same side": 35,
+       "expiry same side": 5
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.9759,
+    "R_booked": -8.5746,
+    "R_lost_to_size": 0.0784,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 558,
+    "R_taken_unscaled": 0.2741,
+    "mean_size": 0.943,
+    "R_booked": 137.334,
+    "R_lost_to_size": 15.6176,
+    "skipped": {
+     "two tickets open": {
+      "n": 21,
+      "R_each": 0.8017,
+      "R_total": 16.8356,
+      "open_then": {
+       "quantlab same side": 21,
+       "atrband same side": 13,
+       "expiry same side": 3
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 609,
+    "R_taken_unscaled": 0.0879,
+    "mean_size": 0.3583,
+    "R_booked": 7.7955,
+    "R_lost_to_size": 45.7506,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     },
+     "cap": {
+      "n": 1,
+      "R_each": -1.1984,
+      "R_total": -1.1984,
+      "open_then": {
+       "expiry same side": 1
+      }
+     }
+    }
+   }
+  },
+  "q25M110s": {
+   "atrband": {
+    "signals": 709,
+    "R_per_signal": 0.0348,
+    "taken": 674,
+    "R_taken_unscaled": 0.0139,
+    "mean_size": 0.9568,
+    "R_booked": 4.9402,
+    "R_lost_to_size": 4.4087,
+    "skipped": {
+     "opposite ticket open": {
+      "n": 1,
+      "R_each": -1.0234,
+      "R_total": -1.0234,
+      "open_then": {}
+     },
+     "cap": {
+      "n": 33,
+      "R_each": 0.3324,
+      "R_total": 10.9703,
+      "open_then": {
+       "noisetrend same side": 33,
+       "quantlab same side": 10,
+       "expiry same side": 2
+      }
+     },
+     "news window: ran or stopped": {
+      "n": 1,
+      "R_each": 1.7143,
+      "R_total": 1.7143,
+      "open_then": {
+       "quantlab same side": 1,
+       "noisetrend same side": 1
+      }
+     }
+    }
+   },
+   "expiry": {
+    "signals": 122,
+    "R_per_signal": -0.0491,
+    "taken": 122,
+    "R_taken_unscaled": -0.0696,
+    "mean_size": 0.9759,
+    "R_booked": -8.5746,
+    "R_lost_to_size": 0.0784,
+    "skipped": {}
+   },
+   "noisetrend": {
+    "signals": 586,
+    "R_per_signal": 0.3039,
+    "taken": 577,
+    "R_taken_unscaled": 0.2818,
+    "mean_size": 0.9376,
+    "R_booked": 146.6247,
+    "R_lost_to_size": 15.9664,
+    "skipped": {
+     "news window: ran or stopped": {
+      "n": 7,
+      "R_each": 0.5178,
+      "R_total": 3.6247,
+      "open_then": {
+       "quantlab same side": 2
+      }
+     },
+     "cap": {
+      "n": 2,
+      "R_each": 3.7559,
+      "R_total": 7.5117,
+      "open_then": {
+       "expiry same side": 2,
+       "quantlab same side": 2
+      }
+     }
+    }
+   },
+   "quantlab": {
+    "signals": 644,
+    "R_per_signal": 0.0734,
+    "taken": 609,
+    "R_taken_unscaled": 0.0879,
+    "mean_size": 0.3583,
+    "R_booked": 7.7955,
+    "R_lost_to_size": 45.7506,
+    "skipped": {
+     "over before we are in": {
+      "n": 20,
+      "R_each": -0.0698,
+      "R_total": -1.3955,
+      "open_then": {}
+     },
+     "opposite ticket open": {
+      "n": 14,
+      "R_each": -0.4946,
+      "R_total": -6.925,
+      "open_then": {
+       "expiry other side": 14
+      }
+     },
+     "cap": {
+      "n": 1,
+      "R_each": -1.1984,
+      "R_total": -1.1984,
+      "open_then": {
+       "expiry same side": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "account": {
+  "today": {
+   "account_days": {
+    "steps": 987706,
+    "funded": 1280294
+   },
+   "waiting_for_profitable_days_pct_of_step_days": 2.7911,
+   "kinds": {
+    "steps total 10%": 0.4797,
+    "funded total 10%": 0.3513,
+    "steps total 10%, day stop that day": 0.0977,
+    "funded total 10%, day stop that day": 0.0501,
+    "steps daily 5%, day stop that day": 0.0208,
+    "funded daily 5%, day stop that day": 0.0003
+   },
+   "day_stops": {
+    "steps": {
+     "per_year": 10.2019,
+     "avg_day_without_pct": -3.5729,
+     "avg_day_with_pct": -3.774,
+     "would_have_broken_5_pct": 33.0691,
+     "ended_above_0_pct": 6.7274
+    },
+    "funded": {
+     "per_year": 2.6588,
+     "avg_day_without_pct": -2.3434,
+     "avg_day_with_pct": -3.4648,
+     "would_have_broken_5_pct": 5.841,
+     "ended_above_0_pct": 15.3909
+    }
+   },
+   "lost steps": {
+    "n": 18743,
+    "since_fresh_start_pct": {
+     "core": -1.0915,
+     "tokyo": 0.1306,
+     "day stop": -0.191,
+     "atrband": -1.4174,
+     "expiry": -0.4829,
+     "noisetrend": -1.479,
+     "quantlab": -3.23
+    },
+    "last_day_pct": -2.4049,
+    "days": 13.0,
+    "had_been_up_3pct": 29.3976,
+    "had_been_up_5pct": 18.0921,
+    "had_been_up_8pct": 7.5015
+   },
+   "lost funded": {
+    "n": 12585,
+    "since_fresh_start_pct": {
+     "core": -1.2443,
+     "tokyo": -0.0515,
+     "day stop": -0.7573,
+     "atrband": -1.158,
+     "expiry": -0.3031,
+     "noisetrend": -1.2603,
+     "quantlab": -3.3276
+    },
+    "last_day_pct": -1.9991,
+    "days": 23.0,
+    "had_been_up_3pct": 24.9901,
+    "had_been_up_5pct": 4.4577,
+    "had_been_up_8pct": 0.0795
+   }
+  },
+  "fixed": {
+   "account_days": {
+    "steps": 832151,
+    "funded": 1435849
+   },
+   "waiting_for_profitable_days_pct_of_step_days": 2.8273,
+   "kinds": {
+    "funded total 10%": 0.4085,
+    "steps total 10%": 0.3956,
+    "steps total 10%, day stop that day": 0.1169,
+    "funded total 10%, day stop that day": 0.0614,
+    "steps daily 5%, day stop that day": 0.0172,
+    "funded daily 5%, day stop that day": 0.0004
+   },
+   "day_stops": {
+    "steps": {
+     "per_year": 10.4949,
+     "avg_day_without_pct": -3.6129,
+     "avg_day_with_pct": -3.7794,
+     "would_have_broken_5_pct": 33.3045,
+     "ended_above_0_pct": 6.325
+    },
+    "funded": {
+     "per_year": 2.7414,
+     "avg_day_without_pct": -2.3691,
+     "avg_day_with_pct": -3.47,
+     "would_have_broken_5_pct": 5.8067,
+     "ended_above_0_pct": 14.6927
+    }
+   },
+   "lost steps": {
+    "n": 11428,
+    "since_fresh_start_pct": {
+     "core": -1.4893,
+     "tokyo": 0.2309,
+     "day stop": -0.2369,
+     "atrband": -1.6123,
+     "expiry": -0.5719,
+     "noisetrend": -1.6433,
+     "quantlab": -3.8542
+    },
+    "last_day_pct": -2.5323,
+    "days": 16.0,
+    "had_been_up_3pct": 33.7854,
+    "had_been_up_5pct": 20.9485,
+    "had_been_up_8pct": 8.7592
+   },
+   "lost funded": {
+    "n": 10147,
+    "since_fresh_start_pct": {
+     "core": -1.5974,
+     "tokyo": -0.091,
+     "day stop": -0.9327,
+     "atrband": -1.4555,
+     "expiry": -0.3217,
+     "noisetrend": -1.4099,
+     "quantlab": -3.8388
+    },
+    "last_day_pct": -2.0632,
+    "days": 28.0,
+    "had_been_up_3pct": 28.028,
+    "had_been_up_5pct": 4.9571,
+    "had_been_up_8pct": 0.0788
+   }
+  },
+  "both": {
+   "account_days": {
+    "steps": 723286,
+    "funded": 1544714
+   },
+   "waiting_for_profitable_days_pct_of_step_days": 2.3187,
+   "kinds": {
+    "steps total 10%": 0.4246,
+    "funded total 10%": 0.4062,
+    "funded total 10%, day stop that day": 0.0671,
+    "steps total 10%, day stop that day": 0.066,
+    "steps daily 5%, day stop that day": 0.0352,
+    "funded daily 5%, day stop that day": 0.001
+   },
+   "day_stops": {
+    "steps": {
+     "per_year": 11.0324,
+     "avg_day_without_pct": -3.4543,
+     "avg_day_with_pct": -3.7742,
+     "would_have_broken_5_pct": 32.4112,
+     "ended_above_0_pct": 5.2961
+    },
+    "funded": {
+     "per_year": 2.512,
+     "avg_day_without_pct": -1.999,
+     "avg_day_with_pct": -3.4112,
+     "would_have_broken_5_pct": 8.2218,
+     "ended_above_0_pct": 18.1712
+    }
+   },
+   "lost steps": {
+    "n": 9728,
+    "since_fresh_start_pct": {
+     "core": -1.726,
+     "tokyo": 0.2805,
+     "day stop": -0.5196,
+     "atrband": -2.0737,
+     "expiry": -0.8681,
+     "noisetrend": -2.2579,
+     "quantlab": -1.6864
+    },
+    "last_day_pct": -2.5824,
+    "days": 16.0,
+    "had_been_up_3pct": 40.697,
+    "had_been_up_5pct": 21.2274,
+    "had_been_up_8pct": 11.0711
+   },
+   "lost funded": {
+    "n": 8776,
+    "since_fresh_start_pct": {
+     "core": -2.3952,
+     "tokyo": -0.17,
+     "day stop": -1.3492,
+     "atrband": -2.7759,
+     "expiry": -0.5523,
+     "noisetrend": -2.7758,
+     "quantlab": 0.0
+    },
+    "last_day_pct": -2.2306,
+    "days": 28.0,
+    "had_been_up_3pct": 34.959,
+    "had_been_up_5pct": 5.9594,
+    "had_been_up_8pct": 0.0114
+   }
+  }
+ },
+ "money": {
+  "today": {
+   "full": {
+    "net_per_year": 2332.6,
+    "net_p10": 1966.0,
+    "net_median": 5365.0,
+    "losing_pct": 0.6,
+    "funded_3m_pct": 59.6,
+    "funded_days_pct": 56.5,
+    "accounts_bought": 11.4,
+    "end_account": 11025.0,
+    "median_months_to_funded": 2.5
+   },
+   "half": {
+    "net_per_year": 984.6,
+    "net_p10": 321.0,
+    "net_median": 2307.0,
+    "losing_pct": 5.3,
+    "funded_3m_pct": 47.7,
+    "funded_days_pct": 42.6,
+    "accounts_bought": 15.4,
+    "end_account": 8055.0,
+    "median_months_to_funded": 3.2
+   }
+  },
+  "fixed": {
+   "full": {
+    "net_per_year": 2965.6,
+    "net_p10": 2492.0,
+    "net_median": 6832.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 59.0,
+    "funded_days_pct": 63.3,
+    "accounts_bought": 8.2,
+    "end_account": 13626.0,
+    "median_months_to_funded": 2.6
+   },
+   "half": {
+    "net_per_year": 1270.5,
+    "net_p10": 717.0,
+    "net_median": 2959.0,
+    "losing_pct": 2.4,
+    "funded_3m_pct": 48.6,
+    "funded_days_pct": 49.7,
+    "accounts_bought": 11.3,
+    "end_account": 8927.0,
+    "median_months_to_funded": 3.1
+   }
+  },
+  "both": {
+   "full": {
+    "net_per_year": 4369.4,
+    "net_p10": 3579.0,
+    "net_median": 9284.0,
+    "losing_pct": 0.0,
+    "funded_3m_pct": 63.0,
+    "funded_days_pct": 68.1,
+    "accounts_bought": 7.2,
+    "end_account": 17492.0,
+    "median_months_to_funded": 2.3
+   },
+   "half": {
+    "net_per_year": 1564.9,
+    "net_p10": 821.0,
+    "net_median": 3429.0,
+    "losing_pct": 2.1,
+    "funded_3m_pct": 50.7,
+    "funded_days_pct": 53.0,
+    "accounts_bought": 10.7,
+    "end_account": 10073.0,
+    "median_months_to_funded": 3.0
+   }
+  },
+  "fixed stop 4.5%": {
+   "full": {
+    "net_per_year": 3051.2,
+    "net_p10": 2599.0,
+    "net_median": 6885.0,
+    "losing_pct": 0.2,
+    "funded_3m_pct": 58.7,
+    "funded_days_pct": 63.7,
+    "accounts_bought": 8.2,
+    "end_account": 13745.0,
+    "median_months_to_funded": 2.6
+   },
+   "half": {
+    "net_per_year": 1304.6,
+    "net_p10": 691.0,
+    "net_median": 3011.0,
+    "losing_pct": 2.7,
+    "funded_3m_pct": 48.3,
+    "funded_days_pct": 50.3,
+    "accounts_bought": 11.4,
+    "end_account": 9022.0,
+    "median_months_to_funded": 3.1
+   }
+  },
+  "fixed stop 4.65%": {
+   "full": {
+    "net_per_year": 3118.1,
+    "net_p10": 2663.0,
+    "net_median": 6992.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 59.1,
+    "funded_days_pct": 64.1,
+    "accounts_bought": 8.1,
+    "end_account": 13844.0,
+    "median_months_to_funded": 2.6
+   },
+   "half": {
+    "net_per_year": 1306.7,
+    "net_p10": 688.0,
+    "net_median": 3004.0,
+    "losing_pct": 2.4,
+    "funded_3m_pct": 47.6,
+    "funded_days_pct": 50.4,
+    "accounts_bought": 11.4,
+    "end_account": 8998.0,
+    "median_months_to_funded": 3.2
+   }
+  },
+  "both stop 4.5%": {
+   "full": {
+    "net_per_year": 4949.5,
+    "net_p10": 3892.0,
+    "net_median": 10694.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 63.6,
+    "funded_days_pct": 70.0,
+    "accounts_bought": 6.6,
+    "end_account": 19592.0,
+    "median_months_to_funded": 2.3
+   },
+   "half": {
+    "net_per_year": 1723.1,
+    "net_p10": 1012.0,
+    "net_median": 3825.0,
+    "losing_pct": 1.2,
+    "funded_3m_pct": 51.9,
+    "funded_days_pct": 55.1,
+    "accounts_bought": 10.0,
+    "end_account": 10565.0,
+    "median_months_to_funded": 2.9
+   }
+  },
+  "both stop 4.65%": {
+   "full": {
+    "net_per_year": 5041.1,
+    "net_p10": 4068.0,
+    "net_median": 10941.0,
+    "losing_pct": 0.0,
+    "funded_3m_pct": 63.9,
+    "funded_days_pct": 70.3,
+    "accounts_bought": 6.6,
+    "end_account": 19957.0,
+    "median_months_to_funded": 2.3
+   },
+   "half": {
+    "net_per_year": 1770.6,
+    "net_p10": 1000.0,
+    "net_median": 3888.0,
+    "losing_pct": 1.1,
+    "funded_3m_pct": 51.9,
+    "funded_days_pct": 55.3,
+    "accounts_bought": 10.0,
+    "end_account": 10661.0,
+    "median_months_to_funded": 2.9
+   }
+  },
+  "fixed any number of tickets": {
+   "full": {
+    "net_per_year": 3104.6,
+    "net_p10": 2656.0,
+    "net_median": 7086.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 59.8,
+    "funded_days_pct": 64.1,
+    "accounts_bought": 8.1,
+    "end_account": 13862.0,
+    "median_months_to_funded": 2.5
+   },
+   "half": {
+    "net_per_year": 1317.6,
+    "net_p10": 748.0,
+    "net_median": 3095.0,
+    "losing_pct": 2.2,
+    "funded_3m_pct": 49.0,
+    "funded_days_pct": 50.0,
+    "accounts_bought": 11.3,
+    "end_account": 9069.0,
+    "median_months_to_funded": 3.1
+   }
+  },
+  "both any number of tickets": {
+   "full": {
+    "net_per_year": 4544.5,
+    "net_p10": 3847.0,
+    "net_median": 9633.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 65.0,
+    "funded_days_pct": 69.6,
+    "accounts_bought": 6.9,
+    "end_account": 17875.0,
+    "median_months_to_funded": 2.3
+   },
+   "half": {
+    "net_per_year": 1634.7,
+    "net_p10": 941.0,
+    "net_median": 3613.0,
+    "losing_pct": 1.3,
+    "funded_3m_pct": 52.4,
+    "funded_days_pct": 54.8,
+    "accounts_bought": 10.4,
+    "end_account": 10198.0,
+    "median_months_to_funded": 2.9
+   }
+  },
+  "both trading Fed days": {
+   "full": {
+    "net_per_year": 4294.1,
+    "net_p10": 3494.0,
+    "net_median": 9119.0,
+    "losing_pct": 0.1,
+    "funded_3m_pct": 62.8,
+    "funded_days_pct": 67.9,
+    "accounts_bought": 7.2,
+    "end_account": 17196.0,
+    "median_months_to_funded": 2.3
+   },
+   "half": {
+    "net_per_year": 1539.4,
+    "net_p10": 807.0,
+    "net_median": 3412.0,
+    "losing_pct": 2.4,
+    "funded_3m_pct": 50.6,
+    "funded_days_pct": 52.8,
+    "accounts_bought": 10.7,
+    "end_account": 10083.0,
+    "median_months_to_funded": 3.0
+   }
+  }
+ },
+ "days": {
+  "how directional the day was": [
+   {
+    "fifth": 1,
+    "days": 266,
+    "core_bp_a_day": -18.1332,
+    "rules_R_a_day": -0.8125,
+    "noisetrend": -0.2676,
+    "atrband": -0.2903,
+    "expiry": -0.048,
+    "quantlab": -0.2066
+   },
+   {
+    "fifth": 2,
+    "days": 266,
+    "core_bp_a_day": -9.131,
+    "rules_R_a_day": -0.6487,
+    "noisetrend": -0.2732,
+    "atrband": -0.2468,
+    "expiry": -0.0225,
+    "quantlab": -0.1061
+   },
+   {
+    "fifth": 3,
+    "days": 266,
+    "core_bp_a_day": 10.7971,
+    "rules_R_a_day": -0.5276,
+    "noisetrend": -0.1713,
+    "atrband": -0.0996,
+    "expiry": 0.0042,
+    "quantlab": -0.2609
+   },
+   {
+    "fifth": 4,
+    "days": 266,
+    "core_bp_a_day": 11.9914,
+    "rules_R_a_day": 0.3824,
+    "noisetrend": 0.1736,
+    "atrband": 0.1104,
+    "expiry": 0.0123,
+    "quantlab": 0.0862
+   },
+   {
+    "fifth": 5,
+    "days": 267,
+    "core_bp_a_day": 52.483,
+    "rules_R_a_day": 2.078,
+    "noisetrend": 0.9604,
+    "atrband": 0.4936,
+    "expiry": 0.0219,
+    "quantlab": 0.6022
+   }
+  ],
+  "how big the day was": [
+   {
+    "fifth": 1,
+    "days": 266,
+    "core_bp_a_day": 10.0927,
+    "rules_R_a_day": -0.2895,
+    "noisetrend": -0.0802,
+    "atrband": -0.0807,
+    "expiry": -0.0165,
+    "quantlab": -0.1121
+   },
+   {
+    "fifth": 2,
+    "days": 266,
+    "core_bp_a_day": 16.3668,
+    "rules_R_a_day": -0.3645,
+    "noisetrend": -0.1627,
+    "atrband": -0.126,
+    "expiry": -0.0027,
+    "quantlab": -0.0731
+   },
+   {
+    "fifth": 3,
+    "days": 266,
+    "core_bp_a_day": 18.8549,
+    "rules_R_a_day": -0.373,
+    "noisetrend": -0.0573,
+    "atrband": -0.1015,
+    "expiry": -0.0425,
+    "quantlab": -0.1717
+   },
+   {
+    "fifth": 4,
+    "days": 266,
+    "core_bp_a_day": 16.666,
+    "rules_R_a_day": 0.2444,
+    "noisetrend": 0.1244,
+    "atrband": 0.0754,
+    "expiry": 0.0224,
+    "quantlab": 0.0221
+   },
+   {
+    "fifth": 5,
+    "days": 267,
+    "core_bp_a_day": -13.7241,
+    "rules_R_a_day": 1.2573,
+    "noisetrend": 0.5989,
+    "atrband": 0.2011,
+    "expiry": 0.0071,
+    "quantlab": 0.4501
+   }
+  ],
+  "best 5% of days share of all R": 3.7076,
+  "days with a rule loss": 0.5086,
+  "days without a rule trade": 0.2134,
+  "correlation": {
+   "names": [
+    "core",
+    "atrband",
+    "expiry",
+    "noisetrend",
+    "quantlab",
+    "tokyo"
+   ],
+   "m": [
+    [
+     1.0,
+     0.13,
+     0.03,
+     0.12,
+     0.09,
+     -0.05
+    ],
+    [
+     0.13,
+     1.0,
+     0.03,
+     0.56,
+     0.02,
+     -0.07
+    ],
+    [
+     0.03,
+     0.03,
+     1.0,
+     0.04,
+     0.04,
+     -0.09
+    ],
+    [
+     0.12,
+     0.56,
+     0.04,
+     1.0,
+     0.07,
+     -0.02
+    ],
+    [
+     0.09,
+     0.02,
+     0.04,
+     0.07,
+     1.0,
+     -0.05
+    ],
+    [
+     -0.05,
+     -0.07,
+     -0.09,
+     -0.02,
+     -0.05,
+     1.0
+    ]
+   ]
+  }
+ },
+ "extra_leg": {
+  "fixed vol 0.3% a day sharpe 0.5": {
+   "full": {
+    "net_per_year": 2971.3,
+    "net_p10": 2570.3,
+    "funded_3m_pct": 59.3,
+    "accounts_bought": 8.9
+   },
+   "half": {
+    "net_per_year": 1228.4,
+    "net_p10": 597.3,
+    "funded_3m_pct": 48.3,
+    "accounts_bought": 12.3
+   }
+  },
+  "fixed vol 0.3% a day sharpe 1.0": {
+   "full": {
+    "net_per_year": 3282.9,
+    "net_p10": 2886.3,
+    "funded_3m_pct": 60.6,
+    "accounts_bought": 8.7
+   },
+   "half": {
+    "net_per_year": 1299.1,
+    "net_p10": 672.7,
+    "funded_3m_pct": 48.8,
+    "accounts_bought": 12.1
+   }
+  },
+  "fixed vol 0.3% a day sharpe 1.5": {
+   "full": {
+    "net_per_year": 3623.9,
+    "net_p10": 3184.7,
+    "funded_3m_pct": 61.8,
+    "accounts_bought": 8.3
+   },
+   "half": {
+    "net_per_year": 1368.5,
+    "net_p10": 738.0,
+    "funded_3m_pct": 49.3,
+    "accounts_bought": 11.9
+   }
+  },
+  "fixed vol 0.6% a day sharpe 0.5": {
+   "full": {
+    "net_per_year": 2745.1,
+    "net_p10": 2265.3,
+    "funded_3m_pct": 59.7,
+    "accounts_bought": 10.4
+   },
+   "half": {
+    "net_per_year": 1091.3,
+    "net_p10": 398.7,
+    "funded_3m_pct": 47.7,
+    "accounts_bought": 14.0
+   }
+  },
+  "fixed vol 0.6% a day sharpe 1.0": {
+   "full": {
+    "net_per_year": 3329.1,
+    "net_p10": 2859.0,
+    "funded_3m_pct": 61.6,
+    "accounts_bought": 9.7
+   },
+   "half": {
+    "net_per_year": 1219.1,
+    "net_p10": 526.0,
+    "funded_3m_pct": 48.8,
+    "accounts_bought": 13.6
+   }
+  },
+  "fixed vol 0.6% a day sharpe 1.5": {
+   "full": {
+    "net_per_year": 4047.6,
+    "net_p10": 3581.0,
+    "funded_3m_pct": 63.4,
+    "accounts_bought": 9.1
+   },
+   "half": {
+    "net_per_year": 1361.6,
+    "net_p10": 691.7,
+    "funded_3m_pct": 49.9,
+    "accounts_bought": 13.3
+   }
+  },
+  "both vol 0.3% a day sharpe 0.5": {
+   "full": {
+    "net_per_year": 4259.6,
+    "net_p10": 3632.0,
+    "funded_3m_pct": 64.1,
+    "accounts_bought": 8.1
+   },
+   "half": {
+    "net_per_year": 1473.1,
+    "net_p10": 792.3,
+    "funded_3m_pct": 51.0,
+    "accounts_bought": 11.6
+   }
+  },
+  "both vol 0.3% a day sharpe 1.0": {
+   "full": {
+    "net_per_year": 4680.3,
+    "net_p10": 3969.3,
+    "funded_3m_pct": 65.0,
+    "accounts_bought": 7.8
+   },
+   "half": {
+    "net_per_year": 1555.5,
+    "net_p10": 870.3,
+    "funded_3m_pct": 51.6,
+    "accounts_bought": 11.5
+   }
+  },
+  "both vol 0.3% a day sharpe 1.5": {
+   "full": {
+    "net_per_year": 5171.0,
+    "net_p10": 4369.0,
+    "funded_3m_pct": 65.9,
+    "accounts_bought": 7.6
+   },
+   "half": {
+    "net_per_year": 1640.2,
+    "net_p10": 980.0,
+    "funded_3m_pct": 52.2,
+    "accounts_bought": 11.3
+   }
+  },
+  "both vol 0.6% a day sharpe 0.5": {
+   "full": {
+    "net_per_year": 3765.3,
+    "net_p10": 3291.3,
+    "funded_3m_pct": 64.0,
+    "accounts_bought": 9.6
+   },
+   "half": {
+    "net_per_year": 1262.6,
+    "net_p10": 575.0,
+    "funded_3m_pct": 51.0,
+    "accounts_bought": 13.5
+   }
+  },
+  "both vol 0.6% a day sharpe 1.0": {
+   "full": {
+    "net_per_year": 4530.4,
+    "net_p10": 4037.7,
+    "funded_3m_pct": 65.9,
+    "accounts_bought": 9.0
+   },
+   "half": {
+    "net_per_year": 1420.2,
+    "net_p10": 750.7,
+    "funded_3m_pct": 51.9,
+    "accounts_bought": 13.1
+   }
+  },
+  "both vol 0.6% a day sharpe 1.5": {
+   "full": {
+    "net_per_year": 5479.8,
+    "net_p10": 4937.3,
+    "funded_3m_pct": 68.2,
+    "accounts_bought": 8.4
+   },
+   "half": {
+    "net_per_year": 1584.7,
+    "net_p10": 939.3,
+    "funded_3m_pct": 53.1,
+    "accounts_bought": 12.7
+   }
+  }
+ }
+}
