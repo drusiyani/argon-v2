@@ -1,0 +1,290 @@
+{
+ "prereg": "analysis/BATCH192_PREREG.md",
+ "cells": {
+  "atrband NQ 2011-15": {
+   "n": 683,
+   "n_A": 24,
+   "A": 0.097,
+   "B": -0.05,
+   "diff": 0.147,
+   "by_state": {
+    "open": [
+     24,
+     0.097
+    ],
+    "out": [
+     45,
+     0.015
+    ],
+    "none": [
+     614,
+     -0.055
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "atrband NQ 2015-20": {
+   "n": 716,
+   "n_A": 76,
+   "A": 0.274,
+   "B": 0.003,
+   "diff": 0.271,
+   "by_state": {
+    "open": [
+     76,
+     0.274
+    ],
+    "out": [
+     265,
+     0.01
+    ],
+    "none": [
+     375,
+     -0.001
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "atrband NQ 2021-26": {
+   "n": 846,
+   "n_A": 165,
+   "A": 0.154,
+   "B": 0.049,
+   "diff": 0.105,
+   "by_state": {
+    "open": [
+     165,
+     0.154
+    ],
+    "out": [
+     606,
+     0.045
+    ],
+    "none": [
+     75,
+     0.082
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend ES 2011-15": {
+   "n": 99,
+   "n_A": 14,
+   "A": -0.877,
+   "B": -0.221,
+   "diff": -0.656,
+   "by_state": {
+    "open": [
+     14,
+     -0.877
+    ],
+    "out": [
+     9,
+     -0.476
+    ],
+    "none": [
+     76,
+     -0.19
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend ES 2015-20": {
+   "n": 305,
+   "n_A": 50,
+   "A": 0.382,
+   "B": 0.06,
+   "diff": 0.322,
+   "by_state": {
+    "open": [
+     50,
+     0.382
+    ],
+    "out": [
+     64,
+     0.327
+    ],
+    "none": [
+     191,
+     -0.03
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend ES 2021-26": {
+   "n": 720,
+   "n_A": 180,
+   "A": 0.323,
+   "B": 0.04,
+   "diff": 0.283,
+   "by_state": {
+    "open": [
+     180,
+     0.323
+    ],
+    "out": [
+     279,
+     -0.004
+    ],
+    "none": [
+     261,
+     0.087
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend NQ 2011-15": {
+   "n": 297,
+   "n_A": 19,
+   "A": 0.179,
+   "B": 0.014,
+   "diff": 0.165,
+   "by_state": {
+    "open": [
+     19,
+     0.179
+    ],
+    "out": [
+     27,
+     -0.008
+    ],
+    "none": [
+     251,
+     0.017
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend NQ 2015-20": {
+   "n": 586,
+   "n_A": 120,
+   "A": 0.664,
+   "B": 0.211,
+   "diff": 0.453,
+   "by_state": {
+    "open": [
+     120,
+     0.664
+    ],
+    "out": [
+     189,
+     0.187
+    ],
+    "none": [
+     277,
+     0.228
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend NQ 2021-26": {
+   "n": 751,
+   "n_A": 272,
+   "A": 0.625,
+   "B": 0.059,
+   "diff": 0.566,
+   "by_state": {
+    "open": [
+     272,
+     0.625
+    ],
+    "out": [
+     426,
+     0.022
+    ],
+    "none": [
+     53,
+     0.356
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend RTY 2021-26": {
+   "n": 810,
+   "n_A": 261,
+   "A": -0.149,
+   "B": 0.04,
+   "diff": -0.189,
+   "by_state": {
+    "open": [
+     261,
+     -0.149
+    ],
+    "out": [
+     392,
+     -0.009
+    ],
+    "none": [
+     157,
+     0.163
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  },
+  "noisetrend YM 2021-26": {
+   "n": 766,
+   "n_A": 240,
+   "A": 0.003,
+   "B": -0.048,
+   "diff": 0.051,
+   "by_state": {
+    "open": [
+     240,
+     0.003
+    ],
+    "out": [
+     351,
+     -0.068
+    ],
+    "none": [
+     175,
+     -0.009
+    ],
+    "open other side": [
+     0,
+     null
+    ]
+   }
+  }
+ },
+ "fresh_pooled": 0.036,
+ "fresh_p": 0.2521,
+ "checks": {
+  "nq_both": true,
+  "fresh_pooled": false,
+  "fresh_cells": true,
+  "nq_2011_15": true,
+  "atr_band": true
+ },
+ "real": false
+}
