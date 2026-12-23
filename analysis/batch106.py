@@ -30,6 +30,8 @@ def campaign(day, cfg, idx, opt, retry=True):
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
     wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
+    rec = opt.get('rec'); RL = []                                                 # leaks.py: every account-day as it was (changes no number)
+    if rec is not None: rec.append(RL)
     two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
     rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0; npay_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
     for t in range(TT):
@@ -92,6 +94,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         if nb: cut = np.where(eprev > 0, np.clip(1.0 - e / np.maximum(eprev, 1e-12), 0.0, 1.0), 0.0)   # share of the core sold at the size change
         eprev = np.where(act, e, eprev)
         worst = np.minimum((e[:, None] * HAj + kk[:, None] * HBj).min(axis=1) + wg - carry, ret)   # (sleeve's worst added: conservative)
+        if rec is not None: q0_ = [x_.astype(np.float32) for x_ in (ph, eq, prof, macc, ret, worst, cu)]
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
         RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
         ol = np.maximum(0.0, -cu) if nb and opt.get('cl') else 0.0                    # batch 182: the day's limit runs from the higher of balance and equity, so
@@ -121,6 +124,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             ff = act & f3 & ~hit & ~br & okf & (eq * (1 + bestf) >= lvf) & (eq * (1 + ret) < lvf)
             ret = np.where(ff, (lvf - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
             fl = fl | ff; cflat = np.where(ff, cff, cflat) if opt.get('tflat') else np.where(ff, cff, 0.0)
+        if rec is not None: RL.append(q0_ + [x_.astype(np.float32) for x_ in (ret, e * np.ones(N), kk * np.ones(N), rg * np.ones(N), carry * np.ones(N))] + [hit.copy(), br.copy(), fl.copy(), act.copy(), j.astype(np.int32)])
         bu = opt.get('brake_unit')                                                     # batch 111: brake on unit-size returns
         ru = ret / np.maximum(m, 0.25) if bu else ret
         if opt.get('ewv_down'): ewv = np.where(act, 0.94 * ewv + 0.06 * 2 * np.minimum(ret, 0.0) ** 2, ewv)   # batch 127: downside semi-variance, actual ret
