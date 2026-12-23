@@ -121,6 +121,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, corex=float(flt.get('corex', 1.0)),   # batch 165
                     late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -351,6 +352,22 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     keep.append(t)
                 byday[d_] = keep
         print(suffix, 'days by most Nasdaq rule tickets open at once:', dict(sorted(conc.items())))
+        if live.get('expoall'):                                                # batch 165: the cap as the bot counts it - the core plus every open
+            ex = collections.Counter(); slip = []                              # ticket (core left out while a short is on), shrunk to fit, skipped under a tenth
+            for d_, ts_ in byday.items():
+                kd = bisect.bisect_left(dl, d_); w0 = weight(V, vk, dl[kd - 1]) if kd > 0 else 1.0; rvm = min(1.5, max(0.5, 1.0 / max(w0, 1e-6))); keep = []; op_ = []
+                for t in sorted(ts_, key=lambda t: t['entry_min']):
+                    sc0 = t.get('scale', 1.0); nl = sc0 * live['expor'] * rvm * t['entry'] / t['risk_pts']; on_ = [o for o in op_ if o[0] <= t['entry_min'] < o[1]]
+                    short = t['side'] == -1 or any(o[2] == -1 for o in on_); room = live['expoall'] - (0.0 if short else w0 * live['corex']) - sum(o[3] for o in on_); ex['n ' + t['strat']] += 1
+                    if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
+                    if nl > room:
+                        if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; continue
+                        t = dict(t, scale=sc0 * room / nl); ex['shrunk ' + t['strat']] += 1; ex['share left ' + t['strat']] += room / nl; nl = room
+                    op_.append((t['entry_min'], t['exit_min'], t['side'], nl)); keep.append(t)
+                byday[d_] = keep; slip.append(max([0.0] + [sum(o[3] for o in op_ if o[0] <= q[0] < o[1]) + (0.0 if any(o[2] == -1 and o[0] <= q[0] < o[1] for o in op_) else w0 * live['corex']) for q in op_]))
+            slip.sort(); pc = lambda q: round(slip[min(len(slip) - 1, int(q * len(slip)))], 2) if slip else 0
+            rp_ = {k_: round(v_, 1) for k_, v_ in sorted(ex.items())}; rp_['exposure x: median / 95% / 99% / 99.5% / max'] = [pc(.5), pc(.95), pc(.99), pc(.995), round(slip[-1], 2) if slip else 0]
+            print(suffix, 'batch 165 cap', rp_, flush=True); json.dump(rp_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch165')}_cap_{c.DATA}{suffix}.json"), 'w'), indent=1)
         if live.get('diagr'):                                                  # batch 141 diagnostic: changes no number
             dr = collections.defaultdict(lambda: dict(n=0, sumR=0.0, riskR=0.0))
             for d_, ts_ in byday.items():

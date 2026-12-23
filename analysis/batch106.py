@@ -26,6 +26,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
+    two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
     rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
@@ -73,8 +74,10 @@ def campaign(day, cfg, idx, opt, retry=True):
         HAj = day['HA'][j] + (opt.get('es', 0.0) * (day['es_worst'][j][:, None] - day['HA'][j]) if opt.get('es') else 0.0)
         HBj = day['HB'][j]
         if opt.get('hull') == 'fa': HAj, HBj = day['HA_fa'][j], day['HB_fa'][j]          # batch 113: core really out during shorts
+        Rj = np.where(f3, day['R2'][j], day['R'][j]) if two else day['R'][j]
+        if two: HAj, HBj = np.where(f3[:, None], day['HA_fa2'][j], HAj), np.where(f3[:, None], day['HB_fa2'][j], HBj)
         if opt.get('hscale'): HAj = HAj * day[opt['hscale']][j][:, None]                 # batch 119: extra core legs widen the worst point
-        ret = e * crj + kk * day['R'][j] + rg - carry
+        ret = e * crj + kk * Rj + rg - carry
         rflag = act & (prof < b.MIN_PROF) & (eq * ret >= 0.0048) if (cturn and not nb) else None   # batch 115: book the core only on days that make
         if rflag is not None: ret = ret - ch.SPREAD * e * rflag                                   # a profitable day still needed (round-trip spread)
         if nb: cut = np.where(eprev > 0, np.clip(1.0 - e / np.maximum(eprev, 1e-12), 0.0, 1.0), 0.0)   # share of the core sold at the size change
@@ -96,7 +99,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             bfx = opt.get('buf', 0.0)                                                  # profit reaches the scale-up (+10.05% since the last
             if opt.get('buf_seq'): bfx = np.where(npay == 0, 0.0, opt['buf_seq'])      # scale, counting paid-out profit), when today's payout
             if opt.get('buf_prog'): bfx = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # would then happen
-            bestf = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry
+            bestf = (e[:, None] * day['UA_fa2' if two else 'UA_fa'][j] + kk[:, None] * day['UB_fa2' if two else 'UB_fa'][j]).max(axis=1) - carry
             lvf = 1.0 + bfx + (b.SCALE_AT + 0.0005 - cum)
             cff = lvf - eq + (cu if nb else 0.0)
             if opt.get('scale_true'): lvf = 1.0 + (b.SCALE_AT + 0.0005 - cum); cff = lvf - eq + (cu if nb else 0.0)   # batch 161: any day, total profit
@@ -123,7 +126,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         if nb:                                                                         # closed P&L = rules + spread paid + core profit realized
             flat = day['short_rem_all'][j] != 0                                        # by a size cut or by the core going out for a short
             rl = np.where(flat, cu, cu * cut); cu = np.where(act, cu - rl + eq * e * crj, cu)    # (yesterday's carried profit; today's stays open - conservative)
-            closed = eq * (kk * day['R'][j] + rg - carry) + rl
+            closed = eq * (kk * Rj + rg - carry) + rl
             closed = np.where(hit, eq * ret, closed); cu = np.where(hit, 0.0, cu)      # the guard closes everything
             good = np.minimum(closed, closed + cu) >= pdm                              # The5ers: min(midnight balance, equity) - prev balance
         else: good = (eq * ret >= pdm) & (rflag if rflag is not None else True)

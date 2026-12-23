@@ -109,6 +109,10 @@ def run_era(prefix='batch86', hook=None, suffix=''):
     if 'slw' in day: dh['slw'] = day['slw'] - 0.5 * day['sl'].mean()
     if 'HA_fa' in day:                                                  # batch 113 (Gemini audit): the flat-core hull and every
         dh['HA_fa'] = day['HA_fa'] - 0.5 * mucr; dh['HB_fa'] = day['HB_fa'] - 0.5 * muR * day['n'][:, None]   # core-return change
+    if 'R2' in day:                                                     # batch 165: the funded stage's own day records, half edge too
+        s2 = 0.5 * float(day['R2'].sum() / max(1, day['n2'].sum())) * day['n2']; dh['R2'] = day['R2'] - s2
+        for kk in ('HB_fa2', 'UB_fa2'): dh[kk] = day[kk] - s2[:, None]
+        for kk in ('HA_fa2', 'UA_fa2'): dh[kk] = day[kk] - 0.5 * mucr
     if 'UA_fa' in day:                                                  # batch 119: the best-point hull, half edge too
         dh['UA_fa'] = day['UA_fa'] - 0.5 * mucr; dh['UB_fa'] = day['UB_fa'] - 0.5 * muR * day['n'][:, None]
     for kk in [k for k in day if k.startswith('d_') and isinstance(day[k], np.ndarray)]:   # ('d_...') get the half edge too
