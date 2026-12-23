@@ -4,7 +4,7 @@ Signals: the EXACT official book code, through the same machinery as the Capital
 Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
 by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
 
-Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 1.3% in the steps, 0.9% funded since b183) x the
+Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 1.1% in the steps, 0.9% funded since b186) x the
 same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x equity / the trade's risk in points
 (1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
@@ -49,9 +49,9 @@ TARGET_OVER = 0.0005                                    # target + 0.05% and the
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
-QL_EXPO_MAX = dict(step1=0, step2=0, funded=0)          # one QuantLab ticket holds at most this x equity; 0 = QuantLab is off in that stage. Off since b183: its narrow
-                                                        # stops ask for 4-6x equity, the most spread per R, and squeeze the noise trend out of the 8x cap. If it ever comes
-                                                        # back: 2.5 (b169)
+QL_EXPO_MAX = dict(step1=2.5, step2=2.5, funded=0)      # batches 169, 183, 186: one QuantLab ticket holds at most this x equity; 0 = no QuantLab in that stage. Its
+                                                        # narrow stop asks for 4-6x: the most spread per R, on the noise trend's side 96% of the time, and first at the
+                                                        # 8x cap. In the steps it still buys speed, once funded it only costs accounts
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
@@ -192,7 +192,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
-        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off (b183)'); changed += 1; continue
+        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off in this stage (b186)'); changed += 1; continue
         late = now_min - t['entry_min']
         if late < ENTRY_WAIT_MIN and t.get('strategy') in WAIT_STRATS: continue  # batches 90/93: quantlab enters from the next minute
         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue

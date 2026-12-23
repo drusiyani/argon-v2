@@ -407,7 +407,7 @@ def test_lock_in_waits_for_three_profitable_days():
 def test_g_setup_sizes(monkeypatch):
     """13 Dec (Dru, batch 133 G): Steps rules 0.9%. 23 Dec (batches 160-163): funded 0.7%, so the steps are 1.29x the funded size
     and the size-gap warning is gone; it comes back if anyone widens the gap past 1.5x again."""
-    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.013 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.009) and P.FUNDED_BRAKE == 0.015
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.011 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.009) and P.FUNDED_BRAKE == 0.015
     assert P.STEP2_MULT == 0.85 and P.STEPS_BRAKE is False
     assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
     monkeypatch.setitem(P.SIZES, 'funded', dict(C=0.75, S=0.0, K=0.005)); assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])

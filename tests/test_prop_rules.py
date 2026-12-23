@@ -115,7 +115,7 @@ def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
     v = s['trades']['nt']; assert s['trades']['ql']['status'] == 'closed' and v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
     assert f.pos[v['position']]['volume'] == ql
 
-QLD = dict(R.QL_EXPO_MAX); QLM = 2.5                           # the live values (off since b183), and b169's limit should it ever come back
+QLD = dict(R.QL_EXPO_MAX); QLM = QLD['step1']                  # the live values, read before any fixture touches them
 def test_quantlab_ticket_is_limited_and_leaves_room_for_the_noise_trend(f, monkeypatch):
     """b165 / b167 / b169: a QuantLab ticket holds at most QL_EXPO_MAX x equity; its stop stays where it is, the noise trend keeps its full size."""
     monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')      # core 1.0x
@@ -135,13 +135,13 @@ def test_quantlab_wide_stop_is_untouched_and_the_total_cap_still_rules(f, monkey
     R.reconcile(f, [trade(id='x')], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['x']
     assert (v['status'] == 'skipped' and 'exposure cap (8x equity)' in v['reason']) or f.pos[v['position']]['volume'] / 100 * 25000 <= 0.5 * 5000 + 1
 
-def test_quantlab_is_off_since_b183(f):
+def test_quantlab_is_off_once_funded(f):
     """ql_max 0: the ticket is skipped once with its reason, the other rules trade on, and a long core stays in for a QuantLab short."""
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')
     ql = trade(id='ql', entry_min=575, side=-1, stop=25130.0); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)
     R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0); R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0)
-    assert s['trades']['ql']['status'] == 'skipped' and 'QuantLab is off' in s['trades']['ql']['reason'] and s['trades']['nt']['status'] == 'open' and not s.get('core_off')
-    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == {k: 0 for k in B.SIZES}
+    assert s['trades']['ql']['status'] == 'skipped' and 'off in this stage' in s['trades']['ql']['reason'] and s['trades']['nt']['status'] == 'open' and not s.get('core_off')
+    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == dict(step1=2.5, step2=2.5, funded=0)
 
 def test_dry_places_nothing(f):
     s = st(); f.px[1] = 25000.0

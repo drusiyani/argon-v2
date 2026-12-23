@@ -8,7 +8,7 @@ Plan from `analysis/batch85.py` (Classic $39, `crypto1_then_half`): during the c
 | cTrader connection | `ctrader.py` | built, offline-tested; not yet run against a real account |
 | Core + crypto, daily at ~15:50 New York | `bot.py` (`trade`) | built; manual runs only |
 | Loss guards (4% a day; in total the firm's own 10% floor; the firm's day limit is 5%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
-| Intraday rules (1.3% risk in the steps, 0.9% funded; no QuantLab since b183), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
+| Intraday rules (1.1% risk in the steps, 0.9% funded; QuantLab at most 2.5x equity, off once funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
 
 **Secrets** (GitHub only, never in chat or files): `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN`,
 optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at openapi.ctrader.com by the account holder.
@@ -54,8 +54,8 @@ cushion: `reset-cycle` keeps the start balance at the level's own size ($5,000, 
 where The5ers has them. How much to leave in is the account owner's choice (first payout in full, then about 4%, or nothing out until the
 scale-up: both beat taking everything in every test).
 
-**Rules, sizes and the total stop from b182-b185 (28 Dec):** QuantLab is off (`rules.py` `QL_EXPO_MAX` 0; 2.5 if it ever comes back); noise trend, ATR band and expiry
-risk 1.3% a ticket in the steps and 0.9% once funded; the bot no longer stops for good at -8.5% but trades on to the firm's own floor at -10%. Day stop 4%, 8x exposure cap, two tickets at most,
+**Rules, sizes and the total stop from b182-b186 (28 Dec):** a QuantLab ticket holds at most 2.5x equity in the steps and QuantLab is off once funded (`rules.py`
+`QL_EXPO_MAX`); every ticket risks 1.1% in the steps and 0.9% once funded; the bot no longer stops for good at -8.5% but trades on to the firm's own floor at -10%. Day stop 4%, 8x exposure cap, two tickets at most,
 every ticket's own stop: unchanged. After every change to `rules.py` run the replay of the live order code against the simulator (`analysis/replay.py`, workflow batch181).
 
 **Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
