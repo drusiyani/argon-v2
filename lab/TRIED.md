@@ -1612,3 +1612,14 @@ $4,556 / $1,635 and $5,160 / $1,513 (+84 / +71%)**. Accounts lost 11.1 -> 6.8 an
 Replay of the changed bot code (branch ql-max, not live) over 2,417 days: same decision on 99.2-100% of the tickets, daily correlation 0.992-0.993, both stages.
 WAITS FOR DRU (two changes, he can take one): (1) prop/bot.py GUARD_TOTAL 0.915 -> 0.90; (2) prop/rules.py QL_EXPO_MAX 2.5 / 2.5 / 0 with SIZES K 0.011 / 0.011 / 0.009. Ready with tests on the branch ql-max. Push only after ~21:10 UK (the rules job picks its code up at 13:00 UK).
 
+**Gemini ideas (23 Dec, 15:45 UTC):** one new email (15:41 UTC, "b186 PASSED on branch ql-max") - a recap of b155-b187, no new idea; nothing to run.
+
+**Lab ideas considered (23 Dec, 15:45 UTC; ref = the bot as it is, expoall=8 / cl=1 / tguard=.085; no batch running, both slots free; b186's two changes wait for Dru):**
+- The core gives way under the 8x cap (trim the core for the hours a noise-trend ticket would otherwise be shrunk, instead of shrinking the ticket): in effect a higher cap for the tickets, which b165 already
+  measured (10x +4 / +7%), and b186's arm goes at the same squeeze by limiting QuantLab; it also adds a core round trip per ticket. Close variant; not run.
+- Smaller rule tickets on days when a carried core loss has already used part of the day's room: the same leak as b187 (a), tackled by sizing down after losses - the drawdown-brake family (b94, b108, b135, b180) has failed
+  every time; not run.
+- At the -4% day stop close only the rule tickets and keep the core (no day out of the market): the core could then carry the account through the firm's 5% limit after the bot has given up the day, and b187 (b) shows how little
+  the missed core time is worth (+1.6 to +2.9% for getting it back the next morning, under its 3% bar); not run.
+- Keep a spare Step 1 account bought in advance, so no days are lost after a breach: a purchase decision, not a bot rule, and b185 found the lost days and the core's day out after a day stop together cost at most 7%; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. Rule set and ticket sizes are closed on these eras (b183), and Dru's yes or no on b186 decides the reference the next batch must beat.
