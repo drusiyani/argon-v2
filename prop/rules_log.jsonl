@@ -124,3 +124,7 @@
 {"at": "2026-12-22 13:00:16", "kind": "close", "id": "noiseband|NQ|2026-12-22|750|1", "status": "closed", "reason": "Argon exited 12:59 at 27648.06"}
 {"at": "2026-12-22 13:00:17", "kind": "core_back", "volume": 19}
 {"at": "2026-12-22 13:00:17", "kind": "stops", "stops": [[5728171, 27089.37, "ORDER_ACCEPTED"]], "rule_risk": 0.0, "stop_move_pct": 1.02}
+{"at": "2026-12-23 08:25:10", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
+{"at": "2026-12-23 09:16:59", "kind": "fastbook", "ok": true, "why": "ok", "picks": {"quantlab": 5, "noiseband": 1}, "sessions": 10, "trades": 19, "took_s": 108.9}
+{"at": "2026-12-23 09:35:02", "kind": "open", "id": "quantlab|NQ|2026-12-23|575|5", "sym": "NQ", "side": 1, "entry_time": "09:35", "entry": 27780.19, "stop": 27725.19, "risk_pts": 55.0, "first_seen": "09:35", "tries": 1, "offset": 290.48, "entry_cash": 27489.72, "stop_cash": 27434.72, "units": 0.7611, "volume": 76, "price_at_signal": 27489.35, "size_note": "sized off the 55.6-point stop, not 55.0", "status": "open", "position": 5736018, "opened_at": "09:35", "late_min": 0, "fill": 27488.17, "slip_pts": -1.55, "slip_R": -0.028}
+{"at": "2026-12-23 11:51:02", "kind": "close", "id": "quantlab|NQ|2026-12-23|575|5", "status": "closed", "reason": "Argon exited 11:50 at 27909.40"}
