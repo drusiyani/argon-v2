@@ -26,8 +26,9 @@ def campaign(day, cfg, idx, opt, retry=True):
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
+    wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
     two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
-    rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
+    rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0; npay_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
         if not act.any(): break
@@ -113,8 +114,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         else: ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
         fb = br & f3; lost |= fb; ph[fb] = 5
         if rn:                                                                         # batch 160: start again with a new $5K account the next day
-            ag = fb & (t + 1 < TT); nacc[ag] += 1; ph[ag] = 1; eq[ag] = 1.0; macc[ag] = 1.0; fday_all += int(f3.sum())
-            for z_ in (prof, cum, npay, ptim, fdays, fage, cu, eprev): z_[ag] = 0
+            ag = fb & (t + 1 < TT); npay_all += int(npay[ag].sum()); nacc[ag] += 1; ph[ag] = 1; eq[ag] = 1.0; macc[ag] = 1.0; fday_all += int(f3.sum())
+            for z_ in (prof, cum, npay, ptim, fdays, fage, cu, eprev, wpd, wsum, wmax): z_[ag] = 0
+            wref[ag] = 1.0
             if opt.get('ewv_reset'): ewv[ag] = opt['volt'] ** 2
         cb = br & ~f3
         if retry:
@@ -128,7 +130,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             rl = np.where(flat, cu, cu * cut); cu = np.where(act, cu - rl + eq * e * crj, cu)    # (yesterday's carried profit; today's stays open - conservative)
             closed = eq * (kk * Rj + rg - carry) + rl
             closed = np.where(hit, eq * ret, closed); cu = np.where(hit, 0.0, cu)      # the guard closes everything
-            good = np.minimum(closed, closed + cu) >= pdm                              # The5ers: min(midnight balance, equity) - prev balance
+            dayp = np.minimum(closed, closed + cu); good = dayp >= pdm                 # The5ers: min(midnight balance, equity) - prev balance
         else: good = (eq * ret >= pdm) & (rflag if rflag is not None else True)
         if fl.any():
             good = np.where(fl, cflat >= pdm, good)
@@ -139,6 +141,13 @@ def campaign(day, cfg, idx, opt, retry=True):
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         fage[ph == 3] += 1
+        if wp:                                                                         # batch 166: capped payouts that grow with the profitable days
+            g_ = f & (dayp >= 0.002); wpd[g_] += 1; wsum[g_] += dayp[g_]; wmax = np.where(g_, np.maximum(wmax, dayp), wmax)
+            cap = np.where(wpd >= 13, 0.03, np.where(wpd >= 8, 0.02, 0.01)); sp = np.where(wpd >= 13, 1.0, np.where(wpd >= 8, 0.9, 0.8))
+            pw = f & (ptim >= b.PAY_EVERY) & (eq - wref >= 0.005) & (eq - 1 >= 0.005) & (wmax < 0.5 * wsum) & (wpd >= wp['need']); amt = np.minimum(cap, eq - 1)
+            t_pay[pw & (t_pay < 0)] = t + 1; paid[pw] += (sp * amt)[pw] * b.SIZE * (1 - b.WFEE); npay[pw] += 1; eq[pw] -= amt[pw]; wref[pw] = eq[pw]
+            for z_ in (wpd, wsum, wmax, ptim, cu): z_[pw] = 0
+            f = f & False                                                              # none of the High Stakes payout / scaling rules below
         bf = opt.get('buf', 0.0)                                                     # batch 108: leave bf of profit in the account
         if opt.get('buf_seq'): bf = np.where(npay == 0, 0.0, opt['buf_seq'])           # batch 127: 0% on payout 1, then buf_seq
         if opt.get('buf_prog'): bf = np.asarray(opt['buf_prog'])[np.minimum(npay, len(opt['buf_prog']) - 1)]   # batch 131: buffer by payout number
@@ -159,7 +168,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         cum[sc] = 0.0
         if not rn: ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
-        ph[p1] = 2; ph[p2] = 3; t_fund[p2 & (t_fund < 0)] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2 & (t_fund < 0)] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0; wref[rs] = 1.0
+        if wp: wpd[rs] = 0; wsum[rs] = 0; wmax[rs] = 0; ptim[rs] = 0
         if opt.get('trace') is not None and N == 1:                                    # 16 Dec quick look: the day-by-day path of one run
             opt['trace'].append(dict(t=t, j=int(j[0]), ret=float(ret[0]), eq_after=float(eq[0]), phase=int(ph[0]), passed=bool(rs[0]),
                                      failed=bool(br[0]), guard=bool(hit[0]), flat=bool(fl[0]), prof=int(prof[0])))
@@ -173,7 +183,8 @@ def campaign(day, cfg, idx, opt, retry=True):
     sc_, sr_, fc_, fr_ = RZ[0] / max(1, RZ[2]), RZ[1] / max(1, RZ[2]), RZ[3] / max(1, RZ[5]), RZ[4] / max(1, RZ[5])
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
-    if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), net_p90=round(float(np.percentile(net, 90)), 0),
+    if rn: npay_all += int(npay.sum())
+    if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), payouts=round(float(npay_all) / N / (TT / 252), 2), net_p90=round(float(np.percentile(net, 90)), 0),
                       losing_pct=round(100 * float((net < 0).mean()), 1), funded_days_pct=round(100 * fday_all / (N * TT), 1), end_account=round(float(np.where(ph == 3, macc, 0).sum() / max(1, (ph == 3).sum())) * b.SIZE, 0))
     if N == 1: out.update(steps_passed=int(2 if t_fund[0] >= 0 else (1 if ph[0] == 2 else 0)), failures=int(fails[0]), final_eq=round(float(eq[0]), 4))
     return out
