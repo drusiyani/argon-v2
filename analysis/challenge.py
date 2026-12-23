@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, corex=float(flt.get('corex', 1.0)),   # batch 165
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -376,6 +376,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     sc0 = t.get('scale', 1.0); nl = sc0 * live['expor'] * rvm * t['entry'] / t['risk_pts']; on_ = [o for o in op_ if o[0] <= t['entry_min'] < o[1]]
                     short = t['side'] == -1 or any(o[2] == -1 for o in on_); room = live['expoall'] - (0.0 if short else w0 * live['corex']) - sum(o[3] for o in on_); ex['n ' + t['strat']] += 1
                     if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
+                    if live.get('tkmax'): room = min(room, live['tkmax'])           # batch 169: any rule's ticket
                     if nl > room:
                         if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; continue
                         t = dict(t, scale=sc0 * room / nl); ex['shrunk ' + t['strat']] += 1; ex['share left ' + t['strat']] += room / nl; nl = room
