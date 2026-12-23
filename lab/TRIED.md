@@ -1462,3 +1462,6 @@ batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same mo
 - Core at half size the night before a US market holiday (three-day break gap risk): close variant of b150 (stepping out over weekends / holidays
   failed, "no other out / in times or break types"); not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty.
+
+**b155-b169 RESERVED (main session, 23 Dec 10:55 UTC; Dru: "look hard into better ideas ... squeeze it all"):** b155 = squeezing the live Nasdaq rules (NR4 on the noise trend, later exit,
+rolling clock; analysis/BATCH155_PREREG.md), campaign tests after it. The 3-hourly lab must use 170 and up.
