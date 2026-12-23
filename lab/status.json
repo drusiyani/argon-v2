@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-23T00:46:17Z",
- "state": "found",
- "headline": "b150 running",
+ "updated": "2026-12-23T01:02:14Z",
+ "state": "testing",
+ "headline": "Core size test",
  "found": [
   {
    "batch": 137,
@@ -13,12 +13,17 @@
   }
  ],
  "queue": 0,
- "tested": 154,
+ "tested": 151,
  "recent": [
+  {
+   "batch": 154,
+   "name": "Quiet-hours FX fades",
+   "result": "failed"
+  },
   {
    "batch": 150,
    "name": "Core out over breaks",
-   "result": "running"
+   "result": "failed"
   },
   {
    "batch": 149,
@@ -69,11 +74,6 @@
    "batch": 140,
    "name": "NR4 tilt (weak)",
    "result": "passed"
-  },
-  {
-   "batch": 139,
-   "name": "Conflict priority",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",

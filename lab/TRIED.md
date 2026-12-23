@@ -1370,8 +1370,8 @@ analysis/BATCH149_PREREG.md, xfer.py, batch149.json). Net R 2015-20 / 2021-26:
 - Before costs the basket is about +0.02R a trade: nothing there. The edge belongs to the US index in the US cash session (S&P holdout works, nothing else does).
   Family closed: no other sessions, markets, open times or settings for these rules (nor the noise band / ATR band: baskets -121 / -192 and +4 / -180).
 
-**b150-b155 RESERVED (main session, 23 Dec 00:40 UTC):** b150 = the core steps out over market breaks (swap and gap saved: analysis/BATCH150_PREREG.md), b151 = how much
-always-long core next to today's rules (BATCH151_PREREG.md). The 3-hourly lab must use 156 and up.
+**b150-b155 RESERVED (main session, 23 Dec 00:40 UTC):** b150 below; b151 = how much always-long core next to today's rules (BATCH151_PREREG.md), b152 / b153 = Tokyo-fix leg at
+the real cost (BATCH152_PREREG.md). The 3-hourly lab must use 156 and up.
 
 **Gemini ideas (23 Dec 00:45 UTC):** two new "ARGON LAB IDEAS" emails since 18:00 UTC (21:50 and 00:16 GMT), both "none this pass" - nothing to run.
 
@@ -1391,3 +1391,13 @@ eras were never looked at. No other windows, lookbacks or pairs.
 **Gotobi entry second (23 Dec, measurement, 0 trials; analysis/fixsec.py, 1,219 Gotobi days of ticks):** USDJPY falls 0.4-0.6 bp in the first 3 seconds after 09:55:00
 Tokyo. Short gain to 01:30 UTC by entry second, 2010-14 / 2015-20 / 2021-26: -5 s 2.01 / 1.90 / 2.48, 0 s 1.89 / 2.20 / 2.38, +3 s 1.80 / 1.59 / 1.99, +5 s 1.65 / 1.47 / 2.00 bp. The
 backtest sells at 00:55:00; the bot sends its order at 00:55:03. A change that sends at 00:54:59.8 is written and tested but NOT live: waits for Dru's OK.
+
+**b150 FAILED the raised bar by one line (main session, 23 Dec): the core steps out while the market is shut** (out 16:50, back 18:15 New York; no swap, no weekend gap;
+analysis/BATCH150_PREREG.md, breakdays.py, batch150.json). The future's own move over the breaks is not paid for: weekends / holidays -4.6 bp (2015-20) and -0.6 bp
+(2021-26), worst -4.0% / -4.5%; weeknights -1.0 / +0.6 bp. NQ and ES agree.
+- The core alone gets much better: 1x a year 17.7% -> 25.5% (Sharpe 0.81 -> 1.19) in 2015-20 and 6.5% -> 8.9% (0.28 -> 0.40) in 2021-26 (out every day).
+- Campaign vs N: every day $1,612 / half $707 and $1,978 / $734 (N $1,399 / $688, $1,839 / $695), survival 38.9% / 44.2% (35.1 / 39.3), accounts 2.0 / 1.9. Weekends only
+  $1,500 / $676 and $1,962 / $716, survival 38.4 / 44.2. Better on every line except the one the plan asked for: 2015-20 half edge +2.8% / -1.7% (needed +5%). (The half-edge
+  arm also halves the swap saved, which is conservative; the rule was set before the run and stands.)
+- Not adopted. Closing and reopening the same position daily also looks like The5ers' item 17 (one trade idea split over days). What it shows: the core is not what drives the
+  campaign any more. No other out / in times or break types.
