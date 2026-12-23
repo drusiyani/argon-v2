@@ -99,7 +99,8 @@ def campaign(day, cfg, idx, opt, retry=True):
             bestf = (e[:, None] * day['UA_fa'][j] + kk[:, None] * day['UB_fa'][j]).max(axis=1) - carry
             lvf = 1.0 + bfx + (b.SCALE_AT + 0.0005 - cum)
             cff = lvf - eq + (cu if nb else 0.0)
-            okf = (cum < b.SCALE_AT) & (ptim + 1 >= b.PAY_EVERY) & (b.SPLIT * (lvf - 1 - bfx) * b.SIZE * macc >= b.MIN_PAY) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cff >= pdm)))
+            if opt.get('scale_true'): lvf = 1.0 + (b.SCALE_AT + 0.0005 - cum); cff = lvf - eq + (cu if nb else 0.0)   # batch 161: any day, total profit
+            okf = ((cum < b.SCALE_AT) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cff >= pdm)))) if opt.get('scale_true') else (cum < b.SCALE_AT) & (ptim + 1 >= b.PAY_EVERY) & (b.SPLIT * (lvf - 1 - bfx) * b.SIZE * macc >= b.MIN_PAY) & ((prof >= b.MIN_PROF) | ((prof == b.MIN_PROF - 1) & (cff >= pdm)))
             ff = act & f3 & ~hit & ~br & okf & (eq * (1 + bestf) >= lvf) & (eq * (1 + ret) < lvf)
             ret = np.where(ff, (lvf - 0.5 * ch.SPREAD * e * eq) / eq - 1, ret)
             fl = fl | ff; cflat = np.where(ff, cff, cflat) if opt.get('tflat') else np.where(ff, cff, 0.0)
@@ -145,6 +146,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('ptfix'): ptim[pay] = 0
         nref[pay & (npay == 0)] += 1; paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; bfp = bf[pay] if np.ndim(bf) else bf; cum[pay] += eq[pay] - 1 - bfp; eq[pay] = 1.0 + bfp; cu[pay] = 0.0   # a payout is taken flat
         sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
+        if opt.get('scale_true'):                                                      # batch 161: scaled the day total profit is 10%; what is still
+            sc = f & (cum + eq - 1 >= b.SCALE_AT) & (prof >= b.MIN_PROF); g_ = b.SPLIT * np.maximum(eq - 1, 0.0) * b.SIZE * macc * (1 - b.WFEE); g1 = sc & (g_ > 0)   # inside is paid out
+            nref[g1 & (npay == 0)] += 1; paid[g1] += g_[g1]; npay[g1] += 1; t_pay[g1 & (t_pay < 0)] = t + 1; eq[sc] = 1.0; cu[sc] = 0.0
         if sfx:                                                                       # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
             old_m = macc[sc].copy(); macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0
             if opt.get('buf_fix'): eq[sc] = 1.0 + (eq[sc] - 1.0) * old_m / macc[sc]    # batch 116: the kept buffer is dollars, not a %
