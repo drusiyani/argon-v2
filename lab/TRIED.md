@@ -1383,3 +1383,11 @@ always-long core next to today's rules (BATCH151_PREREG.md). The 3-hourly lab mu
 - Funded: stop new rule tickets for the day once open loss uses half the daily-loss headroom: vol-brake family (funded brake 1% already
   live, b112 / b135 throttles); not run.
 - Result: no candidate survived the filters - no lab batch dispatched (the main session's b150 / b151 hold the slots); queue empty.
+
+**b154 CLOSED at the design step (main session, 23 Dec): fading stretched FX moves at quiet hours** (8 pairs, bid and ask minutes, 2010-14 only; analysis/BATCH154_PREREG.md,
+fxmr.py, batch154_design.json). At The5ers' real FX cost (0.55 bp all-in) the best of 36 cells is 17-20 UTC, 60-minute average, 2 deviations: +0.34 bp a trade, pooled
+t 2.1 (needed 3); Asian hours -0.2 to -0.8 bp, European hours negative at every setting. The gross reversal (0.3-0.9 bp) is about the size of the commission. The later
+eras were never looked at. No other windows, lookbacks or pairs.
+**Gotobi entry second (23 Dec, measurement, 0 trials; analysis/fixsec.py, 1,219 Gotobi days of ticks):** USDJPY falls 0.4-0.6 bp in the first 3 seconds after 09:55:00
+Tokyo. Short gain to 01:30 UTC by entry second, 2010-14 / 2015-20 / 2021-26: -5 s 2.01 / 1.90 / 2.48, 0 s 1.89 / 2.20 / 2.38, +3 s 1.80 / 1.59 / 1.99, +5 s 1.65 / 1.47 / 2.00 bp. The
+backtest sells at 00:55:00; the bot sends its order at 00:55:03. A change that sends at 00:54:59.8 is written and tested but NOT live: waits for Dru's OK.
