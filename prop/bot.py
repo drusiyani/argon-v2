@@ -32,10 +32,12 @@ LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE 
 # pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
 # Middle setup (batch 106, chosen by Dru 10 Dec): rules 0.75% in the steps, funded core 0.75 / rules 0.5% - challenge vs
 # funded rule size 1.5x, inside The5ers' 'sizes much bigger in the evaluation than when funded' rule. Was 0.5% / 0.375%.
-SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.009), 'funded': dict(C=0.75, S=0.0, K=0.007)}
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.013), 'step2': dict(C=1.0, S=0.0, K=0.013), 'funded': dict(C=0.75, S=0.0, K=0.009)}
 # 13 Dec (Dru, batch 133 'G steps'): Steps rules 0.9% (was 0.75%), no vol brake in the Steps, Step 2 x0.85; funded unchanged.
 # 23 Dec (batches 160, 161, 163): funded rules 0.7% (was 0.5%) with a 1.5% vol brake (was 1%) - judged over 3 years with a lost account replaced;
 # better in both eras and in 23 of 24 stress checks. Steps / funded risk is now 1.29x (was 1.8x), well inside The5ers' size-change rule.
+# 23 Dec, later (batches 182-184): QuantLab is off (prop/rules.py QL_EXPO_MAX), so the other rules carry more: 1.3% in the steps (was 0.9%), 0.9% funded (was 0.7%).
+# Fewer and better trades, about half as many lost accounts at the same speed; 22 of 22 stress checks in both eras. Steps / funded 1.44x.
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 

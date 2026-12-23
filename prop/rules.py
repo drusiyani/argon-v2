@@ -49,8 +49,9 @@ TARGET_OVER = 0.0005                                    # target + 0.05% and the
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
-QL_EXPO_MAX = dict(step1=2.5, step2=2.5, funded=2.5)    # batches 165 / 167 / 169: one QuantLab ticket holds at most this x equity; 0 = no QuantLab in
-                                                        # that stage. Its narrow stop asks for 4-6x: the most spread per R, and no room for the others
+QL_EXPO_MAX = dict(step1=0, step2=0, funded=0)          # one QuantLab ticket holds at most this x equity; 0 = QuantLab is off in that stage. Off since b183: its narrow
+                                                        # stops ask for 4-6x equity, the most spread per R, and squeeze the noise trend out of the 8x cap. If it ever comes
+                                                        # back: 2.5 (b169)
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
@@ -191,7 +192,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
-        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off in this stage (b182)'); changed += 1; continue
+        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off (b183)'); changed += 1; continue
         late = now_min - t['entry_min']
         if late < ENTRY_WAIT_MIN and t.get('strategy') in WAIT_STRATS: continue  # batches 90/93: quantlab enters from the next minute
         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
@@ -421,7 +422,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
         if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
-        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, ql_max=QL_EXPO_MAX.get(B.phase_of(bst), 2.5))
+        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, ql_max=QL_EXPO_MAX.get(B.phase_of(bst), 0))
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: _done(connect, c)
