@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -263,6 +263,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if i is None: continue
             rp = rbp * 1e-4 * O[i]; tr = tr + [dict(strat='falsealarm', sym='NQ', date=d_, month=d_[:7], variant=0, side=s_, entry_min=m_, exit_min=m_, entry=O[i], exit=O[i], stop=O[i] - s_ * rp, risk_pts=rp, gross=-lossR, cost=c.COST['NQ'] / rp)]
     NWD = collections.defaultdict(list)
+    if live and live.get('dumptr'):                                            # batch 181: the trades handed to the live bot's own code (stay in /tmp)
+        tr = [dict(t, id0=f"{t['strat']}|{t['sym']}|{t['date']}|{t['entry_min']}|{t['side']}") for t in tr]
+        official_ = [t for t in tr if t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and not (nofomc and t['date'] in c.FOMC)]
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
@@ -385,6 +388,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             slip.sort(); pc = lambda q: round(slip[min(len(slip) - 1, int(q * len(slip)))], 2) if slip else 0
             rp_ = {k_: round(v_, 1) for k_, v_ in sorted(ex.items())}; rp_['exposure x: median / 95% / 99% / 99.5% / max'] = [pc(.5), pc(.95), pc(.99), pc(.995), round(slip[-1], 2) if slip else 0]
             print(suffix, 'batch 165 cap', rp_, flush=True); json.dump(rp_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch165')}_cap_{c.DATA}{suffix}.json"), 'w'), indent=1)
+        if live.get('dumptr'):
+            g_ = lambda t: {k_: t.get(k_) for k_ in ('id0', 'strat', 'sym', 'date', 'side', 'entry_min', 'exit_min', 'entry', 'exit', 'stop', 'risk_pts', 'gross', 'cost', 'scale')}
+            json.dump(dict(official=[g_(t) for t in official_], sim=[g_(t) for ts_ in byday.values() for t in ts_], w={d_: weight(V, vk, dl[k_ - 1]) for k_, d_ in enumerate(dl) if k_}, spread=SPREAD), open(f'{TMP}/tr_{c.DATA}{suffix}.json', 'w'))
         if live.get('diagr'):                                                  # batch 141 diagnostic: changes no number
             dr = collections.defaultdict(lambda: dict(n=0, sumR=0.0, riskR=0.0))
             for d_, ts_ in byday.items():
