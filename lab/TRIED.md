@@ -1678,3 +1678,8 @@ b186's recipe $5,171 / $1,864 and $6,654 / $1,775: +52 / +35% on the score, bett
 - Target reached but fewer than 3 profitable days booked: only the smallest tickets until the days are there, so the target is not given back: the leak finder puts the whole wait at 2-3% of step days ("no leak"), and it is the coast-near-target family
   (b108, b135, 20 Dec 18:45); not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. The results of b195-b198 are the main session's to judge and log.
+
+**b197 FAILED, a plateau as written down beforehand (main session, 23 Dec; analysis/BATCH197_PREREG.md, batch197.json): the settings around b186's recipe on the corrected day** (score against the recipe, 2015-20 / 2021-26). Step 2 at 1.0x / 1.2x: -1 / -1%, -1 / -2%. No lock-in, x0.5: +1 / 0%, +1 / +1%. Cap on open
+notional 10x / 12x: +4 / 0%, +5 / 0% (on today's sizes +6 / +7%, +8 / +7%: QuantLab fills the cap there; the recipe does not need it). Funded brake off / 2.0 / 1.2%: -11 / -7%, +1 / +2%, -5 / +1%. Ticket size by VXN 0.5-2 / 0.7-1.3 / off: -4 / +1%, +1 / -2%, -12 / -9%. Shrinking towards the floor: -8 / 0%. Closed for good, all of them.
+- The owner's habit, read only: nothing out until the scale-up +6 / +8%; every payout in full -15 / -16%, both against "first payout in full, then leave 4%". Same order as b158 / b161.
+
