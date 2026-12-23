@@ -21,12 +21,13 @@ jobs:
       - run: pip install --quiet numpy yfinance lxml holidays pandas ctrader-open-api
       - name: Per-day records, both private eras (kept in /tmp)
         run: |
-          export DIAG_TAG=batch181; export CHAL_VARIANTS="rp:expoall=8,expor=0.013,corex=1,dumptr=1,lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,nwin=3,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,drop=noiseband+quantlab,nt=plain"
+          export DIAG_TAG=batch181; export CHAL_VARIANTS="steps:expoall=8,expor=0.011,corex=1,qlmax=2.5,dumptr=1,lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,nwin=3,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,nt=plain,drop=noiseband;funded:expoall=8,expor=0.009,corex=0.75,dumptr=1,lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,nwin=3,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,nt=plain,drop=noiseband+quantlab"
           (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
           (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
           wait; grep -h "trades kept" /tmp/bL.txt /tmp/bD.txt
       - name: Replay the live order code (one process per era)
         run: |
-          (ARGON_FULL=1 RP_K=0.013 ARGON_DATA=lockbox2010 python analysis/replay.py > /tmp/log_L.txt 2>&1 || { echo FAILED L; tail -n 40 /tmp/log_L.txt; }) &
-          (ARGON_FULL=1 RP_K=0.013 python analysis/replay.py > /tmp/log_D.txt 2>&1 || { echo FAILED D; tail -n 40 /tmp/log_D.txt; }) &
-          wait; tail -n 140 /tmp/log_L.txt; tail -n 140 /tmp/log_D.txt
+          for x in "steps 0.011 2.5 1.0" "funded 0.009 0 0.75"; do set -- $x; export RP_VAR=$1 RP_TAG=_$1 RP_K=$2 RP_QL=$3 RP_CORE=$4
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/replay.py > /tmp/log_L.txt 2>&1 || { echo FAILED L; tail -n 40 /tmp/log_L.txt; }) &
+          (ARGON_FULL=1 python analysis/replay.py > /tmp/log_D.txt 2>&1 || { echo FAILED D; tail -n 40 /tmp/log_D.txt; }) &
+          wait; grep SHORT /tmp/log_L.txt; grep SHORT /tmp/log_D.txt; done
