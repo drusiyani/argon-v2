@@ -58,7 +58,10 @@ def c():
     return common
 
 def test_contract_rolls_found(c):
-    assert len(c.roll('NQ')) == 23 and len(c.roll('ES')) == 23     # the roll-day bug: this used to be 0
+    nq, es = sorted(c.roll('NQ')), sorted(c.roll('ES'))                      # the roll-day bug: this used to be 0
+    assert len(nq) >= 23 and [d[:7] for d in nq] == [d[:7] for d in es]
+    want = [f'{y}-{m:02d}' for y in range(2021, int(nq[-1][:4]) + 1) for m in (3, 6, 9, 12) if f'{y}-{m:02d}' <= nq[-1][:7]]
+    assert [d[:7] for d in nq] == want                                       # one roll a quarter, none missed, none extra
 
 def test_no_duplicate_minutes(c):
     D, _ = c.nb_load('NQ')                                          # the Sep-2026 overlap bug: this used to be > 0
