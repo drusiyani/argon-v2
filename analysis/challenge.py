@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -273,6 +273,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
         if live and live.get('qladd') and t['strat'] == 'quantlab': t = dict(t, gross=t['gross'] + live['qladd'])   # batch 182: what if QuantLab's edge is better than history says
+        if live and live.get('ntsub') and t['strat'] == 'noisetrend': t = dict(t, gross=t['gross'] - live['ntsub'])   # batch 183: ... or the noise trend's worse
         if OCS and t['strat'] == 'noisetrend' and t['date'] in OCS:            # batch 157
             k_ = 0 if OCS[t['date']] == t['side'] else 1; ocn[k_] += 1
             if live['ocx'][k_] <= 0: continue
