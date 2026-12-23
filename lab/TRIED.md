@@ -1652,3 +1652,9 @@ Tokyo leg's worst point added on top of the New York session. Walked minute by m
 b193, reopened once on 1,018 signals never split before (days when QuantLab's ticket was too dear to trade): open -0.11R (275), not open +0.13R (743), p 0.99 - the opposite. On all NQ days of 2015-20 together there is no difference. It was selection. Closed for good, with b157: no split or size of the noise trend by QuantLab's
 direction, ticket or result.
 
+**CORRECTION (main session, 23 Dec 18:25 UTC; a look, 0 trials; analysis/leaks2.py, leaks2.json): AN UNRELATED LEG IS WORTH A LOT AFTER ALL.** The leak finder's first conclusion was the simulator's error, not the market's. Every campaign since b122 added the extra leg's worst moment to the worst moment of the New York session
+(for a Tokyo leg that is over ten hours earlier) and stopped at the first touch. On the corrected day (b188, dgt) a made-up leg on b186's recipe is worth, net $ a year full / half edge, 2015-20 and 2021-26:
+- no correlation, 0.3% a day of swing: Sharpe 0.5 +7 / +5%, +5 / +7%; Sharpe 1.0 +17 / +10%, +17 / +14%. At 0.6% a day: Sharpe 0.5 +6 / +4%, +9 / +15%; Sharpe 1.0 +28 / +15%, +31 / +27%. (The half-edge column halves the leg's Sharpe too.)
+- correlation -0.2 / -0.4 to the rules' day: another +5 / +10 points. A leg with no edge at all but correlation -0.4 is about free.
+So these verdicts were reached on a tilted table and are OPEN again, main session only: the Tokyo leg's size (b129, b152, b164), a EURUSD leg (b143), pre-fix USDJPY (b153), DAX (b145), and any leg refused for "survival" since b122. The 3-hourly lab: do not touch them, the main session has b190-b199.
+
