@@ -132,7 +132,7 @@ def build():
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
                     expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
-                    path=flt.get('path') == '1', nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
+                    path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
@@ -337,6 +337,12 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         json.dump(w_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch168')}_win_{c.DATA}{suffix}.json"), 'w'), indent=1); print(suffix, 'delayed by news windows', w_, flush=True)
     if OCS: print(suffix, 'noise trend with / against the opening candle', ocn, flush=True)
     if TF: print(suffix, 'tick fills used', tfn, 'false alarms', sum(t['strat'] == 'falsealarm' for v_ in byday.values() for t in v_), 'gone', gone, flush=True)
+    HO = [0, 0.0, 0.0]
+    def handover(u, m_):                                                       # batch 189: ticket u closed at the open of minute m_ (a market close pays 2 ticks)
+        i_ = rth(u['sym'], u['date']).get(m_)
+        if i_ is None: return None
+        px = (O if u['sym'] == 'NQ' else OE)[i_] - u['side'] * 2 * c.SL[u['sym']]; g_ = u['side'] * (px - u['entry']) / u['risk_pts']
+        HO[0] += 1; HO[1] += u.get('scale', 1.0) * (g_ - u['cost']); HO[2] += u.get('scale', 1.0) * (u['gross'] - u['cost']); return dict(u, exit_min=m_, exit=px, gross=g_, cut=1)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
         conc = collections.Counter()                                           # Nasdaq rule tickets are open at once; optional cap
         for d_, ts_ in byday.items():
@@ -365,7 +371,15 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 byday[d_] = ts_ = keep
             if live.get('maxopen'):
                 keep, opened = [], []
+                nf_ = live.get('ntfirst')                                          # batch 189: a noise-trend signal takes the place of a weaker ticket (QuantLab first)
                 for t in sorted(ts_, key=lambda t: t['entry_min']):
+                    if nf_ and t['sym'] == 'NQ' and t['strat'] == 'noisetrend':
+                        on_ = [k_ for k_, u in enumerate(keep) if u['sym'] == 'NQ' and u['entry_min'] <= t['entry_min'] < u['exit_min']]
+                        ql_ = [k_ for k_ in on_ if keep[k_]['strat'] == 'quantlab']; k_ = None
+                        if nf_ == 3 and ql_: k_ = ql_[0]
+                        elif len(on_) >= live['maxopen']: k_ = min(on_, key=lambda q_: ('quantlab', 'atrband', 'expiry', 'noisetrend').index(keep[q_]['strat']))
+                        cu_ = handover(keep[k_], t['entry_min']) if k_ is not None else None
+                        if cu_ is not None: keep[k_] = cu_; opened = [(u['entry_min'], u['exit_min'], u['side']) for u in keep if u['sym'] == 'NQ']
                     if t['sym'] == 'NQ':
                         if sum(1 for x, y, _ in opened if x <= t['entry_min'] < y) >= live['maxopen']: WHY[t.get('id0')] = 'two tickets open'; continue
                         if live.get('maxlong') and t['side'] == 1 and sum(1 for x, y, sd in opened if sd == 1 and x <= t['entry_min'] < y) >= live['maxlong']: continue
@@ -380,6 +394,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 for t in sorted(ts_, key=lambda t: t['entry_min']):
                     sc0 = t.get('scale', 1.0); nl = sc0 * live['expor'] * rvm * t['entry'] / t['risk_pts']; on_ = [o for o in op_ if o[0] <= t['entry_min'] < o[1]]
                     short = t['side'] == -1 or any(o[2] == -1 for o in on_); room = live['expoall'] - (0.0 if short else w0 * live['corex']) - sum(o[3] for o in on_); ex['n ' + t['strat']] += 1
+                    if (live.get('ntfirst') or 0) >= 2 and t['strat'] == 'noisetrend' and nl > room:   # batch 189: no room under the cap - QuantLab's ticket goes
+                        k_ = next((z for z, u in enumerate(keep) if u['strat'] == 'quantlab' and u['entry_min'] <= t['entry_min'] < u['exit_min']), None); cu_ = handover(keep[k_], t['entry_min']) if k_ is not None else None
+                        if cu_ is not None: keep[k_] = cu_; room += op_[k_][3]; op_[k_] = (op_[k_][0], t['entry_min']) + tuple(op_[k_][2:])
                     if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
                     if live.get('tkmax'): room = min(room, live['tkmax'])           # batch 169: any rule's ticket
                     if nl > room:
@@ -389,6 +406,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 byday[d_] = keep; slip.append(max([0.0] + [sum(o[3] for o in op_ if o[0] <= q[0] < o[1]) + (0.0 if any(o[2] == -1 and o[0] <= q[0] < o[1] for o in op_) else w0 * live['corex']) for q in op_]))
             slip.sort(); pc = lambda q: round(slip[min(len(slip) - 1, int(q * len(slip)))], 2) if slip else 0
             rp_ = {k_: round(v_, 1) for k_, v_ in sorted(ex.items())}; rp_['exposure x: median / 95% / 99% / 99.5% / max'] = [pc(.5), pc(.95), pc(.99), pc(.995), round(slip[-1], 2) if slip else 0]
+            if HO[0]: rp_['handed over: n / R at the hand-over / R if kept'] = [HO[0], round(HO[1], 1), round(HO[2], 1)]
             print(suffix, 'batch 165 cap', rp_, flush=True); json.dump(rp_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch165')}_cap_{c.DATA}{suffix}.json"), 'w'), indent=1)
         if live.get('dumptr'):
             g_ = lambda t: {k_: t.get(k_) for k_ in ('id0', 'strat', 'sym', 'date', 'side', 'entry_min', 'exit_min', 'entry', 'exit', 'stop', 'risk_pts', 'gross', 'cost', 'scale')}
