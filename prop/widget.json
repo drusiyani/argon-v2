@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-23T17:42:01Z",
+ "updated": "2026-12-23T17:47:40Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5162.57,
+ "equity": 5168.36,
  "balance": 5103.24,
- "day_pnl": 156.54,
+ "day_pnl": 162.33,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
@@ -14,37 +14,24 @@
  "history": [
   {
    "d": "2026-12-23",
-   "eq": 5162.57
+   "eq": 5168.36
   }
  ],
  "scope": "SCOPE_TRADE",
  "access": "FULL_ACCESS",
  "events": [
   {
-   "at": "2026-12-23 08:25:10",
+   "at": "2026-12-23 12:47:37",
    "kind": "start",
    "scope": "SCOPE_TRADE",
    "access": "FULL_ACCESS"
   },
   {
-   "at": "2026-12-23 09:16:59",
+   "at": "2026-12-23 12:47:40",
    "kind": "fastbook",
    "ok": true,
-   "why": "ok",
-   "took_s": 108.9
-  },
-  {
-   "at": "2026-12-23 09:35:02",
-   "kind": "open",
-   "id": "quantlab|NQ|2026-12-23|575|5",
-   "status": "open"
-  },
-  {
-   "at": "2026-12-23 11:51:02",
-   "kind": "close",
-   "id": "quantlab|NQ|2026-12-23|575|5",
-   "status": "closed",
-   "reason": "Argon exited 11:50 at 27909.40"
+   "why": "ok (morning check)",
+   "took_s": 2.8
   }
  ]
 }
