@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-23",
- "as_of": "2026-12-23 09:42 NY",
- "last_bar": "2026-12-23 09:32",
+ "as_of": "2026-12-23 09:48 NY",
+ "last_bar": "2026-12-23 09:38",
  "equity_used": 107340.02,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-22 19:56",
-   "yahoo_bars": 807,
-   "last_real": "2026-12-23 09:32",
-   "last_price": 27765.75,
+   "yahoo_bars": 813,
+   "last_real": "2026-12-23 09:38",
+   "last_price": 27759.75,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-22 19:56",
-   "yahoo_bars": 807,
-   "last_real": "2026-12-23 09:32",
-   "last_price": 7378.75,
+   "yahoo_bars": 813,
+   "last_real": "2026-12-23 09:38",
+   "last_price": 7378.5,
    "gap_pct": -0.01
   },
   "YM": {
    "databento_last": "2026-12-22 19:56",
-   "yahoo_bars": 796,
-   "last_real": "2026-12-23 09:32",
-   "last_price": 50264.0,
+   "yahoo_bars": 802,
+   "last_real": "2026-12-23 09:38",
+   "last_price": 50271.0,
    "gap_pct": 0.01
   },
   "RTY": {
    "databento_last": "2026-12-22 19:56",
-   "yahoo_bars": 789,
-   "last_real": "2026-12-23 09:32",
-   "last_price": 2697.60009765625,
+   "yahoo_bars": 795,
+   "last_real": "2026-12-23 09:38",
+   "last_price": 2701.39990234375,
    "gap_pct": -0.0
   }
  },
@@ -43,7 +43,14 @@
     27769.25,
     27809.0,
     27701.0,
-    27765.75
+    27776.75
+   ],
+   [
+    575,
+    27778.0,
+    27819.0,
+    27755.0,
+    27759.75
    ]
   ],
   "ES": [
@@ -52,7 +59,14 @@
     7382.75,
     7387.5,
     7366.5,
-    7378.75
+    7382.0
+   ],
+   [
+    575,
+    7382.25,
+    7387.0,
+    7377.75,
+    7378.5
    ]
   ]
  },
@@ -64,10 +78,28 @@
   "note": "",
   "since": "2026-12-22",
   "from_price": 27822.75,
-  "price": 27765.75,
-  "points": -57.0,
-  "usd": -228.0
+  "price": 27759.75,
+  "points": -63.0,
+  "usd": -252.0
  },
- "trades": [],
+ "trades": [
+  {
+   "id": "quantlab|NQ|2026-12-23|575|5",
+   "strategy": "quantlab",
+   "market": "NQ",
+   "contract": "MNQ",
+   "contracts": 9,
+   "side": "long",
+   "entry_time": "09:35",
+   "entry": 27778.5,
+   "stop": 27723.5,
+   "exit_time": null,
+   "exit": null,
+   "last": 27759.75,
+   "state": "open",
+   "R_now": -0.355,
+   "usd_now": -351.0
+  }
+ ],
  "skipped": []
 }
