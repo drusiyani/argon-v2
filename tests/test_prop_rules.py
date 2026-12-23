@@ -357,8 +357,23 @@ def test_flat_at_target_waits_for_profitable_days_and_level(f, tmp_path, monkeyp
     assert not R.flat_at_target(f, st(), _bst(3), 700, True, 5501.0)          # under target + 0.05%
     assert not R.flat_at_target(f, st(), _bst(1), 700, True, 5600.0)          # only 1 profitable day
     assert R.flat_at_target(f, st(), _bst(2), 700, True, 5600.0)              # 2 + today (+120 >= 25) makes 3
-    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)   # funded: never
     assert not R.flat_at_target(f, st(), _bst(3), 840, True, 5600.0)          # 14:00 news window: wait
+
+def test_funded_lock_at_plus_ten_in_total(f, tmp_path, monkeypatch):
+    """Once funded: flat and stopped the minute the level's total profit (paid out + still inside) is 10.05% with 3 profitable days."""
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 30, label=B.RULE_LABEL)
+    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 5502.0)                                  # 10.04%
+    assert not R.flat_at_target(f, st(), _bst(1, 'funded'), 700, True, 5600.0)                                  # 1 profitable day + today = 2
+    assert not R.flat_at_target(f, st(), dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5302.0)          # 200 paid out + 302 inside: 10.04%
+    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 840, True, 5600.0) and f.pos and not (tmp_path / 'STOP').exists()   # news window
+    monkeypatch.setattr(R, 'FUNDED_LOCK', False); assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)
+    monkeypatch.setattr(R, 'FUNDED_LOCK', True); s = st()
+    assert R.flat_at_target(f, s, dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5303.0)
+    assert f.pos == {} and 'next level' in (tmp_path / 'STOP').read_text() and s['target_flat']['phase'] == 'funded'
+
+def test_paid_out_money_never_counts_in_the_steps(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core')
+    assert not R.flat_at_target(f, st(), dict(_bst(3), level_paid=400.0), 700, True, 5300.0)
 
 def test_flat_at_target_dry_run_only_records(f, tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core'); s = st()

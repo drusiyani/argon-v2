@@ -428,13 +428,29 @@ def test_reset_cycle_new_start_and_count(env):
     f.balance = 7500.0; P.main('reset-cycle', True)
     s = state(tmp); assert s['start_balance'] == 7500.0 and s['prof_days'] == [] and s['prof_phase'] == 'funded'
 
-def test_reset_cycle_keeps_the_official_start_when_profit_is_left_in(env):
+def test_reset_cycle_keeps_the_official_start_when_profit_is_left_in(env, monkeypatch):
     """Batches 158 / 161: $200 left inside a $5K account is a cushion above the firm's $4,500 floor, not a new start balance."""
     f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a'], phase='funded')
-    f.balance = 5200.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 5000.0
+    f.balance = 5200.0; monkeypatch.setenv('PAID', '300'); P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 5000.0
     f.balance = 7650.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 7500.0
     assert [P.official_start(x) for x in (4999.0, 5000.0, 5480.0, 7499.99, 10000.0)] == [5000.0, 5000.0, 5000.0, 7500.0, 10000.0]
     assert [P.official_start(x) for x in (1200.0, 17500.0, 6000.0)] == [1200.0, 17500.0, 6000.0]     # not a level we know: the stricter floor
+
+def test_reset_cycle_counts_what_was_paid_out_on_the_level(env, monkeypatch):
+    """The +10% for the next level counts paid-out profit: a payout adds to level_paid, a new level clears it, a missing amount is refused."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a', 'b', 'c'], phase='funded')
+    monkeypatch.delenv('PAID', raising=False); f.balance = 5200.0; P.main('reset-cycle', True); s = state(tmp)
+    assert s['prof_days'] == ['a', 'b', 'c'] and not s.get('level_paid')                                       # refused: nothing changed
+    monkeypatch.setenv('PAID', '300'); P.main('reset-cycle', True); assert state(tmp)['level_paid'] == 300.0 and state(tmp)['prof_days'] == []
+    monkeypatch.setenv('PAID', '120.5'); P.main('reset-cycle', True); assert state(tmp)['level_paid'] == 420.5
+    monkeypatch.delenv('PAID'); f.balance = 7500.0; P.main('reset-cycle', True); s = state(tmp); assert s['level_paid'] == 0.0 and s['start_balance'] == 7500.0
+
+def test_reset_cycle_runs_while_stopped_and_places_nothing(env, monkeypatch):
+    """The target lock leaves prop/STOP behind; the new level is read in first, then the file is deleted by hand."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a'], phase='funded'); n = len(f.orders)
+    open(P.STOP, 'w').write('funded target reached\n'); f.balance = 7500.0; P.main('reset-cycle', True)
+    assert state(tmp)['start_balance'] == 7500.0 and len(f.orders) == n and __import__('os').path.exists(P.STOP)
+    P.main('trade', True); assert len(f.orders) == n                                                              # still stopped
 
 def test_spreads_mode_logs_and_places_nothing(env, monkeypatch, tmp_path):
     f, tmp = env; monkeypatch.setattr(P, 'HERE', str(tmp_path)); n = len(f.orders)
