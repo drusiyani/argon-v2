@@ -1465,3 +1465,15 @@ batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same mo
 
 **b155-b169 RESERVED (main session, 23 Dec 10:55 UTC; Dru: "look hard into better ideas ... squeeze it all"):** b155 = squeezing the live Nasdaq rules (NR4 on the noise trend, later exit,
 rolling clock; analysis/BATCH155_PREREG.md), campaign tests after it. The 3-hourly lab must use 170 and up.
+
+**Entry seconds (main session, 23 Dec, 0 trials; analysis/sigsec.json, minopen_*.json): b141's speed gain was an artefact.** 4,874 official signals since Sep 2015 on Dukascopy Nasdaq
+ticks: in the FIRST SECOND after the signal candle closes the price jumps 0.56 bp the trade's way (t 17.5; 0.022R; QuantLab 0.037R), stays there ~6 s, and a third is given back by 15-20 s
+(2021-26: 0.65 bp at 1 s, 0.23 bp at 18 s; 2025-26: 0.32 bp at 1 s, ~0 at 5 s). The futures minute bars agree (open -> next open +0.047R / +0.015R for QuantLab = the ticks at 60 s). b141 / b142
+drew a straight line between minute opens, so "3 s instead of 18 s = +8-10% net" is not real: 3 s and 18 s cost about the same. Only being in BEFORE the close avoids the jump -> b156.
+
+**b155 (main session, 23 Dec; analysis/BATCH155_PREREG.md, batch155.json): squeezing the live Nasdaq rules, own R.** A. NR4 on the noise trend FAILS: 3 of 4 cells, NQ 2021-26 is the wrong
+way round (+0.19 after NR4 vs +0.29), pooled p 0.45 - closed for this rule. B. later exit: 15:57 / 15:59 / 16:10 nothing, 16:45 passes by the letter (NQ pooled +0.043R / +0.018R, t 2.42; ES both
+eras > 0) -> campaign in b157. C. rolling clock (all five 5-minute phases, first signal wins) FAILS: 11 minutes earlier earns +75R / +136R on the same days, but the signals that never confirm on
+the :00 / :05 grid lose 0.9R each (-101R / -89R); net NQ 178 -> 140R and 198 -> 242R. D. information: noise-trend trades on the OPENING CANDLE'S side (QuantLab's direction) +0.38 / +0.35R on NQ
+and +0.25 / +0.17R on ES, against it +0.13 / +0.03R and -0.20 / -0.01R (2010-15 same sign) -> the one follow-up, b157. Also seen, not followed (the plan allows one): against the previous
+day's candle better in all four cells; gap with the trade best in all four; efficiency ratio, relative volatility, distance beyond the band and time of day not monotone.
