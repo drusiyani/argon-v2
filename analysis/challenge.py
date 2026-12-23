@@ -262,7 +262,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             i = rth('NQ', d_).get(m_)
             if i is None: continue
             rp = rbp * 1e-4 * O[i]; tr = tr + [dict(strat='falsealarm', sym='NQ', date=d_, month=d_[:7], variant=0, side=s_, entry_min=m_, exit_min=m_, entry=O[i], exit=O[i], stop=O[i] - s_ * rp, risk_pts=rp, gross=-lossR, cost=c.COST['NQ'] / rp)]
-    NWD = collections.defaultdict(list)
+    NWD = collections.defaultdict(list); WHY = {}
     if live and live.get('dumptr'):                                            # batch 181: the trades handed to the live bot's own code (stay in /tmp)
         tr = [dict(t, id0=f"{t['strat']}|{t['sym']}|{t['date']}|{t['entry_min']}|{t['side']}") for t in tr]
         official_ = [t for t in tr if t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and not (nofomc and t['date'] in c.FOMC)]
@@ -290,13 +290,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         elif t['strat'] != 'falsealarm' and (delay or lfr) and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
             lf = live and live.get('lagfix')                                   # batch 117 (Gemini): the bot is in from em's open, so a
-            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): gone += 1; continue   # stop-out IN bar em is a loss, not a miss
+            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): gone += 1; WHY[t.get('id0')] = 'over before we are in'; continue   # stop-out IN bar em is a loss, not a miss
             OO = O if t['sym'] == 'NQ' else OE; e2 = OO[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0)   # and the late entry pays the open slippage
             i1 = rth(t['sym'], t['date']).get(em + 1)
             if lfr and i1 is not None: e2 += lfr * (OO[i1] - OO[i])                  # batch 118: ~25 s into the minute (linear between opens)
-            if t['side'] * (e2 - t['stop']) <= 0: gone += 1; continue          # price already beyond the stop
+            if t['side'] * (e2 - t['stop']) <= 0: gone += 1; WHY[t.get('id0')] = 'price beyond the stop'; continue          # price already beyond the stop
             if confirm is not None and t['side'] * (e2 - t['entry']) / t['risk_pts'] < -confirm: gone += 1; continue   # batch 91: already going against
-            if slipcap is not None and not ((live or {}).get('slipql') and t['strat'] == 'quantlab') and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; continue   # batch 105: the bot's skip when price already ran past the entry
+            if slipcap is not None and not ((live or {}).get('slipql') and t['strat'] == 'quantlab') and t['side'] * (e2 - t['entry']) / t['risk_pts'] > slipcap: gone += 1; WHY[t.get('id0')] = 'ran past the entry'; continue   # batch 105: the bot's skip when price already ran past the entry
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live and live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)   # batch 117: size off the real stop distance
@@ -304,9 +304,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if any(a <= t['entry_min'] <= b for a, b in NW):                       # batch 107: the bot waits out The5ers' news windows
             em = next(b for a, b in NW if a <= t['entry_min'] <= b) + 1; i = rth(t['sym'], t['date']).get(em); g0_ = (t['strat'], em, t['gross'])
             lf = live.get('lagfix')
-            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): newsgone[0] += 1; continue
+            if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): newsgone[0] += 1; WHY[t.get('id0')] = 'news window: over by then'; continue
             e2 = (O if t['sym'] == 'NQ' else OE)[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0); mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
-            if t['side'] * (e2 - t['stop']) <= 0 or (mv > 0.5 and t['strat'] != 'quantlab'): newsgone[0] += 1; continue
+            if t['side'] * (e2 - t['stop']) <= 0 or (mv > 0.5 and t['strat'] != 'quantlab'): newsgone[0] += 1; WHY[t.get('id0')] = 'news window: ran or stopped'; continue
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)
@@ -357,7 +357,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                                 if i_ is None: cut = None; break
                                 px = (O if u['sym'] == 'NQ' else OE)[i_] - u['side'] * 2 * c.SL[u['sym']]   # market close pays 2 ticks
                                 cut.append((k_, dict(u, exit_min=t['entry_min'], gross=u['side'] * (px - u['entry']) / u['risk_pts'], cut=1)))
-                        if not win or cut is None: oppgone[0] += 1; continue
+                        if not win or cut is None: oppgone[0] += 1; WHY[t.get('id0')] = 'opposite ticket open'; continue
                         for k_, u2 in cut: keep[k_] = u2; prioc[0] += 1
                     keep.append(t)
                 byday[d_] = ts_ = keep
@@ -365,7 +365,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 keep, opened = [], []
                 for t in sorted(ts_, key=lambda t: t['entry_min']):
                     if t['sym'] == 'NQ':
-                        if sum(1 for x, y, _ in opened if x <= t['entry_min'] < y) >= live['maxopen']: continue
+                        if sum(1 for x, y, _ in opened if x <= t['entry_min'] < y) >= live['maxopen']: WHY[t.get('id0')] = 'two tickets open'; continue
                         if live.get('maxlong') and t['side'] == 1 and sum(1 for x, y, sd in opened if sd == 1 and x <= t['entry_min'] < y) >= live['maxlong']: continue
                         opened.append((t['entry_min'], t['exit_min'], t['side']))
                     keep.append(t)
@@ -381,7 +381,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
                     if live.get('tkmax'): room = min(room, live['tkmax'])           # batch 169: any rule's ticket
                     if nl > room:
-                        if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; continue
+                        if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; WHY[t.get('id0')] = 'cap'; continue
                         t = dict(t, scale=sc0 * room / nl); ex['shrunk ' + t['strat']] += 1; ex['share left ' + t['strat']] += room / nl; nl = room
                     op_.append((t['entry_min'], t['exit_min'], t['side'], nl)); keep.append(t)
                 byday[d_] = keep; slip.append(max([0.0] + [sum(o[3] for o in op_ if o[0] <= q[0] < o[1]) + (0.0 if any(o[2] == -1 and o[0] <= q[0] < o[1] for o in op_) else w0 * live['corex']) for q in op_]))
@@ -390,7 +390,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             print(suffix, 'batch 165 cap', rp_, flush=True); json.dump(rp_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch165')}_cap_{c.DATA}{suffix}.json"), 'w'), indent=1)
         if live.get('dumptr'):
             g_ = lambda t: {k_: t.get(k_) for k_ in ('id0', 'strat', 'sym', 'date', 'side', 'entry_min', 'exit_min', 'entry', 'exit', 'stop', 'risk_pts', 'gross', 'cost', 'scale')}
-            json.dump(dict(official=[g_(t) for t in official_], sim=[g_(t) for ts_ in byday.values() for t in ts_], w={d_: weight(V, vk, dl[k_ - 1]) for k_, d_ in enumerate(dl) if k_}, spread=SPREAD), open(f'{TMP}/tr_{c.DATA}{suffix}.json', 'w'))
+            json.dump(dict(official=[g_(t) for t in official_], sim=[g_(t) for ts_ in byday.values() for t in ts_], w={d_: weight(V, vk, dl[k_ - 1]) for k_, d_ in enumerate(dl) if k_}, spread=SPREAD, why={k_: v_ for k_, v_ in WHY.items() if k_}), open(f'{TMP}/tr_{c.DATA}{suffix}.json', 'w'))
         if live.get('diagr'):                                                  # batch 141 diagnostic: changes no number
             dr = collections.defaultdict(lambda: dict(n=0, sumR=0.0, riskR=0.0))
             for d_, ts_ in byday.items():

@@ -24,6 +24,13 @@ class Broker:
             hs = .5 * self.spread * o; sg = 1 if p['side'] == 'BUY' else -1
             if (l <= p['sl']) if sg == 1 else (h >= p['sl']): self.out(pid, (min(p['sl'], o) if sg == 1 else max(p['sl'], o)) - sg * (self.ticks[sid] + hs), 'stop')
 
+def kinds(both, live, sim, df):
+    """Result difference (live - simulator) by how the ticket ended: live way out, minutes after the simulator's, simulator's own way out."""
+    out = collections.defaultdict(list)
+    for i, x in zip(both, df):
+        t = sim[i]; k = live[i]['out'] - t['exit_min']; own = 'stop' if t['gross'] < -.9 else 'rule'; out[f"bot {live[i]['why']}, {'same minute' if k == 0 else 'next minute' if k == 1 else 'later' if k > 1 else 'earlier'}, simulator {own}"].append(x)
+    return out
+
 def main():
     sys.path[:0] = [os.path.join(ROOT, 'research'), os.path.join(ROOT, 'engine'), os.path.join(ROOT, 'mirror'), os.path.join(ROOT, 'prop'), A]
     import common as c, challenge as ch
@@ -39,10 +46,11 @@ def main():
     for t in J['official']:
         if t['date'] >= first: by[t['date']].append(t)
     syms = {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}; si = {i: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**7) for i in (1, 5)}; info = dict(feeds={'NQ': dict(offset=0.0), 'ES': dict(offset=0.0)}, last_min=0)
-    live = {}; reasons = collections.Counter(); order = []
+    live = {}; reasons = collections.Counter(); order = []; bwhy = {}
     for d in sorted(by):
         nq = bars[1].get(d); es = bars[5].get(d, {})
         if not nq or 571 not in nq: reasons['day without bars'] += 1; continue
+        if d not in J['w']: reasons['short day: the bot does not run'] += 1; continue   # half days: rules.loop() returns at once, the simulator has no such day either
         ks = sorted(x for x in bars[1] if x < d); prev = bars[1][ks[-1]]; pc = prev[max(prev)][3]; w = J['w'].get(d, 1.0); rk = K * R.vxn_mult(w); f = Broker(J['spread'], {1: c.SL['NQ'], 5: c.SL['ES']}); f.px = {1: pc, 5: 1.0}; st = dict(date=d, trades={}, carried=[])
         f.market(1, 'BUY', int(round(w * EQ / pc * 100)), label='argon-core'); f.pos[1]['price'] = pc; tr = []
         for t in sorted(by[d], key=lambda t: t['entry_min']): tr.append(dict(id=t['id0'], strategy=t['strat'], sym=t['sym'], side=t['side'], entry_min=t['entry_min'], exit_min=t['exit_min'], entry=t['entry'], stop=t['stop'], risk_pts=t['risk_pts'], exit=t['exit'] if t['exit'] is not None else t['entry']))
@@ -62,7 +70,7 @@ def main():
             v = st['trades'].get(t['id0']) or {}; x = dl.get(t['id0'])
             live[t['id0']] = dict(R=x['pnl'] / (rk * EQ), at=x['at'], out=x['out'], why=x['why'], size=x['volume'] / 100 * t['risk_pts'] / (rk * EQ), x=x['volume'] / 100 * x['price'] / EQ) if x else None
             if not x: reasons['bot: ' + (v.get('reason') or v.get('status') or 'never seen').split(' (')[0].replace(str(v.get('id')), '')[:60]] += 1
-            v['why'] = v.get('reason')
+            bwhy[t['id0']] = (v.get('reason') or v.get('status') or 'never seen').split(' (')[0][:40]
         if any(p['label'] == 'argon-rule' for p in f.pos.values()): reasons['LEFT OPEN OVERNIGHT'] += 1
         core = [p for p in f.pos.values() if p['label'] == 'argon-core']
         if len(core) != 1 and not st.get('core_off'): reasons['core missing or double at the close'] += 1
@@ -73,6 +81,8 @@ def main():
         both = [i for i in ids if i in sim and live[i]]; os_ = [i for i in ids if i in sim and not live[i]]; ol = [i for i in ids if i not in sim and live[i]]; df = [live[i]['R'] - q(i) for i in both]; ds = [live[i]['size'] - sc(i) for i in both]
         per[s] = dict(official=len(ids), both=len(both), only_sim=len(os_), only_live=len(ol), neither=len(ids) - len(both) - len(os_) - len(ol), simR=round(sum(map(q, both)), 1), liveR=round(sum(live[i]['R'] for i in both), 1), mean_diff=round(S.mean(df), 4) if df else None,
                       median_abs_diff=round(S.median(map(abs, df)), 4) if df else None, over_0_25R=sum(abs(x) > .25 for x in df), size_diff_mean=round(S.mean(ds), 4) if ds else None, size_off_5pct=sum(abs(x) > .05 for x in ds), only_simR=round(sum(map(q, os_)), 1), only_liveR=round(sum(live[i]['R'] for i in ol), 1),
+                      only_live_why=dict(collections.Counter(J['why'].get(i, '?') for i in ol)), only_sim_why=dict(collections.Counter(bwhy.get(i, '?') for i in os_)),
+                      diff_by_exit={str(k): dict(n=len(v), mean=round(S.mean(v), 4), big=sum(abs(x) > .25 for x in v)) for k, v in kinds(both, live, sim, df).items()},
                       other_minute=sum(live[i]['at'] != sim[i]['entry_min'] for i in both), exits=dict(collections.Counter((live[i]['why'], 'same' if live[i]['out'] == sim[i]['exit_min'] else 'next' if live[i]['out'] == sim[i]['exit_min'] + 1 else 'other').__str__() for i in both)))
     day = collections.defaultdict(lambda: [0.0, 0.0])
     for i, t in sim.items(): day[t['date']][0] += (t['gross'] - J['spread'] * t['entry'] / t['risk_pts']) * (t['scale'] or 1.0)
