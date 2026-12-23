@@ -1,0 +1,881 @@
+{
+ "prereg": "analysis/BATCH157_PREREG.md",
+ "step1": {
+  "cells": {
+   "atrband NQ 2015-20": true,
+   "atrband NQ 2021-26": false,
+   "atrband ES 2015-20": true,
+   "atrband ES 2021-26": false,
+   "noisetrend YM 2021-26": false,
+   "noisetrend RTY 2021-26": false
+  },
+  "n_good": 2,
+  "diff": 0.2789,
+  "p": 0.0016,
+  "passed": false
+ },
+ "own": {
+  "atrband NQ 2010-15": {
+   "same": {
+    "n": 466,
+    "sum": -26.1,
+    "mean": -0.056,
+    "t": -1.63
+   },
+   "against": {
+    "n": 288,
+    "sum": -15.1,
+    "mean": -0.0524,
+    "t": -1.34
+   }
+  },
+  "atrband NQ 2015-20": {
+   "same": {
+    "n": 483,
+    "sum": 40.6,
+    "mean": 0.0841,
+    "t": 2.12
+   },
+   "against": {
+    "n": 233,
+    "sum": -17.7,
+    "mean": -0.0762,
+    "t": -1.46
+   }
+  },
+  "atrband ES 2010-15": {
+   "same": {
+    "n": 410,
+    "sum": 1.0,
+    "mean": 0.0025,
+    "t": 0.07
+   },
+   "against": {
+    "n": 273,
+    "sum": -46.7,
+    "mean": -0.1709,
+    "t": -4.31
+   }
+  },
+  "atrband ES 2015-20": {
+   "same": {
+    "n": 418,
+    "sum": 11.3,
+    "mean": 0.0271,
+    "t": 0.71
+   },
+   "against": {
+    "n": 239,
+    "sum": -15.7,
+    "mean": -0.0659,
+    "t": -1.23
+   }
+  },
+  "noisetrend NQ 2010-15": {
+   "same": {
+    "n": 213,
+    "sum": 13.1,
+    "mean": 0.0614,
+    "t": 0.53
+   },
+   "against": {
+    "n": 106,
+    "sum": -17.8,
+    "mean": -0.1675,
+    "t": -1.17
+   }
+  },
+  "noisetrend NQ 2015-20": {
+   "same": {
+    "n": 417,
+    "sum": 157.0,
+    "mean": 0.3764,
+    "t": 3.6
+   },
+   "against": {
+    "n": 169,
+    "sum": 21.1,
+    "mean": 0.1249,
+    "t": 0.97
+   }
+  },
+  "noisetrend ES 2010-15": {
+   "same": {
+    "n": 75,
+    "sum": -21.3,
+    "mean": -0.2839,
+    "t": -1.95
+   },
+   "against": {
+    "n": 25,
+    "sum": -10.9,
+    "mean": -0.435,
+    "t": -1.6
+   }
+  },
+  "noisetrend ES 2015-20": {
+   "same": {
+    "n": 213,
+    "sum": 53.0,
+    "mean": 0.2489,
+    "t": 1.68
+   },
+   "against": {
+    "n": 92,
+    "sum": -18.7,
+    "mean": -0.203,
+    "t": -1.21
+   }
+  },
+  "atrband NQ 2021-26": {
+   "same": {
+    "n": 566,
+    "sum": 38.8,
+    "mean": 0.0686,
+    "t": 2.21
+   },
+   "against": {
+    "n": 280,
+    "sum": 19.9,
+    "mean": 0.0712,
+    "t": 1.71
+   }
+  },
+  "atrband ES 2021-26": {
+   "same": {
+    "n": 495,
+    "sum": 13.3,
+    "mean": 0.0269,
+    "t": 0.8
+   },
+   "against": {
+    "n": 311,
+    "sum": 21.5,
+    "mean": 0.0691,
+    "t": 1.52
+   }
+  },
+  "noisetrend NQ 2021-26": {
+   "same": {
+    "n": 545,
+    "sum": 190.9,
+    "mean": 0.3503,
+    "t": 4.19
+   },
+   "against": {
+    "n": 206,
+    "sum": 7.1,
+    "mean": 0.0344,
+    "t": 0.35
+   }
+  },
+  "noisetrend ES 2021-26": {
+   "same": {
+    "n": 493,
+    "sum": 81.9,
+    "mean": 0.1661,
+    "t": 1.8
+   },
+   "against": {
+    "n": 227,
+    "sum": -2.2,
+    "mean": -0.0097,
+    "t": -0.1
+   }
+  },
+  "noisetrend YM 2021-26": {
+   "same": {
+    "n": 571,
+    "sum": -41.8,
+    "mean": -0.0731,
+    "t": -0.98
+   },
+   "against": {
+    "n": 195,
+    "sum": 17.2,
+    "mean": 0.088,
+    "t": 0.83
+   }
+  },
+  "noisetrend RTY 2021-26": {
+   "same": {
+    "n": 577,
+    "sum": -61.9,
+    "mean": -0.1073,
+    "t": -1.65
+   },
+   "against": {
+    "n": 233,
+    "sum": 45.1,
+    "mean": 0.1935,
+    "t": 1.78
+   }
+  }
+ },
+ "table": {
+  "6": {
+   "n": {
+    "lockbox2010": {
+     "net": 1399.1,
+     "half": 687.7,
+     "f3m": 64.1,
+     "surv": 35.1,
+     "surv_half": 19.6,
+     "accounts": 2.1,
+     "single": 49.2,
+     "first_pay": 4.3,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.18
+    },
+    "databento": {
+     "net": 1851.4,
+     "half": 715.4,
+     "f3m": 72.5,
+     "surv": 38.7,
+     "surv_half": 14.4,
+     "accounts": 2.0,
+     "single": 47.7,
+     "first_pay": 3.7,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.39
+    }
+   },
+   "late": {
+    "lockbox2010": {
+     "net": 1570.8,
+     "half": 728.8,
+     "f3m": 66.0,
+     "surv": 36.6,
+     "surv_half": 18.0,
+     "accounts": 2.1,
+     "single": 48.7,
+     "first_pay": 4.1,
+     "core_ratio": 1.6,
+     "rule_ratio": 2.22
+    },
+    "databento": {
+     "net": 1780.8,
+     "half": 698.1,
+     "f3m": 71.7,
+     "surv": 34.9,
+     "surv_half": 13.6,
+     "accounts": 2.1,
+     "single": 46.7,
+     "first_pay": 3.7,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.42
+    }
+   },
+   "oc": {
+    "lockbox2010": {
+     "net": 1334.2,
+     "half": 638.3,
+     "f3m": 56.7,
+     "surv": 35.3,
+     "surv_half": 19.1,
+     "accounts": 2.2,
+     "single": 47.6,
+     "first_pay": 4.9,
+     "core_ratio": 1.54,
+     "rule_ratio": 2.12
+    },
+    "databento": {
+     "net": 1848.9,
+     "half": 711.4,
+     "f3m": 71.0,
+     "surv": 39.9,
+     "surv_half": 15.9,
+     "accounts": 2.0,
+     "single": 48.5,
+     "first_pay": 3.7,
+     "core_ratio": 1.71,
+     "rule_ratio": 2.38
+    }
+   },
+   "oct": {
+    "lockbox2010": {
+     "net": 1464.9,
+     "half": 701.4,
+     "f3m": 61.3,
+     "surv": 35.4,
+     "surv_half": 19.6,
+     "accounts": 2.2,
+     "single": 47.3,
+     "first_pay": 4.5,
+     "core_ratio": 1.59,
+     "rule_ratio": 2.2
+    },
+    "databento": {
+     "net": 1958.2,
+     "half": 729.6,
+     "f3m": 73.1,
+     "surv": 38.5,
+     "surv_half": 13.7,
+     "accounts": 2.0,
+     "single": 47.6,
+     "first_pay": 3.6,
+     "core_ratio": 1.76,
+     "rule_ratio": 2.43
+    }
+   },
+   "oclate": {
+    "lockbox2010": {
+     "net": 1466.0,
+     "half": 670.9,
+     "f3m": 60.6,
+     "surv": 37.6,
+     "surv_half": 18.1,
+     "accounts": 2.1,
+     "single": 48.9,
+     "first_pay": 4.6,
+     "core_ratio": 1.56,
+     "rule_ratio": 2.16
+    },
+    "databento": {
+     "net": 1749.1,
+     "half": 679.3,
+     "f3m": 70.4,
+     "surv": 36.6,
+     "surv_half": 15.3,
+     "accounts": 2.1,
+     "single": 47.2,
+     "first_pay": 3.8,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.39
+    }
+   }
+  },
+  "live": {
+   "n": {
+    "lockbox2010": {
+     "net": 1590.6,
+     "half": 804.0,
+     "f3m": 65.7,
+     "surv": 38.7,
+     "surv_half": 22.5,
+     "accounts": 2.0,
+     "single": 50.9,
+     "first_pay": 4.2,
+     "core_ratio": 1.57,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 2083.2,
+     "half": 836.8,
+     "f3m": 74.0,
+     "surv": 42.9,
+     "surv_half": 16.8,
+     "accounts": 1.9,
+     "single": 49.8,
+     "first_pay": 3.5,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.38
+    }
+   },
+   "late": {
+    "lockbox2010": {
+     "net": 1769.2,
+     "half": 849.8,
+     "f3m": 67.4,
+     "surv": 39.9,
+     "surv_half": 20.8,
+     "accounts": 2.0,
+     "single": 51.0,
+     "first_pay": 4.0,
+     "core_ratio": 1.59,
+     "rule_ratio": 2.21
+    },
+    "databento": {
+     "net": 2013.4,
+     "half": 815.2,
+     "f3m": 73.5,
+     "surv": 39.0,
+     "surv_half": 16.3,
+     "accounts": 2.0,
+     "single": 49.4,
+     "first_pay": 3.5,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.41
+    }
+   },
+   "oc": {
+    "lockbox2010": {
+     "net": 1514.8,
+     "half": 762.7,
+     "f3m": 59.0,
+     "surv": 38.9,
+     "surv_half": 23.0,
+     "accounts": 2.0,
+     "single": 51.1,
+     "first_pay": 4.6,
+     "core_ratio": 1.53,
+     "rule_ratio": 2.11
+    },
+    "databento": {
+     "net": 2092.8,
+     "half": 841.5,
+     "f3m": 72.7,
+     "surv": 44.3,
+     "surv_half": 18.7,
+     "accounts": 1.9,
+     "single": 50.9,
+     "first_pay": 3.6,
+     "core_ratio": 1.7,
+     "rule_ratio": 2.36
+    }
+   },
+   "oct": {
+    "lockbox2010": {
+     "net": 1658.8,
+     "half": 821.6,
+     "f3m": 63.8,
+     "surv": 38.6,
+     "surv_half": 22.5,
+     "accounts": 2.1,
+     "single": 50.0,
+     "first_pay": 4.2,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.19
+    },
+    "databento": {
+     "net": 2190.4,
+     "half": 859.0,
+     "f3m": 74.9,
+     "surv": 42.3,
+     "surv_half": 16.3,
+     "accounts": 2.0,
+     "single": 49.6,
+     "first_pay": 3.4,
+     "core_ratio": 1.76,
+     "rule_ratio": 2.43
+    }
+   },
+   "oclate": {
+    "lockbox2010": {
+     "net": 1659.4,
+     "half": 796.8,
+     "f3m": 62.3,
+     "surv": 41.0,
+     "surv_half": 21.5,
+     "accounts": 2.0,
+     "single": 51.3,
+     "first_pay": 4.3,
+     "core_ratio": 1.55,
+     "rule_ratio": 2.14
+    },
+    "databento": {
+     "net": 1973.7,
+     "half": 790.4,
+     "f3m": 72.1,
+     "surv": 40.9,
+     "surv_half": 17.8,
+     "accounts": 2.0,
+     "single": 49.6,
+     "first_pay": 3.6,
+     "core_ratio": 1.71,
+     "rule_ratio": 2.38
+    }
+   }
+  }
+ },
+ "decision": {
+  "late": {
+   "6": {
+    "floor": false,
+    "half_2015_20": true,
+    "full_2015_20": true,
+    "era2": false,
+    "ok": false,
+    "size_ratio": false
+   },
+   "live": {
+    "floor": false,
+    "half_2015_20": true,
+    "full_2015_20": true,
+    "era2": false,
+    "ok": false,
+    "size_ratio": false
+   },
+   "passed": false
+  },
+  "oc": {
+   "6": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": false,
+    "era2": false,
+    "ok": false,
+    "size_ratio": true
+   },
+   "live": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": false,
+    "era2": true,
+    "ok": false,
+    "size_ratio": true
+   },
+   "passed": false
+  },
+  "oct": {
+   "6": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false,
+    "size_ratio": false
+   },
+   "live": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false,
+    "size_ratio": false
+   },
+   "passed": false
+  },
+  "oclate": {
+   "6": {
+    "floor": false,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": false,
+    "ok": false,
+    "size_ratio": true
+   },
+   "live": {
+    "floor": false,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": false,
+    "ok": false,
+    "size_ratio": true
+   },
+   "passed": false
+  }
+ },
+ "trades": {
+  "n lockbox2010": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0636,
+    "sumR": 45.4,
+    "riskR": 25.2
+   },
+   "all": {
+    "n": 3205,
+    "meanR": 0.0452,
+    "sumR": 144.9,
+    "riskR": 117.0
+   },
+   "atrband": {
+    "n": 1397,
+    "meanR": -0.0351,
+    "sumR": -49.1,
+    "riskR": -48.4
+   },
+   "noisetrend": {
+    "n": 870,
+    "meanR": 0.1587,
+    "sumR": 138.1,
+    "riskR": 130.2
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.047,
+    "sumR": 10.5,
+    "riskR": 10.0
+   }
+  },
+  "n databento": {
+   "quantlab": {
+    "n": 1264,
+    "meanR": 0.1777,
+    "sumR": 224.6,
+    "riskR": 186.3
+   },
+   "all": {
+    "n": 2832,
+    "meanR": 0.1602,
+    "sumR": 453.7,
+    "riskR": 410.3
+   },
+   "noisetrend": {
+    "n": 707,
+    "meanR": 0.236,
+    "sumR": 166.8,
+    "riskR": 162.9
+   },
+   "atrband": {
+    "n": 725,
+    "meanR": 0.0507,
+    "sumR": 36.8,
+    "riskR": 36.0
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1879,
+    "sumR": 25.6,
+    "riskR": 25.1
+   }
+  },
+  "late lockbox2010": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0636,
+    "sumR": 45.4,
+    "riskR": 25.2
+   },
+   "all": {
+    "n": 3205,
+    "meanR": 0.0632,
+    "sumR": 202.7,
+    "riskR": 173.1
+   },
+   "atrband": {
+    "n": 1397,
+    "meanR": -0.0208,
+    "sumR": -29.1,
+    "riskR": -28.5
+   },
+   "noisetrend": {
+    "n": 870,
+    "meanR": 0.2021,
+    "sumR": 175.8,
+    "riskR": 166.5
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.047,
+    "sumR": 10.5,
+    "riskR": 10.0
+   }
+  },
+  "late databento": {
+   "quantlab": {
+    "n": 1264,
+    "meanR": 0.1777,
+    "sumR": 224.6,
+    "riskR": 186.3
+   },
+   "all": {
+    "n": 2832,
+    "meanR": 0.1634,
+    "sumR": 462.6,
+    "riskR": 418.6
+   },
+   "noisetrend": {
+    "n": 707,
+    "meanR": 0.2477,
+    "sumR": 175.1,
+    "riskR": 170.7
+   },
+   "atrband": {
+    "n": 725,
+    "meanR": 0.0515,
+    "sumR": 37.4,
+    "riskR": 36.6
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1879,
+    "sumR": 25.6,
+    "riskR": 25.1
+   }
+  },
+  "oc lockbox2010": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0636,
+    "sumR": 45.4,
+    "riskR": 25.2
+   },
+   "all": {
+    "n": 2931,
+    "meanR": 0.0515,
+    "sumR": 151.0,
+    "riskR": 125.2
+   },
+   "atrband": {
+    "n": 1397,
+    "meanR": -0.0351,
+    "sumR": -49.1,
+    "riskR": -48.4
+   },
+   "noisetrend": {
+    "n": 596,
+    "meanR": 0.2419,
+    "sumR": 144.2,
+    "riskR": 138.4
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.047,
+    "sumR": 10.5,
+    "riskR": 10.0
+   }
+  },
+  "oc databento": {
+   "quantlab": {
+    "n": 1264,
+    "meanR": 0.1777,
+    "sumR": 224.6,
+    "riskR": 186.3
+   },
+   "all": {
+    "n": 2631,
+    "meanR": 0.1694,
+    "sumR": 445.6,
+    "riskR": 402.0
+   },
+   "noisetrend": {
+    "n": 504,
+    "meanR": 0.3135,
+    "sumR": 158.0,
+    "riskR": 153.9
+   },
+   "atrband": {
+    "n": 727,
+    "meanR": 0.0515,
+    "sumR": 37.5,
+    "riskR": 36.7
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1879,
+    "sumR": 25.6,
+    "riskR": 25.1
+   }
+  },
+  "oct lockbox2010": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0636,
+    "sumR": 45.4,
+    "riskR": 25.2
+   },
+   "all": {
+    "n": 3205,
+    "meanR": 0.0452,
+    "sumR": 144.9,
+    "riskR": 152.5
+   },
+   "atrband": {
+    "n": 1397,
+    "meanR": -0.0351,
+    "sumR": -49.1,
+    "riskR": -48.4
+   },
+   "noisetrend": {
+    "n": 870,
+    "meanR": 0.1587,
+    "sumR": 138.1,
+    "riskR": 165.8
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.047,
+    "sumR": 10.5,
+    "riskR": 10.0
+   }
+  },
+  "oct databento": {
+   "quantlab": {
+    "n": 1264,
+    "meanR": 0.1777,
+    "sumR": 224.6,
+    "riskR": 186.3
+   },
+   "all": {
+    "n": 2832,
+    "meanR": 0.1602,
+    "sumR": 453.7,
+    "riskR": 440.9
+   },
+   "noisetrend": {
+    "n": 707,
+    "meanR": 0.236,
+    "sumR": 166.8,
+    "riskR": 193.4
+   },
+   "atrband": {
+    "n": 725,
+    "meanR": 0.0507,
+    "sumR": 36.8,
+    "riskR": 36.0
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1879,
+    "sumR": 25.6,
+    "riskR": 25.1
+   }
+  },
+  "oclate lockbox2010": {
+   "quantlab": {
+    "n": 714,
+    "meanR": 0.0636,
+    "sumR": 45.4,
+    "riskR": 25.2
+   },
+   "all": {
+    "n": 2931,
+    "meanR": 0.0677,
+    "sumR": 198.4,
+    "riskR": 171.9
+   },
+   "atrband": {
+    "n": 1397,
+    "meanR": -0.0208,
+    "sumR": -29.1,
+    "riskR": -28.5
+   },
+   "noisetrend": {
+    "n": 596,
+    "meanR": 0.2879,
+    "sumR": 171.6,
+    "riskR": 165.2
+   },
+   "expiry": {
+    "n": 224,
+    "meanR": 0.047,
+    "sumR": 10.5,
+    "riskR": 10.0
+   }
+  },
+  "oclate databento": {
+   "quantlab": {
+    "n": 1264,
+    "meanR": 0.1777,
+    "sumR": 224.6,
+    "riskR": 186.3
+   },
+   "all": {
+    "n": 2631,
+    "meanR": 0.167,
+    "sumR": 439.5,
+    "riskR": 395.8
+   },
+   "noisetrend": {
+    "n": 504,
+    "meanR": 0.2997,
+    "sumR": 151.0,
+    "riskR": 146.9
+   },
+   "atrband": {
+    "n": 727,
+    "meanR": 0.0527,
+    "sumR": 38.3,
+    "riskR": 37.5
+   },
+   "expiry": {
+    "n": 136,
+    "meanR": 0.1879,
+    "sumR": 25.6,
+    "riskR": 25.1
+   }
+  }
+ }
+}
