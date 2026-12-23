@@ -9,7 +9,7 @@ same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x
 (1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
 Safety, in order, every minute:
-  - the daily bot's guard (prop/bot.py): today's loss >= 4% of the start balance or equity under 91.5% -> close everything;
+  - the daily bot's guard (prop/bot.py): today's loss >= 4% of the start balance or equity under 90% (the firm's floor) -> close everything;
   - no new trade first seen more than LATE_MAX_MIN after its signal, or once price has moved SLIP_MAX_R of the risk -
     except quantlab's tested 1-minute-late entry, taken at the late price with Argon's stop (batch 105: skipping the
     run-ups cost ~$60-70 of half-edge net per campaign in both eras; they are the strongest breakouts);
@@ -49,8 +49,8 @@ TARGET_OVER = 0.0005                                    # target + 0.05% and the
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
-QL_EXPO_MAX = 3.0                                       # batches 165 / 167 / 169: one QuantLab ticket holds at most this x equity (its
-                                                        # narrow stop asks for 4-6x: the most spread per R, and no room left for the others)
+QL_EXPO_MAX = dict(step1=2.5, step2=2.5, funded=2.5)    # batches 165 / 167 / 169: one QuantLab ticket holds at most this x equity; 0 = no QuantLab in
+                                                        # that stage. Its narrow stop asks for 4-6x: the most spread per R, and no room for the others
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
@@ -145,9 +145,10 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
         return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
     return r, f'{msg} | placed with no attached stop, stop then set at {px}'
 
-def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True):
+def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
+    if ql_max is None: ql_max = QL_EXPO_MAX['step1']
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
     pos = c.positions(); live = {p['id']: p for p in pos}; stale = False         # stale: a ticket was closed in this pass, `pos` still lists it
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
@@ -190,6 +191,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
+        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off in this stage (b182)'); changed += 1; continue
         late = now_min - t['entry_min']
         if late < ENTRY_WAIT_MIN and t.get('strategy') in WAIT_STRATS: continue  # batches 90/93: quantlab enters from the next minute
         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
@@ -225,7 +227,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 except Exception: notional += p['volume'] / 100 * p['price']
             room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
             capx = f'{RULE_EXPO_MAX:g}x exposure cap'                         # (and QuantLab its own, smaller one: b169)
-            if t.get('strategy') == 'quantlab' and QL_EXPO_MAX * equity < room: room = QL_EXPO_MAX * equity; capx = f'{QL_EXPO_MAX:g}x limit for a QuantLab ticket'
+            if t.get('strategy') == 'quantlab' and ql_max * equity < room: room = ql_max * equity; capx = f'{ql_max:g}x limit for a QuantLab ticket'
             if not why and vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {capx}'); vol = fit
@@ -419,7 +421,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
         if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
-        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place)
+        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, ql_max=QL_EXPO_MAX.get(B.phase_of(bst), 2.5))
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: _done(connect, c)

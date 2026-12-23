@@ -102,7 +102,9 @@ def size_mult(st, eq, brake=True):
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
-GUARD_DAY = 0.04; GUARD_TOTAL = 0.915                  # our trip points (firm: 5% a day, 10% total)
+GUARD_DAY = 0.04                                        # our trip point for the day (firm: 5%)
+GUARD_TOTAL = 0.90                                      # the firm's own floor. It was 0.915 from 8 to 23 Dec: the bot then stopped for good at -8.5%, which loses the
+                                                        # account just as surely as the firm's -10% and cost 23-30% of the money in batches 182 / 184. Tickets keep their stops
 FIRM_DAY = 0.05; FIRM_TOTAL = 0.10; STOP_BUFFER = 0.004 # server-side stops keep 0.4% of the start balance in hand
 NAMES = {'core': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100', 'NAS100CASH', 'US100CASH', 'USTECH'),
          'BTC': ('BTCUSD', 'BITCOIN', 'BTCUSDT'), 'ETH': ('ETHUSD', 'ETHEREUM', 'ETHUSDT')}

@@ -28,7 +28,7 @@ and start balance; the old name "challenge" means step 1).
 
 **Safety (each one has a test that fails if it is removed - checked by breaking each in turn, 8 Dec 2026):**
 equity = balance + net open P/L counted once (the Capital.com double-count bug); today's loss measured from the higher of
-balance and equity at the day's first look (as the firm does); day guard 4%, total guard 8.5% + `STOP`; server-side
+balance and equity at the day's first look (as the firm does); day guard 4%, total guard 10%, the firm's own floor, + `STOP` (was 8.5% until 23 Dec: b182); server-side
 stops on every position so that all stopping at once still leaves the account above the firm's limits less 0.4%; refuses
 a different account than `state.json`, a non-USD account, a balance >20% from the start, exposure > 2.5x equity, or any
 broker whose name lacks "5ers" (so a real-money account on the same cTrader ID is never touched); waits for its own fill
