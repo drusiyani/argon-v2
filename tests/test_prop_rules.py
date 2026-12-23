@@ -28,6 +28,7 @@ SI = {1: INFO[1], 5: INFO[1]}
 @pytest.fixture
 def f(tmp_path, monkeypatch):
     monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json'))
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=99.0, step2=99.0, funded=99.0))   # b169's limit has its own tests (test_quantlab_*): the others use narrow stops
     return FakeR()
 
 def st(): return dict(date='2026-12-10', trades={}, carried=[])
@@ -113,6 +114,34 @@ def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
     R.reconcile(f, [gone, new], s, 595, INFO_FEEDS, 5000.0, 0.008, SY, SI)
     v = s['trades']['nt']; assert s['trades']['ql']['status'] == 'closed' and v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
     assert f.pos[v['position']]['volume'] == ql
+
+QLD = dict(R.QL_EXPO_MAX); QLM = QLD['step1']                  # the live values, read before any fixture touches them
+def test_quantlab_ticket_is_limited_and_leaves_room_for_the_noise_trend(f, monkeypatch):
+    """b165 / b167 / b169: a QuantLab ticket holds at most QL_EXPO_MAX x equity; its stop stays where it is, the noise trend keeps its full size."""
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')      # core 1.0x
+    ql = trade(id='ql', entry_min=575); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)                              # stops 30 and 70 points
+    R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['ql']; p = f.pos[v['position']]
+    full = 0.009 * 5000 / (f.quote(1)[1] - 24970) * 100; assert full * 250 > 5 * 5000                                                       # it asks for more than 5x
+    assert QLM * 5000 * .97 < p['volume'] / 100 * 25000 <= QLM * 5000 and 'limit for a QuantLab ticket' in v['size_note'] and abs(p['sl'] - 24970) <= 1.01
+    R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI); w = s['trades']['nt']; q = f.pos[w['position']]
+    assert w['status'] == 'open' and 'shrunk' not in (w.get('size_note') or '') and q['volume'] == round(0.009 * 5000 / (f.quote(1)[1] - 24930) * 100)
+    assert sum(x['volume'] for x in f.pos.values()) / 100 * 25000 <= 8.0 * 5000
+
+def test_quantlab_wide_stop_is_untouched_and_the_total_cap_still_rules(f, monkeypatch):
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(id='w', stop=24950.0)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['w']                              # 150 points: 1.5x
+    assert v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
+    f.pos.clear(); s = st(); f.market(1, 'BUY', 150, label='argon-core')                                                                      # 7.5x already open
+    R.reconcile(f, [trade(id='x')], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['x']
+    assert (v['status'] == 'skipped' and 'exposure cap (8x equity)' in v['reason']) or f.pos[v['position']]['volume'] / 100 * 25000 <= 0.5 * 5000 + 1
+
+def test_quantlab_is_off_once_funded(f):
+    """ql_max 0: the ticket is skipped once with its reason, the other rules trade on, and a long core stays in for a QuantLab short."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')
+    ql = trade(id='ql', entry_min=575, side=-1, stop=25130.0); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)
+    R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0); R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0)
+    assert s['trades']['ql']['status'] == 'skipped' and 'off in this stage' in s['trades']['ql']['reason'] and s['trades']['nt']['status'] == 'open' and not s.get('core_off')
+    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == dict(step1=2.5, step2=2.5, funded=0)
 
 def test_dry_places_nothing(f):
     s = st(); f.px[1] = 25000.0

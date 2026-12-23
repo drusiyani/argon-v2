@@ -130,9 +130,15 @@ def test_day_guard_closes_and_blocks_new_trades(env):
 
 def test_total_guard_stops(env):
     f, tmp = env; P.main('trade', True); put_state(tmp, day={})
-    f.extra_upl = -0.09 * 5000; P.main('guard', False)
+    f.extra_upl = -0.101 * 5000; P.main('guard', False)                       # under the firm's own floor
     assert f.pos == {} and os.path.exists(tmp / 'STOP')
     n = len(f.orders); P.main('trade', True); assert len(f.orders) == n and 'STOP' in last_log(tmp)['skip']
+
+def test_bot_trades_on_between_the_old_stop_and_the_firms_floor(env):
+    """b182 / b184: at -9% the account is alive (the firm's floor is -10%), so the bot keeps going - it used to stop for good at -8.5%."""
+    f, tmp = env; put_state(tmp, day={}); f.balance = 4550.0; P.main('guard', False); assert not os.path.exists(tmp / 'STOP')
+    P.main('trade', True); assert f.pos and not os.path.exists(tmp / 'STOP') and P.GUARD_TOTAL == 1 - P.FIRM_TOTAL
+    assert all(p['sl'] for p in f.pos.values())                               # and the core's server stop still sits above the floor
 
 def test_server_side_stops_keep_account_above_the_firm_limits(env):
     """If every position hit its stop at once, equity must stay above both of the firm's limits."""
@@ -401,7 +407,7 @@ def test_lock_in_waits_for_three_profitable_days():
 def test_g_setup_sizes(monkeypatch):
     """13 Dec (Dru, batch 133 G): Steps rules 0.9%. 23 Dec (batches 160-163): funded 0.7%, so the steps are 1.29x the funded size
     and the size-gap warning is gone; it comes back if anyone widens the gap past 1.5x again."""
-    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.007) and P.FUNDED_BRAKE == 0.015
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.011 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.009) and P.FUNDED_BRAKE == 0.015
     assert P.STEP2_MULT == 0.85 and P.STEPS_BRAKE is False
     assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
     monkeypatch.setitem(P.SIZES, 'funded', dict(C=0.75, S=0.0, K=0.005)); assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])

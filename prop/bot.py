@@ -14,7 +14,7 @@ and The5ers forbids executing orders from 2 minutes before to 2 minutes after hi
   - equity below GUARD_TOTAL of the start balance -> close everything and write prop/STOP (delete by hand to restart);
   - every position gets a server-side stop, set so that all of them stopping together still leaves the account above
     the firm's limits less a buffer (a backstop for moves between guard runs).
-The firm's own limits are 5% a day and 10% in total; the guards trip first.
+The firm's own limits are 5% a day and 10% in total; the day guard trips first, the total guard is the firm's own floor (b182).
 Sizing on top (batches 86-91): throttle, lock-in, Step 2 x0.6, and a volatility brake (size x clip(1% / the account's
 recent daily swing, 0.5, 1)), shared with the intraday rules (prop/rules.py), which also skip Fed decision days.
 Refuses to trade if: the account is not the one in state.json, the balance is far from the start balance, the account
@@ -32,10 +32,12 @@ LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE 
 # pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
 # Middle setup (batch 106, chosen by Dru 10 Dec): rules 0.75% in the steps, funded core 0.75 / rules 0.5% - challenge vs
 # funded rule size 1.5x, inside The5ers' 'sizes much bigger in the evaluation than when funded' rule. Was 0.5% / 0.375%.
-SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.009), 'funded': dict(C=0.75, S=0.0, K=0.007)}
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.011), 'step2': dict(C=1.0, S=0.0, K=0.011), 'funded': dict(C=0.75, S=0.0, K=0.009)}
 # 13 Dec (Dru, batch 133 'G steps'): Steps rules 0.9% (was 0.75%), no vol brake in the Steps, Step 2 x0.85; funded unchanged.
 # 23 Dec (batches 160, 161, 163): funded rules 0.7% (was 0.5%) with a 1.5% vol brake (was 1%) - judged over 3 years with a lost account replaced;
 # better in both eras and in 23 of 24 stress checks. Steps / funded risk is now 1.29x (was 1.8x), well inside The5ers' size-change rule.
+# 23 Dec, later (batches 169, 182-186): QuantLab's tickets are held to 2.5x equity in the steps and off once funded (prop/rules.py QL_EXPO_MAX), so the
+# others can carry more: 1.1% in the steps (was 0.9%), 0.9% funded (was 0.7%). About as fast, far fewer lost accounts. Steps / funded 1.22x.
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
@@ -102,7 +104,9 @@ def size_mult(st, eq, brake=True):
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
-GUARD_DAY = 0.04; GUARD_TOTAL = 0.915                  # our trip points (firm: 5% a day, 10% total)
+GUARD_DAY = 0.04                                        # our trip point for the day (firm: 5%)
+GUARD_TOTAL = 0.90                                      # the firm's own floor. It was 0.915 from 8 to 23 Dec: the bot then stopped for good at -8.5%, which loses the
+                                                        # account just as surely as the firm's -10% and cost 23-30% of the money in batches 182 / 184. Tickets keep their stops
 FIRM_DAY = 0.05; FIRM_TOTAL = 0.10; STOP_BUFFER = 0.004 # server-side stops keep 0.4% of the start balance in hand
 NAMES = {'core': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100', 'NAS100CASH', 'US100CASH', 'USTECH'),
          'BTC': ('BTCUSD', 'BITCOIN', 'BTCUSDT'), 'ETH': ('ETHUSD', 'ETHEREUM', 'ETHUSDT')}

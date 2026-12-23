@@ -83,7 +83,7 @@ def test_gotobi_position_is_a_rule_position_for_the_daily_bot():
 
 def test_total_guard_path_has_what_it_needs(env):
     json.dump(dict(phase='step1', start_balance=5000.0, day={}), open(B.STATE, 'w'))
-    r, f = run(dt.date(2026, 12, 15), bal=4500.0)                                        # under 91.5% of the start
+    r, f = run(dt.date(2026, 12, 15), bal=4499.0)                                        # under 90% of the start, the firm's floor
     assert r['kind'] == 'skip' and r['reason'] == 'daily guard says stop' and os.path.exists(B.STOP)
 
 class Flaky(Fake):
