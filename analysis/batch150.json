@@ -1,0 +1,446 @@
+{
+ "prereg": "analysis/BATCH150_PREREG.md",
+ "sets": {
+  "m6": {
+   "mk": 0.06,
+   "bonus": 0.0,
+   "rt": 1.0,
+   "zero": 0
+  },
+  "m6s": {
+   "mk": 0.06,
+   "bonus": 0.0,
+   "rt": 2.0,
+   "zero": 0
+  },
+  "m6z": {
+   "mk": 0.06,
+   "bonus": 0.0,
+   "rt": 1.0,
+   "zero": 1
+  }
+ },
+ "table": {
+  "m6": {
+   "none": {
+    "lockbox2010": {
+     "net": 1399.1,
+     "half": 687.7,
+     "f3m": 64.1,
+     "surv": 35.1,
+     "surv_half": 19.6,
+     "accounts": 2.1,
+     "single": 49.2,
+     "first_pay": 4.3,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.18
+    },
+    "databento": {
+     "net": 1839.4,
+     "half": 694.8,
+     "f3m": 72.5,
+     "surv": 39.3,
+     "surv_half": 13.5,
+     "accounts": 2.0,
+     "single": 47.6,
+     "first_pay": 3.7,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.39
+    }
+   },
+   "long": {
+    "lockbox2010": {
+     "net": 1499.9,
+     "half": 676.2,
+     "f3m": 62.1,
+     "surv": 38.4,
+     "surv_half": 19.0,
+     "accounts": 2.1,
+     "single": 49.1,
+     "first_pay": 4.4,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 1961.5,
+     "half": 715.9,
+     "f3m": 73.5,
+     "surv": 44.2,
+     "surv_half": 15.1,
+     "accounts": 1.9,
+     "single": 49.5,
+     "first_pay": 3.6,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.37
+    }
+   },
+   "all": {
+    "lockbox2010": {
+     "net": 1612.1,
+     "half": 707.0,
+     "f3m": 64.5,
+     "surv": 38.9,
+     "surv_half": 19.9,
+     "accounts": 2.0,
+     "single": 50.9,
+     "first_pay": 4.2,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 1978.0,
+     "half": 734.1,
+     "f3m": 73.5,
+     "surv": 44.2,
+     "surv_half": 15.4,
+     "accounts": 1.9,
+     "single": 50.1,
+     "first_pay": 3.7,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.37
+    }
+   }
+  },
+  "m6s": {
+   "long": {
+    "lockbox2010": {
+     "net": 1478.9,
+     "half": 669.7,
+     "f3m": 62.0,
+     "surv": 38.1,
+     "surv_half": 18.8,
+     "accounts": 2.1,
+     "single": 48.8,
+     "first_pay": 4.4,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.18
+    },
+    "databento": {
+     "net": 1935.7,
+     "half": 711.2,
+     "f3m": 73.5,
+     "surv": 43.7,
+     "surv_half": 15.1,
+     "accounts": 1.9,
+     "single": 49.4,
+     "first_pay": 3.7,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.37
+    }
+   },
+   "all": {
+    "lockbox2010": {
+     "net": 1513.0,
+     "half": 678.3,
+     "f3m": 63.1,
+     "surv": 37.7,
+     "surv_half": 19.3,
+     "accounts": 2.1,
+     "single": 49.7,
+     "first_pay": 4.3,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 1862.0,
+     "half": 705.3,
+     "f3m": 72.7,
+     "surv": 41.7,
+     "surv_half": 14.7,
+     "accounts": 2.0,
+     "single": 49.2,
+     "first_pay": 3.8,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.37
+    }
+   }
+  },
+  "m6z": {
+   "long": {
+    "lockbox2010": {
+     "net": 1403.5,
+     "half": 650.4,
+     "f3m": 61.3,
+     "surv": 36.5,
+     "surv_half": 18.4,
+     "accounts": 2.1,
+     "single": 48.2,
+     "first_pay": 4.5,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.18
+    },
+    "databento": {
+     "net": 1943.7,
+     "half": 712.4,
+     "f3m": 73.7,
+     "surv": 43.8,
+     "surv_half": 15.1,
+     "accounts": 1.9,
+     "single": 49.4,
+     "first_pay": 3.6,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.37
+    }
+   },
+   "all": {
+    "lockbox2010": {
+     "net": 1442.0,
+     "half": 657.8,
+     "f3m": 62.6,
+     "surv": 36.2,
+     "surv_half": 18.8,
+     "accounts": 2.1,
+     "single": 48.8,
+     "first_pay": 4.4,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.18
+    },
+    "databento": {
+     "net": 2028.0,
+     "half": 747.1,
+     "f3m": 73.7,
+     "surv": 45.1,
+     "surv_half": 15.7,
+     "accounts": 1.9,
+     "single": 50.4,
+     "first_pay": 3.7,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.36
+    }
+   }
+  }
+ },
+ "core": {
+  "long m6 lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 22.18,
+    "sharpe": 1.034,
+    "worst_pct": -9.24
+   },
+   "trips": 282,
+   "nights_out": 854,
+   "nights": 1949
+  },
+  "long m6 databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 8.86,
+    "sharpe": 0.39,
+    "worst_pct": -6.4
+   },
+   "trips": 315,
+   "nights_out": 949,
+   "nights": 2177
+  },
+  "long m6s lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 21.65,
+    "sharpe": 1.01,
+    "worst_pct": -9.24
+   },
+   "trips": 282,
+   "nights_out": 854,
+   "nights": 1949
+  },
+  "long m6s databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 8.32,
+    "sharpe": 0.367,
+    "worst_pct": -6.4
+   },
+   "trips": 315,
+   "nights_out": 949,
+   "nights": 2177
+  },
+  "long m6z lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 19.75,
+    "sharpe": 0.922,
+    "worst_pct": -9.24
+   },
+   "trips": 282,
+   "nights_out": 854,
+   "nights": 1949
+  },
+  "long m6z databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 8.53,
+    "sharpe": 0.376,
+    "worst_pct": -6.4
+   },
+   "trips": 315,
+   "nights_out": 949,
+   "nights": 2177
+  },
+  "all m6 lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 25.5,
+    "sharpe": 1.19,
+    "worst_pct": -9.89
+   },
+   "trips": 1378,
+   "nights_out": 1950,
+   "nights": 1949
+  },
+  "all m6 databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 8.88,
+    "sharpe": 0.396,
+    "worst_pct": -6.25
+   },
+   "trips": 1544,
+   "nights_out": 2178,
+   "nights": 2177
+  },
+  "all m6s lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 22.89,
+    "sharpe": 1.069,
+    "worst_pct": -9.9
+   },
+   "trips": 1378,
+   "nights_out": 1950,
+   "nights": 1949
+  },
+  "all m6s databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 6.26,
+    "sharpe": 0.279,
+    "worst_pct": -6.26
+   },
+   "trips": 1544,
+   "nights_out": 2178,
+   "nights": 2177
+  },
+  "all m6z lockbox2010": {
+   "before": {
+    "year_pct": 17.7,
+    "sharpe": 0.809,
+    "worst_pct": -12.58
+   },
+   "after": {
+    "year_pct": 21.09,
+    "sharpe": 0.985,
+    "worst_pct": -9.9
+   },
+   "trips": 1378,
+   "nights_out": 1950,
+   "nights": 1949
+  },
+  "all m6z databento": {
+   "before": {
+    "year_pct": 6.49,
+    "sharpe": 0.284,
+    "worst_pct": -6.41
+   },
+   "after": {
+    "year_pct": 9.87,
+    "sharpe": 0.44,
+    "worst_pct": -6.24
+   },
+   "trips": 1544,
+   "nights_out": 2178,
+   "nights": 2177
+  }
+ },
+ "decision": {
+  "long": {
+   "bar": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "stress": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "zero_gap": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "passed": false
+  },
+  "all": {
+   "bar": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "stress": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "zero_gap": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": true,
+    "ok": false
+   },
+   "passed": false
+  }
+ },
+ "pick": null
+}
