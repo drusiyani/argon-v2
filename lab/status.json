@@ -1,8 +1,12 @@
 {
- "updated": "2026-12-23T18:46:05Z",
+ "updated": "2026-12-23T19:42:32Z",
  "state": "found",
- "headline": "b195-198 going",
+ "headline": "12 more tested",
  "found": [
+  {
+   "batch": 191,
+   "name": "Lock +10% once funded"
+  },
   {
    "batch": 186,
    "name": "QuantLab halved, off once funded"
@@ -17,8 +21,13 @@
   }
  ],
  "queue": 0,
- "tested": 198,
+ "tested": 199,
  "recent": [
+  {
+   "batch": 199,
+   "name": "The euro's morning, broken",
+   "result": "failed"
+  },
   {
    "batch": 198,
    "name": "Ticket size by rule edge",
@@ -103,21 +112,6 @@
    "batch": 183,
    "name": "Which rules, what size",
    "result": "passed"
-  },
-  {
-   "batch": 182,
-   "name": "The guards as they are",
-   "result": "passed"
-  },
-  {
-   "batch": 169,
-   "name": "Smaller QuantLab tickets",
-   "result": "passed"
-  },
-  {
-   "batch": 168,
-   "name": "News windows",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
