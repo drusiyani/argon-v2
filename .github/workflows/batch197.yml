@@ -1,0 +1,59 @@
+name: One-off analysis - batch 197 (the settings around the recipe, corrected day)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: FX 1-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 150
+        run: |
+          mkdir -p /tmp/dk
+          for ins in usdjpy; do for y in $(seq 2010 2026); do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-19"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls /tmp/dk | wc -l
+          ls -la /tmp/dk | head -30
+      - name: Flow legs
+        run: |
+          python analysis/flows5.py > /tmp/f5.txt 2>&1; tail -n 3 /tmp/f5.txt | cut -c1-300
+      - name: Per-day and per-minute records, both private eras (kept in /tmp)
+        run: |
+          export DIAG_TAG=batch197; export CHAL_VARIANTS="$(python analysis/batch197.py variants)"
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
+          (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
+          wait; grep -h "trades kept" /tmp/bL.txt /tmp/bD.txt | wc -l
+      - name: Arms (two at a time per era)
+        run: |
+          for k in 0 2; do for e in lockbox2010 databento; do for i in $k $((k+1)); do (ARGON_FULL=1 CHAL_N=6000 ARGON_DATA=$e python analysis/batch197.py arms $i > /tmp/log_$e$i.txt 2>&1 || { echo FAILED $e $i; tail -n 40 /tmp/log_$e$i.txt; }) & done; done; wait; done
+          python analysis/batch197.py pick | cut -c1-900
+      - name: Stress cells
+        run: |
+          for k in 0 2; do for e in lockbox2010 databento; do for i in $k $((k+1)); do (ARGON_FULL=1 CHAL_N=5000 ARGON_DATA=$e python analysis/batch197.py stress $i > /tmp/logs_$e$i.txt 2>&1 || { echo FAILED $e $i; tail -n 40 /tmp/logs_$e$i.txt; }) & done; done; wait; done
+      - name: Combine
+        run: python analysis/batch197.py combine | cut -c1-900
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/batch197.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 197 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1
