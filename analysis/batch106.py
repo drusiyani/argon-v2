@@ -105,7 +105,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         br = act & ((eq * worst < -(b.DAILY - (np.minimum(ol, GL) if opt.get('cl') else 0.0))) | (eq * (1 + worst) < 1 - b.MAXLOSS))
         if dg:                                                                         # batch 188: the day walked minute by minute where a stop could fire
             md_, LV, sl_ = dg; ret = q188[0].copy(); worst = q188[1].copy(); olv = ol if np.ndim(ol) else np.zeros(N); FS = 0.046   # FS: the core's own stop on the broker's server overnight
-            hit = np.zeros(N, bool); brk = np.zeros(N, bool); cd = np.flatnonzero(act & (eq * worst < -(min(LV, FS) - olv)))
+            hit = np.zeros(N, bool); brk = np.zeros(N, bool); cd = np.flatnonzero(act & ((eq * worst < -(min(LV, FS) - olv)) | (eq * (1 + worst) < 1 - b.MAXLOSS) if opt.get('dgt') else eq * worst < -(min(LV, FS) - olv)))   # dgt (b190): the total floor is walked too
             for f_, key in ((False, 'pm'), (True, 'pm2')):
                 h = cd[u2[cd] == f_] if two else (cd if not f_ else cd[:0])
                 if not len(h): continue
@@ -120,7 +120,7 @@ def campaign(day, cfg, idx, opt, retry=True):
                 val = (XO[ar, np.minimum(k0, 389)] if md_ == 'poll' else np.minimum(-(LV - o1), XO[ar, np.minimum(k0, 389)])) - sl_
                 pre = o1 >= LV - 1e-9                                                   # the open core loss is already that far under the balance at the server's midnight: the evening
                 val = np.where(ng, rn_, val); lowb = np.where(ng, 1.0, np.minimum(lowb, Xn)); st_ = tr_ | ng | pre; val = np.where(pre, -0.001, val); lowb = np.where(pre, 1.0, lowb)   # guard closes it; at 5% the firm has closed
-                bk = (np.where(st_, np.minimum(val, lowb), lowb) <= -(b.DAILY - o1)) & ~pre | (o1 >= b.DAILY); DG[5] += (o1 >= b.DAILY).sum(); w_ = np.where(st_, np.minimum(val, lowb), lowb) / eq[h]
+                bk = (np.where(st_, np.minimum(val, lowb), lowb) <= -(b.DAILY - o1)) & ~pre | (o1 >= b.DAILY); DG[5] += (o1 >= b.DAILY).sum(); w_ = (np.minimum(np.where(st_, np.minimum(val, lowb), lowb), eq[h] * ((wg[h] if np.ndim(wg) else wg) - carry[h])) if opt.get('dgt') else np.where(st_, np.minimum(val, lowb), lowb)) / eq[h]
                 hit[h] = st_; brk[h] = bk; ret[h] = np.where(st_, val / eq[h], ret[h]); worst[h] = np.minimum(w_, ret[h])
                 DG += [0, st_.sum(), bk.sum(), (bk & ~st_).sum(), val[st_].sum(), 0]
             DG[0] += act.sum(); br = act & (brk | (eq * (1 + worst) < 1 - b.MAXLOSS))
