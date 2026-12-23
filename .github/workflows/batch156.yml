@@ -35,15 +35,15 @@ jobs:
           ls -la /tmp/dk | head -30
       - name: Signals and near misses, both eras
         run: |
-          (ARGON_DATA=lockbox2010 python analysis/preclose.py signals > /tmp/sL.txt 2>&1 || { echo FAILED L; tail -20 /tmp/sL.txt; }) &
-          (python analysis/preclose.py signals > /tmp/sD.txt 2>&1 || { echo FAILED D; tail -20 /tmp/sD.txt; }) &
-          wait; tail -2 /tmp/sL.txt /tmp/sD.txt; ls -la /tmp/pc_*.json
+          (ARGON_DATA=lockbox2010 python analysis/preclose.py signals > /tmp/sL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/sL.txt; }) &
+          (python analysis/preclose.py signals > /tmp/sD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/sD.txt; }) &
+          wait; tail -n 2 /tmp/sL.txt; tail -n 2 /tmp/sD.txt; ls -la /tmp/pc_lockbox2010.json /tmp/pc_databento.json
       - name: Ticks around every candle close (Dukascopy, free; kept in /tmp only)
         timeout-minutes: 200
         run: |
           mkdir -p /tmp/dks; python analysis/preclose.py jobs > /tmp/jobs2; wc -l /tmp/jobs2; npm install --silent -g dukascopy-node >/dev/null 2>&1 || true
           dl() { mkdir -p /tmp/dks/$1; for i in 1 2 3; do dukascopy-node -i usatechidxusd -from "$2" -to "$3" -t tick -f csv -dir /tmp/dks/$1 -r 3 >/tmp/dks/$1.log 2>&1 && return 0; sleep 3; done; }
-          export -f dl; which dukascopy-node; date; head -40 /tmp/jobs2 | xargs -P 12 -L 1 bash -c 'dl $0 $1 $2'; N=$(find /tmp/dks -name '*.csv' | wc -l); echo "first 40: $N files"; [ "$N" -ge 30 ] || { cat $(ls /tmp/dks/*.log | head -1) | tail -5; exit 1; }
+          export -f dl; which dukascopy-node; date; head -n 40 /tmp/jobs2 | xargs -P 12 -L 1 bash -c 'dl $0 $1 $2'; N=$(find /tmp/dks -name '*.csv' | wc -l); echo "first 40: $N files"; [ "$N" -ge 30 ] || { cat $(ls /tmp/dks/*.log | head -1) | tail -n 5; exit 1; }
           tail -n +41 /tmp/jobs2 | xargs -P 14 -L 1 bash -c 'dl $0 $1 $2'; date; find /tmp/dks -name '*.csv' | wc -l
           python analysis/preclose.py main | cut -c1-600
       - name: Flow legs
@@ -53,14 +53,14 @@ jobs:
         run: |
           export DIAG_TAG=batch156; V='lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,expo=8,expor=0.009,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,drop=noiseband,nt=plain'
           export CHAL_VARIANTS="n:$V;l3:tickfill=L3,$V;l18:tickfill=L18,$V;p2:tickfill=P2,$V;p1:tickfill=P1,$V;p5:tickfill=P5,$V"
-          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -20 /tmp/bL.txt; }) &
-          (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -20 /tmp/bD.txt; }) &
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
+          (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
           wait; grep -h "tick fills\|trades kept" /tmp/bL.txt /tmp/bD.txt
       - name: Simulate (one process per era) and combine
         run: |
           J="n:6 l3:6 l18:6 p2:6 p1:6 p5:6 n:live l3:live l18:live p2:live p1:live p5:live"
-          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch156.py run $J > /tmp/log_L.txt 2>&1 || { echo FAILED L; tail -40 /tmp/log_L.txt; }) &
-          (ARGON_FULL=1 python analysis/batch156.py run $J > /tmp/log_D.txt 2>&1 || { echo FAILED D; tail -40 /tmp/log_D.txt; }) &
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch156.py run $J > /tmp/log_L.txt 2>&1 || { echo FAILED L; tail -n 40 /tmp/log_L.txt; }) &
+          (ARGON_FULL=1 python analysis/batch156.py run $J > /tmp/log_D.txt 2>&1 || { echo FAILED D; tail -n 40 /tmp/log_D.txt; }) &
           wait
           python analysis/batch156.py combine
           for e in lockbox2010 databento; do cp /tmp/fills_$e.json analysis/tickfills_$e.json; done

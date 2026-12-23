@@ -42,14 +42,15 @@ def signals():
         for j in byday[d]:
             if j < 25: continue
             b = q5[j]; cm = mins[b[1]] // 5 * 5 + 4; sg = mv.get(cm); e_ = b[2] + 1
-            if not sg or mins[b[2]] > cm or e_ >= n or days[e_] != d or mins[e_] != cm + 1 or mins[e_] >= 900: continue
+            if not sg or mins[b[2]] > cm or e_ >= n or days[e_] != d or mins[e_] >= 900: continue
             q = dict(s19=cs[j] - cs[j - 19], cp=q5[j - 1][6], c20=q5[j - 20][6], e0=EMA[j - 1], e3=EMA[j - 3], hh=max(x[4] for x in q5[j - 8:j]), ll=min(x[5] for x in q5[j - 8:j]), hi=max(op, pc), lo=min(op, pc), m=sum(sg) / len(sg))
             sd = fire('noisetrend', q, b[6]); rp = 2 * (ct[j + 1] - ct[j - 13]) / 14
+            gap = mins[e_] != cm + 1                                           # trading halt after this candle (Mar 2020): no second-by-second question to ask
             if sd:
                 t = off.get(d)
-                if t and t['cost'] <= .1: assert t['side'] == sd and t['entry_min'] == mins[e_], (d, t['side'], sd, t['entry_min'], mins[e_]); seen += 1; add('noisetrend', d, mins[e_], sd, t['risk_pts'], t['entry'], q, b[6])
+                if t and t['cost'] <= .1: assert t['side'] == sd and t['entry_min'] == mins[e_], (d, t['side'], sd, t['entry_min'], mins[e_]); seen += 1; gap or add('noisetrend', d, mins[e_], sd, t['risk_pts'], t['entry'], q, b[6])
                 break
-            if near('noisetrend', q, b[6]) and .75 / rp <= .1: add('noisetrend', d, mins[e_], 0, rp, b[6], q, b[6])
+            if not gap and near('noisetrend', q, b[6]) and .75 / rp <= .1: add('noisetrend', d, mins[e_], 0, rp, b[6], q, b[6])
     miss = sum(1 for d, t in off.items() if d >= SPLIT and t['cost'] <= .1) - seen; print('noise-trend signals not rebuilt:', miss); assert miss <= 3
     # ATR band: every official entry; near misses at the 15-minute marks before the day's first one
     DD, dl, atr = c.daily(s); of = collections.defaultdict(list); R = c.roll(s)
