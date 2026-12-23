@@ -8,7 +8,7 @@ Plan from `analysis/batch85.py` (Classic $39, `crypto1_then_half`): during the c
 | cTrader connection | `ctrader.py` | built, offline-tested; not yet run against a real account |
 | Core + crypto, daily at ~15:50 New York | `bot.py` (`trade`) | built; manual runs only |
 | Loss guards (4% day, 8.5% total; the firm's are 5% / 10%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
-| Intraday rules at 0.5% risk (0.25% funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
+| Intraday rules (0.9% risk in the steps, 0.7% funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
 
 **Secrets** (GitHub only, never in chat or files): `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN`,
 optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at openapi.ctrader.com by the account holder.
@@ -48,6 +48,12 @@ closed and the loop stops.
 rules 0.5% (challenge vs funded size 1.5x, inside The5ers' sizing rule); lock-in x0.3 at 75% of a step's target only once
 the step has its 3 profitable days (batch 103); vol brake, Step 2 x0.6, guard, VXN multiplier as before.
 
+**Funded stage from 23 Dec (batches 137, 158, 160, 161, 163; Dru's OK 23 Dec 12:19):** core 0.75x w, rules 0.7% (was 0.5%), vol brake at a 1.5%
+daily swing (was 1%), Tokyo leg 1.00% (was 0.75%). Steps unchanged (rules 0.9%, no brake). Profit left in the account at a payout is a
+cushion: `reset-cycle` keeps the start balance at the level's own size ($5,000, $7,500, ...), so the loss floor and the +10% scale-up stay
+where The5ers has them. How much to leave in is the account owner's choice (first payout in full, then about 4%, or nothing out until the
+scale-up: both beat taking everything in every test).
+
 **Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
 start balance ($25 on $5K), as min(midnight balance, midnight equity) minus the previous day's balance; 3 such days per
 step. A core held open for weeks books nothing (and an under-water core drags every day down), so the daily run now
@@ -78,8 +84,8 @@ config + `sudo ./svc.sh install && sudo ./svc.sh start` (systemd, starts on boot
 error, backs off on REQUEST_FREQUENCY_EXCEEDED), and reads the symbol list once. **Half days** (Christmas Eve, day after
 Thanksgiving): no rule trades; the daily run moves to 12:35-12:55 New York. **Crypto off:** BTC / ETH symbols and quotes
 are no longer needed. **New modes:** `spreads` (read-only: bid / ask, min size, swaps - run it at 09:31, 09:40, 12:00,
-15:50 to measure real costs) and `reset-cycle` (after a funded payout or scale-up: new start balance, profitable-day count
-cleared).
+15:50 to measure real costs) and `reset-cycle` (after a funded payout or scale-up: start balance = the account level, profitable-day
+count cleared).
 
 ## Batch 117 changes (Gemini's 5th audit, The5ers' prohibited-practices page of 30 Nov 2026)
 
@@ -120,7 +126,7 @@ in ~20-25 s after the backtest's price (the check's compute time). Worth +$34-58
 
 Sell USDJPY just after the 09:55 JST Tokyo fix on Gotobi days (5/10/15/20/25/30 + end of Feb; weekend / Japanese
 holiday -> previous Tokyo business day): order sent 00:54:59.8 UTC (fills on the fix second), server-side stop 0.25 x ATR14 (UTC-day bars, Sundays out),
-flat 01:30 UTC. Risk 1.00% steps / 0.75% funded x size_mult. Skips: Bank of Japan decision days, prop/STOP, the daily
+flat 01:30 UTC. Risk 1.00% in every stage x size_mult. Skips: Bank of Japan decision days, prop/STOP, the daily
 guard, equity already 2.5% of start under the day reference, spread > 1.0 pip until 00:55:18. Position
 label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves it alone). Workflow
 prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20

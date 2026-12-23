@@ -32,15 +32,24 @@ LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE 
 # pre-registered tie-break). Was S = 2.0 / 2.0 / 1.5.
 # Middle setup (batch 106, chosen by Dru 10 Dec): rules 0.75% in the steps, funded core 0.75 / rules 0.5% - challenge vs
 # funded rule size 1.5x, inside The5ers' 'sizes much bigger in the evaluation than when funded' rule. Was 0.5% / 0.375%.
-SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.009), 'funded': dict(C=0.75, S=0.0, K=0.005)}
+SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.009), 'funded': dict(C=0.75, S=0.0, K=0.007)}
 # 13 Dec (Dru, batch 133 'G steps'): Steps rules 0.9% (was 0.75%), no vol brake in the Steps, Step 2 x0.85; funded unchanged.
-# Funded sizing stays as it was - before cutting size after funding, get The5ers' OK (size-change rule, b133/b134).
+# 23 Dec (batches 160, 161, 163): funded rules 0.7% (was 0.5%) with a 1.5% vol brake (was 1%) - judged over 3 years with a lost account replaced;
+# better in both eras and in 23 of 24 stress checks. Steps / funded risk is now 1.29x (was 1.8x), well inside The5ers' size-change rule.
 TARGET = {'step1': 0.10, 'step2': 0.05}
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
 THROTTLE = False                                       # batch 99
 STEPS_BRAKE = False                                    # batch 133 G (Dru, 13 Dec)
-VOL_TARGET = 0.01                                     # batch 91: size x clip(1% / the account's recent daily swing, 0.5, 1)
+VOL_TARGET = 0.01                                     # the daily swing a new account is assumed to have (the simulator's start value)
+FUNDED_BRAKE = 0.015                                  # batch 91: size x clip(this / the account's recent daily swing, 0.5, 1), funded only; was 1%, 1.5% since batch 161
+LADDER = (2500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000)   # High Stakes levels: profit left inside is a cushion,
+                                                      # not a new start (b158, b161) - loss floor and targets stay on the level's own size
+def official_start(bal):
+    """The account level a balance belongs to. Never more than 11% above it (the account is scaled up at +10%): if it is, the level is one we do not
+    know, and the balance itself is used - the stricter loss floor, as before 23 Dec."""
+    lv = max((x for x in LADDER if x <= bal * 1.0005), default=0)
+    return float(lv) if lv and bal / lv <= 1.11 else round(float(bal), 2)
 # The5ers counts a step's profitable day from CLOSED positions: min(midnight balance, midnight equity) - the previous
 # day's balance >= 0.5% of the start balance (3 such days per step). A core held open for weeks books nothing, and a core
 # that is under water drags every day down. So the daily run closes the core and re-opens it at the new size: each day's
@@ -89,7 +98,7 @@ def size_mult(st, eq, brake=True):
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
         notes.append('no vol brake in the steps'); return m, notes
-    vb = min(1.0, max(0.5, VOL_TARGET / math.sqrt(st.get('ewv') or VOL_TARGET ** 2)))   # null / missing -> no brake
+    vb = min(1.0, max(0.5, FUNDED_BRAKE / math.sqrt(st.get('ewv') or VOL_TARGET ** 2)))   # null / missing -> no brake
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
@@ -393,12 +402,12 @@ def main(mode, force, crypto_refresh=False):
         if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count
             if st.get('login_tag') not in (None, login_tag(c.login)): raise Refuse('different account than state.json: not resetting')
             eq, bal = c.equity(); old = st['start_balance']
-            st.update(start_balance=round(bal, 2), prof_days=[], prof_phase=phase_of(st))
+            st.update(start_balance=official_start(bal), prof_days=[], prof_phase=phase_of(st))
             st['last_close_equity'] = round(eq, 2)                          # (Gemini 11th) no fake -x% swing for the vol brake,
             sday = dt.datetime.now(SERVER).date().isoformat()                # and no same-day guard trip from the payout itself
             st.setdefault('day', {})[sday] = dict(st['day'].get(sday, {}), ref=max(eq, bal), bal0=round(bal, 2), first_seen=dt.datetime.now(SERVER).strftime('%H:%M'))
             save_state(st)
-            rec.update(reset=f'start balance {old} -> {round(bal, 2)}, profitable days cleared'); return log(rec)
+            rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared'); return log(rec)
         safety(c, st, t, ccy)
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:

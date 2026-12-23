@@ -317,9 +317,10 @@ def test_crypto_capped_at_one_x_equity(env, monkeypatch):
 def test_vol_brake():
     st = dict(phase='step1', start_balance=5000.0, ewv=0.02 ** 2)               # G (13 Dec): no vol brake in the Steps
     assert P.size_mult(st, 5000.0)[0] == 1.0 and 'no vol brake in the steps' in P.size_mult(st, 5000.0)[1]
-    st['phase'] = 'funded'                                                     # funded keeps it: swinging 2% a day, half size
-    assert abs(P.size_mult(st, 5000.0)[0] - 0.5) < 1e-9
-    st['ewv'] = 0.0125 ** 2; assert abs(P.size_mult(st, 5000.0)[0] - 0.8) < 1e-9
+    st['phase'] = 'funded'                                                     # funded keeps it, at 1.5% since batch 161: swinging 2% a day -> x0.75
+    assert abs(P.size_mult(st, 5000.0)[0] - 0.75) < 1e-9
+    st['ewv'] = 0.03 ** 2; assert abs(P.size_mult(st, 5000.0)[0] - 0.5) < 1e-9       # never under half
+    st['ewv'] = 0.0125 ** 2; assert P.size_mult(st, 5000.0)[0] == 1.0
     st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5000.0)[0] == 1.0                 # calm: never above 1
 
 def test_swing_updates_once_a_day():
@@ -331,6 +332,7 @@ def test_crypto_signal_weekly_size_daily(env, monkeypatch):
     monkeypatch.setattr(P, 'SIZES', {'step1': dict(C=1.0, S=2.0, K=0.005), 'step2': dict(C=1.0, S=2.0, K=0.005), 'funded': dict(C=0.75, S=1.5, K=0.00375)})   # crypto machinery, if ever switched back on
     """The crypto signal is fetched once a week, but its size follows the day's multiplier (like the simulator)."""
     monkeypatch.setattr(P, 'STEPS_BRAKE', True)                                # (the brake under test; off in the Steps since G)
+    monkeypatch.setattr(P, 'FUNDED_BRAKE', 0.01)
     f, tmp = env; P.main('trade', True); btc0 = net(f, 2); n_yahoo = f.order.count('yahoo')
     st = state(tmp); st['ewv'] = 0.02 ** 2; json.dump(st, open(tmp / 'state.json', 'w'))   # account swinging 2%/day: brake x0.5
     P.main('trade', True)
@@ -396,12 +398,13 @@ def test_lock_in_waits_for_three_profitable_days():
     st['prof_days'].append('c'); assert abs(P.size_mult(st, 5400.0)[0] - 0.3) < 1e-9
     st['prof_phase'] = 'step2'; assert P.size_mult(st, 5400.0)[0] == 1.0          # days from another phase don't count
 
-def test_g_setup_sizes():
-    """13 Dec (Dru, batch 133 G): Steps rules 0.9%, funded unchanged. The gap (1.8x) breaks our old 1.5x guard on purpose,
-    so funded sizing must be settled with The5ers first: every funded sizing note says so until it is."""
-    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.005)
+def test_g_setup_sizes(monkeypatch):
+    """13 Dec (Dru, batch 133 G): Steps rules 0.9%. 23 Dec (batches 160-163): funded 0.7%, so the steps are 1.29x the funded size
+    and the size-gap warning is gone; it comes back if anyone widens the gap past 1.5x again."""
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.007) and P.FUNDED_BRAKE == 0.015
     assert P.STEP2_MULT == 0.85 and P.STEPS_BRAKE is False
-    assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
+    assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
+    monkeypatch.setitem(P.SIZES, 'funded', dict(C=0.75, S=0.0, K=0.005)); assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
     assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='step1', start_balance=5000.0), 5000.0)[1])
 
 def test_core_not_booked_on_a_flat_day_or_once_three_days_are_in(env, monkeypatch):
@@ -424,6 +427,14 @@ def test_reset_cycle_new_start_and_count(env):
     f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a', 'b', 'c'], phase='funded')
     f.balance = 7500.0; P.main('reset-cycle', True)
     s = state(tmp); assert s['start_balance'] == 7500.0 and s['prof_days'] == [] and s['prof_phase'] == 'funded'
+
+def test_reset_cycle_keeps_the_official_start_when_profit_is_left_in(env):
+    """Batches 158 / 161: $200 left inside a $5K account is a cushion above the firm's $4,500 floor, not a new start balance."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a'], phase='funded')
+    f.balance = 5200.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 5000.0
+    f.balance = 7650.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 7500.0
+    assert [P.official_start(x) for x in (4999.0, 5000.0, 5480.0, 7499.99, 10000.0)] == [5000.0, 5000.0, 5000.0, 7500.0, 10000.0]
+    assert [P.official_start(x) for x in (1200.0, 17500.0, 6000.0)] == [1200.0, 17500.0, 6000.0]     # not a level we know: the stricter floor
 
 def test_spreads_mode_logs_and_places_nothing(env, monkeypatch, tmp_path):
     f, tmp = env; monkeypatch.setattr(P, 'HERE', str(tmp_path)); n = len(f.orders)

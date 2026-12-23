@@ -2,7 +2,7 @@
 
 On a Gotobi day (the 5th/10th/15th/20th/25th/30th or the last day of February; a weekend or Japanese holiday moves it to
 the previous Tokyo business day), SELL USDJPY just after the 09:55 JST Tokyo fix (00:55 UTC), server-side stop 0.25 x
-ATR14, flat at 01:30 UTC. Risk 1.00% of equity in the steps, 0.75% funded, times the daily bot's size_mult (Step 2,
+ATR14, flat at 01:30 UTC. Risk 1.00% of equity in every stage (0.75% funded until 23 Dec, batch 137), times the daily bot's size_mult (Step 2,
 lock-in) but NOT its Nasdaq vol brake (batch 127 got_free) - exactly the backtest.
 
 Guards: skip Bank of Japan decision days; skip if prop/STOP exists or the daily guard says stop; skip if equity is already
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import bot as B
 import holidays
 UTC = dt.timezone.utc
-RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.0075}
+RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.010}
 ATR_K = 0.25; MAX_SPREAD = 0.010; DAY_SKIP = 0.025; LABEL = 'argon-rule-gotobi'
 CONNECT_AT = (0, 46, 0); PREP = (0, 54, 30); ENTRY = (0, 54, 59, 800000); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
 # (23 Dec, analysis/fixsec.py: 1,219 Gotobi days of ticks. The backtest sells at the first tick of 00:55:00; USDJPY then drops 0.4-0.6 bp within
