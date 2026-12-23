@@ -1,0 +1,516 @@
+{
+ "prereg": "analysis/BATCH168_PREREG.md",
+ "arms": {
+  "now3": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3252.0,
+     "net_p10": 2763.0,
+     "net_median": 7323.0,
+     "losing_pct": 0.1,
+     "funded_3m_pct": 60.5,
+     "accounts_bought": 9.0,
+     "median_months_to_funded": 2.5
+    },
+    "half": {
+     "net_per_year": 1433.6,
+     "net_p10": 777.0,
+     "net_median": 3293.0,
+     "losing_pct": 2.3,
+     "funded_3m_pct": 50.7,
+     "accounts_bought": 12.2,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4282.5,
+     "net_p10": 3900.0,
+     "net_median": 9637.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.3,
+     "accounts_bought": 8.8,
+     "median_months_to_funded": 2.1
+    },
+    "half": {
+     "net_per_year": 1475.0,
+     "net_p10": 834.0,
+     "net_median": 3443.0,
+     "losing_pct": 2.4,
+     "funded_3m_pct": 56.5,
+     "accounts_bought": 14.0,
+     "median_months_to_funded": 2.6
+    }
+   }
+  },
+  "now2": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3187.0,
+     "net_p10": 2724.0,
+     "net_median": 7176.0,
+     "losing_pct": 0.1,
+     "funded_3m_pct": 60.8,
+     "accounts_bought": 9.2,
+     "median_months_to_funded": 2.5
+    },
+    "half": {
+     "net_per_year": 1433.6,
+     "net_p10": 753.0,
+     "net_median": 3276.0,
+     "losing_pct": 2.5,
+     "funded_3m_pct": 50.8,
+     "accounts_bought": 12.4,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4257.1,
+     "net_p10": 3897.0,
+     "net_median": 9568.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.5,
+     "accounts_bought": 8.8,
+     "median_months_to_funded": 2.0
+    },
+    "half": {
+     "net_per_year": 1468.1,
+     "net_p10": 833.0,
+     "net_median": 3426.0,
+     "losing_pct": 2.5,
+     "funded_3m_pct": 57.3,
+     "accounts_bought": 14.3,
+     "median_months_to_funded": 2.6
+    }
+   }
+  },
+  "cal": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3200.1,
+     "net_p10": 2726.0,
+     "net_median": 7207.0,
+     "losing_pct": 0.1,
+     "funded_3m_pct": 61.0,
+     "accounts_bought": 9.2,
+     "median_months_to_funded": 2.4
+    },
+    "half": {
+     "net_per_year": 1426.3,
+     "net_p10": 755.0,
+     "net_median": 3259.0,
+     "losing_pct": 2.4,
+     "funded_3m_pct": 50.7,
+     "accounts_bought": 12.4,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4281.1,
+     "net_p10": 3935.0,
+     "net_median": 9628.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.6,
+     "accounts_bought": 8.8,
+     "median_months_to_funded": 2.0
+    },
+    "half": {
+     "net_per_year": 1455.0,
+     "net_p10": 809.0,
+     "net_median": 3403.0,
+     "losing_pct": 2.5,
+     "funded_3m_pct": 57.0,
+     "accounts_bought": 14.4,
+     "median_months_to_funded": 2.6
+    }
+   }
+  },
+  "none": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3217.8,
+     "net_p10": 2752.0,
+     "net_median": 7254.0,
+     "losing_pct": 0.1,
+     "funded_3m_pct": 61.1,
+     "accounts_bought": 9.1,
+     "median_months_to_funded": 2.4
+    },
+    "half": {
+     "net_per_year": 1433.8,
+     "net_p10": 764.0,
+     "net_median": 3261.0,
+     "losing_pct": 2.4,
+     "funded_3m_pct": 50.7,
+     "accounts_bought": 12.4,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4312.2,
+     "net_p10": 3963.0,
+     "net_median": 9709.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.7,
+     "accounts_bought": 8.8,
+     "median_months_to_funded": 2.0
+    },
+    "half": {
+     "net_per_year": 1461.7,
+     "net_p10": 807.0,
+     "net_median": 3422.0,
+     "losing_pct": 2.6,
+     "funded_3m_pct": 57.1,
+     "accounts_bought": 14.4,
+     "median_months_to_funded": 2.6
+    }
+   }
+  },
+  "q3": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3736.3,
+     "net_p10": 3287.0,
+     "net_median": 8354.0,
+     "losing_pct": 0.1,
+     "funded_3m_pct": 62.7,
+     "accounts_bought": 7.8,
+     "median_months_to_funded": 2.4
+    },
+    "half": {
+     "net_per_year": 1482.8,
+     "net_p10": 891.0,
+     "net_median": 3417.0,
+     "losing_pct": 1.9,
+     "funded_3m_pct": 49.9,
+     "accounts_bought": 10.9,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4825.6,
+     "net_p10": 4468.0,
+     "net_median": 10826.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 70.8,
+     "accounts_bought": 7.3,
+     "median_months_to_funded": 2.0
+    },
+    "half": {
+     "net_per_year": 1524.6,
+     "net_p10": 938.0,
+     "net_median": 3520.0,
+     "losing_pct": 1.6,
+     "funded_3m_pct": 53.8,
+     "accounts_bought": 11.9,
+     "median_months_to_funded": 2.8
+    }
+   }
+  },
+  "qcal": {
+   "lockbox2010": {
+    "full": {
+     "net_per_year": 3660.8,
+     "net_p10": 3210.0,
+     "net_median": 8194.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 63.0,
+     "accounts_bought": 7.8,
+     "median_months_to_funded": 2.4
+    },
+    "half": {
+     "net_per_year": 1473.4,
+     "net_p10": 891.0,
+     "net_median": 3382.0,
+     "losing_pct": 1.7,
+     "funded_3m_pct": 51.0,
+     "accounts_bought": 11.1,
+     "median_months_to_funded": 3.0
+    }
+   },
+   "databento": {
+    "full": {
+     "net_per_year": 4844.2,
+     "net_p10": 4511.0,
+     "net_median": 10931.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 71.1,
+     "accounts_bought": 7.4,
+     "median_months_to_funded": 2.0
+    },
+    "half": {
+     "net_per_year": 1543.1,
+     "net_p10": 1003.0,
+     "net_median": 3581.0,
+     "losing_pct": 1.7,
+     "funded_3m_pct": 55.5,
+     "accounts_bought": 12.1,
+     "median_months_to_funded": 2.7
+    }
+   }
+  }
+ },
+ "score_against_now3": {
+  "now3": {
+   "lockbox2010": 0.0,
+   "databento": 0.0
+  },
+  "now2": {
+   "lockbox2010": -0.0139,
+   "databento": -0.0056
+  },
+  "cal": {
+   "lockbox2010": -0.0126,
+   "databento": -0.0037
+  },
+  "none": {
+   "lockbox2010": -0.0073,
+   "databento": 0.0028
+  },
+  "q3": {
+   "lockbox2010": 0.1139,
+   "databento": 0.1029
+  },
+  "qcal": {
+   "lockbox2010": 0.0957,
+   "databento": 0.1094
+  }
+ },
+ "checks": {
+  "score": false,
+  "era2": false,
+  "p10": true,
+  "with_4x": false
+ },
+ "passed": false,
+ "windows": {
+  "lockbox2010 now3": {
+   "atrband 588": {
+    "n": 59,
+    "at_once": -0.1781,
+    "waited": -0.1313
+   },
+   "atrband 603": {
+    "n": 109,
+    "at_once": 0.1129,
+    "waited": 0.0901
+   },
+   "atrband 843": {
+    "n": 28,
+    "at_once": -0.0773,
+    "waited": -0.0527
+   },
+   "noisetrend 588": {
+    "n": 52,
+    "at_once": 0.3884,
+    "waited": 0.4765
+   },
+   "noisetrend 603": {
+    "n": 24,
+    "at_once": -0.0045,
+    "waited": -0.0298
+   },
+   "noisetrend 843": {
+    "n": 4,
+    "at_once": -0.3994,
+    "waited": -0.4197
+   },
+   "gone": 14
+  },
+  "lockbox2010 cal": {
+   "atrband 588": {
+    "n": 6,
+    "at_once": -0.4046,
+    "waited": -0.3268
+   },
+   "atrband 603": {
+    "n": 18,
+    "at_once": 0.0271,
+    "waited": -0.0248
+   },
+   "noisetrend 588": {
+    "n": 3,
+    "at_once": 0.0781,
+    "waited": 0.0961
+   },
+   "noisetrend 603": {
+    "n": 3,
+    "at_once": 2.0004,
+    "waited": 1.6096
+   },
+   "gone": 2
+  },
+  "lockbox2010 q3": {
+   "atrband 588": {
+    "n": 59,
+    "at_once": -0.1781,
+    "waited": -0.1313
+   },
+   "atrband 603": {
+    "n": 109,
+    "at_once": 0.1129,
+    "waited": 0.0901
+   },
+   "atrband 843": {
+    "n": 28,
+    "at_once": -0.0773,
+    "waited": -0.0527
+   },
+   "noisetrend 588": {
+    "n": 52,
+    "at_once": 0.3884,
+    "waited": 0.4765
+   },
+   "noisetrend 603": {
+    "n": 24,
+    "at_once": -0.0045,
+    "waited": -0.0298
+   },
+   "noisetrend 843": {
+    "n": 4,
+    "at_once": -0.3994,
+    "waited": -0.4197
+   },
+   "gone": 14
+  },
+  "lockbox2010 qcal": {
+   "atrband 588": {
+    "n": 6,
+    "at_once": -0.4046,
+    "waited": -0.3268
+   },
+   "atrband 603": {
+    "n": 18,
+    "at_once": 0.0271,
+    "waited": -0.0248
+   },
+   "noisetrend 588": {
+    "n": 3,
+    "at_once": 0.0781,
+    "waited": 0.0961
+   },
+   "noisetrend 603": {
+    "n": 3,
+    "at_once": 2.0004,
+    "waited": 1.6096
+   },
+   "gone": 2
+  },
+  "databento now3": {
+   "atrband 588": {
+    "n": 22,
+    "at_once": 0.0436,
+    "waited": 0.0962
+   },
+   "atrband 603": {
+    "n": 62,
+    "at_once": 0.2885,
+    "waited": 0.26
+   },
+   "atrband 843": {
+    "n": 16,
+    "at_once": 0.1338,
+    "waited": 0.1119
+   },
+   "noisetrend 588": {
+    "n": 46,
+    "at_once": 1.1925,
+    "waited": 1.0099
+   },
+   "noisetrend 603": {
+    "n": 23,
+    "at_once": -0.0613,
+    "waited": -0.0095
+   },
+   "noisetrend 843": {
+    "n": 3,
+    "at_once": 0.2855,
+    "waited": 0.0722
+   },
+   "gone": 14
+  },
+  "databento cal": {
+   "atrband 588": {
+    "n": 1,
+    "at_once": -0.508,
+    "waited": -0.3858
+   },
+   "atrband 603": {
+    "n": 20,
+    "at_once": 0.246,
+    "waited": 0.2167
+   },
+   "noisetrend 588": {
+    "n": 3,
+    "at_once": -1.0303,
+    "waited": -0.7337
+   },
+   "noisetrend 603": {
+    "n": 4,
+    "at_once": 0.0984,
+    "waited": 0.1171
+   },
+   "gone": 4
+  },
+  "databento q3": {
+   "atrband 588": {
+    "n": 22,
+    "at_once": 0.0436,
+    "waited": 0.0962
+   },
+   "atrband 603": {
+    "n": 62,
+    "at_once": 0.2885,
+    "waited": 0.26
+   },
+   "atrband 843": {
+    "n": 16,
+    "at_once": 0.1338,
+    "waited": 0.1119
+   },
+   "noisetrend 588": {
+    "n": 46,
+    "at_once": 1.1925,
+    "waited": 1.0099
+   },
+   "noisetrend 603": {
+    "n": 23,
+    "at_once": -0.0613,
+    "waited": -0.0095
+   },
+   "noisetrend 843": {
+    "n": 3,
+    "at_once": 0.2855,
+    "waited": 0.0722
+   },
+   "gone": 14
+  },
+  "databento qcal": {
+   "atrband 588": {
+    "n": 1,
+    "at_once": -0.508,
+    "waited": -0.3858
+   },
+   "atrband 603": {
+    "n": 20,
+    "at_once": 0.246,
+    "waited": 0.2167
+   },
+   "noisetrend 588": {
+    "n": 3,
+    "at_once": -1.0303,
+    "waited": -0.7337
+   },
+   "noisetrend 603": {
+    "n": 4,
+    "at_once": 0.0984,
+    "waited": 0.1171
+   },
+   "gone": 4
+  }
+ }
+}
