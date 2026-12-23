@@ -1,0 +1,9 @@
+# Batch 192 pre-registration (main session, 23 Dec 2026 ~17:55 UTC) - is a noise-trend signal worth more while the early ticket is still winning?
+
+Seen before this was written (leaks.py, b189, NQ, both eras): noise-trend signals refused because QuantLab's ticket held the slot or the room were worth +0.80 / +0.65R and +0.77 / +0.60R, the others about +0.26 / +0.23R; QuantLab tickets still open at that moment were +2.2R ahead on average. So a noise-trend
+signal on a day that has run one way since the open may be worth two to three times an ordinary one. That was seen in a selection (refused signals only), on the eras everything else was chosen on. b157 tested something near it, the SIDE of the opening candle: strong on NQ, not repeated on YM and RTY. This is a
+narrower statement: QuantLab's own ticket (09:35 entry, trailing exit) is still open, on the same side, at the minute of the noise-trend signal.
+Group A = same-side QuantLab ticket still open at the signal; group B = every other noise-trend signal. Net R per signal (official entries and exits, size 1, costs as in the book), no slot or cap.
+Cells: NQ 2015-20, NQ 2021-26 (seen in part); never looked at: ES 2015-20, ES 2021-26, YM 2021-26, RTY 2021-26, NQ and ES Jan 2011-Aug 2015. Same question for the ATR band on NQ (second rule, both eras).
+REAL only if all of these hold: A minus B at least +0.15R on NQ in both eras; pooled over ES (two eras), YM and RTY positive with permutation p <= 0.02 (5,000 shuffles inside each cell) and positive in at least 3 of these 4 cells; not negative on NQ 2011-15; positive for the ATR band on NQ in both eras.
+If real: one campaign batch (b193): the noise-trend ticket x1.4 in group A, the others scaled down so that the average risk is unchanged, against b191's reference with the usual lines. If not: closed, together with b157, for good on these eras.
