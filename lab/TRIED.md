@@ -1401,3 +1401,23 @@ analysis/BATCH150_PREREG.md, breakdays.py, batch150.json). The future's own move
   arm also halves the swap saved, which is conservative; the rule was set before the run and stands.)
 - Not adopted. Closing and reopening the same position daily also looks like The5ers' item 17 (one trade idea split over days). What it shows: the core is not what drives the
   campaign any more. No other out / in times or break types.
+
+**What holding the core really costs (23 Dec, measurement, 0 trials; analysis/carry_check.py, 8,256 hours of the live CFD against the future since Jul 2025):** the swap is 1.30 bp a
+night (4.7% a year), but the CFD also gains 1.10 bp a night on the future, credited inside the 17:00-18:00 break. Net cost 0.73% a year, NOT the 6% every campaign since b85 has
+charged. At the real cost N is $1,591 / half $804 (2015-20) and $2,065 / $823 (2021-26), survival 38.7 / 42.6% (at 6%: $1,399 / $688, $1,839 / $695, 35.1 / 39.3). Use markup 0.0073
+(batch86.MARKUP) next to 6% from now on. SP500's swap is dearer: 7.2% a year against a 3.5% gain.
+- b150 re-run at the real cost: stepping out over the breaks saves no financing (the gain is credited in the same hour the swap is charged): $1,617 / $772 and $1,983 / $803. Closed.
+
+**b151 FAILED (main session, 23 Dec): less always-long core, more funded rule risk** (core 0 / 0.25x / 0.50x in both stages x funded rules 0.5-0.9%; analysis/BATCH151_PREREG.md,
+batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same money, safer". At the real cost, vs N $1,591 / $804 and $2,065 / $823, funded within 3 months 66 / 74%:
+- no core, funded rules 0.5%: $977 / $594 and $1,710 / $824, 48 / 63% within 3 months, survival 44.7 / 57.9%. Core 0.25x: $1,188 / $663 and $1,938 / $848, survival 44.7 / 57.9%.
+- core 0.50x with funded rules 0.6%: $1,440 / $757 and $2,140 / $863, survival 33.8 / 42.6% (nearest). Funded rules at 0.75-0.9% only shorten the account's life (survival 11-31%).
+- The core still earns its place in 2015-20 (speed and money); the gain from cutting it exists only in 2021-26. Core / rules balance closed.
+
+**b152 FAILED, near miss (main session, 23 Dec): the Tokyo-fix leg bigger, at its real cost** (spread at the fix measured live: 0.0 pip at 00:50 / 00:55 / 01:15 / 01:30 UTC; commission 0.40 bp;
++0.2 pip slippage; analysis/BATCH152_PREREG.md, flows6.py, batch152.json). The leg itself: +21.5R / +34.4R / +39.9R (t 2.6 / 3.3 / 4.1), positive in 14 of 17 years.
+- vs NT (1.00% in every stage) $1,557 / $745 and $1,976 / $730: x1.5 $1,731 / $791 and $2,194 / $769 (+11% / +6%, +11% / +5%), still ahead at 1.5x cost, but 2015-20 survival 36.0 -> 33.2%
+  (floor -1 pt); 2021-26 survival unchanged (40.0). x1.25 +3% half edge; x2 survival -6 / -4 pts. Not adopted; do not retry sizes on these eras.
+**b153 FAILED (same run): buying USDJPY from 08:00 Tokyo into the fix on the same days.** Own test passes (+27R / +32R / +10R, t 4.9 over 2010-22) but since 2022 only +3R in five years
+  (2021-26 t 1.1); campaign at 0.5% +4% half edge and -1.9 pts survival in 2021-26, at 1.0% worse in 2021-26. The 03:00 version: +68R / +34R / -3R, negative every year since 2023:
+  the pre-fix rise has been arbitraged, the post-fix fall has not. No other entry times.

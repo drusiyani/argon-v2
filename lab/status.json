@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-23T01:02:14Z",
- "state": "testing",
- "headline": "Core size test",
+ "updated": "2026-12-23T02:02:54Z",
+ "state": "found",
+ "headline": "5 batches run",
  "found": [
   {
    "batch": 137,
@@ -13,8 +13,23 @@
   }
  ],
  "queue": 0,
- "tested": 151,
+ "tested": 154,
  "recent": [
+  {
+   "batch": 153,
+   "name": "Buy into the Tokyo fix",
+   "result": "failed"
+  },
+  {
+   "batch": 152,
+   "name": "Bigger Tokyo leg",
+   "result": "failed"
+  },
+  {
+   "batch": 151,
+   "name": "Less core",
+   "result": "failed"
+  },
   {
    "batch": 154,
    "name": "Quiet-hours FX fades",
@@ -59,21 +74,6 @@
    "batch": 143,
    "name": "EURUSD session legs",
    "result": "failed"
-  },
-  {
-   "batch": 142,
-   "name": "Exits + NR4 holdout",
-   "result": "failed"
-  },
-  {
-   "batch": 141,
-   "name": "Faster orders",
-   "result": "passed"
-  },
-  {
-   "batch": 140,
-   "name": "NR4 tilt (weak)",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
