@@ -1,20 +1,20 @@
 {
- "updated": "2026-12-23T16:46:01Z",
+ "updated": "2026-12-23T16:52:01Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5193.38,
- "balance": 5006.03,
- "day_pnl": 187.35,
+ "equity": 5153.01,
+ "balance": 5103.24,
+ "day_pnl": 146.98,
  "target": 0.1,
  "prof_days": 1,
  "need_days": 3,
- "open": 2,
+ "open": 1,
  "halted": false,
  "history": [
   {
    "d": "2026-12-23",
-   "eq": 5193.38
+   "eq": 5153.01
   }
  ],
  "scope": "SCOPE_TRADE",
@@ -38,6 +38,13 @@
    "kind": "open",
    "id": "quantlab|NQ|2026-12-23|575|5",
    "status": "open"
+  },
+  {
+   "at": "2026-12-23 11:51:02",
+   "kind": "close",
+   "id": "quantlab|NQ|2026-12-23|575|5",
+   "status": "closed",
+   "reason": "Argon exited 11:50 at 27909.40"
   }
  ]
 }
