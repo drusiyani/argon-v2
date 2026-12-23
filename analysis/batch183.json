@@ -1,0 +1,1963 @@
+{
+ "prereg": "analysis/BATCH183_PREREG.md",
+ "guard": "G3",
+ "arms": {
+  "live": {
+   "base 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3051.4,
+      "net_p10": 2615.0,
+      "net_median": 6871.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 59.9,
+      "funded_days_pct": 65.9,
+      "accounts_bought": 9.2,
+      "end_account": 13631.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1333.4,
+      "net_p10": 678.0,
+      "net_median": 3042.0,
+      "losing_pct": 2.7,
+      "funded_3m_pct": 50.3,
+      "funded_days_pct": 52.9,
+      "accounts_bought": 12.6,
+      "end_account": 9162.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3982.9,
+      "net_p10": 3555.0,
+      "net_median": 8990.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 67.8,
+      "funded_days_pct": 67.2,
+      "accounts_bought": 9.3,
+      "end_account": 14531.0,
+      "median_months_to_funded": 2.1
+     },
+     "half": {
+      "net_per_year": 1380.6,
+      "net_p10": 684.0,
+      "net_median": 3226.0,
+      "losing_pct": 3.1,
+      "funded_3m_pct": 54.8,
+      "funded_days_pct": 51.3,
+      "accounts_bought": 14.7,
+      "end_account": 8842.0,
+      "median_months_to_funded": 2.7
+     }
+    }
+   },
+   "q25 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3650.7,
+      "net_p10": 3165.0,
+      "net_median": 8112.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 60.1,
+      "funded_days_pct": 69.7,
+      "accounts_bought": 6.8,
+      "end_account": 16541.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1400.9,
+      "net_p10": 783.0,
+      "net_median": 3154.0,
+      "losing_pct": 2.2,
+      "funded_3m_pct": 45.6,
+      "funded_days_pct": 55.3,
+      "accounts_bought": 9.4,
+      "end_account": 10225.0,
+      "median_months_to_funded": 3.3
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4917.3,
+      "net_p10": 4410.0,
+      "net_median": 11003.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 66.4,
+      "funded_days_pct": 72.7,
+      "accounts_bought": 6.2,
+      "end_account": 18828.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1428.0,
+      "net_p10": 817.0,
+      "net_median": 3280.0,
+      "losing_pct": 2.2,
+      "funded_3m_pct": 49.7,
+      "funded_days_pct": 53.2,
+      "accounts_bought": 10.8,
+      "end_account": 9574.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "q25 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3703.2,
+      "net_p10": 3247.0,
+      "net_median": 8294.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.0,
+      "funded_days_pct": 71.4,
+      "accounts_bought": 7.4,
+      "end_account": 16381.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1455.8,
+      "net_p10": 871.0,
+      "net_median": 3324.0,
+      "losing_pct": 1.9,
+      "funded_3m_pct": 52.4,
+      "funded_days_pct": 58.9,
+      "accounts_bought": 10.6,
+      "end_account": 10137.0,
+      "median_months_to_funded": 2.9
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5008.2,
+      "net_p10": 4574.0,
+      "net_median": 11211.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 69.7,
+      "funded_days_pct": 74.0,
+      "accounts_bought": 6.6,
+      "end_account": 18862.0,
+      "median_months_to_funded": 2.1
+     },
+     "half": {
+      "net_per_year": 1466.2,
+      "net_p10": 852.0,
+      "net_median": 3365.0,
+      "losing_pct": 2.2,
+      "funded_3m_pct": 53.5,
+      "funded_days_pct": 55.3,
+      "accounts_bought": 11.9,
+      "end_account": 9579.0,
+      "median_months_to_funded": 2.8
+     }
+    }
+   },
+   "base>q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4394.6,
+      "net_p10": 3640.0,
+      "net_median": 9624.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 59.9,
+      "funded_days_pct": 73.6,
+      "accounts_bought": 7.1,
+      "end_account": 19795.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1576.2,
+      "net_p10": 903.0,
+      "net_median": 3501.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 50.3,
+      "funded_days_pct": 60.7,
+      "accounts_bought": 10.4,
+      "end_account": 11003.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5019.5,
+      "net_p10": 4360.0,
+      "net_median": 11194.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 67.8,
+      "funded_days_pct": 77.7,
+      "accounts_bought": 6.2,
+      "end_account": 21659.0,
+      "median_months_to_funded": 2.1
+     },
+     "half": {
+      "net_per_year": 1409.3,
+      "net_p10": 766.0,
+      "net_median": 3183.0,
+      "losing_pct": 2.4,
+      "funded_3m_pct": 54.8,
+      "funded_days_pct": 61.8,
+      "accounts_bought": 11.4,
+      "end_account": 10090.0,
+      "median_months_to_funded": 2.7
+     }
+    }
+   },
+   "q25>q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4502.8,
+      "net_p10": 3742.0,
+      "net_median": 9804.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 60.1,
+      "funded_days_pct": 73.1,
+      "accounts_bought": 5.9,
+      "end_account": 20284.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1541.3,
+      "net_p10": 857.0,
+      "net_median": 3394.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 45.6,
+      "funded_days_pct": 57.8,
+      "accounts_bought": 8.8,
+      "end_account": 11042.0,
+      "median_months_to_funded": 3.3
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5175.6,
+      "net_p10": 4591.0,
+      "net_median": 11626.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 66.4,
+      "funded_days_pct": 77.3,
+      "accounts_bought": 5.1,
+      "end_account": 22205.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1417.4,
+      "net_p10": 804.0,
+      "net_median": 3186.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 49.7,
+      "funded_days_pct": 59.3,
+      "accounts_bought": 9.5,
+      "end_account": 10155.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "q25>q0 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4707.3,
+      "net_p10": 3922.0,
+      "net_median": 10336.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.0,
+      "funded_days_pct": 71.5,
+      "accounts_bought": 7.2,
+      "end_account": 18738.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1693.8,
+      "net_p10": 999.0,
+      "net_median": 3738.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 52.4,
+      "funded_days_pct": 56.5,
+      "accounts_bought": 10.9,
+      "end_account": 10499.0,
+      "median_months_to_funded": 2.9
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5352.0,
+      "net_p10": 4931.0,
+      "net_median": 12009.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 69.7,
+      "funded_days_pct": 74.5,
+      "accounts_bought": 6.5,
+      "end_account": 19342.0,
+      "median_months_to_funded": 2.1
+     },
+     "half": {
+      "net_per_year": 1564.7,
+      "net_p10": 946.0,
+      "net_median": 3544.0,
+      "losing_pct": 1.9,
+      "funded_3m_pct": 53.5,
+      "funded_days_pct": 56.2,
+      "accounts_bought": 11.7,
+      "end_account": 9848.0,
+      "median_months_to_funded": 2.8
+     }
+    }
+   },
+   "q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4709.7,
+      "net_p10": 4020.0,
+      "net_median": 10396.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 58.6,
+      "funded_days_pct": 73.4,
+      "accounts_bought": 5.1,
+      "end_account": 21029.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1537.3,
+      "net_p10": 836.0,
+      "net_median": 3367.0,
+      "losing_pct": 1.9,
+      "funded_3m_pct": 42.7,
+      "funded_days_pct": 56.4,
+      "accounts_bought": 7.8,
+      "end_account": 11220.0,
+      "median_months_to_funded": 3.5
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5670.2,
+      "net_p10": 4881.0,
+      "net_median": 12567.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 59.6,
+      "funded_days_pct": 76.1,
+      "accounts_bought": 4.3,
+      "end_account": 24731.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1458.2,
+      "net_p10": 732.0,
+      "net_median": 3202.0,
+      "losing_pct": 2.2,
+      "funded_3m_pct": 41.4,
+      "funded_days_pct": 55.2,
+      "accounts_bought": 8.4,
+      "end_account": 10944.0,
+      "median_months_to_funded": 3.7
+     }
+    }
+   },
+   "q0 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4764.8,
+      "net_p10": 4081.0,
+      "net_median": 10509.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 62.1,
+      "funded_days_pct": 74.7,
+      "accounts_bought": 5.6,
+      "end_account": 21006.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1591.0,
+      "net_p10": 892.0,
+      "net_median": 3536.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 48.9,
+      "funded_days_pct": 59.9,
+      "accounts_bought": 8.9,
+      "end_account": 11120.0,
+      "median_months_to_funded": 3.1
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5764.9,
+      "net_p10": 5088.0,
+      "net_median": 12940.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.4,
+      "funded_days_pct": 78.0,
+      "accounts_bought": 4.7,
+      "end_account": 24577.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1545.3,
+      "net_p10": 906.0,
+      "net_median": 3417.0,
+      "losing_pct": 1.6,
+      "funded_3m_pct": 47.1,
+      "funded_days_pct": 59.4,
+      "accounts_bought": 9.2,
+      "end_account": 10941.0,
+      "median_months_to_funded": 3.2
+     }
+    }
+   },
+   "q0 13/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4752.5,
+      "net_p10": 4116.0,
+      "net_median": 10460.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 65.2,
+      "funded_days_pct": 75.8,
+      "accounts_bought": 5.9,
+      "end_account": 20684.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1617.1,
+      "net_p10": 924.0,
+      "net_median": 3624.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 52.9,
+      "funded_days_pct": 62.0,
+      "accounts_bought": 9.5,
+      "end_account": 11043.0,
+      "median_months_to_funded": 2.9
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5844.3,
+      "net_p10": 5233.0,
+      "net_median": 13153.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 68.4,
+      "funded_days_pct": 79.5,
+      "accounts_bought": 4.9,
+      "end_account": 24622.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1560.9,
+      "net_p10": 911.0,
+      "net_median": 3518.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 51.5,
+      "funded_days_pct": 61.1,
+      "accounts_bought": 10.0,
+      "end_account": 10891.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "q0 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4875.8,
+      "net_p10": 4034.0,
+      "net_median": 10648.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 62.1,
+      "funded_days_pct": 70.9,
+      "accounts_bought": 6.5,
+      "end_account": 19468.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1669.9,
+      "net_p10": 904.0,
+      "net_median": 3670.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 48.9,
+      "funded_days_pct": 54.6,
+      "accounts_bought": 9.9,
+      "end_account": 10646.0,
+      "median_months_to_funded": 3.1
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5981.8,
+      "net_p10": 5283.0,
+      "net_median": 13474.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.4,
+      "funded_days_pct": 74.3,
+      "accounts_bought": 5.5,
+      "end_account": 22313.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1574.3,
+      "net_p10": 910.0,
+      "net_median": 3562.0,
+      "losing_pct": 1.7,
+      "funded_3m_pct": 47.1,
+      "funded_days_pct": 53.6,
+      "accounts_bought": 10.5,
+      "end_account": 10076.0,
+      "median_months_to_funded": 3.2
+     }
+    }
+   },
+   "q0 13/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4910.8,
+      "net_p10": 4119.0,
+      "net_median": 10760.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 65.2,
+      "funded_days_pct": 72.1,
+      "accounts_bought": 6.8,
+      "end_account": 19331.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1703.8,
+      "net_p10": 963.0,
+      "net_median": 3765.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 52.9,
+      "funded_days_pct": 56.9,
+      "accounts_bought": 10.6,
+      "end_account": 10522.0,
+      "median_months_to_funded": 2.9
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 6086.7,
+      "net_p10": 5540.0,
+      "net_median": 13653.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 68.4,
+      "funded_days_pct": 75.9,
+      "accounts_bought": 5.8,
+      "end_account": 22202.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1608.7,
+      "net_p10": 946.0,
+      "net_median": 3658.0,
+      "losing_pct": 1.8,
+      "funded_3m_pct": 51.5,
+      "funded_days_pct": 55.5,
+      "accounts_bought": 11.3,
+      "end_account": 9943.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "na 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 5100.2,
+      "net_p10": 4444.0,
+      "net_median": 11789.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 50.4,
+      "funded_days_pct": 77.1,
+      "accounts_bought": 3.2,
+      "end_account": 27557.0,
+      "median_months_to_funded": 3.0
+     },
+     "half": {
+      "net_per_year": 1214.4,
+      "net_p10": 555.0,
+      "net_median": 2694.0,
+      "losing_pct": 2.7,
+      "funded_3m_pct": 31.3,
+      "funded_days_pct": 55.8,
+      "accounts_bought": 5.8,
+      "end_account": 11454.0,
+      "median_months_to_funded": 4.5
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4000.3,
+      "net_p10": 3252.0,
+      "net_median": 8773.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 50.5,
+      "funded_days_pct": 70.8,
+      "accounts_bought": 5.1,
+      "end_account": 19878.0,
+      "median_months_to_funded": 3.0
+     },
+     "half": {
+      "net_per_year": 1165.3,
+      "net_p10": 436.0,
+      "net_median": 2555.0,
+      "losing_pct": 3.8,
+      "funded_3m_pct": 34.0,
+      "funded_days_pct": 50.9,
+      "accounts_bought": 8.4,
+      "end_account": 10146.0,
+      "median_months_to_funded": 4.2
+     }
+    }
+   },
+   "na 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 5223.2,
+      "net_p10": 4698.0,
+      "net_median": 12257.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 56.5,
+      "funded_days_pct": 79.1,
+      "accounts_bought": 3.4,
+      "end_account": 27553.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1259.1,
+      "net_p10": 631.0,
+      "net_median": 2824.0,
+      "losing_pct": 2.5,
+      "funded_3m_pct": 36.0,
+      "funded_days_pct": 59.1,
+      "accounts_bought": 6.6,
+      "end_account": 11418.0,
+      "median_months_to_funded": 4.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4087.5,
+      "net_p10": 3469.0,
+      "net_median": 9062.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 56.2,
+      "funded_days_pct": 73.0,
+      "accounts_bought": 5.3,
+      "end_account": 19901.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1237.9,
+      "net_p10": 563.0,
+      "net_median": 2761.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 40.4,
+      "funded_days_pct": 54.8,
+      "accounts_bought": 9.1,
+      "end_account": 10149.0,
+      "median_months_to_funded": 3.7
+     }
+    }
+   },
+   "na 13/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 5297.1,
+      "net_p10": 4896.0,
+      "net_median": 12544.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 60.8,
+      "funded_days_pct": 80.8,
+      "accounts_bought": 3.5,
+      "end_account": 27422.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1307.8,
+      "net_p10": 712.0,
+      "net_median": 2957.0,
+      "losing_pct": 2.4,
+      "funded_3m_pct": 40.9,
+      "funded_days_pct": 61.4,
+      "accounts_bought": 7.0,
+      "end_account": 11403.0,
+      "median_months_to_funded": 3.7
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4140.5,
+      "net_p10": 3567.0,
+      "net_median": 9170.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 59.3,
+      "funded_days_pct": 74.4,
+      "accounts_bought": 5.5,
+      "end_account": 19769.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1259.4,
+      "net_p10": 588.0,
+      "net_median": 2853.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 43.8,
+      "funded_days_pct": 56.5,
+      "accounts_bought": 9.7,
+      "end_account": 10169.0,
+      "median_months_to_funded": 3.5
+     }
+    }
+   },
+   "na 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 5934.9,
+      "net_p10": 4969.0,
+      "net_median": 13330.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 56.5,
+      "funded_days_pct": 76.7,
+      "accounts_bought": 3.8,
+      "end_account": 27690.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1383.5,
+      "net_p10": 636.0,
+      "net_median": 3027.0,
+      "losing_pct": 2.6,
+      "funded_3m_pct": 36.0,
+      "funded_days_pct": 54.2,
+      "accounts_bought": 7.4,
+      "end_account": 11111.0,
+      "median_months_to_funded": 4.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4474.1,
+      "net_p10": 3736.0,
+      "net_median": 9925.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 56.2,
+      "funded_days_pct": 69.5,
+      "accounts_bought": 6.0,
+      "end_account": 18908.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1368.6,
+      "net_p10": 597.0,
+      "net_median": 2969.0,
+      "losing_pct": 3.2,
+      "funded_3m_pct": 40.4,
+      "funded_days_pct": 50.5,
+      "accounts_bought": 10.0,
+      "end_account": 10005.0,
+      "median_months_to_funded": 3.7
+     }
+    }
+   },
+   "na 13/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 6030.9,
+      "net_p10": 5113.0,
+      "net_median": 13610.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 60.8,
+      "funded_days_pct": 78.4,
+      "accounts_bought": 4.0,
+      "end_account": 27537.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1439.7,
+      "net_p10": 742.0,
+      "net_median": 3197.0,
+      "losing_pct": 2.4,
+      "funded_3m_pct": 40.9,
+      "funded_days_pct": 56.6,
+      "accounts_bought": 7.9,
+      "end_account": 11059.0,
+      "median_months_to_funded": 3.7
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4547.0,
+      "net_p10": 3868.0,
+      "net_median": 10077.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 59.3,
+      "funded_days_pct": 71.0,
+      "accounts_bought": 6.3,
+      "end_account": 18840.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1396.1,
+      "net_p10": 638.0,
+      "net_median": 3091.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 43.8,
+      "funded_days_pct": 52.3,
+      "accounts_bought": 10.7,
+      "end_account": 10025.0,
+      "median_months_to_funded": 3.5
+     }
+    }
+   }
+  },
+  "6": {
+   "base 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 2616.5,
+      "net_p10": 2144.0,
+      "net_median": 5982.0,
+      "losing_pct": 0.4,
+      "funded_3m_pct": 57.2,
+      "funded_days_pct": 63.5,
+      "accounts_bought": 9.8,
+      "end_account": 12572.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1123.5,
+      "net_p10": 408.0,
+      "net_median": 2584.0,
+      "losing_pct": 4.5,
+      "funded_3m_pct": 48.1,
+      "funded_days_pct": 50.1,
+      "accounts_bought": 13.4,
+      "end_account": 8700.0,
+      "median_months_to_funded": 3.1
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3488.1,
+      "net_p10": 3074.0,
+      "net_median": 7890.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 66.8,
+      "funded_days_pct": 65.7,
+      "accounts_bought": 9.8,
+      "end_account": 13475.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1176.7,
+      "net_p10": 449.0,
+      "net_median": 2726.0,
+      "losing_pct": 4.7,
+      "funded_3m_pct": 53.6,
+      "funded_days_pct": 49.0,
+      "accounts_bought": 15.5,
+      "end_account": 8398.0,
+      "median_months_to_funded": 2.8
+     }
+    }
+   },
+   "q25 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3064.5,
+      "net_p10": 2499.0,
+      "net_median": 6823.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 57.0,
+      "funded_days_pct": 67.1,
+      "accounts_bought": 7.2,
+      "end_account": 14860.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1153.7,
+      "net_p10": 505.0,
+      "net_median": 2611.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 43.9,
+      "funded_days_pct": 52.3,
+      "accounts_bought": 10.1,
+      "end_account": 9459.0,
+      "median_months_to_funded": 3.4
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4142.0,
+      "net_p10": 3703.0,
+      "net_median": 9315.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.9,
+      "funded_days_pct": 70.6,
+      "accounts_bought": 6.7,
+      "end_account": 16713.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1196.3,
+      "net_p10": 502.0,
+      "net_median": 2747.0,
+      "losing_pct": 3.7,
+      "funded_3m_pct": 47.4,
+      "funded_days_pct": 50.6,
+      "accounts_bought": 11.5,
+      "end_account": 8972.0,
+      "median_months_to_funded": 3.2
+     }
+    }
+   },
+   "q25 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3129.6,
+      "net_p10": 2700.0,
+      "net_median": 7034.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 62.2,
+      "funded_days_pct": 69.3,
+      "accounts_bought": 7.9,
+      "end_account": 14793.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1200.6,
+      "net_p10": 586.0,
+      "net_median": 2732.0,
+      "losing_pct": 3.1,
+      "funded_3m_pct": 49.5,
+      "funded_days_pct": 55.7,
+      "accounts_bought": 11.3,
+      "end_account": 9384.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4199.8,
+      "net_p10": 3814.0,
+      "net_median": 9405.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 67.1,
+      "funded_days_pct": 71.6,
+      "accounts_bought": 7.2,
+      "end_account": 16756.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1216.7,
+      "net_p10": 556.0,
+      "net_median": 2800.0,
+      "losing_pct": 3.8,
+      "funded_3m_pct": 51.1,
+      "funded_days_pct": 52.7,
+      "accounts_bought": 12.7,
+      "end_account": 8916.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "base>q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3717.5,
+      "net_p10": 3035.0,
+      "net_median": 8172.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 57.2,
+      "funded_days_pct": 71.4,
+      "accounts_bought": 7.7,
+      "end_account": 17945.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1277.6,
+      "net_p10": 578.0,
+      "net_median": 2804.0,
+      "losing_pct": 3.5,
+      "funded_3m_pct": 48.1,
+      "funded_days_pct": 57.5,
+      "accounts_bought": 11.3,
+      "end_account": 10069.0,
+      "median_months_to_funded": 3.1
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4201.6,
+      "net_p10": 3592.0,
+      "net_median": 9209.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 66.8,
+      "funded_days_pct": 76.2,
+      "accounts_bought": 6.8,
+      "end_account": 19111.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1130.9,
+      "net_p10": 467.0,
+      "net_median": 2548.0,
+      "losing_pct": 3.9,
+      "funded_3m_pct": 53.6,
+      "funded_days_pct": 59.2,
+      "accounts_bought": 12.3,
+      "end_account": 9058.0,
+      "median_months_to_funded": 2.8
+     }
+    }
+   },
+   "q25>q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3778.0,
+      "net_p10": 3051.0,
+      "net_median": 8273.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 57.0,
+      "funded_days_pct": 70.7,
+      "accounts_bought": 6.3,
+      "end_account": 18117.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1258.1,
+      "net_p10": 565.0,
+      "net_median": 2794.0,
+      "losing_pct": 3.1,
+      "funded_3m_pct": 43.9,
+      "funded_days_pct": 54.9,
+      "accounts_bought": 9.6,
+      "end_account": 10136.0,
+      "median_months_to_funded": 3.4
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4285.1,
+      "net_p10": 3790.0,
+      "net_median": 9492.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 64.9,
+      "funded_days_pct": 75.4,
+      "accounts_bought": 5.6,
+      "end_account": 19402.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1131.0,
+      "net_p10": 492.0,
+      "net_median": 2532.0,
+      "losing_pct": 3.4,
+      "funded_3m_pct": 47.4,
+      "funded_days_pct": 56.1,
+      "accounts_bought": 10.3,
+      "end_account": 9292.0,
+      "median_months_to_funded": 3.2
+     }
+    }
+   },
+   "q25>q0 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4068.8,
+      "net_p10": 3322.0,
+      "net_median": 8904.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 62.2,
+      "funded_days_pct": 69.4,
+      "accounts_bought": 7.7,
+      "end_account": 17050.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1418.8,
+      "net_p10": 702.0,
+      "net_median": 3143.0,
+      "losing_pct": 2.9,
+      "funded_3m_pct": 49.5,
+      "funded_days_pct": 53.4,
+      "accounts_bought": 11.7,
+      "end_account": 9827.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4556.5,
+      "net_p10": 4157.0,
+      "net_median": 10191.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 67.1,
+      "funded_days_pct": 72.0,
+      "accounts_bought": 7.1,
+      "end_account": 17589.0,
+      "median_months_to_funded": 2.2
+     },
+     "half": {
+      "net_per_year": 1281.4,
+      "net_p10": 599.0,
+      "net_median": 2921.0,
+      "losing_pct": 3.2,
+      "funded_3m_pct": 51.1,
+      "funded_days_pct": 53.4,
+      "accounts_bought": 12.5,
+      "end_account": 8945.0,
+      "median_months_to_funded": 3.0
+     }
+    }
+   },
+   "q0 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 3995.5,
+      "net_p10": 3281.0,
+      "net_median": 8703.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 55.6,
+      "funded_days_pct": 71.1,
+      "accounts_bought": 5.4,
+      "end_account": 18933.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1236.5,
+      "net_p10": 537.0,
+      "net_median": 2715.0,
+      "losing_pct": 3.1,
+      "funded_3m_pct": 39.9,
+      "funded_days_pct": 52.8,
+      "accounts_bought": 8.5,
+      "end_account": 10195.0,
+      "median_months_to_funded": 3.8
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4639.3,
+      "net_p10": 3894.0,
+      "net_median": 10338.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 57.0,
+      "funded_days_pct": 73.7,
+      "accounts_bought": 4.8,
+      "end_account": 21426.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1154.4,
+      "net_p10": 412.0,
+      "net_median": 2513.0,
+      "losing_pct": 4.1,
+      "funded_3m_pct": 38.8,
+      "funded_days_pct": 51.2,
+      "accounts_bought": 9.2,
+      "end_account": 9792.0,
+      "median_months_to_funded": 3.9
+     }
+    }
+   },
+   "q0 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4023.8,
+      "net_p10": 3297.0,
+      "net_median": 8793.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 60.1,
+      "funded_days_pct": 72.6,
+      "accounts_bought": 6.1,
+      "end_account": 18838.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1284.4,
+      "net_p10": 563.0,
+      "net_median": 2842.0,
+      "losing_pct": 3.2,
+      "funded_3m_pct": 46.6,
+      "funded_days_pct": 56.4,
+      "accounts_bought": 9.7,
+      "end_account": 10117.0,
+      "median_months_to_funded": 3.2
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4726.7,
+      "net_p10": 4078.0,
+      "net_median": 10439.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 61.7,
+      "funded_days_pct": 75.5,
+      "accounts_bought": 5.2,
+      "end_account": 21459.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1230.0,
+      "net_p10": 549.0,
+      "net_median": 2745.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 44.9,
+      "funded_days_pct": 55.7,
+      "accounts_bought": 10.2,
+      "end_account": 9692.0,
+      "median_months_to_funded": 3.3
+     }
+    }
+   },
+   "q0 13/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4050.7,
+      "net_p10": 3418.0,
+      "net_median": 8882.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 62.9,
+      "funded_days_pct": 73.9,
+      "accounts_bought": 6.4,
+      "end_account": 18786.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1311.7,
+      "net_p10": 618.0,
+      "net_median": 2909.0,
+      "losing_pct": 3.2,
+      "funded_3m_pct": 51.0,
+      "funded_days_pct": 59.1,
+      "accounts_bought": 10.5,
+      "end_account": 10069.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 4784.1,
+      "net_p10": 4207.0,
+      "net_median": 10641.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 65.4,
+      "funded_days_pct": 77.0,
+      "accounts_bought": 5.5,
+      "end_account": 21394.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1267.0,
+      "net_p10": 617.0,
+      "net_median": 2872.0,
+      "losing_pct": 3.0,
+      "funded_3m_pct": 49.2,
+      "funded_days_pct": 58.1,
+      "accounts_bought": 10.8,
+      "end_account": 9615.0,
+      "median_months_to_funded": 3.1
+     }
+    }
+   },
+   "q0 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4176.5,
+      "net_p10": 3351.0,
+      "net_median": 9128.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 60.1,
+      "funded_days_pct": 68.7,
+      "accounts_bought": 7.0,
+      "end_account": 17751.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1396.7,
+      "net_p10": 604.0,
+      "net_median": 3063.0,
+      "losing_pct": 3.3,
+      "funded_3m_pct": 46.6,
+      "funded_days_pct": 51.5,
+      "accounts_bought": 10.6,
+      "end_account": 9978.0,
+      "median_months_to_funded": 3.2
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5060.7,
+      "net_p10": 4371.0,
+      "net_median": 11281.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 61.7,
+      "funded_days_pct": 71.6,
+      "accounts_bought": 6.0,
+      "end_account": 19766.0,
+      "median_months_to_funded": 2.5
+     },
+     "half": {
+      "net_per_year": 1311.2,
+      "net_p10": 566.0,
+      "net_median": 2935.0,
+      "losing_pct": 3.2,
+      "funded_3m_pct": 44.9,
+      "funded_days_pct": 50.5,
+      "accounts_bought": 11.4,
+      "end_account": 9375.0,
+      "median_months_to_funded": 3.3
+     }
+    }
+   },
+   "q0 13/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4212.6,
+      "net_p10": 3444.0,
+      "net_median": 9263.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 62.9,
+      "funded_days_pct": 70.2,
+      "accounts_bought": 7.3,
+      "end_account": 17590.0,
+      "median_months_to_funded": 2.4
+     },
+     "half": {
+      "net_per_year": 1429.4,
+      "net_p10": 658.0,
+      "net_median": 3167.0,
+      "losing_pct": 3.4,
+      "funded_3m_pct": 51.0,
+      "funded_days_pct": 54.3,
+      "accounts_bought": 11.6,
+      "end_account": 9770.0,
+      "median_months_to_funded": 3.0
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 5145.4,
+      "net_p10": 4573.0,
+      "net_median": 11421.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 65.4,
+      "funded_days_pct": 73.3,
+      "accounts_bought": 6.4,
+      "end_account": 19615.0,
+      "median_months_to_funded": 2.3
+     },
+     "half": {
+      "net_per_year": 1353.9,
+      "net_p10": 638.0,
+      "net_median": 3072.0,
+      "losing_pct": 2.9,
+      "funded_3m_pct": 49.2,
+      "funded_days_pct": 53.0,
+      "accounts_bought": 12.1,
+      "end_account": 9329.0,
+      "median_months_to_funded": 3.1
+     }
+    }
+   },
+   "na 9/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4151.3,
+      "net_p10": 3461.0,
+      "net_median": 9513.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 47.0,
+      "funded_days_pct": 74.6,
+      "accounts_bought": 3.5,
+      "end_account": 24003.0,
+      "median_months_to_funded": 3.2
+     },
+     "half": {
+      "net_per_year": 923.8,
+      "net_p10": 276.0,
+      "net_median": 2006.0,
+      "losing_pct": 5.0,
+      "funded_3m_pct": 28.0,
+      "funded_days_pct": 51.3,
+      "accounts_bought": 6.5,
+      "end_account": 10188.0,
+      "median_months_to_funded": 4.9
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3206.9,
+      "net_p10": 2558.0,
+      "net_median": 7081.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 47.0,
+      "funded_days_pct": 67.7,
+      "accounts_bought": 5.5,
+      "end_account": 17322.0,
+      "median_months_to_funded": 3.2
+     },
+     "half": {
+      "net_per_year": 896.1,
+      "net_p10": 140.0,
+      "net_median": 1903.0,
+      "losing_pct": 7.0,
+      "funded_3m_pct": 31.5,
+      "funded_days_pct": 46.9,
+      "accounts_bought": 9.2,
+      "end_account": 9238.0,
+      "median_months_to_funded": 4.5
+     }
+    }
+   },
+   "na 11/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4272.9,
+      "net_p10": 3741.0,
+      "net_median": 9889.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 53.4,
+      "funded_days_pct": 76.9,
+      "accounts_bought": 3.7,
+      "end_account": 24026.0,
+      "median_months_to_funded": 2.9
+     },
+     "half": {
+      "net_per_year": 964.0,
+      "net_p10": 338.0,
+      "net_median": 2128.0,
+      "losing_pct": 4.7,
+      "funded_3m_pct": 33.7,
+      "funded_days_pct": 54.8,
+      "accounts_bought": 7.2,
+      "end_account": 10153.0,
+      "median_months_to_funded": 4.3
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3285.3,
+      "net_p10": 2740.0,
+      "net_median": 7313.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 52.4,
+      "funded_days_pct": 70.1,
+      "accounts_bought": 5.8,
+      "end_account": 17201.0,
+      "median_months_to_funded": 2.9
+     },
+     "half": {
+      "net_per_year": 967.4,
+      "net_p10": 253.0,
+      "net_median": 2118.0,
+      "losing_pct": 5.7,
+      "funded_3m_pct": 38.0,
+      "funded_days_pct": 51.1,
+      "accounts_bought": 10.0,
+      "end_account": 9234.0,
+      "median_months_to_funded": 4.0
+     }
+    }
+   },
+   "na 13/7": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4345.2,
+      "net_p10": 3883.0,
+      "net_median": 10112.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 58.2,
+      "funded_days_pct": 78.8,
+      "accounts_bought": 3.9,
+      "end_account": 23905.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1016.9,
+      "net_p10": 422.0,
+      "net_median": 2301.0,
+      "losing_pct": 4.1,
+      "funded_3m_pct": 38.6,
+      "funded_days_pct": 58.2,
+      "accounts_bought": 7.7,
+      "end_account": 10129.0,
+      "median_months_to_funded": 3.8
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3361.9,
+      "net_p10": 2810.0,
+      "net_median": 7534.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 56.3,
+      "funded_days_pct": 71.9,
+      "accounts_bought": 6.1,
+      "end_account": 17273.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1001.1,
+      "net_p10": 308.0,
+      "net_median": 2239.0,
+      "losing_pct": 5.5,
+      "funded_3m_pct": 42.1,
+      "funded_days_pct": 53.9,
+      "accounts_bought": 10.7,
+      "end_account": 9166.0,
+      "median_months_to_funded": 3.6
+     }
+    }
+   },
+   "na 11/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 4897.9,
+      "net_p10": 3978.0,
+      "net_median": 10755.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 53.4,
+      "funded_days_pct": 74.0,
+      "accounts_bought": 4.1,
+      "end_account": 24433.0,
+      "median_months_to_funded": 2.9
+     },
+     "half": {
+      "net_per_year": 1102.3,
+      "net_p10": 375.0,
+      "net_median": 2390.0,
+      "losing_pct": 4.5,
+      "funded_3m_pct": 33.7,
+      "funded_days_pct": 50.2,
+      "accounts_bought": 8.0,
+      "end_account": 10059.0,
+      "median_months_to_funded": 4.3
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3742.1,
+      "net_p10": 2948.0,
+      "net_median": 8204.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 52.4,
+      "funded_days_pct": 66.4,
+      "accounts_bought": 6.5,
+      "end_account": 16875.0,
+      "median_months_to_funded": 2.9
+     },
+     "half": {
+      "net_per_year": 1107.2,
+      "net_p10": 327.0,
+      "net_median": 2416.0,
+      "losing_pct": 5.5,
+      "funded_3m_pct": 38.0,
+      "funded_days_pct": 47.1,
+      "accounts_bought": 10.8,
+      "end_account": 9327.0,
+      "median_months_to_funded": 4.0
+     }
+    }
+   },
+   "na 13/9": {
+    "lockbox2010": {
+     "full": {
+      "net_per_year": 5006.7,
+      "net_p10": 4136.0,
+      "net_median": 11120.0,
+      "losing_pct": 0.0,
+      "funded_3m_pct": 58.2,
+      "funded_days_pct": 76.2,
+      "accounts_bought": 4.4,
+      "end_account": 24387.0,
+      "median_months_to_funded": 2.6
+     },
+     "half": {
+      "net_per_year": 1160.6,
+      "net_p10": 474.0,
+      "net_median": 2598.0,
+      "losing_pct": 3.8,
+      "funded_3m_pct": 38.6,
+      "funded_days_pct": 53.7,
+      "accounts_bought": 8.5,
+      "end_account": 10052.0,
+      "median_months_to_funded": 3.8
+     }
+    },
+    "databento": {
+     "full": {
+      "net_per_year": 3831.4,
+      "net_p10": 3158.0,
+      "net_median": 8465.0,
+      "losing_pct": 0.1,
+      "funded_3m_pct": 56.3,
+      "funded_days_pct": 68.4,
+      "accounts_bought": 6.8,
+      "end_account": 16849.0,
+      "median_months_to_funded": 2.7
+     },
+     "half": {
+      "net_per_year": 1141.1,
+      "net_p10": 367.0,
+      "net_median": 2517.0,
+      "losing_pct": 5.2,
+      "funded_3m_pct": 42.1,
+      "funded_days_pct": 49.7,
+      "accounts_bought": 11.7,
+      "end_account": 9267.0,
+      "median_months_to_funded": 3.6
+     }
+    }
+   }
+  }
+ },
+ "score_against_reference": {
+  "base 9/7": {
+   "lockbox2010": 0.0,
+   "databento": 0.0
+  },
+  "q25 9/7": {
+   "lockbox2010": 0.1521,
+   "databento": 0.1831
+  },
+  "q25 11/7": {
+   "lockbox2010": 0.1766,
+   "databento": 0.2071
+  },
+  "base>q0 9/7": {
+   "lockbox2010": 0.3617,
+   "databento": 0.1986
+  },
+  "q25>q0 9/7": {
+   "lockbox2010": 0.3784,
+   "databento": 0.2292
+  },
+  "q25>q0 11/9": {
+   "lockbox2010": 0.4598,
+   "databento": 0.2896
+  },
+  "q0 9/7": {
+   "lockbox2010": 0.4247,
+   "databento": 0.3291
+  },
+  "q0 11/7": {
+   "lockbox2010": 0.4495,
+   "databento": 0.363
+  },
+  "q0 13/7": {
+   "lockbox2010": 0.4527,
+   "databento": 0.3807
+  },
+  "q0 11/9": {
+   "lockbox2010": 0.4928,
+   "databento": 0.4088
+  },
+  "q0 13/9": {
+   "lockbox2010": 0.5085,
+   "databento": 0.4348
+  },
+  "na 9/7": {
+   "lockbox2010": 0.4401,
+   "databento": -0.0369
+  },
+  "na 11/7": {
+   "lockbox2010": 0.4784,
+   "databento": -0.0071
+  },
+  "na 13/7": {
+   "lockbox2010": 0.5063,
+   "databento": 0.0068
+  },
+  "na 11/9": {
+   "lockbox2010": 0.669,
+   "databento": 0.0893
+  },
+  "na 13/9": {
+   "lockbox2010": 0.7037,
+   "databento": 0.1081
+  }
+ },
+ "decision": {
+  "q25 9/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "q25 11/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": true,
+   "p10": true,
+   "fin6": true,
+   "ok": true
+  },
+  "base>q0 9/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": true,
+   "p10": true,
+   "fin6": true,
+   "ok": true
+  },
+  "q25>q0 9/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "q25>q0 11/9": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": true,
+   "p10": true,
+   "fin6": true,
+   "ok": true
+  },
+  "q0 9/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "q0 11/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "q0 13/7": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": true,
+   "p10": true,
+   "fin6": true,
+   "ok": true
+  },
+  "q0 11/9": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "q0 13/9": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": true,
+   "p10": true,
+   "fin6": true,
+   "ok": true
+  },
+  "na 9/7": {
+   "score": true,
+   "era2": false,
+   "accounts": true,
+   "speed": false,
+   "p10": false,
+   "fin6": false,
+   "ok": false
+  },
+  "na 11/7": {
+   "score": true,
+   "era2": false,
+   "accounts": true,
+   "speed": false,
+   "p10": false,
+   "fin6": false,
+   "ok": false
+  },
+  "na 13/7": {
+   "score": true,
+   "era2": false,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": false,
+   "ok": false
+  },
+  "na 11/9": {
+   "score": true,
+   "era2": false,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  },
+  "na 13/9": {
+   "score": true,
+   "era2": true,
+   "accounts": true,
+   "speed": false,
+   "p10": true,
+   "fin6": true,
+   "ok": false
+  }
+ },
+ "pick": "q0 13/9",
+ "stress": {
+  "lock 1 as is": 0.6094,
+  "lock 2 double spread": 0.7678,
+  "lock 3 rules half": 0.3361,
+  "lock 4 core half": 0.6248,
+  "lock 5 draw A": 0.6169,
+  "lock 6 draw B": 0.6205,
+  "lock 7 no violent year": 0.4088,
+  "lock 8 no best rule year": 0.1886,
+  "lock 9 blocks 5": 0.5475,
+  "lock 10 two years": 0.5235,
+  "lock 11 half spread": 0.549,
+  "lock noise trend half": 0.3528,
+  "lock noise trend nothing": 0.1237,
+  "lock QuantLab +0.05R": 0.3648,
+  "data 1 as is": 0.5282,
+  "data 2 double spread": 0.7476,
+  "data 3 rules half": 0.3098,
+  "data 4 core half": 0.4545,
+  "data 5 draw A": 0.5682,
+  "data 6 draw B": 0.5481,
+  "data 7 no violent year": 0.5264,
+  "data 8 no best rule year": 0.5264,
+  "data 9 blocks 5": 0.4507,
+  "data 10 two years": 0.4341,
+  "data 11 half spread": 0.4039,
+  "data noise trend half": 0.1366,
+  "data noise trend nothing": -0.1066,
+  "data QuantLab +0.05R": 0.1779
+ },
+ "raw_stress": {
+  "lockbox2010": {
+   "1 as is": {
+    "base 9/7": 3051.4,
+    "q0 13/9": 4910.8
+   },
+   "2 double spread": {
+    "base 9/7": 2390.7,
+    "q0 13/9": 4226.2
+   },
+   "3 rules half": {
+    "base 9/7": 2132.1,
+    "q0 13/9": 2848.8
+   },
+   "4 core half": {
+    "base 9/7": 2133.4,
+    "q0 13/9": 3466.3
+   },
+   "5 draw A": {
+    "base 9/7": 3022.8,
+    "q0 13/9": 4887.6
+   },
+   "6 draw B": {
+    "base 9/7": 2957.2,
+    "q0 13/9": 4792.1
+   },
+   "7 no violent year": {
+    "base 9/7": 2296.6,
+    "q0 13/9": 3235.5
+   },
+   "8 no best rule year": {
+    "base 9/7": 2922.1,
+    "q0 13/9": 3473.3
+   },
+   "9 blocks 5": {
+    "base 9/7": 2881.7,
+    "q0 13/9": 4459.3
+   },
+   "10 two years": {
+    "base 9/7": 2602.4,
+    "q0 13/9": 3964.8
+   },
+   "11 half spread": {
+    "base 9/7": 3398.1,
+    "q0 13/9": 5263.7
+   },
+   "noise trend half": {
+    "base 9/7": 1954.8,
+    "q0 13/9": 2644.5
+   },
+   "noise trend nothing": {
+    "base 9/7": 1317.3,
+    "q0 13/9": 1480.3
+   },
+   "QuantLab +0.05R": {
+    "base 9/7": 3598.1,
+    "q0 13/9": 4910.8
+   }
+  },
+  "databento": {
+   "1 as is": {
+    "base 9/7": 3982.9,
+    "q0 13/9": 6086.7
+   },
+   "2 double spread": {
+    "base 9/7": 3052.1,
+    "q0 13/9": 5333.7
+   },
+   "3 rules half": {
+    "base 9/7": 2053.7,
+    "q0 13/9": 2689.9
+   },
+   "4 core half": {
+    "base 9/7": 3403.7,
+    "q0 13/9": 4950.7
+   },
+   "5 draw A": {
+    "base 9/7": 3961.8,
+    "q0 13/9": 6212.8
+   },
+   "6 draw B": {
+    "base 9/7": 3976.1,
+    "q0 13/9": 6155.4
+   },
+   "7 no violent year": {
+    "base 9/7": 3610.3,
+    "q0 13/9": 5510.6
+   },
+   "8 no best rule year": {
+    "base 9/7": 3610.3,
+    "q0 13/9": 5510.6
+   },
+   "9 blocks 5": {
+    "base 9/7": 4175.1,
+    "q0 13/9": 6056.7
+   },
+   "10 two years": {
+    "base 9/7": 3447.0,
+    "q0 13/9": 4943.5
+   },
+   "11 half spread": {
+    "base 9/7": 4616.1,
+    "q0 13/9": 6480.4
+   },
+   "noise trend half": {
+    "base 9/7": 2702.0,
+    "q0 13/9": 3071.1
+   },
+   "noise trend nothing": {
+    "base 9/7": 1942.1,
+    "q0 13/9": 1735.0
+   },
+   "QuantLab +0.05R": {
+    "base 9/7": 5167.3,
+    "q0 13/9": 6086.7
+   }
+  }
+ },
+ "passed": true
+}
