@@ -1702,3 +1702,8 @@ at 1.5x cost (1.5 pips) 2.0% is 3% behind 1.0% at normal cost in 2015-20. Not to
 Closed: no other hours, pairs or stops for the dollar's day. So of all the second earners tried on the corrected day only the Tokyo leg itself is worth more money (b195), and that waits for real fills.
 Numbers 200-209 are the main session's too; the 3-hourly lab keeps 170-179.
 
+**A look, not a test (main session, 23 Dec 19:52 UTC; analysis/now_look.py, now_look.json): the real account carried on from today's state** (equity $5,171.55, 2 of 3 profitable days, no replacement if it is lost). This very account gets funded, full / half edge, 2015-20 and 2021-26: the bot today 59 / 48% and 59 / 45%; stop fix 65 / 54% and 64 / 50%;
+b186's recipe 70 / 58% and 72 / 54%; with the Tokyo leg at 2.0% on top 71 / 57% and 72 / 56%. A fresh account: 47 / 36% and 46 / 34% today, 59 / 46% and 62 / 43% with the recipe. Of the funded accounts about one in ten is still alive at the end of the two years: the yearly money figures rest on replacements.
+
+**WHERE IT STANDS (23 Dec 19:55 UTC).** Waiting for Dru's yes or no, all on branch next-bot (187 tests): own total stop at the firm's floor (b182 / b184 / b191), QuantLab at most 2.5x and off once funded with 1.1 / 0.9% tickets (b186 / b191), everything closed at +10% once funded (b131 / b191). Waiting for real fills: the Tokyo leg at 2.0% (b195, gate above).
+
