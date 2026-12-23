@@ -1,13 +1,14 @@
 {
- "days": 1415,
- "official": 3062,
- "day_correlation": 0.9902,
+ "days": 1371,
+ "official": 3018,
+ "day_correlation": 0.9926,
  "day_R_sim": 313.3,
- "day_R_live": 317.0,
- "days_off_by_more_than_0_5R": 172,
+ "day_R_live": 326.7,
+ "days_off_by_more_than_0_5R": 147,
  "reasons": {
   "bot: 2 Nasdaq rule trades already open": 114,
   "bot: exposure cap": 102,
+  "short day: the bot does not run": 44,
   "bot: an opposite Nasdaq/S&P rule trade is open": 30,
   "bot: price already 0.69R past the entry": 2,
   "bot: price already 0.71R past the entry": 1,
@@ -40,6 +41,34 @@
    "size_off_5pct": 7,
    "only_simR": 0.2,
    "only_liveR": 0.1,
+   "only_live_why": {
+    "two tickets open": 5
+   },
+   "only_sim_why": {
+    "exposure cap": 1
+   },
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 625,
+     "mean": -0.0021,
+     "big": 13
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 86,
+     "mean": 0.0004,
+     "big": 0
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 4,
+     "mean": 0.111,
+     "big": 1
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 1,
+     "mean": -0.0045,
+     "big": 0
+    }
+   },
    "other_minute": 0,
    "exits": {
     "('market', 'next')": 626,
@@ -61,6 +90,20 @@
    "size_off_5pct": 0,
    "only_simR": 0,
    "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 100,
+     "mean": 0.0032,
+     "big": 0
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 36,
+     "mean": -0.0025,
+     "big": 0
+    }
+   },
    "other_minute": 0,
    "exits": {
     "('market', 'next')": 100,
@@ -82,6 +125,34 @@
    "size_off_5pct": 2,
    "only_simR": 0.2,
    "only_liveR": 0.0,
+   "only_live_why": {
+    "cap": 2
+   },
+   "only_sim_why": {
+    "exposure cap": 1
+   },
+   "diff_by_exit": {
+    "bot stop, same minute, simulator stop": {
+     "n": 336,
+     "mean": -0.0006,
+     "big": 0
+    },
+    "bot market, next minute, simulator rule": {
+     "n": 287,
+     "mean": -0.0149,
+     "big": 103
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 9,
+     "mean": -0.0199,
+     "big": 0
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 3,
+     "mean": 0.0366,
+     "big": 0
+    }
+   },
    "other_minute": 0,
    "exits": {
     "('stop', 'same')": 345,
@@ -89,10 +160,10 @@
    }
   },
   "quantlab": {
-   "official": 1337,
+   "official": 1293,
    "both": 1263,
    "only_sim": 1,
-   "only_live": 44,
+   "only_live": 0,
    "neither": 29,
    "simR": 160.2,
    "liveR": 179.0,
@@ -102,7 +173,53 @@
    "size_diff_mean": -0.0002,
    "size_off_5pct": 0,
    "only_simR": -0.1,
-   "only_liveR": -9.7,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {
+    "stop only 3.2 points away with a 1.6-poi": 1
+   },
+   "diff_by_exit": {
+    "bot stop, same minute, simulator stop": {
+     "n": 593,
+     "mean": 0.0129,
+     "big": 0
+    },
+    "bot market, next minute, simulator rule": {
+     "n": 487,
+     "mean": 0.0302,
+     "big": 117
+    },
+    "bot market, later, simulator rule": {
+     "n": 80,
+     "mean": 0.3292,
+     "big": 49
+    },
+    "bot stop, next minute, simulator rule": {
+     "n": 11,
+     "mean": -0.6433,
+     "big": 8
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 71,
+     "mean": -0.2169,
+     "big": 25
+    },
+    "bot stop, later, simulator rule": {
+     "n": 11,
+     "mean": -0.7179,
+     "big": 10
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 7,
+     "mean": 0.0931,
+     "big": 0
+    },
+    "bot stop, next minute, simulator stop": {
+     "n": 3,
+     "mean": -0.0748,
+     "big": 0
+    }
+   },
    "other_minute": 0,
    "exits": {
     "('stop', 'same')": 664,
