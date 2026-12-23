@@ -132,7 +132,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             if nb: cu = np.where(fl, 0.0, cu)
         eq = np.where(ok, eq * (1 + ret), eq); prof = np.where(ok & good, prof + 1, prof)
         if opt.get('abandon') and retry:                                                # batch 111: give up a deep Step 1, buy a new one
-            ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < b1.T_CAMP)
+            ab = ok & (ph == 1) & (eq <= 1 - opt['abandon']) & (t + 1 < T_END)
             fails[ab] += 1; nacc[ab] += 1; eq[ab] = 1.0; prof[ab] = 0; ok = ok & ~ab; cu[ab] = 0.0
         f = ok & (ph == 3); fdays[f] += 1; ptim[f] += 1
         fage[ph == 3] += 1
