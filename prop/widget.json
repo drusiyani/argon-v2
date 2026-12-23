@@ -1,37 +1,23 @@
 {
- "updated": "2026-12-23T20:47:01Z",
+ "updated": "2026-12-23T22:05:12Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5183.27,
- "balance": 5103.24,
- "day_pnl": 177.24,
+ "equity": 5192.2,
+ "balance": 5192.2,
+ "day_pnl": 0.0,
  "target": 0.1,
- "prof_days": 1,
+ "prof_days": 2,
  "need_days": 3,
- "open": 1,
+ "open": 0,
  "halted": false,
  "history": [
   {
-   "d": "2026-12-23",
-   "eq": 5183.27
+   "d": "2026-12-24",
+   "eq": 5192.2
   }
  ],
- "scope": "SCOPE_TRADE",
- "access": "FULL_ACCESS",
- "events": [
-  {
-   "at": "2026-12-23 12:47:37",
-   "kind": "start",
-   "scope": "SCOPE_TRADE",
-   "access": "FULL_ACCESS"
-  },
-  {
-   "at": "2026-12-23 12:47:40",
-   "kind": "fastbook",
-   "ok": true,
-   "why": "ok (morning check)",
-   "took_s": 2.8
-  }
- ]
+ "scope": null,
+ "access": null,
+ "events": []
 }
