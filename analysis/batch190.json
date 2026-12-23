@@ -1,0 +1,981 @@
+{
+ "prereg": "analysis/BATCH190_PREREG.md",
+ "table": {
+  "2011-15": {
+   "days": 1103,
+   "mean_R": -0.024,
+   "rules": {
+    "VXN / 1-year median": {
+     "n": 1103,
+     "thirds": [
+      -0.012,
+      -0.025,
+      -0.034
+     ],
+     "diff": -0.022,
+     "p": 0.814,
+     "rho": -0.033
+    },
+    "VIX / VIX3M": {
+     "n": 1103,
+     "thirds": [
+      0.026,
+      -0.03,
+      -0.068
+     ],
+     "diff": -0.094,
+     "p": 0.3067,
+     "rho": -0.061
+    },
+    "VIX change 5 days": {
+     "n": 1103,
+     "thirds": [
+      0.022,
+      0.018,
+      -0.112
+     ],
+     "diff": -0.133,
+     "p": 0.1574,
+     "rho": -0.081
+    },
+    "yesterday range / ATR": {
+     "n": 1103,
+     "thirds": [
+      -0.104,
+      0.045,
+      -0.012
+     ],
+     "diff": 0.092,
+     "p": 0.3347,
+     "rho": -0.013
+    },
+    "yesterday body / range": {
+     "n": 1103,
+     "thirds": [
+      0.018,
+      -0.019,
+      -0.071
+     ],
+     "diff": -0.09,
+     "p": 0.3395,
+     "rho": -0.043
+    },
+    "yesterday move / ATR": {
+     "n": 1103,
+     "thirds": [
+      -0.08,
+      -0.032,
+      0.04
+     ],
+     "diff": 0.121,
+     "p": 0.2032,
+     "rho": 0.013
+    },
+    "overnight range / ATR": {
+     "n": 1087,
+     "thirds": [
+      -0.046,
+      0.026,
+      -0.053
+     ],
+     "diff": -0.007,
+     "p": 0.9406,
+     "rho": -0.024
+    },
+    "gap / ATR": {
+     "n": 1103,
+     "thirds": [
+      0.005,
+      -0.061,
+      -0.015
+     ],
+     "diff": -0.02,
+     "p": 0.8264,
+     "rho": 0.05
+    },
+    "first 5 minutes range / average": {
+     "n": 1103,
+     "thirds": [
+      -0.016,
+      0.001,
+      -0.057
+     ],
+     "diff": -0.041,
+     "p": 0.6645,
+     "rho": -0.044
+    },
+    "20-day efficiency": {
+     "n": 1103,
+     "thirds": [
+      -0.017,
+      -0.028,
+      -0.026
+     ],
+     "diff": -0.01,
+     "p": 0.9232,
+     "rho": -0.025
+    },
+    "5 / 60-day volatility": {
+     "n": 1103,
+     "thirds": [
+      -0.002,
+      -0.08,
+      0.011
+     ],
+     "diff": 0.013,
+     "p": 0.8882,
+     "rho": -0.011
+    },
+    "rules R last 5 days": {
+     "n": 1103,
+     "thirds": [
+      0.047,
+      -0.048,
+      -0.071
+     ],
+     "diff": -0.118,
+     "p": 0.208,
+     "rho": -0.032
+    },
+    "rules R last 20 days": {
+     "n": 1103,
+     "thirds": [
+      0.035,
+      -0.09,
+      -0.016
+     ],
+     "diff": -0.051,
+     "p": 0.5849,
+     "rho": -0.014
+    }
+   },
+   "quantlab": {
+    "VXN / 1-year median": {
+     "n": 1103,
+     "thirds": [
+      -0.012,
+      0.013,
+      -0.02
+     ],
+     "diff": -0.008,
+     "p": 0.7748,
+     "rho": 0.157
+    },
+    "VIX / VIX3M": {
+     "n": 1103,
+     "thirds": [
+      -0.004,
+      0.002,
+      -0.017
+     ],
+     "diff": -0.013,
+     "p": 0.6199,
+     "rho": -0.131
+    },
+    "VIX change 5 days": {
+     "n": 1103,
+     "thirds": [
+      0.016,
+      -0.018,
+      -0.017
+     ],
+     "diff": -0.034,
+     "p": 0.2116,
+     "rho": -0.034
+    },
+    "yesterday range / ATR": {
+     "n": 1103,
+     "thirds": [
+      -0.005,
+      0.009,
+      -0.023
+     ],
+     "diff": -0.019,
+     "p": 0.4737,
+     "rho": 0.0
+    },
+    "yesterday body / range": {
+     "n": 1103,
+     "thirds": [
+      0.018,
+      -0.02,
+      -0.017
+     ],
+     "diff": -0.035,
+     "p": 0.1792,
+     "rho": -0.044
+    },
+    "yesterday move / ATR": {
+     "n": 1103,
+     "thirds": [
+      0.014,
+      -0.031,
+      -0.002
+     ],
+     "diff": -0.016,
+     "p": 0.5327,
+     "rho": -0.019
+    },
+    "overnight range / ATR": {
+     "n": 1087,
+     "thirds": [
+      0.002,
+      -0.021,
+      0.004
+     ],
+     "diff": 0.002,
+     "p": 0.9296,
+     "rho": -0.11
+    },
+    "gap / ATR": {
+     "n": 1103,
+     "thirds": [
+      -0.022,
+      -0.003,
+      0.006
+     ],
+     "diff": 0.029,
+     "p": 0.2743,
+     "rho": -0.004
+    },
+    "first 5 minutes range / average": {
+     "n": 1103,
+     "thirds": [
+      -0.0,
+      -0.003,
+      -0.015
+     ],
+     "diff": -0.015,
+     "p": 0.5667,
+     "rho": 0.039
+    },
+    "20-day efficiency": {
+     "n": 1103,
+     "thirds": [
+      -0.001,
+      0.003,
+      -0.021
+     ],
+     "diff": -0.02,
+     "p": 0.4431,
+     "rho": -0.041
+    },
+    "5 / 60-day volatility": {
+     "n": 1103,
+     "thirds": [
+      0.019,
+      0.004,
+      -0.042
+     ],
+     "diff": -0.061,
+     "p": 0.014,
+     "rho": -0.052
+    },
+    "rules R last 5 days": {
+     "n": 1103,
+     "thirds": [
+      -0.014,
+      -0.018,
+      0.013
+     ],
+     "diff": 0.027,
+     "p": 0.3039,
+     "rho": 0.026
+    },
+    "rules R last 20 days": {
+     "n": 1103,
+     "thirds": [
+      -0.011,
+      0.012,
+      -0.02
+     ],
+     "diff": -0.009,
+     "p": 0.7277,
+     "rho": 0.069
+    }
+   }
+  },
+  "2015-20": {
+   "days": 1269,
+   "mean_R": 0.139,
+   "rules": {
+    "VXN / 1-year median": {
+     "n": 1269,
+     "thirds": [
+      0.043,
+      0.128,
+      0.246
+     ],
+     "diff": 0.203,
+     "p": 0.1136,
+     "rho": 0.045
+    },
+    "VIX / VIX3M": {
+     "n": 1269,
+     "thirds": [
+      0.165,
+      0.044,
+      0.208
+     ],
+     "diff": 0.043,
+     "p": 0.7395,
+     "rho": 0.011
+    },
+    "VIX change 5 days": {
+     "n": 1269,
+     "thirds": [
+      0.037,
+      0.188,
+      0.192
+     ],
+     "diff": 0.156,
+     "p": 0.2256,
+     "rho": -0.029
+    },
+    "yesterday range / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.112,
+      0.189,
+      0.117
+     ],
+     "diff": 0.005,
+     "p": 0.9704,
+     "rho": -0.06
+    },
+    "yesterday body / range": {
+     "n": 1269,
+     "thirds": [
+      0.214,
+      0.237,
+      -0.034
+     ],
+     "diff": -0.248,
+     "p": 0.0532,
+     "rho": -0.035
+    },
+    "yesterday move / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.242,
+      0.229,
+      -0.053
+     ],
+     "diff": -0.295,
+     "p": 0.0224,
+     "rho": -0.053
+    },
+    "overnight range / ATR": {
+     "n": 1248,
+     "thirds": [
+      -0.026,
+      0.238,
+      0.227
+     ],
+     "diff": 0.253,
+     "p": 0.0518,
+     "rho": 0.004
+    },
+    "gap / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.005,
+      0.169,
+      0.243
+     ],
+     "diff": 0.238,
+     "p": 0.0584,
+     "rho": 0.033
+    },
+    "first 5 minutes range / average": {
+     "n": 1269,
+     "thirds": [
+      0.071,
+      0.251,
+      0.096
+     ],
+     "diff": 0.025,
+     "p": 0.8438,
+     "rho": -0.057
+    },
+    "20-day efficiency": {
+     "n": 1269,
+     "thirds": [
+      0.158,
+      0.154,
+      0.104
+     ],
+     "diff": -0.054,
+     "p": 0.6797,
+     "rho": -0.014
+    },
+    "5 / 60-day volatility": {
+     "n": 1269,
+     "thirds": [
+      0.209,
+      0.184,
+      0.024
+     ],
+     "diff": -0.186,
+     "p": 0.148,
+     "rho": -0.021
+    },
+    "rules R last 5 days": {
+     "n": 1269,
+     "thirds": [
+      0.351,
+      -0.038,
+      0.105
+     ],
+     "diff": -0.246,
+     "p": 0.0508,
+     "rho": -0.04
+    },
+    "rules R last 20 days": {
+     "n": 1269,
+     "thirds": [
+      0.178,
+      0.133,
+      0.106
+     ],
+     "diff": -0.073,
+     "p": 0.5591,
+     "rho": -0.002
+    }
+   },
+   "quantlab": {
+    "VXN / 1-year median": {
+     "n": 1269,
+     "thirds": [
+      -0.059,
+      0.12,
+      0.063
+     ],
+     "diff": 0.123,
+     "p": 0.2545,
+     "rho": -0.224
+    },
+    "VIX / VIX3M": {
+     "n": 1269,
+     "thirds": [
+      -0.047,
+      0.029,
+      0.142
+     ],
+     "diff": 0.19,
+     "p": 0.079,
+     "rho": -0.208
+    },
+    "VIX change 5 days": {
+     "n": 1269,
+     "thirds": [
+      0.068,
+      0.08,
+      -0.024
+     ],
+     "diff": -0.092,
+     "p": 0.3899,
+     "rho": 0.0
+    },
+    "yesterday range / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.11,
+      0.109,
+      -0.095
+     ],
+     "diff": -0.205,
+     "p": 0.0582,
+     "rho": -0.06
+    },
+    "yesterday body / range": {
+     "n": 1269,
+     "thirds": [
+      0.113,
+      0.015,
+      -0.004
+     ],
+     "diff": -0.117,
+     "p": 0.2731,
+     "rho": -0.065
+    },
+    "yesterday move / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.047,
+      0.133,
+      -0.057
+     ],
+     "diff": -0.104,
+     "p": 0.3297,
+     "rho": -0.059
+    },
+    "overnight range / ATR": {
+     "n": 1248,
+     "thirds": [
+      -0.092,
+      0.164,
+      0.073
+     ],
+     "diff": 0.165,
+     "p": 0.1408,
+     "rho": 0.014
+    },
+    "gap / ATR": {
+     "n": 1269,
+     "thirds": [
+      0.021,
+      0.037,
+      0.065
+     ],
+     "diff": 0.044,
+     "p": 0.6733,
+     "rho": 0.017
+    },
+    "first 5 minutes range / average": {
+     "n": 1269,
+     "thirds": [
+      0.036,
+      0.011,
+      0.078
+     ],
+     "diff": 0.042,
+     "p": 0.6989,
+     "rho": -0.023
+    },
+    "20-day efficiency": {
+     "n": 1269,
+     "thirds": [
+      0.052,
+      0.039,
+      0.033
+     ],
+     "diff": -0.019,
+     "p": 0.8656,
+     "rho": 0.136
+    },
+    "5 / 60-day volatility": {
+     "n": 1269,
+     "thirds": [
+      0.028,
+      0.06,
+      0.036
+     ],
+     "diff": 0.007,
+     "p": 0.9516,
+     "rho": -0.109
+    },
+    "rules R last 5 days": {
+     "n": 1269,
+     "thirds": [
+      0.011,
+      0.007,
+      0.105
+     ],
+     "diff": 0.094,
+     "p": 0.3683,
+     "rho": -0.068
+    },
+    "rules R last 20 days": {
+     "n": 1269,
+     "thirds": [
+      0.075,
+      0.07,
+      -0.022
+     ],
+     "diff": -0.097,
+     "p": 0.3595,
+     "rho": -0.073
+    }
+   }
+  },
+  "2021-26": {
+   "days": 1367,
+   "mean_R": 0.202,
+   "rules": {
+    "VXN / 1-year median": {
+     "n": 1367,
+     "thirds": [
+      0.169,
+      0.294,
+      0.144
+     ],
+     "diff": -0.025,
+     "p": 0.8256,
+     "rho": 0.04
+    },
+    "VIX / VIX3M": {
+     "n": 1367,
+     "thirds": [
+      0.132,
+      0.272,
+      0.202
+     ],
+     "diff": 0.07,
+     "p": 0.5517,
+     "rho": 0.009
+    },
+    "VIX change 5 days": {
+     "n": 1367,
+     "thirds": [
+      0.225,
+      0.179,
+      0.202
+     ],
+     "diff": -0.023,
+     "p": 0.8446,
+     "rho": -0.021
+    },
+    "yesterday range / ATR": {
+     "n": 1367,
+     "thirds": [
+      0.109,
+      0.254,
+      0.244
+     ],
+     "diff": 0.135,
+     "p": 0.2553,
+     "rho": -0.016
+    },
+    "yesterday body / range": {
+     "n": 1367,
+     "thirds": [
+      0.302,
+      0.202,
+      0.102
+     ],
+     "diff": -0.2,
+     "p": 0.0792,
+     "rho": -0.015
+    },
+    "yesterday move / ATR": {
+     "n": 1367,
+     "thirds": [
+      0.17,
+      0.334,
+      0.103
+     ],
+     "diff": -0.067,
+     "p": 0.5655,
+     "rho": -0.011
+    },
+    "overnight range / ATR": {
+     "n": 1345,
+     "thirds": [
+      0.279,
+      0.069,
+      0.225
+     ],
+     "diff": -0.054,
+     "p": 0.6439,
+     "rho": 0.007
+    },
+    "gap / ATR": {
+     "n": 1367,
+     "thirds": [
+      0.144,
+      0.182,
+      0.281
+     ],
+     "diff": 0.137,
+     "p": 0.232,
+     "rho": 0.062
+    },
+    "first 5 minutes range / average": {
+     "n": 1367,
+     "thirds": [
+      0.213,
+      0.235,
+      0.159
+     ],
+     "diff": -0.053,
+     "p": 0.6373,
+     "rho": -0.049
+    },
+    "20-day efficiency": {
+     "n": 1367,
+     "thirds": [
+      0.22,
+      0.282,
+      0.105
+     ],
+     "diff": -0.115,
+     "p": 0.3215,
+     "rho": -0.049
+    },
+    "5 / 60-day volatility": {
+     "n": 1367,
+     "thirds": [
+      0.187,
+      0.243,
+      0.177
+     ],
+     "diff": -0.01,
+     "p": 0.9362,
+     "rho": -0.019
+    },
+    "rules R last 5 days": {
+     "n": 1367,
+     "thirds": [
+      0.283,
+      0.186,
+      0.138
+     ],
+     "diff": -0.146,
+     "p": 0.2024,
+     "rho": -0.045
+    },
+    "rules R last 20 days": {
+     "n": 1367,
+     "thirds": [
+      0.204,
+      0.189,
+      0.215
+     ],
+     "diff": 0.011,
+     "p": 0.9284,
+     "rho": -0.004
+    }
+   },
+   "quantlab": {
+    "VXN / 1-year median": {
+     "n": 1367,
+     "thirds": [
+      0.148,
+      0.333,
+      0.011
+     ],
+     "diff": -0.137,
+     "p": 0.3881,
+     "rho": -0.037
+    },
+    "VIX / VIX3M": {
+     "n": 1367,
+     "thirds": [
+      0.206,
+      0.28,
+      0.007
+     ],
+     "diff": -0.199,
+     "p": 0.2056,
+     "rho": -0.042
+    },
+    "VIX change 5 days": {
+     "n": 1367,
+     "thirds": [
+      0.163,
+      0.233,
+      0.096
+     ],
+     "diff": -0.067,
+     "p": 0.6705,
+     "rho": -0.053
+    },
+    "yesterday range / ATR": {
+     "n": 1367,
+     "thirds": [
+      0.069,
+      0.245,
+      0.179
+     ],
+     "diff": 0.11,
+     "p": 0.4893,
+     "rho": -0.047
+    },
+    "yesterday body / range": {
+     "n": 1367,
+     "thirds": [
+      0.207,
+      0.235,
+      0.051
+     ],
+     "diff": -0.156,
+     "p": 0.3215,
+     "rho": -0.023
+    },
+    "yesterday move / ATR": {
+     "n": 1367,
+     "thirds": [
+      -0.07,
+      0.406,
+      0.156
+     ],
+     "diff": 0.226,
+     "p": 0.1642,
+     "rho": -0.013
+    },
+    "overnight range / ATR": {
+     "n": 1345,
+     "thirds": [
+      0.278,
+      0.189,
+      0.018
+     ],
+     "diff": -0.26,
+     "p": 0.1036,
+     "rho": -0.094
+    },
+    "gap / ATR": {
+     "n": 1367,
+     "thirds": [
+      0.19,
+      0.146,
+      0.157
+     ],
+     "diff": -0.033,
+     "p": 0.843,
+     "rho": -0.025
+    },
+    "first 5 minutes range / average": {
+     "n": 1367,
+     "thirds": [
+      0.254,
+      0.175,
+      0.064
+     ],
+     "diff": -0.19,
+     "p": 0.2338,
+     "rho": -0.019
+    },
+    "20-day efficiency": {
+     "n": 1367,
+     "thirds": [
+      0.184,
+      0.189,
+      0.12
+     ],
+     "diff": -0.064,
+     "p": 0.6935,
+     "rho": -0.029
+    },
+    "5 / 60-day volatility": {
+     "n": 1367,
+     "thirds": [
+      0.079,
+      0.242,
+      0.171
+     ],
+     "diff": 0.093,
+     "p": 0.5651,
+     "rho": -0.002
+    },
+    "rules R last 5 days": {
+     "n": 1367,
+     "thirds": [
+      0.153,
+      0.295,
+      0.044
+     ],
+     "diff": -0.109,
+     "p": 0.5017,
+     "rho": -0.02
+    },
+    "rules R last 20 days": {
+     "n": 1367,
+     "thirds": [
+      0.208,
+      0.19,
+      0.095
+     ],
+     "diff": -0.112,
+     "p": 0.4811,
+     "rho": -0.006
+    }
+   }
+  }
+ },
+ "check": {
+  "VXN / 1-year median": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "VIX / VIX3M": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "VIX change 5 days": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": false
+  },
+  "yesterday range / ATR": {
+   "real": false,
+   "same_sign": true,
+   "p1": false,
+   "p2": false,
+   "rho": false
+  },
+  "yesterday body / range": {
+   "real": false,
+   "same_sign": true,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "yesterday move / ATR": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "overnight range / ATR": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "gap / ATR": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "first 5 minutes range / average": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": false
+  },
+  "20-day efficiency": {
+   "real": false,
+   "same_sign": true,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "5 / 60-day volatility": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "rules R last 5 days": {
+   "real": false,
+   "same_sign": true,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  },
+  "rules R last 20 days": {
+   "real": false,
+   "same_sign": false,
+   "p1": false,
+   "p2": false,
+   "rho": true
+  }
+ },
+ "real": []
+}
