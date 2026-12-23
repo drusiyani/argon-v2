@@ -53,6 +53,10 @@ daily swing (was 1%), Tokyo leg 1.00% (was 0.75%). Steps unchanged (rules 0.9%, 
 cushion: `reset-cycle` keeps the start balance at the level's own size ($5,000, $7,500, ...), so the loss floor and the +10% scale-up stay
 where The5ers has them. How much to leave in is the account owner's choice (first payout in full, then about 4%, or nothing out until the
 scale-up: both beat taking everything in every test).
+**Locked at +10% once funded (`FUNDED_LOCK`, 23 Dec; batches 131, 161, 191):** the minute the level's total profit - what was paid out plus what is still
+inside - reaches 10.05% with 3 profitable days, everything is closed and `prop/STOP` is written, exactly as in the steps. Then the account owner asks The5ers for
+the next level; once it is there run `reset-cycle` (works while the bot is stopped) and delete `prop/STOP`. After an ordinary payout `reset-cycle` needs
+`paid` = the whole profit that left the account, before the split, so that it still counts towards the +10%.
 
 **Rules, sizes and the total stop from b182-b186 (28 Dec):** a QuantLab ticket holds at most 2.5x equity in the steps and QuantLab is off once funded (`rules.py`
 `QL_EXPO_MAX`); every ticket risks 1.1% in the steps and 0.9% once funded; the bot no longer stops for good at -8.5% but trades on to the firm's own floor at -10%. Day stop 4%, 8x exposure cap, two tickets at most,
