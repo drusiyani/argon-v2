@@ -1,0 +1,32 @@
+name: One-off measurement - USDJPY around the Tokyo fix, to the second (Gotobi days)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet holidays
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: USDJPY ticks, 00:49-01:31 UTC on Gotobi days (Dukascopy, free; kept in /tmp only)
+        run: |
+          mkdir -p /tmp/dkt; python analysis/fixsec.py jobs > /tmp/jobs; wc -l /tmp/jobs
+          npm install --silent -g dukascopy-node >/dev/null 2>&1 || true
+          dl() { mkdir -p /tmp/dkt/$1; for i in 1 2 3; do npx -y dukascopy-node -i usdjpy -from "$1T00:49:00.000Z" -to "$1T01:31:00.000Z" -t tick -f csv -dir /tmp/dkt/$1 -r 3 >/tmp/dkt/$1.log 2>&1 && return 0; sleep 5; done; echo "FAILED $1"; }
+          export -f dl; head -1 /tmp/jobs | xargs -I{} bash -c 'dl {}'; cat /tmp/dkt/*.log | head -20; find /tmp/dkt -name '*.csv' | head -2 | xargs head -3
+          xargs -P 8 -I{} bash -c 'dl {}' < /tmp/jobs | tail -5
+          find /tmp/dkt -name '*.csv' | wc -l
+      - run: python analysis/fixsec.py
+      - name: Save the averages
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/fixsec.json; git commit -qm "analysis: Tokyo fix to the second" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1

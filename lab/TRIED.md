@@ -1362,6 +1362,13 @@ expiry, lagfrac 0.10) as the reference from now on, and batch numbers 150 and up
 - Result: no candidate survived the filters - no batch dispatched this run; queue empty. N is live from 23 Dec: the next real
   evidence is its live log.
 
-**b149-b155 RESERVED (main session, 23 Dec 00:25 UTC):** Dru reopened the lab ("keep looking for more ideas hypercharge it"). b149 = QuantLab and the
-noise trend, unchanged, on eight other sessions (gold, EURUSD, GBPUSD, USDJPY, DAX, FTSE, Nikkei, Nasdaq in the European morning):
-analysis/BATCH149_PREREG.md. The 3-hourly lab must use 156 and up.
+**b149 FAILED, 0 of 18 (main session, 23 Dec; Dru reopened the lab "keep looking for more ideas hypercharge it"): QuantLab and the noise trend, unchanged, on
+eight other sessions** (gold 08:20 New York, EURUSD / GBPUSD / USDJPY 08:00 London, DAX, FTSE, Nikkei, Nasdaq from 03:00 New York; Dukascopy 2010-26;
+analysis/BATCH149_PREREG.md, xfer.py, batch149.json). Net R 2015-20 / 2021-26:
+- Noise trend: gold -21 / -40, EURUSD -48 / -32, GBPUSD -41 / -52, USDJPY -26 / +63, DAX +45 / -26, FTSE +25 / -88, Nikkei -30 / -51, Nasdaq in the
+  European morning -27 / -33; seven-market basket -97 / -225. QuantLab: every market but EURUSD and DAX negative in 2015-20, all negative in 2021-26; basket -117 / -301.
+- Before costs the basket is about +0.02R a trade: nothing there. The edge belongs to the US index in the US cash session (S&P holdout works, nothing else does).
+  Family closed: no other sessions, markets, open times or settings for these rules (nor the noise band / ATR band: baskets -121 / -192 and +4 / -180).
+
+**b150-b155 RESERVED (main session, 23 Dec 00:40 UTC):** b150 = the core steps out over market breaks (swap and gap saved: analysis/BATCH150_PREREG.md), b151 = how much
+always-long core next to today's rules (BATCH151_PREREG.md). The 3-hourly lab must use 156 and up.

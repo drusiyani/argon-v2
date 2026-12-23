@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-22T21:45:29Z",
- "state": "found",
- "headline": "4 ideas weighed",
+ "updated": "2026-12-23T00:38:31Z",
+ "state": "testing",
+ "headline": "Core out at breaks",
  "found": [
   {
    "batch": 137,
@@ -13,8 +13,18 @@
   }
  ],
  "queue": 0,
- "tested": 148,
+ "tested": 149,
  "recent": [
+  {
+   "batch": 150,
+   "name": "Core out over breaks",
+   "result": "running"
+  },
+  {
+   "batch": 149,
+   "name": "Rules on 8 other markets",
+   "result": "failed"
+  },
   {
    "batch": 148,
    "name": "Core vs rules sizing",
@@ -64,16 +74,6 @@
    "batch": 139,
    "name": "Conflict priority",
    "result": "failed"
-  },
-  {
-   "batch": 138,
-   "name": "Funded pre-FOMC parity",
-   "result": "failed"
-  },
-  {
-   "batch": 137,
-   "name": "Funded Gotobi parity",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
