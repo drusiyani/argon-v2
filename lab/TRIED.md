@@ -1642,3 +1642,7 @@ Tokyo leg's worst point added on top of the New York session. Walked minute by m
   is as large as before (+53 / +36% on the score).
 - The 2 Nov - 22 Dec look is WRONG in nov_look.json (harsh stop). Walked minute by minute: from 2 November today's bot +$409 and funded, b186's recipe +$165 and funded (it did not lose the account on 30 November); over 15 start days today's bot 8 funded, no account lost, the recipe 6 funded, 9 lost.
 
+**b190 NOTHING (main session, 23 Dec; analysis/BATCH190_PREREG.md, batch190.json): can the big days be told beforehand?** Thirteen numbers known at 09:35 (VXN against its median, VIX / VIX3M, 5-day VIX change, yesterday's range / body / move, overnight range, gap, first five minutes, 20-day efficiency,
+5 / 60-day volatility, the rules' own R over 5 and 20 days) against the day's R of noise trend + ATR band + expiry, in 2011-15, 2015-20 and 2021-26. None is real (needed p 0.01 and 0.05 and one sign in all three). Nearest: yesterday's body / range (less after a strongly directional day: -0.25 p 0.05, -0.20 p 0.08,
+-0.09) and the rules' R over 5 days (less after a good week: -0.25 p 0.05, -0.15, -0.12). QuantLab: nothing either. Closed: no size tilts on the rules by the state of the day before, volatility, gap or recent results. Also: these rules made nothing in 2011-15 (-0.02R a day); the edge is from 2015 on.
+
