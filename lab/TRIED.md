@@ -1660,3 +1660,11 @@ So these verdicts were reached on a tilted table and are OPEN again, main sessio
 
 **b194 FAILED, nothing to change (main session, 23 Dec; analysis/BATCH194_PREREG.md, batch194.json): how much always-on Nasdaq b186's recipe needs, on the corrected day.** Today's core (1.00x in the steps, 0.75x once funded) stays the best in 2015-20; less core costs 6 to 35% there. In 2021-26 0.75 / 0.50 (+13%) and 0.50 / 0.50 (+11%) do better,
 with 1 to 2 fewer accounts lost, but the ranking era decides and the bar was "within 3% of the best" (0.75 / 0.50 is 6% behind in 2015-20, bad-luck tenth 8% lower). No core at all: -35 / -10%. Bigger tickets in place of the core (1.3 / 1.1%): -22 to -34 / -8 to +1%. So the core earns its place in both halves of the plan. Closed: no other core sizes.
+
+**b191 = b186'S RECIPE STANDS ON THE CORRECTED DAY, and one thing the live bot lacks (main session, 23 Dec; analysis/BATCH191_PREREG.md, batch191.json).** Net a year full / half, 2015-20 and 2021-26: the bot today $2,493 / $1,090 and $3,184 / $1,206; stop fix only $3,191 / $1,425 and $4,634 / $1,623;
+b186's recipe $5,171 / $1,864 and $6,654 / $1,775: +52 / +35% on the score, better in 22 of 22 stress cells (+24 to +74%), also with the noise trend at half its edge (+35 / +9%); with no noise trend at all +16 / -15%. 1 to 2.6 fewer accounts bought in 3 years.
+- No other size or set replaces it: thirteen neighbours (0.9 to 1.5% in the steps, 0.7 to 1.1% funded, no QuantLab at all, full QuantLab in the steps) all within -5 / +2% of it. A plateau. Sizes closed.
+- THE FUNDED LOCK IS WORTH +17 / +13% (score +17 / +12%): the simulator closes everything the minute a funded account's total profit reaches the +10% scale-up; prop/rules.py does that only in the steps. Every funded result since b131 assumed it. Built and tested on branch funded-lock (175 tests), waits for Dru's OK; needed before
+  the account is funded, does nothing before.
+- Booking a core loss over 1% at 15:56 (b187's idea, needs The5ers' yes): only +5 / +1% left on the corrected day. Dropped, no question to their support.
+

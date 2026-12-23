@@ -1,4 +1,4 @@
-# Batch 196 pre-registration (main session, 23 Dec 2026 ~18:35 UTC, amended ~18:50 UTC before any result) - three published patterns that are over before New York opens
+# Batch 196 pre-registration (main session, 23 Dec 2026 ~18:28 UTC, amended 18:30 UTC before any result) - three published patterns that are over before New York opens
 
 Why: leaks2.py (today): on the corrected day an unrelated leg with a modest Sharpe is worth a good deal. These end before the New York session, cost no swap, sit on instruments The5ers offers and do not touch its opposing-positions rule. All are fixed by their papers; nothing is tuned.
 - au: gold rises in Asian hours (Blose & Gondhalekar 2014 and 2018 overnight up / day down; Donati & Jung; b54 here: overnight part Sharpe 0.68 in 2011-20 and 1.92 in 2022-26 before costs). Long XAUUSD 19:00 -> 08:20 New York. 1.7 bp a round trip.
