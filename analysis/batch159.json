@@ -1,0 +1,546 @@
+{
+ "prereg": "analysis/BATCH159_PREREG.md",
+ "passed": {
+  "s1": false,
+  "s1h2": false,
+  "s5": false
+ },
+ "totals": {
+  "NQ 2010-15 touch": -52.9,
+  "NQ 2015-20 touch": 248.2,
+  "NQ 2021-26 touch": 459.6,
+  "NQ 2010-15 s1": -64.1,
+  "NQ 2015-20 s1": 248.5,
+  "NQ 2021-26 s1": 496.7,
+  "NQ diff t 2015-26 s1": 0.5,
+  "NQ 2010-15 s1h2": -57.8,
+  "NQ 2015-20 s1h2": 251.5,
+  "NQ 2021-26 s1h2": 472.8,
+  "NQ diff t 2015-26 s1h2": 0.22,
+  "NQ 2010-15 s5": -59.2,
+  "NQ 2015-20 s5": 215.2,
+  "NQ 2021-26 s5": 471.8,
+  "NQ diff t 2015-26 s5": -0.24,
+  "ES 2010-15 touch": -85.1,
+  "ES 2015-20 touch": -35.6,
+  "ES 2021-26 touch": -0.8,
+  "ES 2010-15 s1": -83.2,
+  "ES 2015-20 s1": -39.9,
+  "ES 2021-26 s1": 2.2,
+  "ES diff t 2015-26 s1": -0.02,
+  "ES 2010-15 s1h2": -82.6,
+  "ES 2015-20 s1h2": -33.9,
+  "ES 2021-26 s1h2": 85.6,
+  "ES diff t 2015-26 s1h2": 1.48,
+  "ES 2010-15 s5": -90.2,
+  "ES 2015-20 s5": -61.3,
+  "ES 2021-26 s5": 31.5,
+  "ES diff t 2015-26 s5": 0.1
+ },
+ "table": {
+  "NQ quantlab 2010-15 touch": {
+   "n": 109,
+   "sum": -7.1,
+   "mean": -0.0647,
+   "worst": -1.19,
+   "win": 35.8
+  },
+  "NQ quantlab 2015-20 touch": {
+   "n": 644,
+   "sum": 47.2,
+   "mean": 0.0734,
+   "worst": -1.2,
+   "win": 28.3
+  },
+  "NQ noisetrend 2010-15 touch": {
+   "n": 319,
+   "sum": -4.7,
+   "mean": -0.0147,
+   "worst": -1.13,
+   "win": 34.2
+  },
+  "NQ noisetrend 2015-20 touch": {
+   "n": 586,
+   "sum": 178.1,
+   "mean": 0.3039,
+   "worst": -1.13,
+   "win": 38.7
+  },
+  "NQ atrband 2010-15 touch": {
+   "n": 754,
+   "sum": -41.2,
+   "mean": -0.0546,
+   "worst": -1.09,
+   "win": 45.1
+  },
+  "NQ atrband 2015-20 touch": {
+   "n": 716,
+   "sum": 22.9,
+   "mean": 0.0319,
+   "worst": -1.06,
+   "win": 48.2
+  },
+  "NQ quantlab 2010-15 s1": {
+   "n": 95,
+   "sum": -6.3,
+   "mean": -0.0663,
+   "worst": -1.66,
+   "win": 27.4
+  },
+  "NQ quantlab 2015-20 s1": {
+   "n": 753,
+   "sum": 42.7,
+   "mean": 0.0567,
+   "worst": -1.7,
+   "win": 29.7
+  },
+  "NQ noisetrend 2010-15 s1": {
+   "n": 319,
+   "sum": -16.4,
+   "mean": -0.0515,
+   "worst": -1.57,
+   "win": 34.5
+  },
+  "NQ noisetrend 2015-20 s1": {
+   "n": 586,
+   "sum": 186.8,
+   "mean": 0.3188,
+   "worst": -1.62,
+   "win": 40.6
+  },
+  "NQ atrband 2010-15 s1": {
+   "n": 751,
+   "sum": -41.4,
+   "mean": -0.0551,
+   "worst": -1.38,
+   "win": 45.3
+  },
+  "NQ atrband 2015-20 s1": {
+   "n": 716,
+   "sum": 18.9,
+   "mean": 0.0264,
+   "worst": -1.53,
+   "win": 48.2
+  },
+  "NQ quantlab 2010-15 s1h2": {
+   "n": 101,
+   "sum": 0.2,
+   "mean": 0.0018,
+   "worst": -1.69,
+   "win": 29.7
+  },
+  "NQ quantlab 2015-20 s1h2": {
+   "n": 723,
+   "sum": 47.3,
+   "mean": 0.0654,
+   "worst": -2.2,
+   "win": 30.3
+  },
+  "NQ noisetrend 2010-15 s1h2": {
+   "n": 319,
+   "sum": -16.5,
+   "mean": -0.0519,
+   "worst": -1.68,
+   "win": 34.5
+  },
+  "NQ noisetrend 2015-20 s1h2": {
+   "n": 586,
+   "sum": 185.5,
+   "mean": 0.3165,
+   "worst": -2.12,
+   "win": 40.6
+  },
+  "NQ atrband 2010-15 s1h2": {
+   "n": 751,
+   "sum": -41.4,
+   "mean": -0.0551,
+   "worst": -1.38,
+   "win": 45.3
+  },
+  "NQ atrband 2015-20 s1h2": {
+   "n": 716,
+   "sum": 18.7,
+   "mean": 0.0262,
+   "worst": -1.72,
+   "win": 48.2
+  },
+  "NQ quantlab 2010-15 s5": {
+   "n": 82,
+   "sum": -3.1,
+   "mean": -0.0376,
+   "worst": -2.19,
+   "win": 31.7
+  },
+  "NQ quantlab 2015-20 s5": {
+   "n": 711,
+   "sum": 17.5,
+   "mean": 0.0246,
+   "worst": -2.2,
+   "win": 29.5
+  },
+  "NQ noisetrend 2010-15 s5": {
+   "n": 319,
+   "sum": -12.2,
+   "mean": -0.0383,
+   "worst": -2.11,
+   "win": 36.7
+  },
+  "NQ noisetrend 2015-20 s5": {
+   "n": 586,
+   "sum": 182.8,
+   "mean": 0.3119,
+   "worst": -2.12,
+   "win": 43.0
+  },
+  "NQ atrband 2010-15 s5": {
+   "n": 748,
+   "sum": -43.9,
+   "mean": -0.0587,
+   "worst": -1.8,
+   "win": 45.5
+  },
+  "NQ atrband 2015-20 s5": {
+   "n": 715,
+   "sum": 15.0,
+   "mean": 0.0209,
+   "worst": -1.46,
+   "win": 48.3
+  },
+  "ES quantlab 2010-15 touch": {
+   "n": 77,
+   "sum": -7.2,
+   "mean": -0.0941,
+   "worst": -1.23,
+   "win": 29.9
+  },
+  "ES quantlab 2015-20 touch": {
+   "n": 262,
+   "sum": -65.5,
+   "mean": -0.2499,
+   "worst": -1.25,
+   "win": 27.9
+  },
+  "ES noisetrend 2010-15 touch": {
+   "n": 100,
+   "sum": -32.2,
+   "mean": -0.3217,
+   "worst": -1.15,
+   "win": 31.0
+  },
+  "ES noisetrend 2015-20 touch": {
+   "n": 305,
+   "sum": 34.3,
+   "mean": 0.1126,
+   "worst": -1.15,
+   "win": 35.1
+  },
+  "ES atrband 2010-15 touch": {
+   "n": 683,
+   "sum": -45.6,
+   "mean": -0.0668,
+   "worst": -1.15,
+   "win": 42.3
+  },
+  "ES atrband 2015-20 touch": {
+   "n": 657,
+   "sum": -4.4,
+   "mean": -0.0067,
+   "worst": -1.12,
+   "win": 45.2
+  },
+  "ES quantlab 2010-15 s1": {
+   "n": 77,
+   "sum": -7.0,
+   "mean": -0.0903,
+   "worst": -1.73,
+   "win": 31.2
+  },
+  "ES quantlab 2015-20 s1": {
+   "n": 278,
+   "sum": -71.9,
+   "mean": -0.2586,
+   "worst": -1.75,
+   "win": 27.7
+  },
+  "ES noisetrend 2010-15 s1": {
+   "n": 100,
+   "sum": -32.9,
+   "mean": -0.3286,
+   "worst": -1.65,
+   "win": 32.0
+  },
+  "ES noisetrend 2015-20 s1": {
+   "n": 305,
+   "sum": 35.5,
+   "mean": 0.1162,
+   "worst": -1.63,
+   "win": 37.4
+  },
+  "ES atrband 2010-15 s1": {
+   "n": 679,
+   "sum": -43.4,
+   "mean": -0.0639,
+   "worst": -1.36,
+   "win": 42.6
+  },
+  "ES atrband 2015-20 s1": {
+   "n": 655,
+   "sum": -3.5,
+   "mean": -0.0053,
+   "worst": -1.45,
+   "win": 45.3
+  },
+  "ES quantlab 2010-15 s1h2": {
+   "n": 77,
+   "sum": -6.5,
+   "mean": -0.0843,
+   "worst": -1.5,
+   "win": 31.2
+  },
+  "ES quantlab 2015-20 s1h2": {
+   "n": 261,
+   "sum": -65.1,
+   "mean": -0.2494,
+   "worst": -2.25,
+   "win": 27.6
+  },
+  "ES noisetrend 2010-15 s1h2": {
+   "n": 100,
+   "sum": -32.7,
+   "mean": -0.3271,
+   "worst": -1.52,
+   "win": 32.0
+  },
+  "ES noisetrend 2015-20 s1h2": {
+   "n": 305,
+   "sum": 34.7,
+   "mean": 0.1136,
+   "worst": -2.12,
+   "win": 37.4
+  },
+  "ES atrband 2010-15 s1h2": {
+   "n": 679,
+   "sum": -43.4,
+   "mean": -0.0639,
+   "worst": -1.36,
+   "win": 42.6
+  },
+  "ES atrband 2015-20 s1h2": {
+   "n": 655,
+   "sum": -3.5,
+   "mean": -0.0053,
+   "worst": -1.45,
+   "win": 45.3
+  },
+  "ES quantlab 2010-15 s5": {
+   "n": 66,
+   "sum": -5.9,
+   "mean": -0.0886,
+   "worst": -2.23,
+   "win": 31.8
+  },
+  "ES quantlab 2015-20 s5": {
+   "n": 287,
+   "sum": -89.2,
+   "mean": -0.311,
+   "worst": -2.25,
+   "win": 26.8
+  },
+  "ES noisetrend 2010-15 s5": {
+   "n": 100,
+   "sum": -36.9,
+   "mean": -0.3693,
+   "worst": -1.75,
+   "win": 32.0
+  },
+  "ES noisetrend 2015-20 s5": {
+   "n": 305,
+   "sum": 30.9,
+   "mean": 0.1014,
+   "worst": -2.14,
+   "win": 39.0
+  },
+  "ES atrband 2010-15 s5": {
+   "n": 678,
+   "sum": -47.4,
+   "mean": -0.07,
+   "worst": -1.53,
+   "win": 42.6
+  },
+  "ES atrband 2015-20 s5": {
+   "n": 654,
+   "sum": -3.0,
+   "mean": -0.0046,
+   "worst": -1.54,
+   "win": 45.4
+  },
+  "NQ quantlab 2021-26 touch": {
+   "n": 1337,
+   "sum": 202.9,
+   "mean": 0.1517,
+   "worst": -1.2,
+   "win": 28.9
+  },
+  "NQ noisetrend 2021-26 touch": {
+   "n": 751,
+   "sum": 198.0,
+   "mean": 0.2636,
+   "worst": -1.06,
+   "win": 40.2
+  },
+  "NQ atrband 2021-26 touch": {
+   "n": 846,
+   "sum": 58.8,
+   "mean": 0.0695,
+   "worst": -1.01,
+   "win": 53.2
+  },
+  "NQ quantlab 2021-26 s1": {
+   "n": 1342,
+   "sum": 224.8,
+   "mean": 0.1675,
+   "worst": -1.7,
+   "win": 31.0
+  },
+  "NQ noisetrend 2021-26 s1": {
+   "n": 751,
+   "sum": 214.7,
+   "mean": 0.2859,
+   "worst": -1.54,
+   "win": 43.3
+  },
+  "NQ atrband 2021-26 s1": {
+   "n": 845,
+   "sum": 57.1,
+   "mean": 0.0676,
+   "worst": -1.25,
+   "win": 53.3
+  },
+  "NQ quantlab 2021-26 s1h2": {
+   "n": 1343,
+   "sum": 201.6,
+   "mean": 0.1501,
+   "worst": -2.2,
+   "win": 31.0
+  },
+  "NQ noisetrend 2021-26 s1h2": {
+   "n": 751,
+   "sum": 214.0,
+   "mean": 0.285,
+   "worst": -2.02,
+   "win": 43.3
+  },
+  "NQ atrband 2021-26 s1h2": {
+   "n": 845,
+   "sum": 57.1,
+   "mean": 0.0676,
+   "worst": -1.25,
+   "win": 53.3
+  },
+  "NQ quantlab 2021-26 s5": {
+   "n": 1333,
+   "sum": 210.9,
+   "mean": 0.1582,
+   "worst": -2.2,
+   "win": 32.9
+  },
+  "NQ noisetrend 2021-26 s5": {
+   "n": 751,
+   "sum": 203.6,
+   "mean": 0.2711,
+   "worst": -2.04,
+   "win": 45.1
+  },
+  "NQ atrband 2021-26 s5": {
+   "n": 843,
+   "sum": 57.3,
+   "mean": 0.068,
+   "worst": -1.35,
+   "win": 53.4
+  },
+  "ES quantlab 2021-26 touch": {
+   "n": 893,
+   "sum": -115.3,
+   "mean": -0.1291,
+   "worst": -1.25,
+   "win": 24.3
+  },
+  "ES noisetrend 2021-26 touch": {
+   "n": 720,
+   "sum": 79.7,
+   "mean": 0.1107,
+   "worst": -1.14,
+   "win": 36.2
+  },
+  "ES atrband 2021-26 touch": {
+   "n": 806,
+   "sum": 34.8,
+   "mean": 0.0432,
+   "worst": -1.05,
+   "win": 51.4
+  },
+  "ES quantlab 2021-26 s1": {
+   "n": 904,
+   "sum": -112.2,
+   "mean": -0.1241,
+   "worst": -1.75,
+   "win": 27.5
+  },
+  "ES noisetrend 2021-26 s1": {
+   "n": 720,
+   "sum": 82.2,
+   "mean": 0.1141,
+   "worst": -1.64,
+   "win": 38.2
+  },
+  "ES atrband 2021-26 s1": {
+   "n": 806,
+   "sum": 32.2,
+   "mean": 0.04,
+   "worst": -1.23,
+   "win": 51.4
+  },
+  "ES quantlab 2021-26 s1h2": {
+   "n": 846,
+   "sum": -28.9,
+   "mean": -0.0342,
+   "worst": -2.24,
+   "win": 29.0
+  },
+  "ES noisetrend 2021-26 s1h2": {
+   "n": 720,
+   "sum": 82.3,
+   "mean": 0.1144,
+   "worst": -2.12,
+   "win": 38.2
+  },
+  "ES atrband 2021-26 s1h2": {
+   "n": 806,
+   "sum": 32.2,
+   "mean": 0.04,
+   "worst": -1.23,
+   "win": 51.4
+  },
+  "ES quantlab 2021-26 s5": {
+   "n": 938,
+   "sum": -68.9,
+   "mean": -0.0734,
+   "worst": -2.25,
+   "win": 28.9
+  },
+  "ES noisetrend 2021-26 s5": {
+   "n": 720,
+   "sum": 68.9,
+   "mean": 0.0956,
+   "worst": -2.14,
+   "win": 39.7
+  },
+  "ES atrband 2021-26 s5": {
+   "n": 805,
+   "sum": 31.5,
+   "mean": 0.0392,
+   "worst": -1.63,
+   "win": 51.4
+  }
+ }
+}
