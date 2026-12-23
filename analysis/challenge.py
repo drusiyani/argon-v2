@@ -13,6 +13,16 @@ def _es_close_idx(x):
     k = [i for i in range(a, b) if 570 <= _ES['mins'][i] < 960]
     return k[-1] if k else None
 NEWS_WIN = ((598, 602), (838, 842))                       # batch 107: the prop bot's no-order windows (09:58-10:02, 13:58-14:02 NY)
+def news_windows(d, kind, dl, fomc):
+    """Batch 168: the no-order windows on day d. None: batch 107's two, every day; '3': with 09:43-09:47 too, as the live bot; 'cal': the three, but only on
+    days with a scheduled release (date rules, analysis/BATCH168_PREREG.md)."""
+    if kind is None: return NEWS_WIN
+    W = ((583, 587),) + NEWS_WIN
+    if kind == '3': return W
+    x = dt.date.fromisoformat(d); i = bisect.bisect_left(dl, d); a = bisect.bisect_left(dl, d[:8] + '01'); n = i - a + 1; prev = dl[i - 1] if i else ''
+    ten = n in (1, 3) or (x.weekday() == 1 and (x + dt.timedelta(days=7)).month != x.month) or (x.weekday() == 1 and x.day <= 7) or (x.weekday() == 4 and 8 <= x.day <= 14)
+    pmi = x.day >= 22 and not (prev[:7] == d[:7] and int(prev[8:]) >= 22); mins_ = (x - dt.timedelta(days=21)).isoformat() in fomc
+    return tuple(w for w, on in zip(W, (pmi, ten, mins_)) if on)
 ERAS = ('lockbox2010', 'databento')
 N_BOOT = int(os.environ.get('CHAL_N', 10000)); BLOCK = 21; T_CH = 504; T_FUND = 252
 SPREAD = float(os.environ.get('CHAL_SPREAD', 0.00006)); MARKUP = 0.025; SLIP = 0.0025; FEE_EUR = 345; EURUSD = 1.15; SPLIT = 0.80; SIZE = 50000
@@ -122,7 +132,7 @@ def build():
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
                     expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, corex=float(flt.get('corex', 1.0)),   # batch 165
-                    late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
+                    nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
@@ -252,6 +262,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             i = rth('NQ', d_).get(m_)
             if i is None: continue
             rp = rbp * 1e-4 * O[i]; tr = tr + [dict(strat='falsealarm', sym='NQ', date=d_, month=d_[:7], variant=0, side=s_, entry_min=m_, exit_min=m_, entry=O[i], exit=O[i], stop=O[i] - s_ * rp, risk_pts=rp, gross=-lossR, cost=c.COST['NQ'] / rp)]
+    NWD = collections.defaultdict(list)
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
@@ -286,8 +297,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] + t['side'] * (t['entry'] - e2) / t['risk_pts'])
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live and live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)   # batch 117: size off the real stop distance
-        if live and live['news'] and any(a <= t['entry_min'] <= b for a, b in NEWS_WIN):   # batch 107: the bot waits out The5ers' news windows
-            em = next(b for a, b in NEWS_WIN if a <= t['entry_min'] <= b) + 1; i = rth(t['sym'], t['date']).get(em)
+        NW = news_windows(t['date'], live.get('nwin'), dl, c.FOMC) if live and live['news'] else ()
+        if any(a <= t['entry_min'] <= b for a, b in NW):                       # batch 107: the bot waits out The5ers' news windows
+            em = next(b for a, b in NW if a <= t['entry_min'] <= b) + 1; i = rth(t['sym'], t['date']).get(em); g0_ = (t['strat'], em, t['gross'])
             lf = live.get('lagfix')
             if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): newsgone[0] += 1; continue
             e2 = (O if t['sym'] == 'NQ' else OE)[i] + (t['side'] * 2 * c.SL[t['sym']] if lf else 0.0); mv = t['side'] * (e2 - t['entry']) / t['risk_pts']
@@ -295,6 +307,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             t = dict(t, entry=e2, entry_min=em, gross=t['gross'] - mv)
             dR = t['side'] * (e2 - t['stop']) / t['risk_pts']
             if live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)
+            if live.get('nwin'): NWD[f'{g0_[0]} {g0_[1]}'].append((g0_[2] - t['cost'], (t['gross'] - t['cost']) * t.get('scale', 1.0)))   # batch 168
         if live and live.get('xlag') is not None and t.get('exit') is not None and t.get('stop') is not None: t = exit_adj(t)   # batch 142
         if live and live.get('samebar') and t['strat'] != 'quantlab' and t['exit_min'] <= t['entry_min']:   # batch 109: over within its
             samegone[0] += 1; continue                                       # entry bar - the bot first sees it closed and misses it
@@ -314,6 +327,9 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('qlrvol') and t['strat'] == 'quantlab': t = dict(t, scale=t.get('scale', 1.0) * RVOL.get(t['date'], 1.0))
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
+    if live and live.get('nwin'):                                              # batch 168: entries a news window delayed: at once against 3 minutes later
+        w_ = {k: dict(n=len(v), at_once=round(sum(x[0] for x in v) / len(v), 4), waited=round(sum(x[1] for x in v) / len(v), 4)) for k, v in sorted(NWD.items())}; w_['gone'] = newsgone[0]
+        json.dump(w_, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch168')}_win_{c.DATA}{suffix}.json"), 'w'), indent=1); print(suffix, 'delayed by news windows', w_, flush=True)
     if OCS: print(suffix, 'noise trend with / against the opening candle', ocn, flush=True)
     if TF: print(suffix, 'tick fills used', tfn, 'false alarms', sum(t['strat'] == 'falsealarm' for v_ in byday.values() for t in v_), 'gone', gone, flush=True)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
