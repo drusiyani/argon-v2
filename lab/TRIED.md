@@ -1694,3 +1694,11 @@ at 1.5x cost (1.5 pips) 2.0% is 3% behind 1.0% at normal cost in 2015-20. Not to
 
 **b198 FAILED (main session, 23 Dec; analysis/BATCH198_PREREG.md, batch198.json): a ticket's size by its own rule's edge.** More on the noise trend (1.3 / 1.1, 1.5 / 1.3%): +1 / 0, +2 / +1%. ATR band at half next to it: +6 / 0%, +6 / -3%; ATR band at half alone +5 / -4%; no ATR band +15 / -14%. The ATR band costs in 2015-20 what it earns in 2021-26. Equal tickets stay. Closed.
 
+**b199 = THE EURO'S MORNING IS BROKEN, b196's pass is withdrawn (main session, 23 Dec; analysis/BATCH199_PREREG.md, flows8.py, flows8_summary.json, batch199.json).** The arithmetic was right (a second program: 4,173 of 4,173 days the same), the pattern is not solid: two of five price tests fail.
+- At times the bot may really use (02:03 -> 07:57, clear of the news minutes) 33.1R becomes 19.2R in 2015-20 (58%, 80% needed) and 15.0R becomes 12.6R in 2021-26, Sharpe 0.37.
+- Only 8 of 12 neighbours hold: since 2021 everything it earns comes between 07:30 and 08:00 (out at 07:00 -5.7R, 07:30 -7.4R, 08:00 +15.0R, 08:10 +4.8R, 08:20 +1.4R). Mondays and Thursdays earn nothing.
+- The paper's wider version does not carry it: GBPUSD +2.6 / +25.5 / -2.8R, USDJPY -19.6 / -3.8 / +4.2R; the three together -1.4 / +13.6 / +4.7R.
+- Campaigns at the live times: +3 / +4% on today's sizes with the stop fix, +2 / +2% on b186's recipe; double and triple size no better or worse. Next to a 2.0% Tokyo leg 0 to +2%.
+Closed: no other hours, pairs or stops for the dollar's day. So of all the second earners tried on the corrected day only the Tokyo leg itself is worth more money (b195), and that waits for real fills.
+Numbers 200-209 are the main session's too; the 3-hourly lab keeps 170-179.
+
