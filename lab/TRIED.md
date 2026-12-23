@@ -1487,3 +1487,21 @@ day's candle better in all four cells; gap with the trade best in all four; effi
 **b159 FAILED (main session, 23 Dec; analysis/BATCH159_PREREG.md, batch159.json): leaving on a close beyond the stop instead of at the touch.** All NQ rules together 248 -> 249R (2015-20) and
 460 -> 497R (2021-26), day-by-day t 0.5; 5-minute close or a 2R hard stop no better; ES flat. Noise trend alone +9R / +17R (and + on ES) but far from t 2.5. A stop is a stop: closed for all
 rules, with every "wait for the close" variant.
+
+**b156 PASSED on history, NOT WORTH BUILDING NOW (main session, 23 Dec; analysis/BATCH156_PREREG.md, preclose.py, batch156.json): in before the candle closes.** 4,873 official signals plus 1,031
+near misses on Dukascopy ticks. Decision 2 s before the close, filled 0.5 s before it: +0.0241R a signal in 2015-20 (t 9.5) and +0.0215R in 2021-26 (t 8.6), false alarms (2%) included.
+Campaign vs the fast path at measured tick prices (l3): 2015-20 $1,482 -> $1,679, half $710 -> $773; 2021-26 $1,838 -> $2,066, half $716 -> $770, survival up in both - passes everything at both
+financing levels. BUT the gain by year is 0.034 / 0.037 / 0.042 / 0.044 / 0.029 / 0.013 / 0.005 / -0.002R (2019 ... 2026): the jump right after the close is still there at 1 s (0.3 bp) but is
+gone again by 3-5 s, which is when our bot fills. Today it would earn nothing, so it is not proposed; re-measure every few months with preclose.py (Actions, free).
+Also from this run: the old 18 s path at real tick prices (l18) is as good as the 3 s path in 2015-20 ($1,472 / $711) and better in 2021-26 ($2,040 / $775 vs $1,838 / $716) - the fast path that
+went live today is neutral at best, not the +8-10% b141 claimed. No change made: the difference is within noise and nothing about speed matters after the first second.
+Measured tick prices of every official entry are saved in analysis/tickfills_<era>.json (options tickfill=L3 / L18 / P2 in challenge.py).
+
+**b158 (main session, 23 Dec; analysis/BATCH158_PREREG.md, batch158.json): leave profit in the funded account.** Live setup N, 0.73% financing, one funded account, no replacement. All six
+habits beat taking everything on full and half edge, 2 and 3 years, both eras. 2 years: take all $2,893 / $1,169 and $4,374 / $1,137; 0 then 4 then 8% $3,628 / $1,248 and $6,010 / $1,499; alive
+after 2 years 11% -> 49% and 15% -> 66%. A payout habit, not a bot setting. Depends on what The5ers does with profit left inside at a scale-up -> b161.
+
+**b160 (main session, 23 Dec; analysis/BATCH160_PREREG.md, batch160.json): funded sizes when a lost account is always replaced ($45), 3 years.** New option renew in batch106. Taking everything
+out (p0): no funded size beats today's 0.5% / 1% brake on all lines (0.7% / 1.5% brake +6% full, +13% half in 2015-20, -1% / +14% in 2021-26). First payout in full, then 4% left in (s4): rules 0.7%
+with a 1.5% brake PASSES: $2,670 -> $3,063 a year (half $1,003 -> $1,257) and $4,278 -> $4,851 ($1,186 -> $1,414), bad-luck outcome better too, neighbour 0.9% / 1.5% passes as well. Smaller core
+or steps sizes in the funded stage: no. Same open assumption as b158 -> b161. Nothing to switch before the account is funded.
