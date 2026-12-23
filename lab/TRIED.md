@@ -1707,3 +1707,14 @@ b186's recipe 70 / 58% and 72 / 54%; with the Tokyo leg at 2.0% on top 71 / 57% 
 
 **WHERE IT STANDS (23 Dec 19:55 UTC).** Waiting for Dru's yes or no, all on branch next-bot (187 tests): own total stop at the firm's floor (b182 / b184 / b191), QuantLab at most 2.5x and off once funded with 1.1 / 0.9% tickets (b186 / b191), everything closed at +10% once funded (b131 / b191). Waiting for real fills: the Tokyo leg at 2.0% (b195, gate above).
 
+**Gemini ideas (23 Dec, 21:45 UTC):** no new "ARGON LAB IDEAS" email since 18:06 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (23 Dec, 21:45 UTC; ref = b186's recipe on the corrected day, b191; no batch running, both slots free; the lab keeps 170-179):**
+- Noise-trend ticket on the S&P only on days the Nasdaq gives no signal by 14:55 (extra days instead of the same bet twice, which is what sank nt_es): a slice of b147's nt_es, whose S&P signals fell on
+  the Nasdaq's days, so few trades are left to add; b148 also closed every further ticket variant of this rule on these eras; not run.
+- Bigger tickets in the steps when the account is within 1.5% of the loss floor (a lost account costs only $45, so a nearly dead one is a cheap option): the opposite of b197's shrinking, but it is the pressing
+  family rejected at 12:45 today, and sizing up to gamble a dying account is the size change The5ers' rules ban; rule breach, not run.
+- Core out while a LONG rule ticket is open, as it already is during shorts (no doubled long, more room under the 8x cap): close variant of "the core gives way under the 8x cap" (15:45 today, b165 / b186
+  already ease that squeeze), and it adds a core round trip per ticket; not run.
+- No Tokyo leg on 25 December and around New Year (importers' fix flow runs, but the rest of the market is shut): one or two days a year, no power to test, same reason as the Christmas-week skip of 17 Dec; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b195-b199 are already logged by the main session).
