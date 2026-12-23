@@ -1,4 +1,4 @@
-# Batch 182 pre-registration (main session, 23 Dec 2026 ~13:46 UTC) - the bot's own account guards as they really are, then QuantLab again on that corrected ground
+# Batch 182 pre-registration (main session, 23 Dec 2026 ~13:43 UTC) - the bot's own account guards as they really are, then QuantLab again on that corrected ground
 
 Written after b169 and before any number of this batch. Two more places where the live bot and the account simulator differ, found by reading prop/bot.py guard() against analysis/batch106.py campaign():
 (a) TOTAL GUARD. When equity falls under 91.5% of the start balance the live bot closes everything and stops for good (prop/STOP). The simulator trades on to the firm's real floor at 90%. In practice an account that the bot has
