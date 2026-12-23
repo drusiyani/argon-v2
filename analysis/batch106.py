@@ -32,6 +32,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
     rec = opt.get('rec'); RL = []                                                 # leaks.py: every account-day as it was (changes no number)
     if rec is not None: rec.append(RL)
+    dg = opt.get('dg'); DG = np.zeros(6)                                              # batch 188: (how the day stop fires, level, slippage); account-days, stops, accounts lost by the day's 5%, of these no stop seen, sum of the stops' results, lost at the server's midnight
     two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
     rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0; npay_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
     for t in range(TT):
@@ -98,9 +99,31 @@ def campaign(day, cfg, idx, opt, retry=True):
         stp = act & ~f3; fnd = act & f3                                              # batch 113: realized sizes by stage
         RZ[0] += e[stp].sum(); RZ[1] += kk[stp].sum(); RZ[2] += stp.sum(); RZ[3] += e[fnd].sum(); RZ[4] += kk[fnd].sum(); RZ[5] += fnd.sum()
         ol = np.maximum(0.0, -cu) if nb and opt.get('cl') else 0.0                    # batch 182: the day's limit runs from the higher of balance and equity, so
+        if dg: q188 = (ret, worst)
         hit = act & (eq * worst < -(GL - ol))                                        # a core loss still open from earlier days is already used up of it
         ret = np.where(hit, -(np.maximum(GL - ol, 0.0) + b.GUARD_SLIP) / eq, ret); worst = np.where(hit, ret, worst)
         br = act & ((eq * worst < -(b.DAILY - (np.minimum(ol, GL) if opt.get('cl') else 0.0))) | (eq * (1 + worst) < 1 - b.MAXLOSS))
+        if dg:                                                                         # batch 188: the day walked minute by minute where a stop could fire
+            md_, LV, sl_ = dg; ret = q188[0].copy(); worst = q188[1].copy(); olv = ol if np.ndim(ol) else np.zeros(N); FS = 0.046   # FS: the core's own stop on the broker's server overnight
+            hit = np.zeros(N, bool); brk = np.zeros(N, bool); cd = np.flatnonzero(act & (eq * worst < -(min(LV, FS) - olv)))
+            for f_, key in ((False, 'pm'), (True, 'pm2')):
+                h = cd[u2[cd] == f_] if two else (cd if not f_ else cd[:0])
+                if not len(h): continue
+                pm = day[key]; jj = j[h]; G_ = pm['g'][jj]; hs_ = day[opt['hscale']][jj][:, None] if opt.get('hscale') else 1.0
+                sc_c = (day['cr'][jj] - pm['cr'][jj])[:, None]; sc_r = (Rj[h] - pm['R'][jj])[:, None]; E1, e1, k1_ = eq[h][:, None], e[h][:, None], kk[h][:, None]
+                bs_ = ((rg[h] if np.ndim(rg) else rg) - carry[h])[:, None]; o1 = olv[h]
+                XL = E1 * (e1 * (G_[:, :, 0] * hs_ + sc_c) + k1_ * (G_[:, :, 2] + sc_r) + bs_); XO = E1 * (e1 * (G_[:, :, 1] * hs_ + sc_c) + k1_ * (G_[:, :, 3] + sc_r) + bs_)
+                XL = np.where(np.isnan(XL), 1.0, XL); XO = np.where(np.isnan(XO), 1.0, XO); Xn = (E1 * (e1 * (pm['nl'][jj][:, None] * hs_ + sc_c) + bs_))[:, 0]; n_ = len(h); ar = np.arange(n_)
+                if md_ == 'poll': T_ = XO <= -(LV - o1)[:, None]; T_[:, 0] = False; T_[:, 386:] = False; ng = Xn <= -(FS - o1); rn_ = -(FS - o1) - 0.001
+                else: T_ = XL <= -(LV - o1)[:, None]; ng = Xn <= -(LV - o1); rn_ = -(LV - o1) - sl_
+                tr_ = T_.any(axis=1); k0 = np.where(tr_, T_.argmax(axis=1), 390); lowb = np.where(np.arange(390)[None, :] < k0[:, None], XL, 1.0).min(axis=1)
+                val = (XO[ar, np.minimum(k0, 389)] if md_ == 'poll' else np.minimum(-(LV - o1), XO[ar, np.minimum(k0, 389)])) - sl_
+                pre = o1 >= LV - 1e-9                                                   # the open core loss is already that far under the balance at the server's midnight: the evening
+                val = np.where(ng, rn_, val); lowb = np.where(ng, 1.0, np.minimum(lowb, Xn)); st_ = tr_ | ng | pre; val = np.where(pre, -0.001, val); lowb = np.where(pre, 1.0, lowb)   # guard closes it; at 5% the firm has closed
+                bk = (np.where(st_, np.minimum(val, lowb), lowb) <= -(b.DAILY - o1)) & ~pre | (o1 >= b.DAILY); DG[5] += (o1 >= b.DAILY).sum(); w_ = np.where(st_, np.minimum(val, lowb), lowb) / eq[h]
+                hit[h] = st_; brk[h] = bk; ret[h] = np.where(st_, val / eq[h], ret[h]); worst[h] = np.minimum(w_, ret[h])
+                DG += [0, st_.sum(), bk.sum(), (bk & ~st_).sum(), val[st_].sum(), 0]
+            DG[0] += act.sum(); br = act & (brk | (eq * (1 + worst) < 1 - b.MAXLOSS))
         if opt.get('cl'): CL[0] += (act & (ol > 0.01)).sum(); CL[1] += (act & (ol >= 0.02)).sum(); CL[2] += (hit & (ol > 0.01)).sum(); CL[3] += hit.sum(); CL[4] += act.sum()
         if opt.get('tguard'): br = br | (act & (eq * (1 + worst) < 1 - opt['tguard']))   # batch 182: the live bot closes everything and stops for good there
         hlt = hit & ~br
@@ -204,6 +227,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if rn: npay_all += int(npay.sum())
+    if dg: out['day_stop'] = dict(per_100_account_days=round(100 * DG[1] / DG[0], 3), lost_to_daily_5_per_100_stops=round(100 * DG[2] / max(1, DG[1]), 2), of_these_never_seen=round(100 * DG[3] / max(1, DG[1]), 2), avg_result_pct=round(100 * DG[4] / max(1, DG[1]), 3), lost_at_midnight=round(100 * DG[5] / max(1, DG[1]), 2))
     if opt.get('rebook'): out['rebooked_per_year'] = round(252 * float(RB[0]) / max(1, RB[1]), 1)
     if opt.get('cl'): out['carried'] = dict(over_1pct=round(CL[0] / CL[4], 4), over_2pct=round(CL[1] / CL[4], 4), day_stops_with=round(CL[2] / CL[4], 5), day_stops=round(CL[3] / CL[4], 5))
     if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), payouts=round(float(npay_all) / N / (TT / 252), 2), net_p90=round(float(np.percentile(net, 90)), 0),

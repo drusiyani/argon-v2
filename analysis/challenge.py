@@ -132,7 +132,7 @@ def build():
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
                     expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
-                    nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
+                    path=flt.get('path') == '1', nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
@@ -405,6 +405,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             json.dump(out, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch141')}_diag_{c.DATA}{suffix}.json"), 'w'), indent=1)
         json.dump(dict(sorted(conc.items())), open(os.path.join(A, f'diag_concurrent_{c.DATA}{suffix}.json'), 'w'))
     if live: print(suffix, 'news windows: trades lost', newsgone[0], '| exposure cap: skipped', expogone[0], 'shrunk', expofit[0], '| same-bar missed', samegone[0], '| min-stop skipped', minstopgone[0], '| opposing skipped', oppgone[0], '| clash winners (open tickets cut)', prioc[0])
+    PATH = []
     rows = []; maxh = 0; diag = collections.defaultdict(lambda: [0, 0.0, 0])          # batch 113 diagnostics: (strat, side, year) -> n, R, wins
     for k in range(1, len(dl)):
         d, p = dl[k], dl[k - 1]; w = weight(V, vk, p); cp = D[p]['c']; r = D[d]['c'] / cp - 1
@@ -506,6 +507,27 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 if ipE is not None:
                     for sa, sb in segs:
                         if sa in emap and sb in emap: es_rem += (_ES['C'][emap[sb]] - _ES['C'][emap[sa]]) / _ES['C'][ipE]
+        if live and live.get('path'):                                              # batch 188: the day minute by minute - core and rules (R) at each bar's
+            bad_ = d in sk['bad'] or p in sk['bad']; rol_ = d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15; g_ = np.full((390, 4), np.nan)   # worst price and at its open
+            mpN = {mins[i]: i for i in D[d]['r']}
+            for i in D[d]['r']:
+                m_ = mins[i]
+                if not 570 <= m_ < 960: continue
+                rl_ = ro_ = 0.0
+                if not (bad_ or rol_):
+                    for sa, sb in segs:
+                        if sb <= m_: v_ = (C[mpN[sb]] - C[mpN[sa]]) / cp; rl_ += v_; ro_ += v_
+                        elif sa <= m_ < sb: rl_ += (L[i] - C[mpN[sa]]) / cp; ro_ += (O[i] - C[mpN[sa]]) / cp if m_ > sa else 0.0
+                b0 = D[d]['o'] if rol_ else cp
+                cl_, co_ = (0.0, 0.0) if bad_ else ((L[i] - b0) / cp - rl_, (O[i] - b0) / cp - ro_); vo = 0.0
+                for t in byday.get(d, []):
+                    if m_ < t['entry_min']: continue
+                    i2 = i if t['sym'] == 'NQ' else rth('ES', d).get(m_)
+                    if m_ > t['exit_min'] or i2 is None: vo += (t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']) * t.get('scale', 1.0)
+                    else: vo += t.get('scale', 1.0) * t['side'] * ((O if t['sym'] == 'NQ' else OE)[i2] - t['entry']) / t['risk_pts']
+                g_[m_ - 570] = (cl_, co_, bmin.get(m_, 0.0), vo)
+            nl_ = 0.0 if bad_ or rol_ else min([0.0] + [L[i] / cp - 1 for i in range(D[p]['r'][-1] + 1, D[d]['r'][0])])
+            PATH.append((d, g_, nl_, cr, Rn - Rx))
         # batch 119 (Gemini 6th): the race core's pre-FOMC leg (previous close -> 13:55, clear of the 13:58 news ban), and the day's
         # BEST point (regular session, minute closes, core out during shorts) - to flatten the minute a step's target is reached
         r_pf = 0.0; ok_ = not (d in sk['bad'] or p in sk['bad'] or d in sk['roll'] or p in sk['roll'] or abs(r) > 0.15)
@@ -524,6 +546,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         uh3 = [(-x, -y) for x, y in lower_hull([(-x, -y) for x, y in up3])]
         rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8), round(es_rem, 7), round(r_pf, 7), uh3])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
+    if PATH: np.savez_compressed(f'{TMP}/path_{c.DATA}{suffix}.npz', d=np.array([x[0] for x in PATH]), g=np.array([x[1] for x in PATH], np.float32), nl=np.array([x[2] for x in PATH]), cr=np.array([x[3] for x in PATH]), R=np.array([x[4] for x in PATH]))   # stays in /tmp
     json.dump({f'{a}|{"long" if sd == 1 else "short"}|{y}': dict(n=v[0], R=round(v[1], 2), win=round(v[2] / max(1, v[0]), 3)) for (a, sd, y), v in sorted(diag.items())},
               open(os.path.join(A, f'diag_trades_{c.DATA}{suffix}.json'), 'w'), indent=0)
     print(c.DATA, suffix or '(all trades)', len(rows), rows[0][0], rows[-1][0], 'trades kept', kept, 'of', len(tr), 'max hull', maxh)
