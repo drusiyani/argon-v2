@@ -1,0 +1,513 @@
+{
+ "NQ": {
+  "hours": 8256,
+  "first": "2025-07-14",
+  "last": "2026-12-22",
+  "contracts": [
+   {
+    "start": "2025-07-14",
+    "end": "2025-09-16",
+    "hours": 1025,
+    "price": 24330.5,
+    "gap_start_bp": 77.5,
+    "gap_end_bp": 7.3,
+    "days_to_expiry_at_start": 67,
+    "implied_pct_yr": 4.22,
+    "gap_slope_bp_day": -1.112,
+    "gap_slope_pct_yr": -4.06,
+    "noise_bp": 20.66
+   },
+   {
+    "start": "2025-09-16",
+    "end": "2025-10-14",
+    "hours": 435,
+    "price": 24627.8,
+    "gap_start_bp": 103.5,
+    "gap_end_bp": 71.9,
+    "days_to_expiry_at_start": 3,
+    "implied_pct_yr": 125.9,
+    "gap_slope_bp_day": -1.183,
+    "gap_slope_pct_yr": -4.32,
+    "noise_bp": 9.59
+   },
+   {
+    "start": "2025-10-14",
+    "end": "2025-10-30",
+    "hours": 290,
+    "price": 25729.1,
+    "gap_start_bp": 72.5,
+    "gap_end_bp": 53.9,
+    "days_to_expiry_at_start": 66,
+    "implied_pct_yr": 4.01,
+    "gap_slope_bp_day": -1.189,
+    "gap_slope_pct_yr": -4.34,
+    "noise_bp": 6.32
+   },
+   {
+    "start": "2025-10-30",
+    "end": "2025-12-16",
+    "hours": 676,
+    "price": 24860.0,
+    "gap_start_bp": 52.6,
+    "gap_end_bp": 6.9,
+    "days_to_expiry_at_start": 50,
+    "implied_pct_yr": 3.84,
+    "gap_slope_bp_day": -1.048,
+    "gap_slope_pct_yr": -3.83,
+    "noise_bp": 14.51
+   },
+   {
+    "start": "2025-12-16",
+    "end": "2026-03-16",
+    "hours": 1326,
+    "price": 24677.6,
+    "gap_start_bp": 99.1,
+    "gap_end_bp": 6.7,
+    "days_to_expiry_at_start": 3,
+    "implied_pct_yr": 120.52,
+    "gap_slope_bp_day": -1.04,
+    "gap_slope_pct_yr": -3.8,
+    "noise_bp": 26.5
+   },
+   {
+    "start": "2026-03-22",
+    "end": "2026-06-05",
+    "hours": 1210,
+    "price": 28959.0,
+    "gap_start_bp": 89.1,
+    "gap_end_bp": 19.0,
+    "days_to_expiry_at_start": 89,
+    "implied_pct_yr": 3.65,
+    "gap_slope_bp_day": -0.943,
+    "gap_slope_pct_yr": -3.44,
+    "noise_bp": 20.98
+   },
+   {
+    "start": "2026-06-15",
+    "end": "2026-09-14",
+    "hours": 1440,
+    "price": 28995.3,
+    "gap_start_bp": 105.8,
+    "gap_end_bp": 5.6,
+    "days_to_expiry_at_start": 4,
+    "implied_pct_yr": 96.59,
+    "gap_slope_bp_day": -1.186,
+    "gap_slope_pct_yr": -4.33,
+    "noise_bp": 31.0
+   },
+   {
+    "start": "2026-09-14",
+    "end": "2026-11-05",
+    "hours": 875,
+    "price": 27024.0,
+    "gap_start_bp": 108.2,
+    "gap_end_bp": 46.0,
+    "days_to_expiry_at_start": 4,
+    "implied_pct_yr": 98.75,
+    "gap_slope_bp_day": -1.213,
+    "gap_slope_pct_yr": -4.43,
+    "noise_bp": 18.85
+   },
+   {
+    "start": "2026-11-22",
+    "end": "2026-12-14",
+    "hours": 322,
+    "price": 26508.1,
+    "gap_start_bp": 27.5,
+    "gap_end_bp": 6.5,
+    "days_to_expiry_at_start": 26,
+    "implied_pct_yr": 3.86,
+    "gap_slope_bp_day": -1.035,
+    "gap_slope_pct_yr": -3.78,
+    "noise_bp": 7.23
+   }
+  ],
+  "gap_change_by_hour_bp": {
+   "00->01": {
+    "n": 360,
+    "mean": 0.009,
+    "median": -0.006
+   },
+   "01->02": {
+    "n": 360,
+    "mean": -0.053,
+    "median": -0.001
+   },
+   "02->03": {
+    "n": 357,
+    "mean": -0.009,
+    "median": -0.001
+   },
+   "03->04": {
+    "n": 358,
+    "mean": -0.049,
+    "median": -0.048
+   },
+   "04->05": {
+    "n": 358,
+    "mean": 0.016,
+    "median": -0.016
+   },
+   "05->06": {
+    "n": 360,
+    "mean": -0.019,
+    "median": -0.009
+   },
+   "06->07": {
+    "n": 360,
+    "mean": 0.031,
+    "median": 0.029
+   },
+   "07->08": {
+    "n": 360,
+    "mean": 0.004,
+    "median": -0.003
+   },
+   "08->09": {
+    "n": 359,
+    "mean": 0.128,
+    "median": 0.114
+   },
+   "09->10": {
+    "n": 361,
+    "mean": -0.264,
+    "median": -0.162
+   },
+   "10->11": {
+    "n": 358,
+    "mean": -0.002,
+    "median": 0.014
+   },
+   "11->12": {
+    "n": 360,
+    "mean": 0.039,
+    "median": 0.058
+   },
+   "12->13": {
+    "n": 360,
+    "mean": 0.008,
+    "median": -0.068
+   },
+   "13->14": {
+    "n": 361,
+    "mean": -0.212,
+    "median": -0.058
+   },
+   "14->15": {
+    "n": 361,
+    "mean": 0.045,
+    "median": 0.065
+   },
+   "15->16": {
+    "n": 317,
+    "mean": 0.557,
+    "median": 0.198
+   },
+   "15->18": {
+    "n": 31,
+    "mean": 2.173,
+    "median": 2.647
+   },
+   "16->18": {
+    "n": 259,
+    "mean": -1.39,
+    "median": -1.329
+   },
+   "16->18 weekend/holiday": {
+    "n": 50,
+    "mean": -3.127,
+    "median": -1.694
+   },
+   "18->19": {
+    "n": 357,
+    "mean": -0.094,
+    "median": -0.042
+   },
+   "19->20": {
+    "n": 356,
+    "mean": -0.016,
+    "median": 0.029
+   },
+   "20->21": {
+    "n": 359,
+    "mean": -0.035,
+    "median": -0.028
+   },
+   "21->22": {
+    "n": 358,
+    "mean": -0.025,
+    "median": -0.042
+   },
+   "22->23": {
+    "n": 359,
+    "mean": -0.008,
+    "median": 0.103
+   },
+   "23->00": {
+    "n": 351,
+    "mean": 0.009,
+    "median": -0.107
+   }
+  },
+  "swap_long_pts": -3.575,
+  "swap_3day": "FRIDAY",
+  "swap_long_bp_night": -1.297,
+  "swap_long_pct_yr": -4.73
+ },
+ "ES": {
+  "hours": 8427,
+  "first": "2025-07-01",
+  "last": "2026-12-22",
+  "contracts": [
+   {
+    "start": "2025-07-01",
+    "end": "2025-09-16",
+    "hours": 1196,
+    "price": 6621.3,
+    "gap_start_bp": 80.9,
+    "gap_end_bp": 6.8,
+    "days_to_expiry_at_start": 80,
+    "implied_pct_yr": 3.69,
+    "gap_slope_bp_day": -0.988,
+    "gap_slope_pct_yr": -3.61,
+    "noise_bp": 21.48
+   },
+   {
+    "start": "2025-09-16",
+    "end": "2025-10-30",
+    "hours": 724,
+    "price": 6821.9,
+    "gap_start_bp": 91.9,
+    "gap_end_bp": 45.0,
+    "days_to_expiry_at_start": 3,
+    "implied_pct_yr": 111.77,
+    "gap_slope_bp_day": -1.084,
+    "gap_slope_pct_yr": -3.96,
+    "noise_bp": 14.17
+   },
+   {
+    "start": "2025-10-30",
+    "end": "2025-12-16",
+    "hours": 676,
+    "price": 6779.9,
+    "gap_start_bp": 45.1,
+    "gap_end_bp": 5.8,
+    "days_to_expiry_at_start": 50,
+    "implied_pct_yr": 3.29,
+    "gap_slope_bp_day": -0.899,
+    "gap_slope_pct_yr": -3.28,
+    "noise_bp": 12.41
+   },
+   {
+    "start": "2025-12-17",
+    "end": "2026-03-16",
+    "hours": 1311,
+    "price": 6708.2,
+    "gap_start_bp": 80.8,
+    "gap_end_bp": 5.3,
+    "days_to_expiry_at_start": 2,
+    "implied_pct_yr": 147.51,
+    "gap_slope_bp_day": -0.874,
+    "gap_slope_pct_yr": -3.19,
+    "noise_bp": 21.96
+   },
+   {
+    "start": "2026-03-22",
+    "end": "2026-06-05",
+    "hours": 1210,
+    "price": 7387.9,
+    "gap_start_bp": 78.8,
+    "gap_end_bp": 16.0,
+    "days_to_expiry_at_start": 89,
+    "implied_pct_yr": 3.23,
+    "gap_slope_bp_day": -0.806,
+    "gap_slope_pct_yr": -2.94,
+    "noise_bp": 17.95
+   },
+   {
+    "start": "2026-06-15",
+    "end": "2026-09-14",
+    "hours": 1438,
+    "price": 7599.1,
+    "gap_start_bp": 92.6,
+    "gap_end_bp": 3.5,
+    "days_to_expiry_at_start": 4,
+    "implied_pct_yr": 84.51,
+    "gap_slope_bp_day": -1.052,
+    "gap_slope_pct_yr": -3.84,
+    "noise_bp": 27.49
+   },
+   {
+    "start": "2026-09-14",
+    "end": "2026-11-05",
+    "hours": 875,
+    "price": 7442.2,
+    "gap_start_bp": 93.6,
+    "gap_end_bp": 39.3,
+    "days_to_expiry_at_start": 4,
+    "implied_pct_yr": 85.4,
+    "gap_slope_bp_day": -1.082,
+    "gap_slope_pct_yr": -3.95,
+    "noise_bp": 16.77
+   },
+   {
+    "start": "2026-11-05",
+    "end": "2026-11-20",
+    "hours": 256,
+    "price": 6922.8,
+    "gap_start_bp": 40.0,
+    "gap_end_bp": 27.6,
+    "days_to_expiry_at_start": 43,
+    "implied_pct_yr": 3.39,
+    "gap_slope_bp_day": -0.486,
+    "gap_slope_pct_yr": -1.77,
+    "noise_bp": 3.74
+   },
+   {
+    "start": "2026-11-22",
+    "end": "2026-12-14",
+    "hours": 316,
+    "price": 7102.8,
+    "gap_start_bp": 22.3,
+    "gap_end_bp": 6.5,
+    "days_to_expiry_at_start": 26,
+    "implied_pct_yr": 3.12,
+    "gap_slope_bp_day": -0.808,
+    "gap_slope_pct_yr": -2.95,
+    "noise_bp": 5.37
+   }
+  ],
+  "gap_change_by_hour_bp": {
+   "00->01": {
+    "n": 369,
+    "mean": 0.081,
+    "median": -0.003
+   },
+   "01->02": {
+    "n": 369,
+    "mean": -0.106,
+    "median": 0.011
+   },
+   "02->03": {
+    "n": 365,
+    "mean": 0.007,
+    "median": 0.004
+   },
+   "03->04": {
+    "n": 368,
+    "mean": -0.035,
+    "median": -0.016
+   },
+   "04->05": {
+    "n": 364,
+    "mean": 0.025,
+    "median": 0.009
+   },
+   "05->06": {
+    "n": 367,
+    "mean": 0.077,
+    "median": 0.064
+   },
+   "06->07": {
+    "n": 367,
+    "mean": -0.094,
+    "median": -0.077
+   },
+   "07->08": {
+    "n": 368,
+    "mean": 0.036,
+    "median": 0.022
+   },
+   "08->09": {
+    "n": 367,
+    "mean": 0.065,
+    "median": 0.066
+   },
+   "09->10": {
+    "n": 367,
+    "mean": -0.388,
+    "median": -0.263
+   },
+   "10->11": {
+    "n": 366,
+    "mean": 0.05,
+    "median": -0.016
+   },
+   "11->12": {
+    "n": 368,
+    "mean": 0.007,
+    "median": 0.044
+   },
+   "12->13": {
+    "n": 367,
+    "mean": 0.011,
+    "median": -0.037
+   },
+   "13->14": {
+    "n": 367,
+    "mean": -0.094,
+    "median": 0.013
+   },
+   "14->15": {
+    "n": 368,
+    "mean": 0.052,
+    "median": 0.024
+   },
+   "15->16": {
+    "n": 324,
+    "mean": 0.383,
+    "median": 0.259
+   },
+   "15->18": {
+    "n": 30,
+    "mean": 1.989,
+    "median": 1.14
+   },
+   "16->18": {
+    "n": 265,
+    "mean": -1.069,
+    "median": -1.144
+   },
+   "16->18 weekend/holiday": {
+    "n": 51,
+    "mean": -2.555,
+    "median": -2.294
+   },
+   "18->19": {
+    "n": 363,
+    "mean": -0.023,
+    "median": -0.025
+   },
+   "19->20": {
+    "n": 362,
+    "mean": -0.052,
+    "median": -0.033
+   },
+   "20->21": {
+    "n": 365,
+    "mean": 0.004,
+    "median": -0.002
+   },
+   "21->22": {
+    "n": 366,
+    "mean": -0.049,
+    "median": -0.03
+   },
+   "22->23": {
+    "n": 365,
+    "mean": -0.042,
+    "median": -0.018
+   },
+   "23->00": {
+    "n": 356,
+    "mean": 0.013,
+    "median": 0.011
+   }
+  },
+  "swap_long_pts": -1.44,
+  "swap_3day": "FRIDAY",
+  "swap_long_bp_night": -1.967,
+  "swap_long_pct_yr": -7.18
+ },
+ "at": "2026-12-23T01:30:21+00:00"
+}
