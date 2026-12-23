@@ -1,0 +1,22 @@
+name: Gotobi rehearsal (read-only - real broker connection, shifted clock, no orders)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearse:
+    runs-on: [self-hosted, argonuk]       # the UK server (the account is never read from GitHub's US runners)
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ctrader-open-api holidays yfinance numpy
+      - name: Rehearse (dry mode)
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: timeout 420 python analysis/gotobi_rehearsal.py
