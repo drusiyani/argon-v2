@@ -32,6 +32,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
     rec = opt.get('rec'); RL = []                                                 # leaks.py: every account-day as it was (changes no number)
     if rec is not None: rec.append(RL)
+    if opt.get('start'): eq[:] = opt['start']['eq']; prof[:] = opt['start']['prof']; cu[:] = opt['start'].get('cu', 0.0)   # now_look.py: the first account as it stands today (balance = eq - cu)
     dg = opt.get('dg'); DG = np.zeros(6)                                              # batch 188: (how the day stop fires, level, slippage); account-days, stops, accounts lost by the day's 5%, of these no stop seen, sum of the stops' results, lost at the server's midnight
     two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
     rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0; npay_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
