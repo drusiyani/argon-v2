@@ -104,6 +104,16 @@ def test_exposure_cap_shrinks_then_skips(f, monkeypatch):
     R.reconcile(f, [trade(id='t2')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert f.pos == {} and 'exposure' in s2['trades']['t2']['reason']
 
+def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
+    """23 Dec: QuantLab out and a new ticket in at the same check - the closed one no longer counts against the 8x cap."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')
+    R.reconcile(f, [trade(id='ql', entry_min=575)], s, 576, INFO_FEEDS, 5000.0, 0.008, SY, SI)
+    ql = f.pos[s['trades']['ql']['position']]['volume']; assert ql > 100                                   # 5x equity or more
+    gone = trade(id='ql', entry_min=575, state='closed', exit_min=594, exit=25100.0); new = trade(id='nt', entry_min=595, strategy='noisetrend')
+    R.reconcile(f, [gone, new], s, 595, INFO_FEEDS, 5000.0, 0.008, SY, SI)
+    v = s['trades']['nt']; assert s['trades']['ql']['status'] == 'closed' and v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
+    assert f.pos[v['position']]['volume'] == ql
+
 def test_dry_places_nothing(f):
     s = st(); f.px[1] = 25000.0
     R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, place=False)

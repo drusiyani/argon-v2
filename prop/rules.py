@@ -147,7 +147,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
-    pos = c.positions(); live = {p['id']: p for p in pos}
+    pos = c.positions(); live = {p['id']: p for p in pos}; stale = False         # stale: a ticket was closed in this pass, `pos` still lists it
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
         if v.get('status') == 'open' and v.get('position') not in live:
             v.update(status='closed', closed_at=hm(now_min), close_reason='stop hit on the server (or closed elsewhere)'); changed += 1; event(dict(kind='gone', id=tid))
@@ -155,12 +155,12 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             if v.get('position') not in live:                                    # minute (5 tries), not left until 15:56
                 v.update(status='closed', closed_at=hm(now_min), close_reason=(v.get('close_reason') or '') + '; gone on recheck'); changed += 1
             elif place and not news and v.get('close_tries', 0) < 5:
-                v['close_tries'] = v.get('close_tries', 0) + 1; close_one(c, tid, v, live, now_min, 'retry of a failed close'); changed += 1
+                v['close_tries'] = v.get('close_tries', 0) + 1; close_one(c, tid, v, live, now_min, 'retry of a failed close'); changed += 1; stale = True
     seen = {t['id'] for t in trades}
     for tid, v in state['trades'].items():                                       # vanished from the official book (data revision)
         if v.get('status') == 'open' and tid not in seen:
             v['vanished'] = v.get('vanished', 0) + 1
-            if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1
+            if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1; stale = True
         if v.get('status') == 'would_open' and tid not in seen:
             v['vanished'] = v.get('vanished', 0) + 1
             if v['vanished'] >= 2: v.update(status='would_closed', closed_at=hm(now_min), close_reason='signal vanished from the book'); changed += 1
@@ -169,7 +169,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         if v and v.get('status') == 'open':
             v['vanished'] = 0
             if t['state'] == 'closed' and place and not news:
-                close_one(c, tid, v, live, now_min, f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}"); changed += 1
+                close_one(c, tid, v, live, now_min, f"Argon exited {hm(t['exit_min'])} at {t['exit']:.2f}"); changed += 1; stale = True
                 if v.get('exit_fill') and v.get('offset') is not None:           # 16 Dec: exit slippage vs Argon's exit (CFD terms)
                     v['exit_slip_pts'] = round(t['side'] * (t['exit'] - v['offset'] - v['exit_fill']), 2)
             continue
@@ -206,6 +206,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             why = f'price already {moved:.2f}R past the entry'      # batch 105: quantlab's 1-minute-late entry is taken whatever the run-up
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
+            if stale: pos = c.positions(); stale = False                        # 23 Dec: a ticket closed a moment ago must not eat the new one's room
             act = ('open',) if place else ('open', 'would_open')
             mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
             if any(v['side'] != t['side'] for v in mine): why = 'an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)'   # b117
