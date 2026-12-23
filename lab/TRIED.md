@@ -1449,3 +1449,16 @@ batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same mo
 - Rule tickets as resting limit orders at the breakout level to cut slippage: entry-order family (stop-limit and resting-stop ideas
   rejected); minute bars cannot say whether a limit fills, so not testable exactly; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty.
+
+**Gemini ideas (23 Dec 09:45 UTC):** one new email (09:06 UTC, "none this pass") - a recap of the 06:45 run's four rejections and the pending Gotobi entry-second change; no new idea; nothing to run.
+
+**Lab ideas considered (23 Dec, 09:45 UTC; ref = N at the real 0.73% financing; no batch running, both slots free; b155 held by the main session):**
+- Gotobi short covered at the 02:30 UTC Tokyo lunch break instead of 01:30 (b153: the post-fix fall has not been arbitraged, so let it run):
+  an exit-time knob on a passed leg with no paper; b136 closed Gotobi exit / timing tweaks and b152-b153 closed the leg on these eras; not run.
+- Pre-FOMC long split half NAS100 / half SP500 (the Lucca-Moench drift is an S&P effect; spread the single-index risk): ~8 days a year, no power;
+  SP500's swap is dearer (7.2% a year) and b147's nt_es shows the two indices move on the same days, so no diversification; not run.
+- Carry the core from a passed Step 1 into Step 2 without closing (save the handover round trip): each Step is a new account at The5ers -
+  positions cannot be moved across, so the live bot cannot do it; not run.
+- Core at half size the night before a US market holiday (three-day break gap risk): close variant of b150 (stepping out over weekends / holidays
+  failed, "no other out / in times or break types"); not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty.
