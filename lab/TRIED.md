@@ -1530,3 +1530,15 @@ or do not cover a 1.5x cost. Closed on these eras; the only new evidence that co
 0.010 (b137, already approved); `reset-cycle` must keep the official start balance (loss floor, 10% scale-up) when profit is left in the account - today it takes the new balance as the start; ask
 The5ers what happens to profit left inside at a scale-up (the result holds either way, b161).
 b155-b164 are finished; b165-b169 are still held by the main session.
+
+**Gemini ideas not run (23 Dec, 12:45 UTC):** no new "ARGON LAB IDEAS" email since 09:06 UTC (that one and the two before it were "none this pass" notes).
+
+**Lab ideas considered (23 Dec, 12:45 UTC; ref = live since 12:19: funded rules 0.7% / brake 1.5%, Tokyo leg 1%, first payout in full then 4% left in; b165 (main session) running and may correct N's numbers; b165-b169 held by the main session):**
+- Funded sizes off the lower of equity and the account level (profit left inside stays a pure cushion, sizes never grow with it; the bot sizes off equity today, like the simulator):
+  at most ~4-10% smaller funded tickets while a cushion is in, i.e. a small step back toward the 0.5% funded size that b160 / b161 / b163 just beat in 23 of 24 tests; effect below the +5% bar
+  and pointed the wrong way; not run.
+- The reverse, sizes off the account level even when equity is below it (keep dollar risk after a loss): presses near the loss floor - martingale / pressing family (lesson 2, b162's plateau),
+  worse survival by construction; not run.
+- Step-specific Tokyo leg (bigger in Step 1 only, where a fast pass is worth most): close variant of b152 / b164 (bigger Tokyo leg, closed on these eras) and of b162's step sizing plateau; not run.
+- Any new campaign batch right now would be ranked against an N that b165 may be about to correct (the exposure cap as the bot counts it); the next lab run should start from b165's live8 base.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty.
