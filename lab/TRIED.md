@@ -1658,3 +1658,5 @@ direction, ticket or result.
 - correlation -0.2 / -0.4 to the rules' day: another +5 / +10 points. A leg with no edge at all but correlation -0.4 is about free.
 So these verdicts were reached on a tilted table and are OPEN again, main session only: the Tokyo leg's size (b129, b152, b164), a EURUSD leg (b143), pre-fix USDJPY (b153), DAX (b145), and any leg refused for "survival" since b122. The 3-hourly lab: do not touch them, the main session has b190-b199.
 
+**b194 FAILED, nothing to change (main session, 23 Dec; analysis/BATCH194_PREREG.md, batch194.json): how much always-on Nasdaq b186's recipe needs, on the corrected day.** Today's core (1.00x in the steps, 0.75x once funded) stays the best in 2015-20; less core costs 6 to 35% there. In 2021-26 0.75 / 0.50 (+13%) and 0.50 / 0.50 (+11%) do better,
+with 1 to 2 fewer accounts lost, but the ranking era decides and the bar was "within 3% of the best" (0.75 / 0.50 is 6% behind in 2015-20, bad-luck tenth 8% lower). No core at all: -35 / -10%. Bigger tickets in place of the core (1.3 / 1.1%): -22 to -34 / -8 to +1%. So the core earns its place in both halves of the plan. Closed: no other core sizes.
