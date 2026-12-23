@@ -49,6 +49,8 @@ TARGET_OVER = 0.0005                                    # target + 0.05% and the
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
+QL_EXPO_MAX = 3.0                                       # batches 165 / 167 / 169: one QuantLab ticket holds at most this x equity (its
+                                                        # narrow stop asks for 4-6x: the most spread per R, and no room left for the others)
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
@@ -222,9 +224,11 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
             room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
+            capx = f'{RULE_EXPO_MAX:g}x exposure cap'                         # (and QuantLab its own, smaller one: b169)
+            if t.get('strategy') == 'quantlab' and QL_EXPO_MAX * equity < room: room = QL_EXPO_MAX * equity; capx = f'{QL_EXPO_MAX:g}x limit for a QuantLab ticket'
             if not why and vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
-                if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {RULE_EXPO_MAX:g}x exposure cap'); vol = fit
+                if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {capx}'); vol = fit
                 else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
             if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
                 changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
