@@ -1483,3 +1483,7 @@ day's candle better in all four cells; gap with the trade best in all four; effi
   noise trend on YM and RTY the WRONG way round (-0.07 vs +0.09R, -0.11 vs +0.19R). 2 of 6 cells. Campaign: skip $1,334 / $638 and $1,849 / $711 (N $1,399 / $688, $1,851 / $715); tilt 1.25 / 0.35
   $1,465 / $701 and $1,958 / $730 (+2% half edge, bar +5%). Closed: no opening-candle, QuantLab-agreement or gap-side split of the noise trend on these eras.
 - Exit at 16:45 instead of 15:55 (stop active): 2015-20 +12% net / +6% half, 2021-26 -4% / -2% and survival -3.8 points. One-era. Closed with every other exit time.
+
+**b159 FAILED (main session, 23 Dec; analysis/BATCH159_PREREG.md, batch159.json): leaving on a close beyond the stop instead of at the touch.** All NQ rules together 248 -> 249R (2015-20) and
+460 -> 497R (2021-26), day-by-day t 0.5; 5-minute close or a 2R hard stop no better; ES flat. Noise trend alone +9R / +17R (and + on ES) but far from t 2.5. A stop is a stop: closed for all
+rules, with every "wait for the close" variant.
