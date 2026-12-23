@@ -18,6 +18,12 @@
    "bonus": 0.0,
    "rt": 1.0,
    "zero": 1
+  },
+  "live": {
+   "mk": 0.0073,
+   "bonus": 0.0,
+   "rt": 1.0,
+   "zero": 0
   }
  },
  "table": {
@@ -208,6 +214,86 @@
      "rule_ratio": 2.36
     }
    }
+  },
+  "live": {
+   "none": {
+    "lockbox2010": {
+     "net": 1590.6,
+     "half": 804.0,
+     "f3m": 65.7,
+     "surv": 38.7,
+     "surv_half": 22.5,
+     "accounts": 2.0,
+     "single": 50.9,
+     "first_pay": 4.2,
+     "core_ratio": 1.57,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 2064.8,
+     "half": 823.0,
+     "f3m": 74.0,
+     "surv": 42.6,
+     "surv_half": 16.2,
+     "accounts": 1.9,
+     "single": 49.7,
+     "first_pay": 3.5,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.38
+    }
+   },
+   "long": {
+    "lockbox2010": {
+     "net": 1605.6,
+     "half": 776.2,
+     "f3m": 63.3,
+     "surv": 40.7,
+     "surv_half": 21.9,
+     "accounts": 2.1,
+     "single": 50.4,
+     "first_pay": 4.3,
+     "core_ratio": 1.57,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 2097.9,
+     "half": 820.2,
+     "f3m": 74.0,
+     "surv": 46.5,
+     "surv_half": 17.6,
+     "accounts": 1.9,
+     "single": 50.5,
+     "first_pay": 3.6,
+     "core_ratio": 1.73,
+     "rule_ratio": 2.37
+    }
+   },
+   "all": {
+    "lockbox2010": {
+     "net": 1616.9,
+     "half": 772.4,
+     "f3m": 64.6,
+     "surv": 39.1,
+     "surv_half": 21.4,
+     "accounts": 2.0,
+     "single": 51.0,
+     "first_pay": 4.2,
+     "core_ratio": 1.58,
+     "rule_ratio": 2.17
+    },
+    "databento": {
+     "net": 1983.2,
+     "half": 803.3,
+     "f3m": 73.5,
+     "surv": 44.3,
+     "surv_half": 17.0,
+     "accounts": 1.9,
+     "single": 50.2,
+     "first_pay": 3.7,
+     "core_ratio": 1.72,
+     "rule_ratio": 2.37
+    }
+   }
   }
  },
  "core": {
@@ -296,6 +382,36 @@
     "year_pct": 8.53,
     "sharpe": 0.376,
     "worst_pct": -6.4
+   },
+   "trips": 315,
+   "nights_out": 949,
+   "nights": 2177
+  },
+  "long live lockbox2010": {
+   "before": {
+    "year_pct": 22.97,
+    "sharpe": 1.05,
+    "worst_pct": -12.56
+   },
+   "after": {
+    "year_pct": 25.17,
+    "sharpe": 1.174,
+    "worst_pct": -9.23
+   },
+   "trips": 282,
+   "nights_out": 854,
+   "nights": 1949
+  },
+  "long live databento": {
+   "before": {
+    "year_pct": 11.76,
+    "sharpe": 0.515,
+    "worst_pct": -6.39
+   },
+   "after": {
+    "year_pct": 11.86,
+    "sharpe": 0.523,
+    "worst_pct": -6.39
    },
    "trips": 315,
    "nights_out": 949,
@@ -390,6 +506,36 @@
    "trips": 1544,
    "nights_out": 2178,
    "nights": 2177
+  },
+  "all live lockbox2010": {
+   "before": {
+    "year_pct": 22.97,
+    "sharpe": 1.05,
+    "worst_pct": -12.56
+   },
+   "after": {
+    "year_pct": 25.5,
+    "sharpe": 1.19,
+    "worst_pct": -9.89
+   },
+   "trips": 1378,
+   "nights_out": 1950,
+   "nights": 1949
+  },
+  "all live databento": {
+   "before": {
+    "year_pct": 11.76,
+    "sharpe": 0.515,
+    "worst_pct": -6.39
+   },
+   "after": {
+    "year_pct": 8.88,
+    "sharpe": 0.396,
+    "worst_pct": -6.25
+   },
+   "trips": 1544,
+   "nights_out": 2178,
+   "nights": 2177
   }
  },
  "decision": {
@@ -415,6 +561,13 @@
     "era2": true,
     "ok": false
    },
+   "live": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": false,
+    "ok": false
+   },
    "passed": false
   },
   "all": {
@@ -437,6 +590,13 @@
     "half_2015_20": false,
     "full_2015_20": true,
     "era2": true,
+    "ok": false
+   },
+   "live": {
+    "floor": true,
+    "half_2015_20": false,
+    "full_2015_20": true,
+    "era2": false,
     "ok": false
    },
    "passed": false
