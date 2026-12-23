@@ -1,0 +1,60 @@
+name: One-off analysis - batch 154 (stretched FX moves at quiet hours - design era)
+on:
+  workflow_dispatch:
+    inputs:
+      y0:
+        default: '2010'
+      y1:
+        default: '2014'
+permissions:
+  contents: write
+jobs:
+  pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [eurusd, gbpusd, usdjpy, usdcad, audusd, usdchf, eurgbp, eurjpy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Bid and ask minutes (Dukascopy, free; kept in /tmp only)
+        run: |
+          mkdir -p /tmp/dk/bid /tmp/dk/ask; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          for s in bid ask; do for y in $(seq ${{ inputs.y0 }} ${{ inputs.y1 }}); do echo "$s $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-22"; for i in 1 2 3; do npx -y dukascopy-node -i ${{ matrix.pair }} -from "$2-01-01" -to "$to" -t m1 -p $1 -f csv -dir /tmp/dk/$1 -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; xargs -P 5 -L 1 bash -c 'dl $0 $1' < /tmp/jobs; ls -la /tmp/dk/bid /tmp/dk/ask | head -20
+      - run: python analysis/fxmr.py ${{ matrix.pair }} ${{ inputs.y0 }} ${{ inputs.y1 }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fxmr-${{ matrix.pair }}
+          path: /tmp/fxmr_${{ matrix.pair }}.json
+          retention-days: 5
+  combine:
+    needs: pair
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/r
+          merge-multiple: true
+      - name: Save the averages
+        run: |
+          python3 - <<'P'
+          import json, glob
+          d = {json.load(open(f))['pair']: json.load(open(f)) for f in sorted(glob.glob('/tmp/r/fxmr_*.json'))}
+          json.dump(d, open('analysis/batch154_design.json', 'w'), indent=1); print(list(d))
+          P
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/batch154_design.json; git commit -qm "analysis: batch 154 design era" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1
