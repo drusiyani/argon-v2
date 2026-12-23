@@ -26,6 +26,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     fage = np.zeros(N)                                                                 # batch 134: funded days of the current account
     RZ = [0.0] * 6; eprev = np.zeros(N); ptim = np.zeros(N, np.int64); cturn = opt.get('cturn'); sfx = opt.get('scale_fix')
     nb = opt.get('nobook'); cu = np.zeros(N)                                      # batch 117: no core booking - core profit is unrealized
+    rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
     for t in range(TT):
         act = (ph == 1) | (ph == 2) | (ph == 3)
         if not act.any(): break
@@ -107,9 +108,13 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('ewv_down'): ewv = np.where(act, 0.94 * ewv + 0.06 * 2 * np.minimum(ret, 0.0) ** 2, ewv)   # batch 127: downside semi-variance, actual ret
         else: ewv = np.where(act, 0.94 * ewv + 0.06 * (2 * np.minimum(ru, 0.0) ** 2 if bu == 'down' else ru ** 2), ewv)
         fb = br & f3; lost |= fb; ph[fb] = 5
+        if rn:                                                                         # batch 160: start again with a new $5K account the next day
+            ag = fb & (t + 1 < TT); nacc[ag] += 1; ph[ag] = 1; eq[ag] = 1.0; macc[ag] = 1.0; fday_all += int(f3.sum())
+            for z_ in (prof, cum, npay, ptim, fdays, fage, cu, eprev): z_[ag] = 0
+            if opt.get('ewv_reset'): ewv[ag] = opt['volt'] ** 2
         cb = br & ~f3
         if retry:
-            again = cb & (t + 1 < b1.T_CAMP); fails[cb] += 1; nacc[again] += 1
+            again = cb & (t + 1 < T_END); fails[cb] += 1; nacc[again] += 1
             ph[again] = 1; eq[again] = 1.0; prof[again] = 0; ph[cb & ~again] = 4; eprev[again] = 0.0; cu[again] = 0.0
             if opt.get('ewv_reset'): ewv[again] = opt['volt'] ** 2                     # batch 135 (Gemini): a new account starts fresh
         else: ph[cb] = 4; fails[cb] += 1
@@ -138,29 +143,31 @@ def campaign(day, cfg, idx, opt, retry=True):
         else: pay = f & ((ptim if sfx else fdays) % b.PAY_EVERY == 0) & (share >= b.MIN_PAY)
         t_pay[pay & (t_pay < 0)] = t + 1
         if opt.get('ptfix'): ptim[pay] = 0
-        paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; bfp = bf[pay] if np.ndim(bf) else bf; cum[pay] += eq[pay] - 1 - bfp; eq[pay] = 1.0 + bfp; cu[pay] = 0.0   # a payout is taken flat
+        nref[pay & (npay == 0)] += 1; paid[pay] += share[pay] * (1 - b.WFEE); npay[pay] += 1; bfp = bf[pay] if np.ndim(bf) else bf; cum[pay] += eq[pay] - 1 - bfp; eq[pay] = 1.0 + bfp; cu[pay] = 0.0   # a payout is taken flat
         sc = pay & (cum >= b.SCALE_AT) & ((prof >= b.MIN_PROF) if sfx else True)
         if sfx:                                                                       # batch 115: The5ers' $5K ladder 5-7.5-10-12.5-15-20K,
             old_m = macc[sc].copy(); macc[sc] += np.where(macc[sc] >= 3, 1.0, 0.5); ptim[sc] = 0; prof[sc] = 0
             if opt.get('buf_fix'): eq[sc] = 1.0 + (eq[sc] - 1.0) * old_m / macc[sc]    # batch 116: the kept buffer is dollars, not a %
         else: macc[sc] += b.SCALE_STEP                                                   # 3 profitable days to scale, payout clock restarts
         cum[sc] = 0.0
-        ph[f & (fdays >= b.T_FUND)] = 5
+        if not rn: ph[f & (fdays >= b.T_FUND)] = 5
         p1 = ok & (ph == 1) & (eq >= 1 + T1) & (prof >= b.MIN_PROF); p2 = ok & (ph == 2) & (eq >= 1 + T2) & (prof >= b.MIN_PROF)
-        ph[p1] = 2; ph[p2] = 3; t_fund[p2] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
+        ph[p1] = 2; ph[p2] = 3; t_fund[p2 & (t_fund < 0)] = t + 1; fage[p2] = 0; rs = p1 | p2; eq[rs] = 1.0; prof[rs] = 0; cu[rs] = 0.0
         if opt.get('trace') is not None and N == 1:                                    # 16 Dec quick look: the day-by-day path of one run
             opt['trace'].append(dict(t=t, j=int(j[0]), ret=float(ret[0]), eq_after=float(eq[0]), phase=int(ph[0]), passed=bool(rs[0]),
                                      failed=bool(br[0]), guard=bool(hit[0]), flat=bool(fl[0]), prof=int(prof[0])))
         if nb: eprev[rs] = 0.0                                                         # the next account opens its core from flat
         if opt.get('ewv_reset'): ewv[p1] = opt['volt'] ** 2; ewv[p2] = opt.get('volt_f', opt['volt']) ** 2   # batch 135: new account, fresh swing
-        if t + 1 == b1.T_CAMP: ph[(ph == 1) | (ph == 2)] = 0
-    net = paid + np.where(npay > 0, b.REFUND_CASH, 0.0) - b.FEE * nacc
+        if t + 1 == b1.T_CAMP and not rn: ph[(ph == 1) | (ph == 2)] = 0
+    net = paid + (nref * b.REFUND_CASH if rn else np.where(npay > 0, b.REFUND_CASH, 0.0)) - b.FEE * nacc
     if opt.get('salvage'): net = net + np.where((ph == 3) | (ph == 5), np.maximum(0.0, b.SPLIT * (eq - 1) * b.SIZE * macc) * (1 - b.WFEE), 0.0)   # batch 130
                                                                                    # diagnostic: a live funded account's profit at the horizon counts as withdrawn
     out = b3.summary(t_fund, t_pay, net, b.FEE * nacc, nacc, lost)
     sc_, sr_, fc_, fr_ = RZ[0] / max(1, RZ[2]), RZ[1] / max(1, RZ[2]), RZ[3] / max(1, RZ[5]), RZ[4] / max(1, RZ[5])
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
+    if rn: out.update(years=round(TT / 252, 2), net_per_year=round(float(net.mean()) / (TT / 252), 1), net_p10=round(float(np.percentile(net, 10)), 0), net_median=round(float(np.median(net)), 0), net_p90=round(float(np.percentile(net, 90)), 0),
+                      losing_pct=round(100 * float((net < 0).mean()), 1), funded_days_pct=round(100 * fday_all / (N * TT), 1), end_account=round(float(np.where(ph == 3, macc, 0).sum() / max(1, (ph == 3).sum())) * b.SIZE, 0))
     if N == 1: out.update(steps_passed=int(2 if t_fund[0] >= 0 else (1 if ph[0] == 2 else 0)), failures=int(fails[0]), final_eq=round(float(eq[0]), 4))
     return out
 
