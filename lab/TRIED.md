@@ -1526,10 +1526,10 @@ inside better in 24 of 24 (+6 to +23%); both together +13 to +33%. Ready to be p
 size, itself +4.5% / +2.8% and +6.1% / +2.5% on today's 0.75%): 2.0% earns +17% / +7% in 2015-20 and +9.5% / -0.6% in 2021-26 - the last half-edge line fails; 1.25% and 1.5% are too small a gain
 or do not cover a 1.5x cost. Closed on these eras; the only new evidence that counts is the real fills (first order 25 or 30 Dec).
 
-**FOR THE DAY THE ACCOUNT IS FUNDED (needs Dru's yes; nothing of this is live):** prop/bot.py SIZES funded K 0.005 -> 0.007 and VOL_TARGET 0.01 -> 0.015 (b161, b163); prop/gotobi.py funded 0.0075 ->
-0.010 (b137, already approved); `reset-cycle` must keep the official start balance (loss floor, 10% scale-up) when profit is left in the account - today it takes the new balance as the start; ask
-The5ers what happens to profit left inside at a scale-up (the result holds either way, b161).
-b155-b164 are finished; b165-b169 are still held by the main session.
+**THE FUNDED PLAN IS LOADED (Dru's OK 23 Dec 12:19; commit e6dbdba5):** once funded the bot runs rules 0.7% with a 1.5% vol brake (b161, b163) and the Tokyo leg at 1.00% (b137); after a scale-up `reset-cycle`
+takes The5ers' official start balance (ladder 5 / 7.5 / 10 / 12.5 / 15 / 20 ...), so profit left inside counts as a cushion. The steps are unchanged. How much to take out is the account owners' choice (first payout
+in full, then 4% left in, is what the numbers above assume). Open question for The5ers' support: what happens to profit left inside at a scale-up (the result holds either way, b161).
+b155-b169 and b180-b189 belong to the main session; the 3-hourly lab uses 170-179.
 
 **Gemini ideas not run (23 Dec, 12:45 UTC):** no new "ARGON LAB IDEAS" email since 09:06 UTC (that one and the two before it were "none this pass" notes).
 
@@ -1542,3 +1542,31 @@ b155-b164 are finished; b165-b169 are still held by the main session.
 - Step-specific Tokyo leg (bigger in Step 1 only, where a fast pass is worth most): close variant of b152 / b164 (bigger Tokyo leg, closed on these eras) and of b162's step sizing plateau; not run.
 - Any new campaign batch right now would be ranked against an N that b165 may be about to correct (the exposure cap as the bot counts it); the next lab run should start from b165's live8 base.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty.
+
+**b165 = A CORRECTION OF THE SIMULATOR, and a pass (main session, 23 Dec; analysis/BATCH165_PREREG.md, batch165.json): the 8x exposure cap as the bot really counts it.** The simulator capped every ticket alone; the
+live bot counts everything that is open (core + all tickets), shrinks the newcomer and skips it under a tenth. QuantLab comes first and takes 4-6x, so the noise trend is what gets squeezed (2021-26, steps: 101 of 707 tickets
+shrunk, 64 skipped). Net a year, full / half, 3-year model of b161: old simulator $3,418 / $1,479 and $4,762 / $1,553; the bot as it is ("live8") $3,187 / $1,434 and $4,257 / $1,468 - 3 to 7% and 5 to 11% less.
+**REFERENCE FROM NOW ON: variants with expoall=8 (and corex = the stage's core size) instead of expo=8; batches 106-164 are a little too good for every arm alike.** Raising the cap to 10x passes (+4% / +7%), 12x and more fail
+the one-account model. Best: keep 8x in total but let one QuantLab ticket use at most 4x: $3,684 / $1,489 and $4,835 / $1,550, one account fewer lost in 3 years.
+
+**b166, information only (main session, 23 Dec; analysis/BATCH166_PREREG.md, batch166.json): The5ers' $50K "Winter Plan" against the $5K High Stakes for this bot.** 36 ways to run it (3% daily limit, capped payouts, no
+growth). Best: steps core .6 / rules .75%, funded .4 / .35%, payouts after 13 profitable days: $4,644 / $2,959 and $5,784 / $3,487 a year against $3,679 / $1,545 and $5,173 / $1,611. Better by 12-26% if the edge is whole, about
+double if only half of it is real, but the pre-set bar was 1.5x on all four lines: NOT clearly better. Different accounts are the owners' business; nothing for the bot.
+
+**b167 HELD, but not the last word (main session, 23 Dec; analysis/BATCH167_PREREG.md, batch167.json): trying to break b165's pick.** QuantLab at most 4x beats the bot as it is in 20 of 20 stress cells (+8 to +18%) and every
+neighbour helps: 6x +3 / +4%, 5x +5 / +8%, 4x +12 / +12%, 3x +17 / +15% on the score. 3x is clearly better than 4x in both eras, so by the pre-set rule nothing goes to Dru before b169 finds where it stops.
+
+**b168 FAILED = nothing to gain (main session, 23 Dec; analysis/BATCH168_PREREG.md, batch168.json): the news windows as the bot has them.** The bot waits out 09:43-09:47, 09:58-10:02 and 13:58-14:02 every day; the simulator had only the
+last two. Three windows, two, only on days with a scheduled release, or none at all: all within 1.4% on the score. Waiting 3 minutes costs these rules nothing (noise trend at 09:45: +0.39 -> +0.48R and +1.19 -> +1.01R). No calendar needed.
+Variants from now on: nwin=3 (as the bot).
+
+**b169 PASSED (main session, 23 Dec; analysis/BATCH169_PREREG.md, batch169.json): a QuantLab ticket of at most 2.5x equity.** Net a year, full / half: the bot today $3,252 / $1,434 and $4,283 / $1,475; at most 4x $3,736 / $1,483 and
+$4,826 / $1,525; 3x $3,999 / $1,538 and $5,078 / $1,537; **2.5x $4,087 / $1,561 and $5,295 / $1,545** (+21% / +19% on the score, a third fewer accounts lost, 22 of 22 stress cells better, +12 to +29%); 2x and 1.5x a little more money but
+5 to 10 points slower to funded. The same limit on every rule's ticket is worse. Why: QuantLab takes the first and biggest position of the day (4-6x), earns the least per unit of risk (2010-20 +24R in 714 tickets) and squeezes the noise trend out of
+the 8x cap. DIAGNOSTIC, not a candidate there: no QuantLab at all $5,278 / $1,731 and $5,881 / $1,503, but 7-13 points slower -> b182.
+
+**b181, a software check (main session, 23 Dec; analysis/BATCH181_PREREG.md, replay.py, replay_*.json): the live bot's own order code replayed over 2,417 days.** prop/rules.py's reconcile / core_out / core_sync / close_rules against a fake broker,
+minute by minute, beside the simulator: same decision on 99.3 to 100% of 4,994 official trades for every rule, daily results correlate 0.993 in both eras, no ticket ever left open overnight, the core there once at every close. The bot does
+slightly better than the simulator says (182.5 against 161.8R, 326.7 against 313.3R), nearly all of it QuantLab's own exits, which are better one minute later (+0.03 to +0.05R, that cell misses the 0.02R bar). Run it again after every change to
+prop/rules.py: variant 'rp' with dumptr=1, workflow batch181.
+
