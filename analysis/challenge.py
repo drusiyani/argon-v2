@@ -120,6 +120,7 @@ def build():
                     nrtilt=float(flt['nrtilt']) if 'nrtilt' in flt else None, nbpaper=flt.get('nbpaper') == '1',   # batch 140
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
+                    tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
@@ -220,6 +221,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             dg140['nb_norm'] = round(mu, 4)
         print(suffix, 'batch 140 diagnostics', dg140, flush=True)
         json.dump(dg140, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch140')}_nrdiag_{c.DATA}{suffix}.json"), 'w'), indent=1)
+    TF = {}; tfn = 0
+    if live and live.get('tickfill'):                                          # batch 156: {rule|date|minute: move from the minute's open to our fill}
+        J_ = json.load(open(next(f for f in ('/tmp/fills_%s.json' % c.DATA, os.path.join(A, f'tickfills_{c.DATA}.json')) if os.path.exists(f)))); TF = J_['fills'][live['tickfill']]
+        for k_, d_, m_, s_, lossR, rbp in J_['false'].get(live['tickfill'], []):   # in early, wrong at the close: out again seconds later
+            i = rth('NQ', d_).get(m_)
+            if i is None: continue
+            rp = rbp * 1e-4 * O[i]; tr = tr + [dict(strat='falsealarm', sym='NQ', date=d_, month=d_[:7], variant=0, side=s_, entry_min=m_, exit_min=m_, entry=O[i], exit=O[i], stop=O[i] - s_ * rp, risk_pts=rp, gross=-lossR, cost=c.COST['NQ'] / rp)]
     byday = collections.defaultdict(list); kept = 0; gone = 0; newsgone = [0]; expogone = [0]; expofit = [0]; samegone = [0]; minstopgone = [0]; oppgone = [0]; prioc = [0]
     for t in tr:
         if not (t['cost'] <= CAP and 'entry' in t and t['strat'] not in drop and t['exit_min'] - t['entry_min'] >= hold): continue
@@ -229,8 +237,15 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('atrx') is not None and t['strat'] == 'atrband': t = dict(t, scale=t.get('scale', 1.0) * live['atrx'])   # batch 147
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
-        lfr = (live or {}).get('lagfrac', 0.0)
-        if (delay or lfr) and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
+        lfr = (live or {}).get('lagfrac', 0.0); mv_ = TF.get(f"{t['strat']}|{t['date']}|{t['entry_min']}") if TF else None
+        if mv_ is not None:                                                    # batch 156
+            i = rth(t['sym'], t['date']).get(t['entry_min'])
+            if i is None: gone += 1; continue
+            e2 = O[i] * (1 + mv_); run_ = t['side'] * (e2 - t['entry']) / t['risk_pts']; dR = t['side'] * (e2 - t['stop']) / t['risk_pts']; tfn += 1
+            if dR <= 0 or (slipcap is not None and not (live.get('slipql') and t['strat'] == 'quantlab') and run_ > slipcap): gone += 1; continue
+            t = dict(t, entry=e2, gross=t['gross'] - run_)
+            if live.get('qcap') and dR > 1.0: t = dict(t, scale=t.get('scale', 1.0) / dR)
+        elif t['strat'] != 'falsealarm' and (delay or lfr) and (not delayonly or t['strat'] in delayonly):   # batch 90: enter `delay` minutes late, at that minute's open; same stop and exit
             em = t['entry_min'] + delay; i = rth(t['sym'], t['date']).get(em)
             lf = live and live.get('lagfix')                                   # batch 117 (Gemini): the bot is in from em's open, so a
             if i is None or (t['exit_min'] < em if lf else t['exit_min'] <= em): gone += 1; continue   # stop-out IN bar em is a loss, not a miss
@@ -271,6 +286,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('qlrvol') and t['strat'] == 'quantlab': t = dict(t, scale=t.get('scale', 1.0) * RVOL.get(t['date'], 1.0))
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
+    if TF: print(suffix, 'tick fills used', tfn, 'false alarms', sum(t['strat'] == 'falsealarm' for v_ in byday.values() for t in v_), 'gone', gone, flush=True)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
         conc = collections.Counter()                                           # Nasdaq rule tickets are open at once; optional cap
         for d_, ts_ in byday.items():
