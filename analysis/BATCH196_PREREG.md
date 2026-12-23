@@ -1,0 +1,10 @@
+# Batch 196 pre-registration (main session, 23 Dec 2026 ~18:35 UTC) - two published patterns that are over before New York opens
+
+Why: leaks2.py (today): on the corrected day an unrelated leg with a modest Sharpe is worth a good deal. Two patterns that end before the New York session, cost no swap, sit on instruments The5ers offers and do not touch its opposing-positions rule. Both are fixed by their papers; nothing is tuned.
+- au: gold rises in Asian hours (Blose & Gondhalekar 2014 and 2018 overnight up / day down; Donati & Jung; b54 here: overnight part Sharpe 0.68 in 2011-20 and 1.92 in 2022-26 before costs). Long XAUUSD 19:00 -> 08:20 New York. 1.0 bp a round trip assumed (The5ers' own cost to be measured before any use).
+- eu: the euro falls in European business hours (Breedon & Ranaldo 2013). Short EURUSD 02:00 -> 08:00 New York, 0.7 pip. SEEN before as a diagnostic of b143: t 1.89 / 2.26 / 1.19 in 2010-14 / 2015-20 / 2021-26 - the best of 12 series there, so its record flatters.
+Every weekday that is not a New York holiday (24 Dec - 1 Jan off). Stop 1 x ATR14. Spec and code: analysis/flows7.py.
+Step 1, own results: a leg goes on only if its Sharpe ratio after costs is at least 0.4 in 2015-20 AND in 2021-26, positive in 2010-14, and still positive at 1.5x cost in both later periods.
+Step 2, campaigns on both bases of b195 (Tokyo leg 1.0%): each surviving leg at a risk that gives 0.25% of account swing a day (from its 2010-14 swing only), alone, together, and all at double size. A version QUALIFIES if on BOTH bases, against no extra leg: 2015-20 score at least +5%; both edges not lower in 2021-26;
+accounts at most +0.2; funded within 3 months at most 3 points lower; bad-luck tenth at most 5% lower; and at 1.5x cost still not below the base. PICK: best 2015-20 score of the qualified at single size (double size is a neighbour check: it must beat the base too). PASSES with 20 of 22 stress cells on each base, none under -3%.
+A pass is a lead for Dru, not a change: live costs (spread at 19:00 and 08:20 New York, commission on gold) must be measured first, then a paper period of at least 40 trades.
