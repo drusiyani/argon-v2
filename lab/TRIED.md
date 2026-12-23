@@ -1668,3 +1668,13 @@ b186's recipe $5,171 / $1,864 and $6,654 / $1,775: +52 / +35% on the score, bett
   the account is funded, does nothing before.
 - Booking a core loss over 1% at 15:56 (b187's idea, needs The5ers' yes): only +5 / +1% left on the corrected day. Dropped, no question to their support.
 
+**Gemini ideas not run (23 Dec, 18:45 UTC; 18:06 UTC email "live quantlab +2.35R win & nov_look"):** no ideas offered - a recap of today's live QuantLab win, the 15:45 UTC lab run and nov_look. (It repeats nov_look's November figures for b186's recipe, which b188 has since corrected.)
+
+**Lab ideas considered (23 Dec, 18:45 UTC; ref = b186's recipe on the corrected day, b191; b195 / b196, b197 and b198 (main session) running = no free slot; b190-b199 are the main session's, lab numbers are 170-179):**
+- The Step target as an order on the broker's server (bank a touch of +10% / +5% that comes back inside the minute; the bot looks once a minute): the same question b188 answered for the day stop, where the server and the look once a minute
+  came out within -2 to +2%; it would also have to be re-priced at every ticket change and held back until 3 profitable days are booked; not run.
+- QuantLab in Step 1 only, off from Step 2 on (Step 2 has half the distance to go, and speed is what QuantLab buys): sits between b186's recipe and "no QuantLab at all", and b191 has every such neighbour within -5 / +2% of the recipe, so the +5% bar is
+  out of reach; rule set and sizes are closed (b183, b191); not run.
+- Target reached but fewer than 3 profitable days booked: only the smallest tickets until the days are there, so the target is not given back: the leak finder puts the whole wait at 2-3% of step days ("no leak"), and it is the coast-near-target family
+  (b108, b135, 20 Dec 18:45); not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. The results of b195-b198 are the main session's to judge and log.
