@@ -1505,3 +1505,11 @@ after 2 years 11% -> 49% and 15% -> 66%. A payout habit, not a bot setting. Depe
 out (p0): no funded size beats today's 0.5% / 1% brake on all lines (0.7% / 1.5% brake +6% full, +13% half in 2015-20, -1% / +14% in 2021-26). First payout in full, then 4% left in (s4): rules 0.7%
 with a 1.5% brake PASSES: $2,670 -> $3,063 a year (half $1,003 -> $1,257) and $4,278 -> $4,851 ($1,186 -> $1,414), bad-luck outcome better too, neighbour 0.9% / 1.5% passes as well. Smaller core
 or steps sizes in the funded stage: no. Same open assumption as b158 -> b161. Nothing to switch before the account is funded.
+
+**b161 PASSED (main session, 23 Dec; analysis/BATCH161_PREREG.md, batch161.json): b158 and b160 survive the harsher scale-up reading** (scaled the day total profit is 10%, everything inside paid
+out, bigger account starts with no cushion; 3 years, lost accounts replaced for $45, 0.73% financing; new option scale_true in batch106). Net a year, 2015-20 full / half and 2021-26 full / half:
+- today's plan (funded rules 0.5%, brake 1%, take everything): $2,818 / $1,181 and $3,890 / $1,236.
+- same sizes, leave 4%: $3,240 / $1,247 and $4,741 / $1,386; take nothing out until the scale-up: $3,388 / $1,273 and $4,987 / $1,426. Every cushion beats taking everything on all four lines.
+- funded rules 0.7% with a 1.5% vol brake instead of 0.5% / 1%: beats base with EVERY payout habit on every line and at 6% financing: take all $2,983 / $1,344 and $3,942 / $1,440; first payout in
+  full then 4% left in $3,418 / $1,479 and $4,762 / $1,553; hold $3,576 / $1,519 and $5,051 / $1,631 (about +30% on today's plan). 0.9% / 1.5% fails 2021-26. Also closes the steps/funded size gap
+  (0.9% vs 0.7% = 1.29, was 1.8). For the day the account is funded: Dru's OK needed, nothing to switch in the steps.
