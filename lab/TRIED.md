@@ -1421,3 +1421,17 @@ batch151.json; at 6% and at 0.73% financing). No arm passes and none is "same mo
 **b153 FAILED (same run): buying USDJPY from 08:00 Tokyo into the fix on the same days.** Own test passes (+27R / +32R / +10R, t 4.9 over 2010-22) but since 2022 only +3R in five years
   (2021-26 t 1.1); campaign at 0.5% +4% half edge and -1.9 pts survival in 2021-26, at 1.0% worse in 2021-26. The 03:00 version: +68R / +34R / -3R, negative every year since 2023:
   the pre-fix rise has been arbitraged, the post-fix fall has not. No other entry times.
+
+**Gemini ideas (23 Dec 03:45 UTC):** no new "ARGON LAB IDEAS" email since the 00:16 UTC "none this pass" note - nothing to run.
+
+**Lab ideas considered (23 Dec, 03:45 UTC; ref = N, live; no batch running, both slots free; b150-b154 all logged above):**
+- Daily profit lock in the Steps (close every open rule ticket once the day is up +1.5%): rewrites frozen rule exits and cuts
+  the right tail the trend rules live on (b146: without the best 10 trades +99R vs +178R); exit family failed (b28, b142, 22 Dec
+  scale-out), 2 tuned knobs; not run.
+- Rules off over the year-end holiday window (24 Dec - 2 Jan, thin books fail breakouts): ~6 days a year, no power; close variant
+  of the half-day / early-close rejections and a day filter on positive-EV rules (lesson 2); not run.
+- Second same-side rule ticket of the day at half size (QuantLab and the noise trend agree 96% of days, so 2R sits on one bet):
+  de-stack / priority family (22 Dec 21:45 note, b139) and b148 closed ticket variants of the noise-trend rule; not run.
+- Add a EURJPY / AUDJPY short next to the Gotobi USDJPY leg: the fix flow is importers buying dollars, so the crosses move only
+  through USDJPY - same bet at a wider spread, no mechanism of its own; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty.
