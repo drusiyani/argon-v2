@@ -6,8 +6,8 @@ ATR14, flat at 01:30 UTC. Risk 1.00% of equity in the steps, 0.75% funded, times
 lock-in) but NOT its Nasdaq vol brake (batch 127 got_free) - exactly the backtest.
 
 Guards: skip Bank of Japan decision days; skip if prop/STOP exists or the daily guard says stop; skip if equity is already
-2.5% of the start balance below the day's reference; enter at 00:55:03 on the first quote with spread <= 1.0 pip
-(polling until 00:55:18), else skip; close at 01:30 (3 tries) and sweep any leftover Gotobi position by 01:32.
+2.5% of the start balance below the day's reference; spread (<= 1.0 pip) and size are settled at 00:54:30, the order is sent at
+00:54:59.8 so it fills on the fix second (if the quote failed or was wide: polling until 00:55:18, else skip); close at 01:30 (3 tries) and sweep any leftover Gotobi position by 01:32.
 
 Modes: dry (default: everything except orders), trade (real orders - only once Dru says go), spreads (read-only quotes at
 00:50, 00:55, 01:15, 01:30 UTC whatever the date). Run from 00:40 UTC; it waits for each time itself.
@@ -19,7 +19,9 @@ import holidays
 UTC = dt.timezone.utc
 RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.0075}
 ATR_K = 0.25; MAX_SPREAD = 0.010; DAY_SKIP = 0.025; LABEL = 'argon-rule-gotobi'
-CONNECT_AT = (0, 46, 0); ENTRY = (0, 55, 3); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
+CONNECT_AT = (0, 46, 0); PREP = (0, 54, 30); ENTRY = (0, 54, 59, 800000); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
+# (23 Dec, analysis/fixsec.py: 1,219 Gotobi days of ticks. The backtest sells at the first tick of 00:55:00; USDJPY then drops 0.4-0.6 bp within
+#  3 seconds, so the old 00:55:03 send gave away 7 / 28 / 17% of the leg's gross gain (2010-14 / 2015-20 / 2021-26).)
 SAMPLES = ((0, 50, 0), (0, 55, 0), (1, 15, 0), (1, 30, 0))
 BOJ = {'2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '2027-07-22', '2027-09-22', '2027-10-29', '2027-12-17'}
 # (BoJ decision = the 2nd meeting day; boj.or.jp "Scheduled Dates of Monetary Policy Meetings in 2027", 31 Jul 2026)
@@ -108,20 +110,23 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         a = atr14(c, sid, today, now()); dist = ATR_K * a
         rec.update(phase=ph, equity=round(eq, 2), size_mult=round(mlt, 3), size_notes=notes, risk_usd=round(risk_usd, 2), atr14=round(a, 4), stop_dist=round(dist, 4))
         wait_until(at(today, SAMPLES[0]), c, now, sleep); rec['spreads'].append(sample(c, sid, '00:50'))
-        wait_until(at(today, ENTRY), c, now, sleep); q = None
-        while now() <= at(today, ENTRY_UNTIL):
+        import rules as RL                                     # loaded now, not in the entry second
+        def look():                                            # one quote; None if it fails or the spread is too wide
             try: b, ak = c.quote(sid)
-            except Exception as e: rec.setdefault('quote_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(1); continue
-            if ak - b <= MAX_SPREAD + 1e-9: q = (b, ak); break
-            sleep(1)
-        if q is None: rec.update(kind='skip', reason=f'spread above {MAX_SPREAD / 0.01:.1f} pip from 00:55:03 to 00:55:18'); log(rec); return rec
+            except Exception as e: rec.setdefault('quote_errors', []).append(f'{type(e).__name__}: {e}'[:120]); return None
+            return (b, ak) if ak - b <= MAX_SPREAD + 1e-9 else None
+        wait_until(at(today, PREP), c, now, sleep); q = look()
+        wait_until(at(today, ENTRY), c, now, sleep)
+        while q is None and now() <= at(today, ENTRY_UNTIL):
+            q = look()
+            if q is None: sleep(1)
+        if q is None: rec.update(kind='skip', reason=f'spread above {MAX_SPREAD / 0.01:.1f} pip until 00:55:18'); log(rec); return rec
         b, ak = q; mid = (b + ak) / 2; units = risk_usd * mid / dist; vol, vnote = B.to_volume(units, si)
-        rec['entry_quote'] = dict(bid=b, ask=ak, spread_pips=round((ak - b) / 0.01, 2), at=now().strftime('%H:%M:%S'))
+        rec['entry_quote'] = dict(bid=b, ask=ak, spread_pips=round((ak - b) / 0.01, 2)); rec['sent_at'] = now().strftime('%H:%M:%S.%f')[:12]
         rec.update(volume=vol, volume_note=vnote, stop_price=round(b + dist, 3))
         if vol <= 0: rec.update(kind='skip', reason='size under the minimum'); log(rec); return rec
         if mode == 'dry': rec['kind'] = 'would_sell'
         else:
-            import rules as RL
             try: r = c.market(sid, 'SELL', vol, label=LABEL, comment='gotobi leg B', rel_stop=RL.rel_stop(dist, si.get('digits', 3)))
             except Exception as e:                                    # 17 Dec: same recovery as the rule entries
                 r, note = RL.recover_order(c, dict(id=sid), dict(side=-1), vol, 'gotobi leg B', b + dist, si, e, label=LABEL)

@@ -50,7 +50,7 @@ def test_gotobi_calendar():
 
 def test_sells_at_0055_with_server_stop_and_closes_at_0130(env):
     r, f = run(dt.date(2026, 12, 15))
-    assert r['kind'] == 'sold' and f.orders[0][0] == 'open' and f.orders[0][1] == 'SELL' and f.orders[0][4] == '00:55:03'
+    assert r['kind'] == 'sold' and f.orders[0][0] == 'open' and f.orders[0][1] == 'SELL' and f.orders[0][4] == '00:54:59' and r['sent_at'].startswith('00:54:59.8')
     assert f.orders[0][3] == 30000 and f.orders[0][3] % 100 == 0 and f.calls == 1            # stop 0.25 x ATR14 (1.2 yen), on the 3-digit step; 1 bar call
     risk = 0.01 * 5000 * r['size_mult']; units = risk * (161 + 0.004) / 0.3
     assert abs(f.orders[0][2] - round(units * 100 / 100000) * 100000) <= 100000           # sized to ~1% risk at the stop
@@ -123,13 +123,13 @@ def test_failed_reconnect_is_retried_not_fatal(env):
 class Glitchy(Fake):
     def quote(self, sid):
         self.q = getattr(self, 'q', 0) + 1
-        if self.q == 2: raise TimeoutError('no answer')           # 00:50 sample is quote 1; the first entry poll glitches
+        if self.q in (2, 3): raise TimeoutError('no answer')      # 00:50 sample is quote 1; the 00:54:30 quote and the first poll glitch
         return super().quote(sid)
 
 def test_quote_glitch_at_entry_does_not_skip_the_trade(env):
     ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Glitchy(ck)
     r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
-    assert r['kind'] == 'sold' and r['quote_errors'] and f.orders[0][4] == '00:55:04'
+    assert r['kind'] == 'sold' and len(r['quote_errors']) == 2 and f.orders[0][4] == '00:55:00'
 
 def test_connects_only_from_0046(env):
     ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Fake(ck); seen = []
@@ -147,3 +147,22 @@ def test_rejected_gotobi_order_retries_without_attached_stop(env, monkeypatch):
     monkeypatch.setattr(Fake, 'set_stop', lambda self, pid, px: self.pos[pid].update(sl=px) or 'ORDER_REPLACED', raising=False)
     r, f = run(dt.date(2026, 12, 15))
     assert r['kind'] == 'sold' and 'stop then set' in r['order_note'] and any(o[0] == 'close' for o in f.orders) and f.pos == {}
+
+class Slow(Fake):
+    """Quotes take 20 seconds to fail: the order still goes out on the fix second."""
+    def quote(self, sid):
+        self.q = getattr(self, 'q', 0) + 1
+        if self.q == 2: self.clock.sleep(20); raise TimeoutError('no answer')
+        return super().quote(sid)
+
+def test_slow_quote_before_the_fix_does_not_delay_the_order(env):
+    ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Slow(ck)
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
+    assert r['kind'] == 'sold' and f.orders[0][4] == '00:54:59'
+
+def test_wide_spread_before_the_fix_is_rechecked_at_the_fix(env):
+    class Wide(Fake):
+        def quote(self, sid): self.spread = 0.02 if self.clock.t.strftime('%H:%M:%S') < '00:54:59' else 0.004; return super().quote(sid)
+    ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Wide(ck)
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
+    assert r['kind'] == 'sold' and f.orders[0][4] == '00:54:59' and r['entry_quote']['spread_pips'] == 0.4
