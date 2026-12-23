@@ -121,6 +121,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
+                    late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
@@ -221,6 +222,28 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             dg140['nb_norm'] = round(mu, 4)
         print(suffix, 'batch 140 diagnostics', dg140, flush=True)
         json.dump(dg140, open(os.path.join(A, f"{os.environ.get('DIAG_TAG', 'batch140')}_nrdiag_{c.DATA}{suffix}.json"), 'w'), indent=1)
+    AFTER = {}; ocn = [0, 0]; laten = [0, 0.0]
+    if live and live.get('late'):                                              # batch 157: minutes after the cash close (the firm's day ends at 17:00)
+        at_ = {}
+        for i in range(len(mins)):
+            if 960 <= mins[i] <= live['late']: AFTER.setdefault(days[i], []).append((mins[i], i))
+            if mins[i] == 955: at_[days[i]] = i
+        def longer(t):
+            i0 = at_.get(t['date'])
+            if t['sym'] != 'NQ' or t['strat'] not in ('noisetrend', 'atrband') or t['exit_min'] != 955 or i0 is None or t['date'] not in AFTER: return t
+            sd = t['side']; x = i0; px = None
+            for i in range(i0 + 1, AFTER[t['date']][-1][1] + 1):
+                if days[i] != t['date']: break
+                x = i
+                if (L[i] <= t['stop']) if sd == 1 else (H[i] >= t['stop']):
+                    px = (min(t['stop'], O[i]) if sd == 1 else max(t['stop'], O[i])) - sd * c.SL['NQ']; break
+            if px is None: px = C[x]
+            laten[0] += 1; laten[1] += sd * (px - C[i0]) / t['risk_pts']
+            return dict(t, exit=px, exit_min=mins[x], gross=t['gross'] + sd * (px - C[i0]) / t['risk_pts'])
+        tr = [longer(t) for t in tr]; print(suffix, 'later exits', laten[0], 'extra R', round(laten[1], 1), flush=True)
+    OCS = {}
+    if live and live.get('ocx'):                                               # batch 157: the opening 5-minute candle's side (QuantLab's direction)
+        b5_, E12_, _, _ = c.bars5('NQ', 12); OCS = {days[b_[1]]: (1 if b_[6] > E12_[j_] else -1) for j_, b_ in enumerate(b5_) if mins[b_[1]] == 570}
     TF = {}; tfn = 0
     if live and live.get('tickfill'):                                          # batch 156: {rule|date|minute: move from the minute's open to our fill}
         J_ = json.load(open(next(f for f in ('/tmp/fills_%s.json' % c.DATA, os.path.join(A, f'tickfills_{c.DATA}.json')) if os.path.exists(f)))); TF = J_['fills'][live['tickfill']]
@@ -234,6 +257,10 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
+        if OCS and t['strat'] == 'noisetrend' and t['date'] in OCS:            # batch 157
+            k_ = 0 if OCS[t['date']] == t['side'] else 1; ocn[k_] += 1
+            if live['ocx'][k_] <= 0: continue
+            t = dict(t, scale=t.get('scale', 1.0) * live['ocx'][k_])
         if live and live.get('atrx') is not None and t['strat'] == 'atrband': t = dict(t, scale=t.get('scale', 1.0) * live['atrx'])   # batch 147
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
@@ -286,6 +313,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('qlrvol') and t['strat'] == 'quantlab': t = dict(t, scale=t.get('scale', 1.0) * RVOL.get(t['date'], 1.0))
         byday[t['date']].append(t); kept += 1
     if delay: print(suffix, 'delay', delay, 'min: trades gone before entry', gone)
+    if OCS: print(suffix, 'noise trend with / against the opening candle', ocn, flush=True)
     if TF: print(suffix, 'tick fills used', tfn, 'false alarms', sum(t['strat'] == 'falsealarm' for v_ in byday.values() for t in v_), 'gone', gone, flush=True)
     if live:                                                                   # batch 116: The5ers' 'bulk trading' - how often several
         conc = collections.Counter()                                           # Nasdaq rule tickets are open at once; optional cap
@@ -350,6 +378,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 if m < t['entry_min']: continue
                 if m >= t['exit_min']: bmin[m] += fin
                 else: bmin[m] += sc * t['side'] * ((Ls[i] if t['side'] > 0 else Hs[i]) - t['entry']) / t['risk_pts']
+        ext = []                                                               # batch 157: (index, the rules' result) after the cash close
+        for m, i in (AFTER.get(d, ()) if any(t['exit_min'] >= 960 for t in byday.get(d, [])) else ()):
+            v_ = 0.0
+            for t in byday[d]:
+                sc = t.get('scale', 1.0); fin = (t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']) * sc
+                v_ += fin if m >= t['exit_min'] else sc * t['side'] * ((L[i] if t['side'] > 0 else H[i]) - t['entry']) / t['risk_pts']
+            ext.append((i, v_))
         pts = []; gp = 0.0
         if d in sk['bad'] or p in sk['bad']:
             cr = 0.0; pts += [(0.0, v) for v in bmin.values()]
@@ -361,6 +396,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             for i in range(a, b):
                 pts.append((L[i] / cp - 1, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
                 if T[i] - T[i - 1] > 1800: gp = min(gp, O[i] / cp - 1)
+            pts += [(L[i] / cp - 1, v_) for i, v_ in ext]
         pts.append((cr, Rn - Rx)); hull = lower_hull(pts); maxh = max(maxh, len(hull))
         up = 1 if k < 200 else int(cp >= sum(D[x]['c'] for x in dl[k - 200:k]) / 200)     # batch 94: yesterday's close vs its 200-day average (incl. it)
         # batch 102: core held only overnight (bought at the close, sold at the 9:30 open): its return and joint worst path
@@ -394,6 +430,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if live and live.get('ghost'): sh += [(a_, b_, 'ghost') for a_, b_ in live['ghost'].get(d, [])]   # batch 121 arm A
             if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
                 sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
+            if AFTER: sh = [(a_, min(b_, 959), s_) for a_, b_, s_ in sh]          # batch 157: the core counts as back at the cash close
             if live and live.get('cb945'): sh = [(a_, max(b_, 585) if a_ < 585 else b_, s_) for a_, b_, s_ in sh]   # batch 127: core back no
                                                                                # earlier than 09:45 if it went out before (open spreads)
             rem = _rem([(a_, b_) for a_, b_, s_ in sh if s_ in ('noiseband', 'atrband')])
@@ -419,6 +456,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                         if sb <= m_: ri += (C[mp[sb]] - C[mp[sa]]) / cp
                         elif sa <= m_ < sb: ri += (L[i] - C[mp[sa]]) / cp
                     pts3.append((L[i] / cp - 1 - ri, bmin.get(mins[i], 0.0) if i >= r0 else 0.0))
+                pts3 += [(L[i] / cp - 1 - rem_all, v_) for i, v_ in ext]
                 pts3.append((cr - rem_all, Rn - Rx)); hull3 = lower_hull(pts3)
             if segs and _ES:                                                   # batch 115 holdout: the S&P's move inside the same Nasdaq-short blocks
                 ea, eb = bisect.bisect_left(_ES['days'], d), bisect.bisect_right(_ES['days'], d)
@@ -440,6 +478,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                     if sb <= m_: ri += (C[mp[sb]] - C[mp[sa]]) / cp
                     elif sa <= m_ < sb: ri += (C[i] - C[mp[sa]]) / cp
                 up3.append((C[i] / cp - 1 - ri, bmin.get(m_, 0.0)))
+            up3 += [(C[i] / cp - 1 - rem_all, v_) for i, v_ in ext]
         uh3 = [(-x, -y) for x, y in lower_hull([(-x, -y) for x, y in up3])]
         rows.append([d, round(w, 6), cr, gp, Rn, Rx, nt, hull, up, round(on, 7), hull2, vx, round(em_, 4), round(es_r, 7), round(es_w, 7), round(rem, 7), round(rem_all, 7), round(rest, 7), hull3, round(flip, 8), round(es_rem, 7), round(r_pf, 7), uh3])
     json.dump(dict(era=c.DATA, rows=rows, trades=kept, trades_all=len(tr)), open(f'{TMP}/days_{c.DATA}{suffix}.json', 'w'))
