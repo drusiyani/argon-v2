@@ -1372,3 +1372,14 @@ analysis/BATCH149_PREREG.md, xfer.py, batch149.json). Net R 2015-20 / 2021-26:
 
 **b150-b155 RESERVED (main session, 23 Dec 00:40 UTC):** b150 = the core steps out over market breaks (swap and gap saved: analysis/BATCH150_PREREG.md), b151 = how much
 always-long core next to today's rules (BATCH151_PREREG.md). The 3-hourly lab must use 156 and up.
+
+**Gemini ideas (23 Dec 00:45 UTC):** two new "ARGON LAB IDEAS" emails since 18:00 UTC (21:50 and 00:16 GMT), both "none this pass" - nothing to run.
+
+**Lab ideas considered (23 Dec, 00:45 UTC; ref = N, live; b150 running and b151 queued by the main session, which holds b150-b155):**
+- Rules-only Step 1 (no core until Step 2, the rules now out-earn the core per unit of risk): inside b151 (core 0 arms); not run.
+- Close the overnight core before the 17:00 New York swap and reopen at 18:15 (swap-aware core): this is b150 itself; not run.
+- Restart a breached Step account the next trading day vs at the start of the next week (reset timing): no mechanism (the market does
+  not know the account is new), same as the 22 Dec "sit out the first day" rejection; not run.
+- Funded: stop new rule tickets for the day once open loss uses half the daily-loss headroom: vol-brake family (funded brake 1% already
+  live, b112 / b135 throttles); not run.
+- Result: no candidate survived the filters - no lab batch dispatched (the main session's b150 / b151 hold the slots); queue empty.
