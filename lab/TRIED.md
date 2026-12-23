@@ -1600,3 +1600,8 @@ setup. The funded habits stand with the new setup too: vol brake 1.5%, first pay
 at 1 / 1.15 / 1.3x today's size. None earns 5% more over 3 years in 2015-20 (best 1.15x with ^-0.25: -1.3% / +3.8%). A hard shrink costs 15-35%; shrinking near the floor costs the poor-luck tenth. Over 5 years the mild shrink is worth +3 to +7% and +13 to +19%
 (the account grows further), so it is worth one new look on the day the account reaches $10K, not before. No other shapes on these eras.
 
+**b187 (main session, 23 Dec; analysis/BATCH187_PREREG.md, batch187.json): the two leaks that are left.** On both new setups, both eras. (a) Core losses carried overnight eat the next day's room (the firm counts from the higher of balance and equity).
+Closing the core at 15:56 and buying it straight back whenever its open loss is over 1% of the start (about 22 days a year) earns +6 / +8% and +9 / +13% on the score and 1-3 points more funded within 3 months; over 0.5% +10 / +8% and +13 / +15%, nearly all
+there is to win. WORTH A QUESTION TO THE5ERS' SUPPORT, nothing else before their answer: they ban closing and reopening the same idea across days to inflate profitable days; this books a loss, which does the opposite. (b) Buying the core back the morning
+after a day stop instead of at 15:56: +1.6 to +2.9%, under the 3% bar, not built.
+

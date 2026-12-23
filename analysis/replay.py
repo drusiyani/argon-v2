@@ -3,7 +3,7 @@ minute through every day of an era with a fake broker, against the trades of the
 for (nearly) the same result; what differs is listed by reason. Prices stay on the runner, only counts and averages are saved.
 CHAL_VARIANTS must hold a variant 'rp' with dumptr=1. python analysis/replay.py (ARGON_DATA = era) | combine"""
 import os, sys, json, collections, statistics as S
-A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A); K = float(os.environ.get('RP_K', .009)); EQ = 5000.0
+A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A); K = float(os.environ.get('RP_K', .009)); EQ = 5000.0; CORE = float(os.environ.get('RP_CORE', 1.0)); KW = {'ql_max': float(os.environ['RP_QL'])} if 'RP_QL' in os.environ else {}   # RP_QL, RP_CORE: another stage's settings
 
 class Broker:
     """cTrader's part: fills at bid / ask (plus the simulator's 2 ticks of entry slippage), server-side stops, hedged positions."""
@@ -35,7 +35,7 @@ def main():
     sys.path[:0] = [os.path.join(ROOT, 'research'), os.path.join(ROOT, 'engine'), os.path.join(ROOT, 'mirror'), os.path.join(ROOT, 'prop'), A]
     import common as c, challenge as ch
     import rules as R, bot as B
-    J = json.load(open(f'{ch.TMP}/tr_{c.DATA}_rp.json')); first = os.environ.get('RP_FIRST', '2015-09-01' if c.DATA == 'lockbox2010' else '2000'); R.event = lambda rec: None; B.save_state = lambda s: None
+    J = json.load(open(f"{ch.TMP}/tr_{c.DATA}_{os.environ.get('RP_VAR', 'rp')}.json")); first = os.environ.get('RP_FIRST', '2015-09-01' if c.DATA == 'lockbox2010' else '2000'); R.event = lambda rec: None; B.save_state = lambda s: None
     bars = {}
     for sid, s in ((1, 'NQ'), (5, 'ES')):
         T, O, H, L, C, n, mins, days, wd = c.prep(s); x = collections.defaultdict(dict)
@@ -52,7 +52,7 @@ def main():
         if not nq or 571 not in nq: reasons['day without bars'] += 1; continue
         if d not in J['w']: reasons['short day: the bot does not run'] += 1; continue   # half days: rules.loop() returns at once, the simulator has no such day either
         ks = sorted(x for x in bars[1] if x < d); prev = bars[1][ks[-1]]; pc = prev[max(prev)][3]; w = J['w'].get(d, 1.0); rk = K * R.vxn_mult(w); f = Broker(J['spread'], {1: c.SL['NQ'], 5: c.SL['ES']}); f.px = {1: pc, 5: 1.0}; st = dict(date=d, trades={}, carried=[])
-        f.market(1, 'BUY', int(round(w * EQ / pc * 100)), label='argon-core'); f.pos[1]['price'] = pc; tr = []
+        f.market(1, 'BUY', int(round(CORE * w * EQ / pc * 100)), label='argon-core'); f.pos[1]['price'] = pc; tr = []
         for t in sorted(by[d], key=lambda t: t['entry_min']): tr.append(dict(id=t['id0'], strategy=t['strat'], sym=t['sym'], side=t['side'], entry_min=t['entry_min'], exit_min=t['exit_min'], entry=t['entry'], stop=t['stop'], risk_pts=t['risk_pts'], exit=t['exit'] if t['exit'] is not None else t['entry']))
         for m in range(571, 957):
             f.m = m
@@ -62,7 +62,7 @@ def main():
             for sid, x in ((1, nq), (5, es)):
                 if m in x: f.px[sid] = x[m][0] + .1 * (x[m + 1][0] - x[m][0]) if m + 1 in x else x[m][0]
             vis = [dict(t, state='closed' if t['exit_min'] < m else 'open') for t in tr if t['entry_min'] <= m]
-            if vis or st.get('core_off'): R.reconcile(f, vis, st, m, info, EQ, rk, syms, si, True)
+            if vis or st.get('core_off'): R.reconcile(f, vis, st, m, info, EQ, rk, syms, si, True, **KW)
             for sid, x in ((1, nq), (5, es)):
                 if m in x: f.bar(sid, x[m][0], x[m][1], x[m][2])
         dl = {x['comment']: x for x in f.deals if x['label'] == 'argon-rule'}
@@ -90,5 +90,6 @@ def main():
         if v: day[i.split('|')[2]][1] += v['R']
     a, b_ = zip(*[day[d] for d in order]); ma, mb = S.mean(a), S.mean(b_); cv = sum((x - ma) * (y - mb) for x, y in zip(a, b_)); r = cv / (sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b_)) ** .5
     out.update(day_correlation=round(r, 4), day_R_sim=round(sum(a), 1), day_R_live=round(sum(b_), 1), days_off_by_more_than_0_5R=sum(abs(x - y) > .5 for x, y in zip(a, b_)), reasons=dict(reasons.most_common()), rules=per)
-    json.dump(out, open(f'{A}/replay_{c.DATA}{os.environ.get("RP_TAG", "")}.json', 'w'), indent=1); print(json.dumps(out, indent=1))
+    json.dump(out, open(f'{A}/replay_{c.DATA}{os.environ.get("RP_TAG", "")}.json', 'w'), indent=1); print(json.dumps(out, indent=1)); print('SHORT', c.DATA, os.environ.get('RP_TAG', ''), {k: out[k] for k in ('days', 'official', 'day_correlation', 'day_R_sim', 'day_R_live')}, {k: v for k, v in out['reasons'].items() if v > 2}, flush=True)
+    for r_, v in per.items(): print('SHORT  ', r_, {k: v[k] for k in ('official', 'both', 'only_sim', 'only_live', 'neither', 'simR', 'liveR', 'mean_diff', 'size_off_5pct', 'only_live_why', 'only_sim_why')}, f"same decision {100 * (v['both'] + v['neither']) / max(1, v['official']):.1f}%")
 if __name__ == '__main__': main()
