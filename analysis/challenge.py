@@ -1,7 +1,7 @@
 """Prop challenge simulator (FTMO 2-Step $50K) for Argon's book. Rules: analysis/CHALLENGE_PREREG.md.
 Run in GitHub Actions:  challenge.py build  (once per private era, ARGON_DATA set)  ->  challenge.py sim
 The per-day records built from the private data stay in /tmp; only summary numbers are saved."""
-import os, sys, csv, json, math, bisect, collections, datetime as dt
+import os, sys, csv, json, math, bisect, random, collections, datetime as dt
 import numpy as np
 
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
@@ -133,7 +133,7 @@ def build():
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
                     expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qlnight=float(flt['qlnight']) if 'qlnight' in flt else None, qlnightk=flt.get('qlnightk', ''), qlnightinv=flt.get('qlnightinv') == '1', **{k_: (float(flt[k_]) if k_ in flt else None) for k_ in ('ntbrk', 'ntinn', 'abbrk', 'abinn', 'esbrk', 'nthalf', 'abhalf')}, brkm=float(flt.get('brkm', 0)), brkk=flt.get('brkk', ''), midm=float(flt.get('midm', .5)), qlin=float(flt['qlin']) if 'qlin' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
-                    nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    cdown=float(flt['cdown']) if 'cdown' in flt else None, cdowna=int(flt.get('cdowna', 585)), cdownb=int(flt.get('cdownb', 955)), cdownr=float(flt['cdownr']) if 'cdownr' in flt else None, nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
             import noisetrend as NTR
@@ -205,7 +205,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 d0_ = dy_[b_[1]]
                 if mi_[b_[1]] == 570 and dr_.get(d0_) and d0_ in Z_: z_ = Z_[d0_]; BRK[s_][d0_] = 1 if (b_[6] - z_[k_ + 'hi']) / dr_[d0_] > live['brkm'] else -1 if (z_[k_ + 'lo'] - b_[6]) / dr_[d0_] > live['brkm'] else 0
     POS = {}                                                                   # batch 210: where in the overnight range the opening candle closed (0 = at its low, 1 = at its high)
-    if live and (live.get('nthalf') is not None or live.get('abhalf') is not None):
+    if live and any(live.get(k_) is not None for k_ in ('nthalf', 'abhalf', 'cdown')):
         import ql_look; k_ = live['brkk']; Z_ = ql_look.night('NQ'); mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]
         for b_ in c.bars5('NQ', 12)[0]:
             if mi_[b_[1]] == 570 and dy_[b_[1]] in Z_: z_ = Z_[dy_[b_[1]]]; w_ = z_[k_ + 'hi'] - z_[k_ + 'lo']; POS[dy_[b_[1]]] = (b_[6] - z_[k_ + 'lo']) / w_ if w_ > 0 else .5
@@ -531,6 +531,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 return out_
             sh = [(t['entry_min'], t['exit_min'], t['strat']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1]
             if live and live.get('ghost'): sh += [(a_, b_, 'ghost') for a_, b_ in live['ghost'].get(d, [])]   # batch 121 arm A
+            if live and live.get('cdown') is not None and POS.get(d, 1.0) < live['cdown']: sh.append((live['cdowna'], live['cdownb'], 'down'))   # batch 222: the core steps out of the day when the open stands low in the night's range
+            if live and live.get('cdownr') and random.Random(d).random() < live['cdownr']: sh.append((live['cdowna'], live['cdownb'], 'down'))   # batch 222's placebo: as many mornings, drawn by lot
             if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
                 sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
             if AFTER: sh = [(a_, min(b_, 959), s_) for a_, b_, s_ in sh]          # batch 157: the core counts as back at the cash close
