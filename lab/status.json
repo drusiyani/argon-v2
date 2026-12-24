@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-24T12:45:41Z",
+ "updated": "2026-12-24T13:11:48Z",
  "state": "found",
- "headline": "b205 running",
+ "headline": "QuantLab dug",
  "found": [
   {
    "batch": 191,
@@ -23,6 +23,36 @@
  "queue": 0,
  "tested": 205,
  "recent": [
+  {
+   "batch": 205,
+   "name": "Breakouts, in the account",
+   "result": "failed"
+  },
+  {
+   "batch": 204,
+   "name": "QuantLab: breakouts only",
+   "result": "passed"
+  },
+  {
+   "batch": 203,
+   "name": "QuantLab: big candles",
+   "result": "failed"
+  },
+  {
+   "batch": 202,
+   "name": "QuantLab: loose exits",
+   "result": "failed"
+  },
+  {
+   "batch": 201,
+   "name": "Strong mornings, account",
+   "result": "failed"
+  },
+  {
+   "batch": 200,
+   "name": "QuantLab changed 5 ways",
+   "result": "passed"
+  },
   {
    "batch": 199,
    "name": "The euro's morning, broken",
@@ -82,36 +112,6 @@
    "batch": 188,
    "name": "Day stop on the server",
    "result": "failed"
-  },
-  {
-   "batch": 186,
-   "name": "The arm that clears all",
-   "result": "passed"
-  },
-  {
-   "batch": 187,
-   "name": "Two leaks that are left",
-   "result": "failed"
-  },
-  {
-   "batch": 185,
-   "name": "The whole recipe",
-   "result": "failed"
-  },
-  {
-   "batch": 180,
-   "name": "Funded size by level",
-   "result": "failed"
-  },
-  {
-   "batch": 184,
-   "name": "Breaking the guard find",
-   "result": "passed"
-  },
-  {
-   "batch": 183,
-   "name": "Which rules, what size",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",

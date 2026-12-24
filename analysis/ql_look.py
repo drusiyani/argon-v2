@@ -293,8 +293,24 @@ def look7():
         for b, tr in TRAILS.items(): put(f'{a}|{b}', [(r, w) for r in G for w in [walk(r, 0.0, st, tr)] if w])
     for t in (630, 660, 720, 780, 840, 900): put(f'0.10|ch3 out {t // 60}:{t % 60:02d}', [(r, w) for r in G for w in [walk(r, 0.0, ('atr', .10), ('ch', 3.0), t)] if w]); put(f'0.50|eod out {t // 60}:{t % 60:02d}', [(r, w) for r in G for w in [walk(r, 0.0, ('atr', .5), 'eod', t)] if w])
     json.dump(S, open(f'{A}/ql_look7_{c.DATA}_NQ.json', 'w'), indent=1); print('look 7', c.DATA, len(D0), len(G))
+def look8():
+    """After b205 (any era; explains, chooses nothing): on breakout days, does the noise trend trade the same move? And what are the days with no overnight range?"""
+    import noisetrend as NTR
+    days, TK = load('NQ'); N = night('NQ'); D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; base = wf({v: [(r, w) for r in D0 for w in [walk(r, 0.0, *o)] if w] for v, o in enumerate(OLD)})[0]; NT = {t['date']: t for t in NTR.trades(c, 'NQ') if t['cost'] <= .1}; AT = collections.defaultdict(list); S = {}
+    for t in c.atrband('NQ'):
+        if t['cost'] <= .1: AT[t['date']].append(t)
+    PER = {'2015-20': ('2015-09', '2021')} if c.DATA == 'lockbox2010' else {'2021-26': ('2021', '2027')}; net = lambda t: t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']
+    for p, (a, b) in PER.items():
+        X = [(r, w, N[r['d']]) for r, w in base if a <= r['d'] < b and r['d'] in N]; T = {}
+        for nm, f in (('breakout', lambda r, z: (r['cl'] > z['hi']) if r['side'] == 1 else (r['cl'] < z['lo'])), ('inside', lambda r, z: not ((r['cl'] > z['hi']) if r['side'] == 1 else (r['cl'] < z['lo'])))):
+            Y = [(r, w) for r, w, z in X if f(r, z)]; bp = lambda y: [w[0] / r['entry'] * 1e4 - 1.3 for r, w in y]; same = [(r, w) for r, w in Y if r['d'] in NT and NT[r['d']]['side'] == r['side']]; other = [(r, w) for r, w in Y if r['d'] in NT and NT[r['d']]['side'] != r['side']]; no = [(r, w) for r, w in Y if r['d'] not in NT]
+            T[nm] = {'all': dict(stat(bp(Y)), total=round(sum(bp(Y)))), 'noise trend same side': dict(stat(bp(same)), total=round(sum(bp(same))), noise_trend_R=stat([net(NT[r['d']]) for r, _ in same]), still_open_when_it_came=round(100 * float(np.mean([w[1] > NT[r['d']]['entry_min'] for r, w in same] or [0])), 1), its_entry_minute=float(np.median([NT[r['d']]['entry_min'] for r, _ in same] or [0]))),
+                     'noise trend other side': dict(stat(bp(other)), total=round(sum(bp(other)))), 'no noise trend': dict(stat(bp(no)), total=round(sum(bp(no)))), 'days with an ATR-band trade its way': round(100 * float(np.mean([any(t['side'] == r['side'] for t in AT.get(r['d'], [])) for r, _ in Y] or [0])), 1)}
+        S[p] = T
+    S['days with no overnight range'] = [(r['d'], round(w[0] / r['entry'] * 1e4 - 1.3, 1)) for r, w in base if r['d'] not in N and r['d'] >= '2015-09']
+    json.dump(S, open(f'{A}/ql_look8_{c.DATA}_NQ.json', 'w'), indent=1); print('look 8', c.DATA)
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
     if sys.argv[1] == 'look6': look6(*sys.argv[2:]); sys.exit()
-    if sys.argv[1] in ('look4', 'look5', 'look7'): globals()[sys.argv[1]](); sys.exit()
+    if sys.argv[1] in ('look4', 'look5', 'look7', 'look8'): globals()[sys.argv[1]](); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
