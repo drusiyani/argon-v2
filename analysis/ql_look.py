@@ -174,14 +174,17 @@ def look4():
             S[f'open at {(m + 1) // 60}:{(m + 1) % 60:02d}, {nm}: the rest of the trade'] = {p: {g: stat([(w[0] - (INFO[r['d']]['px'][m] - r['entry']) * r['side']) / r['entry'] * 1e4 for r, w in base if PER[p][0] <= r['d'] < PER[p][1] and w[1] > m and m in INFO[r['d']]['nb'] and ok(INFO[r['d']]['nb'][m], r['side']) and (g == 'all' or strong(r))]) for g in ('all', 'strong')} for p in PER}
     json.dump(S, open(f'{A}/ql_look4_{c.DATA}_NQ.json', 'w'), indent=1); print('look 4', c.DATA)
 def night(s):
-    """The overnight range (from 18:00 the evening before to 09:29) and yesterday's regular-session range, both known at 09:30."""
+    """The overnight range (from 18:00 the evening before to 09:29), the part since 04:00, and the regular-session range of yesterday and of the last two days, all known at 09:30."""
     T, O, H, L, C, n, mins, dd, wd = c.prep(s); D, dl, _ = c.daily(s); pos = {d: k for k, d in enumerate(dl)}; out = {}; seen = set()
     for i in range(n):
         if mins[i] != 570 or dd[i] in seen: continue
-        seen.add(dd[i]); j = i - 1; hi, lo = -1e18, 1e18
-        while j >= 0 and (mins[j] < 570 or mins[j] >= 1080): hi = max(hi, H[j]); lo = min(lo, L[j]); j -= 1
+        seen.add(dd[i]); j = i - 1; hi, lo = -1e18, 1e18; ph, pl = -1e18, 1e18
+        while j >= 0 and (mins[j] < 570 or mins[j] >= 1080):
+            hi = max(hi, H[j]); lo = min(lo, L[j])
+            if dd[j] == dd[i] and mins[j] >= 240: ph = max(ph, H[j]); pl = min(pl, L[j])
+            j -= 1
         k = pos.get(dd[i])
-        if hi > lo and k: out[dd[i]] = dict(hi=hi, lo=lo, yhi=D[dl[k - 1]]['h'], ylo=D[dl[k - 1]]['l'])
+        if hi > lo and k and k > 1: out[dd[i]] = dict(hi=hi, lo=lo, phi=ph, plo=pl, yhi=D[dl[k - 1]]['h'], ylo=D[dl[k - 1]]['l'], y2hi=max(D[dl[k - 1]]['h'], D[dl[k - 2]]['h']), y2lo=min(D[dl[k - 1]]['l'], D[dl[k - 2]]['l']))
     return out
 def walk3(r, s, stop, trail, until, worst=True, slip=.3e-4, flat=955):
     """walk() without ticks, but in by a resting stop order at the opening candle's own end (its high for a long, its low for a short), live from 09:35 until minute `until`; filled at that price or at the minute's open if it is already beyond, 0.3 bp worse.
