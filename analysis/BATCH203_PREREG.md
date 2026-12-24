@@ -1,0 +1,9 @@
+# Batch 203 pre-registration (main session, 24 Dec 2026 ~12:12 UTC) - QuantLab only when the opening move is bigger than normal
+
+Written after a fourth look at the Nasdaq 2010-2020 (analysis/ql_look4_lockbox2010_NQ.json), before any of this was run on 2021-26 or the S&P 500. The look: what a QuantLab trade earns rises step by step with the size of the opening candle's body against its own 14-day average, in both halves: under half -2.2 / -0.5 bp, half to one +0.4 / -0.3, one to 1.75 +1.0 / +1.5,
+over 1.75 +4.5 / +4.1. That is the noise trend's own idea (Zarattini, Aziz & Barbon 2024: a move only means something once it is bigger than the usual noise at that time of day) applied at 09:35. The S&P 500's first candle on the same side: +0.6 / +1.6 against -0.2 / -1.7. Whether the trade is outside the noise area at 10:00, 10:30 or 11:00 says nothing stable.
+b200's C (candle agrees, 0.05 of a day's range from the average) was a rougher version of the same thing.
+Z1 = today's rule, exits and monthly re-pick unchanged, only on days when the opening candle's body points the trade's way and is at least 1.0 x the average size of the opening candle's body over the last 14 sessions. Z2 = Z1 and the other index's opening candle gives the same side.
+Unit as in b200 (net bp at a constant size, 1.3 bp a round trip, annual Sharpe ratio). A version GOES ON (to the account, b204) only if ALL hold: above today's rule on the Nasdaq 2021-26 and on the S&P 500 2010-26; above C on the Nasdaq 2010-26 and on the S&P 500 2010-26; mean above zero on the Nasdaq in 2021-23 and 2024-26 and on the S&P 500 in at least two of
+2010-15 / 2015-20 / 2021-26; at least four of five neighbours of Z1 above today's rule on the Nasdaq 2021-26 (0.75, 1.25, 1.5 times; 10 and 20 sessions). Also reported: the four size steps of the look on 2021-26 and on the S&P 500 (the pattern should rise again), and total bp kept.
+If both go on, Z2 only if it beats Z1 on both markets over all years.
