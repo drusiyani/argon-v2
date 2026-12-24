@@ -7,6 +7,8 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    env:
+      B215_NT: N0
     steps:
       - uses: actions/checkout@v4
       - name: Private market data (argon-data)
@@ -38,7 +40,7 @@ jobs:
           python analysis/flows5.py
       - name: Per-day and per-minute records, both private eras (kept in /tmp)
         run: |
-          export DIAG_TAG=batch215; export CHAL_VARIANTS="$(python analysis/batch215.py variants)"
+          export B215_NT=N0 DIAG_TAG=batch215; export CHAL_VARIANTS="$(python analysis/batch215.py variants)"
           (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
           (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
           wait; grep -h "trades kept" /tmp/bL.txt /tmp/bD.txt | wc -l
@@ -48,7 +50,7 @@ jobs:
           python analysis/batch215.py pick | cut -c1-2500
       - name: What-if records and stress cells
         run: |
-          export DIAG_TAG=batch215w; export CHAL_VARIANTS="$(python analysis/batch215.py variants2)"
+          export B215_NT=N0 DIAG_TAG=batch215w; export CHAL_VARIANTS="$(python analysis/batch215.py variants2)"
           if [ -n "$CHAL_VARIANTS" ]; then
             (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
             (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
