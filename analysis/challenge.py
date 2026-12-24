@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -186,6 +186,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if new is None: XK['no next bar'] += 1; return t
         new -= side * TKs; XK[k_] += 1
         return dict(t, exit=new, gross=t['gross'] + side * (new - t['exit']) / t['risk_pts'])
+    STRONG = {}                                                                # batch 201: distance of the opening candle's close from its 12-bar average in day's ranges; missing when the candle points the other way
+    if live and live.get('qlstrong') is not None:
+        mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]; b5_, EM_, _, dr_ = c.bars5('NQ', 12)
+        for j_, b_ in enumerate(b5_):
+            if mi_[b_[1]] == 570 and dr_.get(dy_[b_[1]]) and (b_[6] - b_[3]) * (1 if b_[6] > EM_[j_] else -1) > 0: STRONG[dy_[b_[1]]] = abs(b_[6] - EM_[j_]) / dr_[dy_[b_[1]]]
     RVOL = {}
     if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
         D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
@@ -272,6 +277,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
+        if live and live.get('qlstrong') is not None and t['strat'] == 'quantlab' and not STRONG.get(t['date'], -1.0) >= live['qlstrong']: continue   # batch 201: only on strong mornings
         if live and live.get('qladd') and t['strat'] == 'quantlab': t = dict(t, gross=t['gross'] + live['qladd'])   # batch 182: what if QuantLab's edge is better than history says
         if live and live.get('ntsub') and t['strat'] == 'noisetrend': t = dict(t, gross=t['gross'] - live['ntsub'])   # batch 183: ... or the noise trend's worse
         if OCS and t['strat'] == 'noisetrend' and t['date'] in OCS:            # batch 157
