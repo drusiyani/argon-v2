@@ -1,0 +1,77 @@
+name: One-off analysis - batch 217 (the whole day, every market)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  grids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {g: a, syms: "eurusd gbpusd usdjpy audusd usdcad usdchf nzdusd"}
+          - {g: b, syms: "eurgbp eurjpy eurchf gbpjpy audjpy euraud gbpaud"}
+          - {g: c, syms: "xauusd xagusd lightcmdusd brentcmdusd usatechidxusd usa500idxusd usa30idxusd"}
+          - {g: d, syms: "deuidxeur gbridxgbp ausidxaud eusidxeur jpnidxjpy hkgidxhkd"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas holidays
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: One-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 140
+        env:
+          SYMS: ${{ matrix.syms }}
+        run: |
+          mkdir -p /tmp/dk
+          for ins in $SYMS; do for y in $(seq 2010 2026); do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-24"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls -la /tmp/dk | awk '{print $5, $9}' | sort -k2 | awk '{split($2,a,"-"); n[a[1]]++; b[a[1]]+=$1} END {for (k in n) print k, n[k], b[k]}'
+      - name: 15-minute grids
+        env:
+          SYMS: ${{ matrix.syms }}
+        run: |
+          mkdir -p /tmp/map24; for s in $SYMS; do python analysis/map24.py grid $s 2>&1 | tail -n 2 | cut -c1-600 || echo "FAILED $s"; done; ls -la /tmp/map24 | tail -n 9
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/map24
+          key: map24-${{ matrix.g }}-${{ github.run_id }}
+  scan:
+    needs: grids
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas holidays
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-a-${{ github.run_id }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-b-${{ github.run_id }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-c-${{ github.run_id }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-d-${{ github.run_id }}"}
+      - name: Discovery on 2010-2020, then one look at 2021-26
+        run: |
+          ls /tmp/map24 | wc -l
+          python analysis/map24.py scan 2>&1 | tail -n 60 | cut -c1-260
+          python analysis/map24.py confirm 2>&1 | tail -n 30 | cut -c1-420
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/map24.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 217 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1
