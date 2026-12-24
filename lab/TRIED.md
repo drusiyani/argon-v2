@@ -1729,3 +1729,10 @@ b186's recipe 70 / 58% and 72 / 54%; with the Tokyo leg at 2.0% on top 71 / 57% 
   priority and rule-set changes are closed (b183, b189, b198); not run.
 - Replacement accounts bought at $10K instead of $5K once the first payout is banked: a purchase decision, not a bot rule; all risk is a % of the account, so it scales the dollars and not the odds of being funded; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
+
+**Nightly lab (24 Dec, 01:15 UTC; queue empty, #1 is a "none tonight" note):** five own candidates weighed against the
+Gemini filters, none survived - quarterly hedged-equity collar reset (needs options data before 2021, SPX not NQ, close to b18);
+pre-FOMC drift on the b76 world indices (long-equity stack on the live pre-FOMC days, lesson 3; b76 lost); long ZN / short NQ
+into Jackson Hole (one event a year, no loser); NQ-ES duration pair after ZN sell-offs (pairs family b8 / b40, ZN-to-NQ
+lead-lag killed 19 Dec); aggregate earnings-surprise core timing (Kothari-Lewellen-Warner 2006 against it, core tilt).
+No batch dispatched; count stays about 364.
