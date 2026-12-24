@@ -1,0 +1,449 @@
+{
+ "2021-23": {
+  "breakout": {
+   "n": 95,
+   "mean": 7.6649,
+   "sd": 46.728,
+   "t": 1.6,
+   "median": -7.7,
+   "won": 30.5,
+   "without_best_5": -1.52,
+   "without_best_10": -6.26,
+   "at_double_cost": 6.36
+  },
+  "the others": {
+   "n": 504,
+   "mean": -0.7269,
+   "sd": 30.826,
+   "t": -0.53,
+   "median": -9.84,
+   "won": 22.8,
+   "without_best_5": -2.22,
+   "without_best_10": -3.4
+  },
+  "difference, bp": 8.39,
+  "chance of that by luck (days shuffled within each year)": 0.0166,
+  "by distance past the night (day ranges)": {
+   "inside by over 0.20": {
+    "n": 249,
+    "mean": -2.0261,
+    "sd": 29.776,
+    "t": -1.07
+   },
+   "inside 0.10-0.20": {
+    "n": 126,
+    "mean": 0.1627,
+    "sd": 34.954,
+    "t": 0.05
+   },
+   "inside 0.05-0.10": {
+    "n": 65,
+    "mean": -5.5762,
+    "sd": 20.248,
+    "t": -2.22
+   },
+   "inside under 0.05": {
+    "n": 64,
+    "mean": 7.5013,
+    "sd": 33.348,
+    "t": 1.8
+   },
+   "beyond under 0.05": {
+    "n": 34,
+    "mean": 0.2016,
+    "sd": 32.674,
+    "t": 0.04
+   },
+   "beyond 0.05-0.10": {
+    "n": 34,
+    "mean": 12.5535,
+    "sd": 57.697,
+    "t": 1.27
+   },
+   "beyond over 0.10": {
+    "n": 27,
+    "mean": 10.9071,
+    "sd": 45.116,
+    "t": 1.26
+   }
+  },
+  "two ways": {
+   "breakout, long": {
+    "n": 60,
+    "mean": 7.1619,
+    "sd": 42.526,
+    "t": 1.3
+   },
+   "breakout, short": {
+    "n": 35,
+    "mean": 8.527,
+    "sd": 53.152,
+    "t": 0.95
+   },
+   "breakout, candle under its normal size": {
+    "n": 25,
+    "mean": 2.6989,
+    "sd": 43.29,
+    "t": 0.31
+   },
+   "breakout, candle over its normal size": {
+    "n": 70,
+    "mean": 9.4384,
+    "sd": 47.771,
+    "t": 1.65
+   },
+   "breakout, strong": {
+    "n": 94,
+    "mean": 7.8098,
+    "sd": 46.954,
+    "t": 1.61
+   },
+   "inside, long": {
+    "n": 251,
+    "mean": 0.2263,
+    "sd": 29.943,
+    "t": 0.12
+   },
+   "inside, short": {
+    "n": 253,
+    "mean": -1.6726,
+    "sd": 31.648,
+    "t": -0.84
+   },
+   "inside, candle under its normal size": {
+    "n": 295,
+    "mean": 1.6241,
+    "sd": 32.557,
+    "t": 0.86
+   },
+   "inside, candle over its normal size": {
+    "n": 209,
+    "mean": -4.0454,
+    "sd": 27.867,
+    "t": -2.1
+   },
+   "inside, strong": {
+    "n": 294,
+    "mean": 0.4792,
+    "sd": 31.554,
+    "t": 0.26
+   }
+  },
+  "in R, tickets the bot would take": {
+   "breakout": {
+    "n": 34,
+    "mean": 0.8595,
+    "sd": 3.007,
+    "t": 1.67,
+    "stop_bp": 23.9,
+    "stopped_in_15_min": 23.5
+   },
+   "the others": {
+    "n": 138,
+    "mean": -0.1126,
+    "sd": 1.523,
+    "t": -0.87,
+    "stop_bp": 22.1,
+    "stopped_in_15_min": 49.3
+   }
+  }
+ },
+ "2024-26": {
+  "breakout": {
+   "n": 95,
+   "mean": 5.5231,
+   "sd": 41.359,
+   "t": 1.3,
+   "median": -7.92,
+   "won": 25.3,
+   "without_best_5": -2.82,
+   "without_best_10": -6.19,
+   "at_double_cost": 4.22
+  },
+  "the others": {
+   "n": 618,
+   "mean": -0.202,
+   "sd": 24.872,
+   "t": -0.2,
+   "median": -7.89,
+   "won": 23.8,
+   "without_best_5": -1.59,
+   "without_best_10": -2.41
+  },
+  "difference, bp": 5.73,
+  "chance of that by luck (days shuffled within each year)": 0.026,
+  "by distance past the night (day ranges)": {
+   "inside by over 0.20": {
+    "n": 335,
+    "mean": -0.8106,
+    "sd": 20.618,
+    "t": -0.72
+   },
+   "inside 0.10-0.20": {
+    "n": 127,
+    "mean": -2.784,
+    "sd": 18.544,
+    "t": -1.69
+   },
+   "inside 0.05-0.10": {
+    "n": 75,
+    "mean": 6.2988,
+    "sd": 46.905,
+    "t": 1.16
+   },
+   "inside under 0.05": {
+    "n": 81,
+    "mean": 0.3441,
+    "sd": 18.28,
+    "t": 0.17
+   },
+   "beyond under 0.05": {
+    "n": 49,
+    "mean": 3.8717,
+    "sd": 34.3,
+    "t": 0.79
+   },
+   "beyond 0.05-0.10": {
+    "n": 26,
+    "mean": 5.2342,
+    "sd": 35.651,
+    "t": 0.75
+   },
+   "beyond over 0.10": {
+    "n": 20,
+    "mean": 9.9446,
+    "sd": 59.699,
+    "t": 0.74
+   }
+  },
+  "two ways": {
+   "breakout, long": {
+    "n": 63,
+    "mean": 2.5561,
+    "sd": 31.62,
+    "t": 0.64
+   },
+   "breakout, short": {
+    "n": 32,
+    "mean": 11.3643,
+    "sd": 55.301,
+    "t": 1.16
+   },
+   "breakout, candle under its normal size": {
+    "n": 27,
+    "mean": -3.5112,
+    "sd": 15.002,
+    "t": -1.22
+   },
+   "breakout, candle over its normal size": {
+    "n": 68,
+    "mean": 9.1103,
+    "sd": 47.488,
+    "t": 1.58
+   },
+   "breakout, strong": {
+    "n": 95,
+    "mean": 5.5231,
+    "sd": 41.359,
+    "t": 1.3
+   },
+   "inside, long": {
+    "n": 316,
+    "mean": -1.2779,
+    "sd": 21.769,
+    "t": -1.04
+   },
+   "inside, short": {
+    "n": 302,
+    "mean": 0.9237,
+    "sd": 27.706,
+    "t": 0.58
+   },
+   "inside, candle under its normal size": {
+    "n": 376,
+    "mean": 0.2373,
+    "sd": 26.551,
+    "t": 0.17
+   },
+   "inside, candle over its normal size": {
+    "n": 242,
+    "mean": -0.8846,
+    "sd": 21.994,
+    "t": -0.63
+   },
+   "inside, strong": {
+    "n": 337,
+    "mean": -0.2494,
+    "sd": 26.069,
+    "t": -0.18
+   }
+  },
+  "in R, tickets the bot would take": {
+   "breakout": {
+    "n": 42,
+    "mean": 0.4424,
+    "sd": 2.968,
+    "t": 0.97,
+    "stop_bp": 13.9,
+    "stopped_in_15_min": 57.1
+   },
+   "the others": {
+    "n": 217,
+    "mean": 0.0796,
+    "sd": 1.779,
+    "t": 0.66,
+    "stop_bp": 14.6,
+    "stopped_in_15_min": 50.7
+   }
+  }
+ },
+ "2021-26": {
+  "breakout": {
+   "n": 190,
+   "mean": 6.594,
+   "sd": 44.138,
+   "t": 2.06,
+   "median": -7.84,
+   "won": 27.9,
+   "without_best_5": 1.41,
+   "without_best_10": -2.2,
+   "at_double_cost": 5.29
+  },
+  "the others": {
+   "n": 1122,
+   "mean": -0.4378,
+   "sd": 27.707,
+   "t": -0.53,
+   "median": -8.63,
+   "won": 23.4,
+   "without_best_5": -1.25,
+   "without_best_10": -1.88
+  },
+  "difference, bp": 7.03,
+  "chance of that by luck (days shuffled within each year)": 0.0026,
+  "by distance past the night (day ranges)": {
+   "inside by over 0.20": {
+    "n": 584,
+    "mean": -1.3288,
+    "sd": 24.945,
+    "t": -1.29
+   },
+   "inside 0.10-0.20": {
+    "n": 253,
+    "mean": -1.3165,
+    "sd": 27.987,
+    "t": -0.75
+   },
+   "inside 0.05-0.10": {
+    "n": 140,
+    "mean": 0.7854,
+    "sd": 37.471,
+    "t": 0.25
+   },
+   "inside under 0.05": {
+    "n": 145,
+    "mean": 3.5031,
+    "sd": 26.271,
+    "t": 1.61
+   },
+   "beyond under 0.05": {
+    "n": 83,
+    "mean": 2.3683,
+    "sd": 33.692,
+    "t": 0.64
+   },
+   "beyond 0.05-0.10": {
+    "n": 60,
+    "mean": 9.3818,
+    "sd": 49.5,
+    "t": 1.47
+   },
+   "beyond over 0.10": {
+    "n": 47,
+    "mean": 10.4975,
+    "sd": 51.828,
+    "t": 1.39
+   }
+  },
+  "two ways": {
+   "breakout, long": {
+    "n": 123,
+    "mean": 4.8029,
+    "sd": 37.411,
+    "t": 1.42
+   },
+   "breakout, short": {
+    "n": 67,
+    "mean": 9.8821,
+    "sd": 54.208,
+    "t": 1.49
+   },
+   "breakout, candle under its normal size": {
+    "n": 52,
+    "mean": -0.5256,
+    "sd": 32.054,
+    "t": -0.12
+   },
+   "breakout, candle over its normal size": {
+    "n": 138,
+    "mean": 9.2767,
+    "sd": 47.632,
+    "t": 2.29
+   },
+   "breakout, strong": {
+    "n": 189,
+    "mean": 6.6604,
+    "sd": 44.245,
+    "t": 2.07
+   },
+   "inside, long": {
+    "n": 567,
+    "mean": -0.612,
+    "sd": 25.721,
+    "t": -0.57
+   },
+   "inside, short": {
+    "n": 555,
+    "mean": -0.2598,
+    "sd": 29.597,
+    "t": -0.21
+   },
+   "inside, candle under its normal size": {
+    "n": 671,
+    "mean": 0.847,
+    "sd": 29.351,
+    "t": 0.75
+   },
+   "inside, candle over its normal size": {
+    "n": 451,
+    "mean": -2.3493,
+    "sd": 24.939,
+    "t": -2.0
+   },
+   "inside, strong": {
+    "n": 631,
+    "mean": 0.0901,
+    "sd": 28.757,
+    "t": 0.08
+   }
+  },
+  "in R, tickets the bot would take": {
+   "breakout": {
+    "n": 76,
+    "mean": 0.629,
+    "sd": 2.993,
+    "t": 1.83,
+    "stop_bp": 18.6,
+    "stopped_in_15_min": 42.1
+   },
+   "the others": {
+    "n": 355,
+    "mean": 0.0049,
+    "sd": 1.686,
+    "t": 0.05,
+    "stop_bp": 18.1,
+    "stopped_in_15_min": 50.1
+   }
+  }
+ }
+}

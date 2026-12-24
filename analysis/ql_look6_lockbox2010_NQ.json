@@ -1,0 +1,549 @@
+{
+ "2010-15": {
+  "breakout": {
+   "n": 188,
+   "mean": 4.6915,
+   "sd": 33.763,
+   "t": 1.91,
+   "median": -9.92,
+   "won": 29.3,
+   "without_best_5": 1.31,
+   "without_best_10": -1.31,
+   "at_double_cost": 3.39
+  },
+  "the others": {
+   "n": 935,
+   "mean": -0.5136,
+   "sd": 26.366,
+   "t": -0.6,
+   "median": -9.81,
+   "won": 24.9,
+   "without_best_5": -1.53,
+   "without_best_10": -2.16
+  },
+  "difference, bp": 5.21,
+  "chance of that by luck (days shuffled within each year)": 0.0136,
+  "by distance past the night (day ranges)": {
+   "inside by over 0.20": {
+    "n": 444,
+    "mean": 0.3184,
+    "sd": 26.801,
+    "t": 0.25
+   },
+   "inside 0.10-0.20": {
+    "n": 216,
+    "mean": -2.6402,
+    "sd": 25.888,
+    "t": -1.5
+   },
+   "inside 0.05-0.10": {
+    "n": 159,
+    "mean": -0.9723,
+    "sd": 25.061,
+    "t": -0.49
+   },
+   "inside under 0.05": {
+    "n": 116,
+    "mean": 0.8907,
+    "sd": 27.053,
+    "t": 0.35
+   },
+   "beyond under 0.05": {
+    "n": 74,
+    "mean": 1.2814,
+    "sd": 28.084,
+    "t": 0.39
+   },
+   "beyond 0.05-0.10": {
+    "n": 60,
+    "mean": 3.4232,
+    "sd": 32.071,
+    "t": 0.83
+   },
+   "beyond over 0.10": {
+    "n": 54,
+    "mean": 10.7738,
+    "sd": 41.112,
+    "t": 1.93
+   }
+  },
+  "two ways": {
+   "breakout, long": {
+    "n": 118,
+    "mean": 6.9874,
+    "sd": 33.433,
+    "t": 2.27
+   },
+   "breakout, short": {
+    "n": 70,
+    "mean": 0.8211,
+    "sd": 33.963,
+    "t": 0.2
+   },
+   "breakout, candle under its normal size": {
+    "n": 38,
+    "mean": -1.1543,
+    "sd": 19.883,
+    "t": -0.36
+   },
+   "breakout, candle over its normal size": {
+    "n": 150,
+    "mean": 6.1724,
+    "sd": 36.3,
+    "t": 2.08
+   },
+   "breakout, strong": {
+    "n": 188,
+    "mean": 4.6915,
+    "sd": 33.763,
+    "t": 1.91
+   },
+   "inside, long": {
+    "n": 474,
+    "mean": -1.1303,
+    "sd": 24.012,
+    "t": -1.02
+   },
+   "inside, short": {
+    "n": 461,
+    "mean": 0.1205,
+    "sd": 28.571,
+    "t": 0.09
+   },
+   "inside, candle under its normal size": {
+    "n": 599,
+    "mean": -1.1017,
+    "sd": 25.557,
+    "t": -1.05
+   },
+   "inside, candle over its normal size": {
+    "n": 336,
+    "mean": 0.5347,
+    "sd": 27.72,
+    "t": 0.35
+   },
+   "inside, strong": {
+    "n": 493,
+    "mean": -0.1204,
+    "sd": 26.595,
+    "t": -0.1
+   }
+  },
+  "in R, tickets the bot would take": {
+   "breakout": {
+    "n": 5,
+    "stop_bp": 36.0,
+    "stopped_in_15_min": 60.0
+   },
+   "the others": {
+    "n": 16,
+    "stop_bp": 24.5,
+    "stopped_in_15_min": 68.8
+   }
+  }
+ },
+ "2015-20": {
+  "breakout": {
+   "n": 217,
+   "mean": 4.3896,
+   "sd": 33.527,
+   "t": 1.93,
+   "median": -7.53,
+   "won": 35.9,
+   "without_best_5": 1.31,
+   "without_best_10": -1.06,
+   "at_double_cost": 3.09
+  },
+  "the others": {
+   "n": 1051,
+   "mean": 0.2957,
+   "sd": 31.501,
+   "t": 0.3,
+   "median": -8.88,
+   "won": 28.6,
+   "without_best_5": -0.8,
+   "without_best_10": -1.5
+  },
+  "difference, bp": 4.09,
+  "chance of that by luck (days shuffled within each year)": 0.0486,
+  "by distance past the night (day ranges)": {
+   "inside by over 0.20": {
+    "n": 566,
+    "mean": -0.9924,
+    "sd": 31.363,
+    "t": -0.75
+   },
+   "inside 0.10-0.20": {
+    "n": 236,
+    "mean": 3.2526,
+    "sd": 33.659,
+    "t": 1.48
+   },
+   "inside 0.05-0.10": {
+    "n": 129,
+    "mean": 3.0689,
+    "sd": 35.205,
+    "t": 0.99
+   },
+   "inside under 0.05": {
+    "n": 120,
+    "mean": -2.4249,
+    "sd": 21.222,
+    "t": -1.25
+   },
+   "beyond under 0.05": {
+    "n": 94,
+    "mean": 3.7514,
+    "sd": 29.395,
+    "t": 1.24
+   },
+   "beyond 0.05-0.10": {
+    "n": 67,
+    "mean": -1.9318,
+    "sd": 28.051,
+    "t": -0.56
+   },
+   "beyond over 0.10": {
+    "n": 56,
+    "mean": 13.0242,
+    "sd": 42.905,
+    "t": 2.27
+   }
+  },
+  "two ways": {
+   "breakout, long": {
+    "n": 136,
+    "mean": 3.5258,
+    "sd": 31.697,
+    "t": 1.3
+   },
+   "breakout, short": {
+    "n": 81,
+    "mean": 5.8401,
+    "sd": 36.346,
+    "t": 1.45
+   },
+   "breakout, candle under its normal size": {
+    "n": 65,
+    "mean": 0.5817,
+    "sd": 24.785,
+    "t": 0.19
+   },
+   "breakout, candle over its normal size": {
+    "n": 152,
+    "mean": 6.018,
+    "sd": 36.513,
+    "t": 2.03
+   },
+   "breakout, strong": {
+    "n": 213,
+    "mean": 4.6153,
+    "sd": 33.562,
+    "t": 2.01
+   },
+   "inside, long": {
+    "n": 512,
+    "mean": 2.0266,
+    "sd": 34.746,
+    "t": 1.32
+   },
+   "inside, short": {
+    "n": 539,
+    "mean": -1.3484,
+    "sd": 27.975,
+    "t": -1.12
+   },
+   "inside, candle under its normal size": {
+    "n": 660,
+    "mean": -0.3975,
+    "sd": 30.307,
+    "t": -0.34
+   },
+   "inside, candle over its normal size": {
+    "n": 391,
+    "mean": 1.4658,
+    "sd": 33.387,
+    "t": 0.87
+   },
+   "inside, strong": {
+    "n": 600,
+    "mean": 0.5329,
+    "sd": 32.04,
+    "t": 0.41
+   }
+  },
+  "in R, tickets the bot would take": {
+   "breakout": {
+    "n": 99,
+    "mean": 0.2518,
+    "sd": 2.43,
+    "t": 1.03,
+    "stop_bp": 16.7,
+    "stopped_in_15_min": 52.5
+   },
+   "the others": {
+    "n": 505,
+    "mean": 0.0978,
+    "sd": 2.176,
+    "t": 1.01,
+    "stop_bp": 17.8,
+    "stopped_in_15_min": 56.8
+   }
+  }
+ },
+ "other rules, R a trade after costs": {
+  "noise trend": {
+   "all": {
+    "2010-15": {
+     "n": 319,
+     "mean": -0.0371,
+     "sd": 1.628,
+     "t": -0.41
+    },
+    "2015-20": {
+     "n": 585,
+     "mean": 0.2776,
+     "sd": 2.018,
+     "t": 3.33
+    }
+   },
+   "price past the night, its way": {
+    "2010-15": {
+     "n": 297,
+     "mean": -0.0438,
+     "sd": 1.602,
+     "t": -0.47
+    },
+    "2015-20": {
+     "n": 526,
+     "mean": 0.2459,
+     "sd": 1.971,
+     "t": 2.86
+    }
+   },
+   "price still inside the night (or the wrong end)": {
+    "2010-15": {
+     "n": 22,
+     "mean": 0.0543,
+     "sd": 1.936,
+     "t": 0.13
+    },
+    "2015-20": {
+     "n": 59,
+     "mean": 0.5607,
+     "sd": 2.377,
+     "t": 1.81
+    }
+   },
+   "price past yesterday, its way": {
+    "2010-15": {
+     "n": 216,
+     "mean": -0.1001,
+     "sd": 1.376,
+     "t": -1.07
+    },
+    "2015-20": {
+     "n": 386,
+     "mean": 0.2824,
+     "sd": 1.932,
+     "t": 2.87
+    }
+   },
+   "price not past yesterday": {
+    "2010-15": {
+     "n": 103,
+     "mean": 0.0951,
+     "sd": 2.051,
+     "t": 0.47
+    },
+    "2015-20": {
+     "n": 199,
+     "mean": 0.2685,
+     "sd": 2.175,
+     "t": 1.74
+    }
+   },
+   "the opening candle broke the night, its way": {
+    "2010-15": {
+     "n": 58,
+     "mean": -0.0955,
+     "sd": 1.655,
+     "t": -0.44
+    },
+    "2015-20": {
+     "n": 104,
+     "mean": 0.4404,
+     "sd": 2.321,
+     "t": 1.94
+    }
+   },
+   "the opening candle did not": {
+    "2010-15": {
+     "n": 261,
+     "mean": -0.0241,
+     "sd": 1.621,
+     "t": -0.24
+    },
+    "2015-20": {
+     "n": 481,
+     "mean": 0.2425,
+     "sd": 1.945,
+     "t": 2.73
+    }
+   },
+   "past the night and past yesterday": {
+    "2010-15": {
+     "n": 204,
+     "mean": -0.0991,
+     "sd": 1.379,
+     "t": -1.03
+    },
+    "2015-20": {
+     "n": 352,
+     "mean": 0.273,
+     "sd": 1.916,
+     "t": 2.67
+    }
+   },
+   "past neither": {
+    "2010-15": {
+     "n": 10
+    },
+    "2015-20": {
+     "n": 25,
+     "mean": 0.8076,
+     "sd": 2.705,
+     "t": 1.49
+    }
+   }
+  },
+  "ATR band": {
+   "all": {
+    "2010-15": {
+     "n": 743,
+     "mean": -0.0639,
+     "sd": 0.718,
+     "t": -2.43
+    },
+    "2015-20": {
+     "n": 709,
+     "mean": 0.0244,
+     "sd": 0.856,
+     "t": 0.76
+    }
+   },
+   "price past the night, its way": {
+    "2010-15": {
+     "n": 623,
+     "mean": -0.0663,
+     "sd": 0.711,
+     "t": -2.33
+    },
+    "2015-20": {
+     "n": 561,
+     "mean": 0.026,
+     "sd": 0.785,
+     "t": 0.78
+    }
+   },
+   "price still inside the night (or the wrong end)": {
+    "2010-15": {
+     "n": 120,
+     "mean": -0.0511,
+     "sd": 0.751,
+     "t": -0.74
+    },
+    "2015-20": {
+     "n": 148,
+     "mean": 0.0183,
+     "sd": 1.081,
+     "t": 0.21
+    }
+   },
+   "price past yesterday, its way": {
+    "2010-15": {
+     "n": 413,
+     "mean": -0.0874,
+     "sd": 0.676,
+     "t": -2.63
+    },
+    "2015-20": {
+     "n": 387,
+     "mean": 0.013,
+     "sd": 0.772,
+     "t": 0.33
+    }
+   },
+   "price not past yesterday": {
+    "2010-15": {
+     "n": 330,
+     "mean": -0.0345,
+     "sd": 0.766,
+     "t": -0.82
+    },
+    "2015-20": {
+     "n": 322,
+     "mean": 0.0381,
+     "sd": 0.947,
+     "t": 0.72
+    }
+   },
+   "the opening candle broke the night, its way": {
+    "2010-15": {
+     "n": 102,
+     "mean": -0.0774,
+     "sd": 0.69,
+     "t": -1.13
+    },
+    "2015-20": {
+     "n": 93,
+     "mean": 0.0998,
+     "sd": 0.741,
+     "t": 1.3
+    }
+   },
+   "the opening candle did not": {
+    "2010-15": {
+     "n": 641,
+     "mean": -0.0617,
+     "sd": 0.722,
+     "t": -2.16
+    },
+    "2015-20": {
+     "n": 616,
+     "mean": 0.013,
+     "sd": 0.871,
+     "t": 0.37
+    }
+   },
+   "past the night and past yesterday": {
+    "2010-15": {
+     "n": 400,
+     "mean": -0.0803,
+     "sd": 0.674,
+     "t": -2.38
+    },
+    "2015-20": {
+     "n": 356,
+     "mean": 0.0229,
+     "sd": 0.754,
+     "t": 0.57
+    }
+   },
+   "past neither": {
+    "2010-15": {
+     "n": 107,
+     "mean": -0.0203,
+     "sd": 0.751,
+     "t": -0.28
+    },
+    "2015-20": {
+     "n": 117,
+     "mean": 0.0498,
+     "sd": 1.112,
+     "t": 0.48
+    }
+   }
+  }
+ }
+}
