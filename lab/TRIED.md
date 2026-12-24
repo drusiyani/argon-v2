@@ -1857,3 +1857,15 @@ the explanation from look 12 is not backed by it. By the plan the rule goes to D
 **With the funded cushion of b213 (both parts passed) $5,228 / $1,329 and $7,368 / $1,160, still funded a year later 26 / 9 and 44 / 8% against 17 / 5 and 24 / 4%: THIS IS WHAT WAITS FOR DRU** (branch nt-night). With the noise trend's night-side option on top $5,788 / $1,566 and $10,028 / $1,441, funded 81 / 68 and 86 / 66%, every line met and 22 of 22 stress cells (+4 to +62%); it cannot pass because
 the option missed a check in b214, so it is offered, not recommended. Read only, on top of all: nothing taken out until the +10% scale-up $6,301 / $1,692 and $10,994 / $1,633; also the Tokyo leg at 2.0% $7,490 / $1,915 and $13,428 / $1,804 (its gate of six real fills stays).
 One path since 2 November (nov_look4.json, a look): the version that waits passes both steps on 13 and 24 November and loses the account from 0 of 35 start days, with the option 2 of 35, the bot as it is 10 of 35.
+
+**Gemini ideas not run (24 Dec, 18:45 UTC; 18:21 UTC email "none this pass"):** no ideas offered - a recap of b206, b210-b216 and the 15:45 UTC lab run.
+
+**Lab ideas considered (24 Dec, 18:45 UTC; ref = b206's pick, plus b213's funded cushion; no batch running, both slots free; the lab keeps 170-179):**
+- The noise trend's 14-day average of normal moves counted without Fed days and US half days (one wild afternoon widens the band for the next 14 sessions, a half day leaves the afternoon short of data): a sound clean-up, but it moves one or two of 14
+  days, b146 found all 14 neighbouring settings positive (a plateau), and b147 / b148 closed variants of this rule on these eras; not run.
+- Core out over the last hour and the close on the days the Nasdaq-100 itself is reweighted (third Friday of March, June, September and December; index funds must trade at that close): the flow is in single stocks, buys against sells, so there is no
+  known direction for the index, and it is four days a year - no power to reach the +5% bar; not run.
+- Short EURUSD around the European Central Bank's daily 14:15 Frankfurt reference rate (firms settle invoices at it): the same fix-flow family as b125 / b128, where every fix but Tokyo on Gotobi days lost to its cost, and
+  we have no source for which side the firms are on; not run.
+- The funded cushion of b213 counted from closed balance instead of equity, so that a swing in the open core does not change the next ticket's size: a close variant of a rule that passed hours ago on the same years and waits for Dru; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b210-b216 are already logged by the main session).
