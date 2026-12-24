@@ -1760,3 +1760,15 @@ No batch dispatched; count stays about 364.
 - Nasdaq morning trade on VIX settlement Wednesdays (options trading at the open moves the VIX settlement, Griffin & Shams 2018): the paper is about the VIX, not the index's direction, so there is no side to take;
   12 mornings a year; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
+
+**Gemini ideas not run (24 Dec, 09:45 UTC; 09:20 UTC email "none this pass"):** no ideas offered - a recap of the 06:45 UTC lab run.
+
+**Lab ideas considered (24 Dec, 09:45 UTC; ref = b186's recipe on the corrected day, b191; no batch running, both slots free; the lab keeps 170-179):**
+- Core held half in the S&P instead of all in the Nasdaq (a calmer index, so fewer accounts lost to a tech-only fall): a repeat - the 30% and 50% S&P blends were already tested and made less money everywhere, and the
+  funded-only version was refused too; not run.
+- Dollar/yuan around China's 09:15 Beijing daily rate fixing: the central bank sets it by a formula and its own judgement, so there is no direction known beforehand, and the formula was changed in August 2015 and 2017, right at
+  the start of the ranking era; not run.
+- Nikkei long into the end-March and end-September ex-dividend days (index funds buy futures to stand in for dividends not yet paid out): a real forced buyer, but two trades a year, ~11 in the whole ranking era: no power
+  to reach the +5% bar; not run.
+- Sterling after Bank of England decisions, in the direction of the first move: ~8 to 12 days a year, the same follow-the-announcement idea that lost on Fed days (b57, b64), and we hold no release calendar for it; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
