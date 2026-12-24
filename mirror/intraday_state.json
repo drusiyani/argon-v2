@@ -1,7 +1,21 @@
 {
  "date": "2026-12-24",
  "core_done": false,
- "trades": {},
+ "trades": {
+  "quantlab|NQ|2026-12-24|575|5": {
+   "id": "quantlab|NQ|2026-12-24|575|5",
+   "sym": "NQ",
+   "epic": "US100",
+   "side": 1,
+   "contracts": 5,
+   "entry_time": "09:35",
+   "entry": 28275.1,
+   "stop": 28220.33,
+   "first_seen": "09:44",
+   "status": "skipped",
+   "reason": "first seen 9 min after entry (max 6)"
+  }
+ },
  "carried": [],
  "start_equity": 234.18,
  "hedging": true,
@@ -14,27 +28,27 @@
   "source": "desk"
  },
  "last": {
-  "at": "09:31:01",
-  "last_min": null,
-  "trades": 0,
+  "at": "09:44:03",
+  "last_min": "09:43",
+  "trades": 1,
   "desk": 0.5,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": null,
-    "overlap": 0,
-    "added": 0,
-    "note": "too little overlap: Yahoo only"
+    "offset": 274.6,
+    "overlap": 5,
+    "added": 9,
+    "note": ""
    },
    "ES": {
-    "offset": null,
-    "overlap": 0,
-    "added": 0,
-    "note": "too little overlap: Yahoo only"
+    "offset": 62.9,
+    "overlap": 5,
+    "added": 9,
+    "note": ""
    }
   },
-  "seconds": 2.5,
-  "fast": false,
+  "seconds": 14.4,
+  "fast": true,
   "fallbacks": 0
  }
 }
