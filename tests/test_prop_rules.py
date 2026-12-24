@@ -223,13 +223,13 @@ def test_cycle_guard_halts(loopenv):
 
 def test_loop_start_refuses_netting_accounts(loopenv, monkeypatch):
     fc, calls = loopenv; fc.acct = 'NETTED'
-    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: False); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
     with pytest.raises(B.Refuse, match='hedging'): R.loop('00:00', place=True)
 
 def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
     import datetime as dt
     fc, calls = loopenv
-    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: False); monkeypatch.setattr(R, 'fomc_day', lambda d: False)
     monkeypatch.setattr(B, 'main', lambda *a, **k: None)
     r = fc.market(1, 'SELL', 50, label=B.RULE_LABEL)
     json.dump(dict(date='2000-01-01', trades={'old': dict(id='old', status='open', position=r['position'])}), open(R.STATE, 'w'))
