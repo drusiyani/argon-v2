@@ -111,6 +111,45 @@ def look2(s='NQ'):
         X = [(r, w) for r in D0 for w in [walk(r, 0.0, st, tr)] if w]; bp = lambda f, p: [w[0] / r['entry'] * 1e4 - 1.3 for r, w in X if PER[p][0] <= r['d'] < PER[p][1] and f(r)]
         S[k] = {n: {p: stat(bp(f, p)) for p in PER} for n, f in F.items()}; S[k]['by year'] = {y: round(float(np.mean([w[0] / r['entry'] * 1e4 - 1.3 for r, w in X if r['d'][:4] == y] or [0])), 1) for y in sorted({r['d'][:4] for r, _ in X})}; S[k]['stopped %'] = {p: round(100 * float(np.mean([w[3] == 'stop' for r, w in X if PER[p][0] <= r['d'] < PER[p][1]])), 1) for p in PER}
     json.dump(S, open(f'{A}/ql_look2_{c.DATA}_{s}.json', 'w'), indent=1); print('look 2', c.DATA, s, len(days))
+def walk2(r, stop, trail, mode, flat=955):
+    """walk() without ticks and with another way to treat the FIRST stop: 'touch' as now | 'close' out only when a one-minute bar closes beyond it, hard stop at twice the distance | ('late', m) no stop before minute m but a hard one at 0.3 of a day's range. A trail that has moved is always a touch, as now."""
+    s, e = r['side'], r['entry']; st = (r['lo'] if s == 1 else r['hi']) if stop[0] == 'candle' else e - s * stop[1] * r['datr']; risk = (e - st) * s
+    if risk <= 0: return None
+    stp = st; best = e; hard = e - s * (2 * risk if mode == 'close' else max(risk, .3 * r['datr']))
+    for b in r['seq']:
+        for m, h, l, cc in zip(b['m'], b['h'], b['l'], b['c']):
+            if m >= flat: return (cc - e) * s, m, risk, 'flat'
+            soft = stp == st and (mode == 'close' or (mode != 'touch' and m < mode[1]))
+            if soft:
+                if (l <= hard) if s == 1 else (h >= hard): return (hard - e) * s, m, risk, 'stop'
+                if mode == 'close' and ((cc <= st) if s == 1 else (cc >= st)): return (cc - e) * s, m + 1, risk, 'stop'
+            elif (l <= stp) if s == 1 else (h >= stp): return ((stp if stp != st or mode == 'touch' else (min(st, cc) if s == 1 else max(st, cc))) - e) * s, m, risk, 'stop' if stp == st else 'trail'
+        best = max(best, b['hi']) if s == 1 else min(best, b['lo'])
+        if trail == 'ema':
+            if (b['cl'] < b['ema']) if s == 1 else (b['cl'] > b['ema']): return (b['nxt'] - e) * s, b['m'][-1] + 1, risk, 'ema'
+        elif trail != 'eod':
+            a = b['atr5'] if trail[0] == 'ch' else b['own']
+            if a: ts = best - s * trail[1] * a; stp = max(stp, ts) if s == 1 else min(stp, ts)
+    return None
+def wfb(cells, look=6):
+    """The monthly re-pick judged at a constant size (bp) instead of in R."""
+    mon = collections.defaultdict(lambda: collections.defaultdict(float)); lst = collections.defaultdict(lambda: collections.defaultdict(list)); K = list(cells)
+    for v in K:
+        for r, w in cells[v]: mon[v][r['d'][:7]] += w[0] / r['entry'] * 1e4 - 1.3; lst[v][r['d'][:7]].append((r, w))
+    ms = sorted({m for v in K for m in mon[v]}); out = []; pick = collections.Counter()
+    for i, m in enumerate(ms[look:], look): b = max(K, key=lambda v: sum(mon[v][q] for q in ms[i - look:i])); pick[b] += 1; out += lst[b][m]
+    return out, pick
+def versions3(days, TK):
+    D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; cell = lambda mode, V: {v: [(r, w) for r in D0 for w in [walk2(r, *o, mode)] if w] for v, o in V.items()}; six = dict(enumerate(OLD)); A = (('atr', .5), ('own', 4.0)); A3 = (('atr', .5), ('own', 3.0))
+    t = cell('touch', {**six, 6: A, 7: A3}); six_ = {v: t[v] for v in range(6)}; cl = cell('close', six); la = cell(('late', 580), six); strong = lambda r: (r['cl'] - r['op']) * r['side'] > 0 and abs(r['cl'] - r['ema']) / r['datr'] >= .05; out = {'today': wf(six_)[0]}
+    out['P1 re-pick in bp'], k1 = wfb(six_); out['P2 re-pick in bp, loose version in the pool'], k2 = wfb({v: t[v] for v in range(7)}); out['P2b two loose versions'], k3 = wfb(t); out['K1 first stop on a close'] = wf(cl)[0]; out['K1b on a close, re-pick in bp'] = wfb(cl)[0]; out['K2 no stop before 09:40'] = wf(la)[0]
+    for k in list(out): out[k + ' + strong'] = [(r, w) for r, w in out[k] if strong(r)]
+    return out, dict(P1=dict(k1), P2=dict(k2), P2b=dict(k3))
+def look3(s='NQ'):
+    days, TK = load(s); X, pk = versions3(days, TK); PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021'), '2010-20': ('2010', '2021')}; S = dict(picks={k: {str(a): b for a, b in v.items()} for k, v in pk.items()}); base = {r['d']: w[0] / r['entry'] * 1e4 - 1.3 for r, w in X['today']}
+    for k, x in X.items():
+        b = {r['d']: w[0] / r['entry'] * 1e4 - 1.3 for r, w in x}; S[k] = {p: stat([v for d, v in b.items() if PER[p][0] <= d < PER[p][1]]) for p in PER}; S[k]['by year'] = {y: round(float(np.mean([v for d, v in b.items() if d[:4] == y])), 1) for y in sorted({d[:4] for d in b})}
+    json.dump(S, open(f'{A}/ql_look3_{c.DATA}_{s}.json', 'w'), indent=1); print('look 3', c.DATA, s)
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
-    (look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
+    (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
