@@ -4,6 +4,7 @@ for (nearly) the same result; what differs is listed by reason. Prices stay on t
 CHAL_VARIANTS must hold a variant 'rp' with dumptr=1. python analysis/replay.py (ARGON_DATA = era) | combine"""
 import os, sys, json, collections, statistics as S
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A); K = float(os.environ.get('RP_K', .009)); EQ = 5000.0; CORE = float(os.environ.get('RP_CORE', 1.0)); KW = {'ql_max': float(os.environ['RP_QL'])} if 'RP_QL' in os.environ else {}   # RP_QL, RP_CORE: another stage's settings
+NIGHT = os.environ.get('RP_NIGHT') == '1'; PHASE = os.environ.get('RP_PHASE', 'step1')   # batches 204-206: the bot asks for the overnight range itself (rules.py night_fetch / ql_limit), from the futures' own bars
 
 class Broker:
     """cTrader's part: fills at bid / ask (plus the simulator's 2 ticks of entry slippage), server-side stops, hedged positions."""
@@ -47,6 +48,12 @@ def main():
         if t['date'] >= first: by[t['date']].append(t)
     syms = {'NQ': dict(name='NAS100', id=1), 'ES': dict(name='SP500', id=5)}; si = {i: dict(digits=2, lot=100, min_vol=1, step=1, max_vol=10**7) for i in (1, 5)}; info = dict(feeds={'NQ': dict(offset=0.0), 'ES': dict(offset=0.0)}, last_min=0)
     live = {}; reasons = collections.Counter(); order = []; bwhy = {}
+    if NIGHT:
+        import bisect, datetime as dt
+        T, O, H, L, C, n = c.prep('NQ')[:6]; ts = [int(x) for x in T]; outs = collections.Counter()
+        class Feed:
+            def trendbars(self, sid, a, b): i, j = bisect.bisect_left(ts, a // 1000), bisect.bisect_right(ts, b // 1000); return [(ts[k], O[k], H[k], L[k], C[k]) for k in range(i, j)]
+            def close(self): pass
     for d in sorted(by):
         nq = bars[1].get(d); es = bars[5].get(d, {})
         if not nq or 571 not in nq: reasons['day without bars'] += 1; continue
@@ -54,6 +61,7 @@ def main():
         ks = sorted(x for x in bars[1] if x < d); prev = bars[1][ks[-1]]; pc = prev[max(prev)][3]; w = J['w'].get(d, 1.0); rk = K * R.vxn_mult(w); f = Broker(J['spread'], {1: c.SL['NQ'], 5: c.SL['ES']}); f.px = {1: pc, 5: 1.0}; st = dict(date=d, trades={}, carried=[])
         f.market(1, 'BUY', int(round(CORE * w * EQ / pc * 100)), label='argon-core'); f.pos[1]['price'] = pc; tr = []
         for t in sorted(by[d], key=lambda t: t['entry_min']): tr.append(dict(id=t['id0'], strategy=t['strat'], sym=t['sym'], side=t['side'], entry_min=t['entry_min'], exit_min=t['exit_min'], entry=t['entry'], stop=t['stop'], risk_pts=t['risk_pts'], exit=t['exit'] if t['exit'] is not None else t['entry']))
+        if NIGHT: day_ = dt.date.fromisoformat(d)
         for m in range(571, 957):
             f.m = m
             if m == 956:                                                         # 15:56: the bot closes every rule ticket
@@ -62,7 +70,8 @@ def main():
             for sid, x in ((1, nq), (5, es)):
                 if m in x: f.px[sid] = x[m][0] + .1 * (x[m + 1][0] - x[m][0]) if m + 1 in x else x[m][0]
             vis = [dict(t, state='closed' if t['exit_min'] < m else 'open') for t in tr if t['entry_min'] <= m]
-            if vis or st.get('core_off'): R.reconcile(f, vis, st, m, info, EQ, rk, syms, si, True, **KW)
+            if NIGHT and m <= 575: R.night_fetch(Feed, st, {'US100': 1}, day_); R._BARS.clear(); R.ct_bars(Feed, {'US100': 1}, 'US100', day_, R.night_bounds(day_)[1] + 60 * (m - 570))   # what the broker would show at this minute
+            if vis or st.get('core_off'): R.reconcile(f, vis, st, m, info, EQ, rk, syms, si, True, **(R.ql_limit(st, vis, day_, PHASE) if NIGHT else KW))
             for sid, x in ((1, nq), (5, es)):
                 if m in x: f.bar(sid, x[m][0], x[m][1], x[m][2])
         dl = {x['comment']: x for x in f.deals if x['label'] == 'argon-rule'}
@@ -74,8 +83,10 @@ def main():
         if any(p['label'] == 'argon-rule' for p in f.pos.values()): reasons['LEFT OPEN OVERNIGHT'] += 1
         core = [p for p in f.pos.values() if p['label'] == 'argon-core']
         if len(core) != 1 and not st.get('core_off'): reasons['core missing or double at the close'] += 1
+        if NIGHT: outs[str((st.get('night') or {}).get('out'))] += 1
         order.append(d)
     out = dict(days=len(order), official=sum(len(by[d]) for d in order)); per = {}
+    if NIGHT: out['QuantLab day: did the open break the night?'] = dict(outs)
     for s in sorted({t['strat'] for ts in by.values() for t in ts}):
         ids = [t['id0'] for d in order for t in by[d] if t['strat'] == s]; q = lambda i: (sim[i]['gross'] - J['spread'] * sim[i]['entry'] / sim[i]['risk_pts']) * (sim[i]['scale'] or 1.0); sc = lambda i: sim[i]['scale'] or 1.0
         both = [i for i in ids if i in sim and live[i]]; os_ = [i for i in ids if i in sim and not live[i]]; ol = [i for i in ids if i not in sim and live[i]]; df = [live[i]['R'] - q(i) for i in both]; ds = [live[i]['size'] - sc(i) for i in both]
