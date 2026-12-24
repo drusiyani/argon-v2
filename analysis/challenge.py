@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qlnight=float(flt['qlnight']) if 'qlnight' in flt else None, qlnightk=flt.get('qlnightk', ''), qlnightinv=flt.get('qlnightinv') == '1', **{k_: (float(flt[k_]) if k_ in flt else None) for k_ in ('ntbrk', 'ntinn', 'abbrk', 'abinn', 'esbrk')}, brkm=float(flt.get('brkm', 0)), brkk=flt.get('brkk', ''), qlin=float(flt['qlin']) if 'qlin' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qlnight=float(flt['qlnight']) if 'qlnight' in flt else None, qlnightk=flt.get('qlnightk', ''), qlnightinv=flt.get('qlnightinv') == '1', **{k_: (float(flt[k_]) if k_ in flt else None) for k_ in ('ntbrk', 'ntinn', 'abbrk', 'abinn', 'esbrk', 'nthalf', 'abhalf')}, brkm=float(flt.get('brkm', 0)), brkk=flt.get('brkk', ''), midm=float(flt.get('midm', .5)), qlin=float(flt['qlin']) if 'qlin' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -204,6 +204,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             for b_ in b5_:
                 d0_ = dy_[b_[1]]
                 if mi_[b_[1]] == 570 and dr_.get(d0_) and d0_ in Z_: z_ = Z_[d0_]; BRK[s_][d0_] = 1 if (b_[6] - z_[k_ + 'hi']) / dr_[d0_] > live['brkm'] else -1 if (z_[k_ + 'lo'] - b_[6]) / dr_[d0_] > live['brkm'] else 0
+    POS = {}                                                                   # batch 210: where in the overnight range the opening candle closed (0 = at its low, 1 = at its high)
+    if live and (live.get('nthalf') is not None or live.get('abhalf') is not None):
+        import ql_look; k_ = live['brkk']; Z_ = ql_look.night('NQ'); mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]
+        for b_ in c.bars5('NQ', 12)[0]:
+            if mi_[b_[1]] == 570 and dy_[b_[1]] in Z_: z_ = Z_[dy_[b_[1]]]; w_ = z_[k_ + 'hi'] - z_[k_ + 'lo']; POS[dy_[b_[1]]] = (b_[6] - z_[k_ + 'lo']) / w_ if w_ > 0 else .5
     RVOL = {}
     if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
         D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
@@ -308,6 +313,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if BRK and t['strat'] in ('noisetrend', 'atrband'):                    # batch 208
             y_ = BRK.get(t['sym'], {}).get(t['date'], 0) == t['side']; x_ = (live.get('esbrk') if y_ else 0.0) if t['sym'] == 'ES' else live.get(('nt' if t['strat'] == 'noisetrend' else 'ab') + ('brk' if y_ else 'inn'))
             if x_ is not None:
+                if x_ <= 0: continue
+                t = dict(t, scale=t.get('scale', 1.0) * x_)
+        if POS and t['strat'] in ('noisetrend', 'atrband') and t['sym'] == 'NQ' and t['date'] in POS:   # batch 210: a ticket against the side of the night the open stood on
+            p_ = POS[t['date']] if t['side'] == 1 else 1 - POS[t['date']]; x_ = live.get('nthalf' if t['strat'] == 'noisetrend' else 'abhalf')
+            if x_ is not None and p_ < live['midm']:
                 if x_ <= 0: continue
                 t = dict(t, scale=t.get('scale', 1.0) * x_)
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
