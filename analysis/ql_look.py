@@ -173,7 +173,73 @@ def look4():
         for nm, ok in (("outside, the trade's way", lambda x, s: x == s), ('inside', lambda x, s: x == 0), ('outside, against', lambda x, s: x == -s)):
             S[f'open at {(m + 1) // 60}:{(m + 1) % 60:02d}, {nm}: the rest of the trade'] = {p: {g: stat([(w[0] - (INFO[r['d']]['px'][m] - r['entry']) * r['side']) / r['entry'] * 1e4 for r, w in base if PER[p][0] <= r['d'] < PER[p][1] and w[1] > m and m in INFO[r['d']]['nb'] and ok(INFO[r['d']]['nb'][m], r['side']) and (g == 'all' or strong(r))]) for g in ('all', 'strong')} for p in PER}
     json.dump(S, open(f'{A}/ql_look4_{c.DATA}_NQ.json', 'w'), indent=1); print('look 4', c.DATA)
+def night(s):
+    """The overnight range (from 18:00 the evening before to 09:29) and yesterday's regular-session range, both known at 09:30."""
+    T, O, H, L, C, n, mins, dd, wd = c.prep(s); D, dl, _ = c.daily(s); pos = {d: k for k, d in enumerate(dl)}; out = {}; seen = set()
+    for i in range(n):
+        if mins[i] != 570 or dd[i] in seen: continue
+        seen.add(dd[i]); j = i - 1; hi, lo = -1e18, 1e18
+        while j >= 0 and (mins[j] < 570 or mins[j] >= 1080): hi = max(hi, H[j]); lo = min(lo, L[j]); j -= 1
+        k = pos.get(dd[i])
+        if hi > lo and k: out[dd[i]] = dict(hi=hi, lo=lo, yhi=D[dl[k - 1]]['h'], ylo=D[dl[k - 1]]['l'])
+    return out
+def walk3(r, s, stop, trail, until, worst=True, slip=.3e-4, flat=955):
+    """walk() without ticks, but in by a resting stop order at the opening candle's own end (its high for a long, its low for a short), live from 09:35 until minute `until`; filled at that price or at the minute's open if it is already beyond, 0.3 bp worse.
+    worst: if the minute it fills in also touches the new stop, it counts as stopped; otherwise only if that minute closes beyond the stop."""
+    lv = r['hi'] if s == 1 else r['lo']; e = None; px = r['entry']; best = stp = st = risk = None
+    for b in r['seq']:
+        for m, h, l, cc in zip(b['m'], b['h'], b['l'], b['c']):
+            if m >= flat: return None if e is None else ((cc - e) * s, m, risk, 'flat')
+            if e is None:
+                if m >= until: return None
+                if (h >= lv) if s == 1 else (l <= lv):
+                    e = (max(lv, px) if s == 1 else min(lv, px)) * (1 + s * slip); st = (r['lo'] if s == 1 else r['hi']) if stop[0] == 'candle' else e - s * stop[1] * r['datr']; risk = (e - st) * s
+                    if risk <= 0: return None
+                    stp = st; best = e
+                    if ((l if worst else cc) <= stp) if s == 1 else ((h if worst else cc) >= stp): return (stp - e) * s, m, risk, 'stop'
+                px = cc; continue
+            if (l <= stp) if s == 1 else (h >= stp): return (stp - e) * s, m, risk, 'stop' if stp == st else 'trail'
+        if e is None: continue
+        best = max(best, b['hi']) if s == 1 else min(best, b['lo'])
+        if trail == 'ema':
+            if (b['cl'] < b['ema']) if s == 1 else (b['cl'] > b['ema']): return (b['nxt'] - e) * s, b['m'][-1] + 1, risk, 'ema'
+        elif b['atr5']: ts = best - s * trail[1] * b['atr5']; stp = max(stp, ts) if s == 1 else min(stp, ts)
+    return None
+def first_break(r, until):
+    """The side whose end of the opening candle goes first; None if neither does, or both in the same minute."""
+    for b in r['seq']:
+        for m, h, l in zip(b['m'], b['h'], b['l']):
+            if m >= until: return None
+            u, d = h >= r['hi'], l <= r['lo']
+            if u or d: return None if u and d else 1 if u else -1
+def look5():
+    """Fifth look, Nasdaq 2010-2020: get in only when the price breaks the opening candle's own end (the classic opening-range entry, Zarattini, Barbon & Aziz 2024), and where the opening candle stands against the night and against yesterday."""
+    days, TK = load('NQ'); D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')}; six = lambda f: wf({v: [(r, w) for r in D0 for w in [f(r, *o)] if w] for v, o in enumerate(OLD)})[0]; base = six(lambda r, st, tr: walk(r, 0.0, st, tr)); T = {r['d']: w[0] / r['entry'] * 1e4 - 1.3 for r, w in base}
+    strong = lambda r: (r['cl'] - r['op']) * r['side'] > 0 and abs(r['cl'] - r['ema']) / r['datr'] >= .05; own = lambda r: 1 if r['cl'] > r['op'] else -1 if r['cl'] < r['op'] else None; inp = lambda d, p: PER[p][0] <= d < PER[p][1]; S = {}
+    def put(k, x):
+        S[k] = {}
+        for p in PER:
+            v = [b for d, b in x.items() if inp(d, p)]; q = stat(v); yrs = 5.0 if p == '2010-15' else 5.33
+            if 'mean' in q: q['sharpe'] = round(q['mean'] / q['sd'] * (len(v) / yrs) ** .5, 2); q['total'] = round(sum(v)); q['today on the same days'] = round(sum(T.get(d, 0.0) for d in x if inp(d, p)))
+            S[k][p] = q
+    put('today', T); put('today, strong mornings', {r['d']: T[r['d']] for r, w in base if strong(r)})
+    for u in (600, 630, 720, 900):
+        for w in (True, False):
+            t = f'break by {u // 60}:{u % 60:02d}' + ('' if w else ', kinder entry minute'); y = six(lambda r, st, tr: walk3(r, r['side'], st, tr, u, w)); x = {r['d']: z[0] / r['entry'] * 1e4 - 1.3 for r, z in y}; put(f"{t}: today's side", x)
+            if not w: continue
+            put(f"{t}: today's side, strong mornings", {r['d']: x[r['d']] for r, z in y if strong(r)}); put(f'{t}: never came (what today made there)', {d: b for d, b in T.items() if d not in x})
+            y = six(lambda r, st, tr: walk3(r, own(r), st, tr, u, w) if own(r) else None); put(f"{t}: the candle's own side", {r['d']: z[0] / r['entry'] * 1e4 - 1.3 for r, z in y}); sd = {r['d']: first_break(r, u) for r in D0}; y = six(lambda r, st, tr: walk3(r, sd[r['d']], st, tr, u, w) if sd[r['d']] else None); put(f'{t}: whichever side goes first', {r['d']: z[0] / r['entry'] * 1e4 - 1.3 for r, z in y})
+    N = night('NQ'); R = {r['d']: r for r, w in base}; far = lambda r, a, b: (r['cl'] > a) if r['side'] == 1 else (r['cl'] < b); q = collections.deque(maxlen=14); rel = {}
+    for d in sorted(N):
+        x = (N[d]['hi'] - N[d]['lo']) / N[d]['lo']
+        if len(q) >= 10: rel[d] = x / (sum(q) / len(q))
+        q.append(x)
+    W = {'beyond the night, the trade way': lambda r, z: far(r, z['hi'], z['lo']), 'inside the night': lambda r, z: z['lo'] <= r['cl'] <= z['hi'], 'beyond the night, against': lambda r, z: (r['cl'] < z['lo']) if r['side'] == 1 else (r['cl'] > z['hi']), 'beyond yesterday, the trade way': lambda r, z: far(r, z['yhi'], z['ylo']), 'inside yesterday': lambda r, z: z['ylo'] <= r['cl'] <= z['yhi'], 'beyond yesterday, against': lambda r, z: (r['cl'] < z['ylo']) if r['side'] == 1 else (r['cl'] > z['yhi']),
+         'quiet night (under 0.75 of normal)': lambda r, z: r['d'] in rel and rel[r['d']] < .75, 'normal night': lambda r, z: r['d'] in rel and .75 <= rel[r['d']] < 1.25, 'wild night (over 1.25)': lambda r, z: r['d'] in rel and rel[r['d']] >= 1.25}
+    for k, f in W.items():
+        for nm, g in (('', lambda r: True), (', strong mornings', strong)): put(k + nm, {d: b for d, b in T.items() if d in N and f(R[d], N[d]) and g(R[d])})
+    json.dump(S, open(f'{A}/ql_look5_{c.DATA}_NQ.json', 'w'), indent=1); print('look 5', c.DATA, len(D0), len(N))
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
-    if sys.argv[1] == 'look4': look4(); sys.exit()
+    if sys.argv[1] in ('look4', 'look5'): (look4 if sys.argv[1] == 'look4' else look5)(); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
