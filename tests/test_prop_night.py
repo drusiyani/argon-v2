@@ -101,6 +101,8 @@ def test_a_whole_minute_with_a_noise_trend_ticket(loopenv, monkeypatch, share, c
     if want is None: assert v['nt']['status'] == 'skipped' and "against the night's side" in v['nt']['reason']
     else: assert v['nt']['status'] == 'open' and abs(v['nt']['volume'] / v['ab']['volume'] - want) < .02 and (("against the night's side" in (v['nt']['size_note'] or '')) == (want < 1))
 
+def test_the_option_is_off_until_dru_says_so(): assert R.NT_NIGHT is None
+
 def test_the_night_is_asked_for_again_later_in_the_day_if_it_is_missing(loopenv, monkeypatch):
     fc, _ = loopenv; bars = tape(DAY); n = []; monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: n.append(1) or [x for x in bars if a / 1000 <= x[0] <= b / 1000])
     monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: ([], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=766))); s = R.load_state(DAY); b = B.load_state()
