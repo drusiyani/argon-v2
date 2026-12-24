@@ -26,8 +26,9 @@ jobs:
         run: |
           python analysis/ql_look.py check 2>&1 | tail -n 2
           python analysis/ql_look.py look NQ 2>&1 | tail -n 3
+          python analysis/ql_look.py look2 NQ 2>&1 | tail -n 3
       - name: Save results
         run: |
           git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
-          git add analysis/ql_look_lockbox2010_NQ.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
+          git add analysis/ql_look_lockbox2010_NQ.json analysis/ql_look2_lockbox2010_NQ.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1

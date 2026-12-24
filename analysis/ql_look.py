@@ -98,6 +98,19 @@ def look(s='NQ'):
             if b['own'] and b['atr5']: q[(b['m'][0], r['d'] >= '2015-09')].append(b['atr5'] / b['own'])
     S['trail yardstick / own clock slot (median)'] = {f'{m // 60:02d}:{m % 60:02d}': round(float(np.median(v)), 2) for (m, z), v in sorted(q.items()) if z and m in (575, 580, 585, 590, 600, 615, 630, 660, 720, 780, 900, 940)}
     json.dump(S, open(f'{A}/ql_look_{c.DATA}_{s}.json', 'w'), indent=1); print(c.DATA, s, len(days), 'days', S['picks'])
+def look2(s='NQ'):
+    """Second look, 2010-2020: the wide-stop, hold-to-the-close versions taken apart, at what a round trip costs today (1.3 bp all in, no ticks) because five to ten times lower prices made a tick five to ten times dearer then."""
+    days, TK = load(s); D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')} if c.DATA == 'lockbox2010' else {'2021-23': ('2021', '2024'), '2024-26': ('2024', '2027')}
+    CF = {'0.5 hold': (('atr', .5), 'eod'), '0.3 hold': (('atr', .3), 'eod'), 'no stop hold': (('none',), 'eod'), '1.0 hold': (('atr', 1.0), 'eod'), '0.5 ch4': (('atr', .5), ('ch', 4.0)), '0.5 ch6': (('atr', .5), ('ch', 6.0)), '0.5 own3': (('atr', .5), ('own', 3.0)), '0.5 own4': (('atr', .5), ('own', 4.0)), 'candle ch4': (('candle',), ('ch', 4.0)), 'today v3': (('atr', .10), 'ema'), 'today v5': (('atr', .10), ('ch', 3.0))}
+    ds = np.array([abs(r['cl'] - r['ema']) / r['datr'] for r in D0]); q1, q2 = np.quantile(ds, (1 / 3, 2 / 3)); rg = np.array([r['rng1'] / r['datr'] for r in D0]); g1, g2 = np.quantile(rg, (1 / 3, 2 / 3))
+    F = {'all': lambda r: True, 'long': lambda r: r['side'] == 1, 'short': lambda r: r['side'] == -1, 'candle agrees': lambda r: (r['cl'] - r['op']) * r['side'] > 0, 'candle against': lambda r: (r['cl'] - r['op']) * r['side'] <= 0, 'near the average (third)': lambda r: abs(r['cl'] - r['ema']) / r['datr'] < q1, 'middle third': lambda r: q1 <= abs(r['cl'] - r['ema']) / r['datr'] < q2,
+         'far from the average (third)': lambda r: abs(r['cl'] - r['ema']) / r['datr'] >= q2, 'agrees and not near': lambda r: (r['cl'] - r['op']) * r['side'] > 0 and abs(r['cl'] - r['ema']) / r['datr'] >= q1, 'small first candle': lambda r: r['rng1'] / r['datr'] < g1, 'big first candle': lambda r: r['rng1'] / r['datr'] >= g2, 'gap with the trade': lambda r: r['gap'] is not None and r['gap'] * r['side'] > 0, 'gap against': lambda r: r['gap'] is not None and r['gap'] * r['side'] <= 0,
+         'closes at its end (top 30%)': lambda r: r['rng1'] > 0 and ((r['cl'] - r['lo']) if r['side'] == 1 else (r['hi'] - r['cl'])) / r['rng1'] >= .7, **{f'weekday {k}': (lambda k: lambda r: r['wd'] == k)(k) for k in range(5)}}
+    S = {'cuts': dict(distance=[round(float(q1), 4), round(float(q2), 4)], candle=[round(float(g1), 4), round(float(g2), 4)])}
+    for k, (st, tr) in CF.items():
+        X = [(r, w) for r in D0 for w in [walk(r, 0.0, st, tr)] if w]; bp = lambda f, p: [w[0] / r['entry'] * 1e4 - 1.3 for r, w in X if PER[p][0] <= r['d'] < PER[p][1] and f(r)]
+        S[k] = {n: {p: stat(bp(f, p)) for p in PER} for n, f in F.items()}; S[k]['by year'] = {y: round(float(np.mean([w[0] / r['entry'] * 1e4 - 1.3 for r, w in X if r['d'][:4] == y] or [0])), 1) for y in sorted({r['d'][:4] for r, _ in X})}; S[k]['stopped %'] = {p: round(100 * float(np.mean([w[3] == 'stop' for r, w in X if PER[p][0] <= r['d'] < PER[p][1]])), 1) for p in PER}
+    json.dump(S, open(f'{A}/ql_look2_{c.DATA}_{s}.json', 'w'), indent=1); print('look 2', c.DATA, s, len(days))
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
-    look(*sys.argv[2:])
+    (look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
