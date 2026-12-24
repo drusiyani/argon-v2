@@ -1,0 +1,103 @@
+"""QuantLab taken apart (24 Dec 2026, Dru: "look heavy in what to adjust"). A look on 2010-2020 only; the candidates are written down before 2021-26 or the S&P 500 are opened (analysis/BATCH200_PREREG.md).
+python analysis/ql_look.py check            the walk below gives c.quantlab's own trades (all six variants, to 1e-6)
+python analysis/ql_look.py look [NQ|ES]     ARGON_DATA picks the era; writes analysis/ql_look_<era>_<sym>.json
+The question: with the size capped (2.5x equity) a tight stop no longer buys a bigger position, so are QuantLab's stop and trail still the right ones? And: its trail is measured with 14 five-minute bars that are mostly quiet pre-market bars at 09:40."""
+import os, sys, json, collections, statistics as stt
+import numpy as np
+A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(A), 'research')); import common as c
+def load(s):
+    """One record per QuantLab day: side, entry, candle, daily range average, minute bars 09:35 on, the 5-minute series the exits need."""
+    T, O, H, L, C, n, mins, days, wd = c.prep(s); b5, EMA, atr5, datr = c.bars5(s, 12); TK = c.SL[s]; R = c.roll(s); bad = c.bad_days(s); D, dl, atrd = c.daily(s); pos = {d: k for k, d in enumerate(dl)}
+    slot = collections.defaultdict(lambda: collections.deque(maxlen=14)); out = []; day_j = collections.defaultdict(list)
+    for j, b in enumerate(b5):
+        if 570 <= mins[b[1]] < 960: day_j[days[b[1]]].append(j)
+    for d in sorted(day_j):
+        js = day_j[d]; j = js[0]; own = {q: (sum(x) / len(x) if len(x) >= 10 else None) for q, x in slot.items()}   # the same clock slot's average range over the last 14 sessions
+        ok = c.allowed(d) and mins[b5[j][1]] == 570 and d not in R and datr.get(d) and j + 1 < len(b5) and mins[b5[j + 1][1]] == 575 and d not in c.FOMC and d not in bad
+        if ok:
+            b = b5[j]; side = 1 if b[6] > EMA[j] else -1; e0 = b5[j + 1][1]; entry = O[e0] + side * 2 * TK; seq = []
+            for q in js[1:]:
+                x = b5[q]; seq.append(dict(m=[mins[i] for i in range(x[1], x[2] + 1)], h=[H[i] for i in range(x[1], x[2] + 1)], l=[L[i] for i in range(x[1], x[2] + 1)], c=[C[i] for i in range(x[1], x[2] + 1)], hi=x[4], lo=x[5], cl=x[6], ema=EMA[q], atr5=atr5[q], own=own.get(mins[x[1]]), nxt=O[x[2] + 1] if x[2] + 1 < n else x[6]))
+            k = pos.get(d); out.append(dict(d=d, wd=wd[b[1]], side=side, entry=entry, hi=b[4], lo=b[5], op=b[3], cl=b[6], ema=EMA[j], datr=datr[d], seq=seq, gap=(b[3] / D[dl[k - 1]]['c'] - 1) if k else None, rng1=(b[4] - b[5]), pday=(D[dl[k - 1]]['c'] - D[dl[k - 1]]['o']) if k else None))
+        for q in js: slot[mins[b5[q][1]]].append(b5[q][4] - b5[q][5])
+    return out, TK
+def walk(r, TK, stop, trail, flat=955):
+    """stop: ('candle',) | ('atr', x) | ('none',); trail: 'ema' | ('ch', k) the rule's own 14-bar range | ('own', k) the same clock slot's range over 14 sessions | 'eod' | ('ema', n) closes across. Fills as in research/common.py."""
+    s, e = r['side'], r['entry']; st = (r['lo'] if s == 1 else r['hi']) if stop[0] == 'candle' else e - s * (stop[1] if stop[0] == 'atr' else 50.0) * r['datr']; risk = (e - st) * s
+    if risk <= 0: return None
+    stp = st; best = e; across = 0
+    for b in r['seq']:
+        for m, h, l, cc in zip(b['m'], b['h'], b['l'], b['c']):
+            if m >= flat: return (cc - e) * s, m, risk, 'flat'
+            if (l <= stp) if s == 1 else (h >= stp): return (stp - s * (3 if m < 585 else 1) * TK - e) * s, m, risk, 'stop' if stp == st else 'trail'
+        best = max(best, b['hi']) if s == 1 else min(best, b['lo'])
+        if trail == 'eod': continue
+        if trail == 'ema' or trail[0] == 'ema':
+            if (b['cl'] < b['ema']) if s == 1 else (b['cl'] > b['ema']):
+                across += 1
+                if across >= (1 if trail == 'ema' else trail[1]): return (b['nxt'] - s * TK - e) * s, b['m'][-1] + 1, risk, 'ema'
+            else: across = 0
+        else:
+            a = b['atr5'] if trail[0] == 'ch' else b['own']
+            if a: ts = best - s * trail[1] * a; stp = max(stp, ts) if s == 1 else min(stp, ts)
+    return None
+OLD = [(st, tr) for st in (('candle',), ('atr', .10)) for tr in ('ema', ('ch', 2.0), ('ch', 3.0))]
+def check(s='NQ'):
+    days, TK = load(s); mine = {(r['d'], v): walk(r, TK, *OLD[v]) for r in days for v in range(6)}; mine = {k: x for k, x in mine.items() if x}; ref = {(t['date'], t['variant']): t for t in c.quantlab(s, skip_fomc=True)}
+    bad = [k for k in set(mine) | set(ref) if k not in mine or k not in ref or abs(mine[k][0] - ref[k]['gross'] * ref[k]['risk_pts']) > 1e-6 or mine[k][1] != ref[k]['exit_min']]; print(c.DATA, s, 'trades', len(ref), 'different', len(bad), bad[:5]); return not bad
+STOPS = {'candle': ('candle',), '0.10': ('atr', .10), '0.15': ('atr', .15), '0.20': ('atr', .20), '0.30': ('atr', .30), '0.50': ('atr', .50), 'none': ('none',)}
+TRAILS = {'ema': 'ema', 'ema x2': ('ema', 2), 'ch2': ('ch', 2.0), 'ch3': ('ch', 3.0), 'ch4': ('ch', 4.0), 'own1': ('own', 1.0), 'own1.5': ('own', 1.5), 'own2': ('own', 2.0), 'own3': ('own', 3.0), 'eod': 'eod'}
+SPREAD = .72e-4; COST = .75
+def book(r, w):
+    """What the trade is worth: net move in bp, R after costs, and % of the account as the bot would hold it (steps: 1.1% risk, at most 2.5x equity; today: 0.9%, at most 8x)."""
+    pts, m, risk, why = w; net = pts - COST - SPREAD * r['entry']; sp = risk / r['entry']; return dict(d=r['d'], bp=net / r['entry'] * 1e4, R=net / risk, cap=min(.011 / sp, 2.5) * net / r['entry'] * 100, full=min(.009 / sp, 8.0) * net / r['entry'] * 100, m=m, why=why, risk_bp=sp * 1e4, skip=COST / risk > .1)
+def stat(x):
+    x = np.array(x, float); n = len(x)
+    if n < 20: return dict(n=n)
+    return dict(n=n, mean=round(float(x.mean()), 4), sd=round(float(x.std()), 3), t=round(float(x.mean() / x.std() * n ** .5), 2))
+def wf(cells, look=6):
+    """Monthly re-pick as in common.walkforward: the variant with the best R over the previous six months (R before The5ers' spread, as the live rule picks)."""
+    mon = collections.defaultdict(lambda: collections.defaultdict(float)); lst = collections.defaultdict(lambda: collections.defaultdict(list)); K = list(cells)
+    for v in K:
+        for r, w in cells[v]: mon[v][r['d'][:7]] += (w[0] - COST) / w[2]; lst[v][r['d'][:7]].append((r, w))
+    ms = sorted({m for v in K for m in mon[v]}); out = []; pick = {}
+    for i, m in enumerate(ms[look:], look): b = max(K, key=lambda v: sum(mon[v][q] for q in ms[i - look:i])); pick[m] = b; out += lst[b][m]
+    return out, pick
+def look(s='NQ'):
+    days, TK = load(s); PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')} if c.DATA == 'lockbox2010' else {'2021-23': ('2021', '2024'), '2024-26': ('2024', '2027'), '2021-26': ('2021', '2027')}; S = dict(era=c.DATA, sym=s, days=len(days))
+    inp = lambda d, p: PER[p][0] <= d < PER[p][1]; cells = {}
+    for a, st in STOPS.items():
+        for b, tr in TRAILS.items(): cells[f'{a}|{b}'] = [(r, w) for r in days for w in [walk(r, TK, st, tr)] if w]
+    base, pick = wf({v: cells[f'{a}|{b}'] for v, (a, b) in enumerate([(a, b) for a in ('candle', '0.10') for b in ('ema', 'ch2', 'ch3')])}); cells['TODAY (re-picked)'] = base
+    S['picks'] = {str(k): v for k, v in sorted(collections.Counter(pick.values()).items())}; S['grid'] = {}
+    for k, x in cells.items():
+        B = [book(r, w) for r, w in x]; S['grid'][k] = {p: dict(bp=stat([z['bp'] for z in B if inp(z['d'], p)]), R=stat([z['R'] for z in B if inp(z['d'], p) and not z['skip']]), cap=stat([z['cap'] for z in B if inp(z['d'], p) and not z['skip']]), full=stat([z['full'] for z in B if inp(z['d'], p) and not z['skip']])) for p in PER}
+    # today's rule taken apart
+    def cut(name, f):
+        g = collections.defaultdict(list)
+        for r, w in base:
+            q = f(r, w)
+            if q is not None: g[q].append((r, book(r, w)))
+        S.setdefault('apart', {})[name] = {str(k): {p: dict(n=sum(inp(r['d'], p) for r, z in v), R=round(sum(z['R'] for r, z in v if inp(r['d'], p)), 1), mean=round(float(np.mean([z['R'] for r, z in v if inp(r['d'], p)] or [0])), 3), bp=round(float(np.mean([z['bp'] for r, z in v if inp(r['d'], p)] or [0])), 2)) for p in PER} for k, v in sorted(g.items(), key=lambda kv: str(kv[0]))}
+    ter = lambda val: (lambda q: lambda x: None if x is None else int(np.searchsorted(q, x)))(np.quantile([v for v in val if v is not None], (1 / 3, 2 / 3)))
+    def mfe(r, w):
+        b = 0.0
+        for q in r['seq']:
+            for m, h, l in zip(q['m'], q['h'], q['l']):
+                if m > w[1]: return b / w[2]
+                b = max(b, (h - r['entry']) if r['side'] == 1 else (r['entry'] - l))
+        return b / w[2]
+    cut('how it ended', lambda r, w: w[3] + (' in 2 min' if w[3] == 'stop' and w[1] < 577 else ' in 3-15 min' if w[3] == 'stop' and w[1] < 590 else ' later' if w[3] == 'stop' else '')); cut('out by', lambda r, w: '09:35-09:45' if w[1] < 585 else '09:45-10:00' if w[1] < 600 else '10:00-11:00' if w[1] < 660 else '11:00-13:00' if w[1] < 780 else '13:00-15:54' if w[1] < 955 else 'close')
+    cut('side', lambda r, w: 'long' if r['side'] == 1 else 'short'); cut('candle agrees with the side', lambda r, w: (r['cl'] - r['op']) * r['side'] > 0); cut('weekday', lambda r, w: r['wd'])
+    t1 = ter([w[2] / r['entry'] for r, w in base]); cut('stop distance, thirds', lambda r, w: t1(w[2] / r['entry'])); t2 = ter([abs(r['cl'] - r['ema']) / r['datr'] for r, w in base]); cut('distance from the average, thirds', lambda r, w: t2(abs(r['cl'] - r['ema']) / r['datr']))
+    t3 = ter([abs(r['gap']) if r['gap'] is not None else None for r, w in base]); cut('gap size, thirds', lambda r, w: t3(abs(r['gap'])) if r['gap'] is not None else None); cut('gap with the trade', lambda r, w: r['gap'] * r['side'] > 0 if r['gap'] is not None else None); t4 = ter([r['rng1'] / r['datr'] for r, w in base]); cut('first candle size, thirds', lambda r, w: t4(r['rng1'] / r['datr']))
+    M = [(r['d'], mfe(r, w), book(r, w)['R'], w[3]) for r, w in base]; S['best point'] = {p: {f'reached {k}R': dict(n=sum(1 for z in M if inp(z[0], p) and z[1] >= k), ended_losing=round(100 * float(np.mean([z[2] < 0 for z in M if inp(z[0], p) and z[1] >= k] or [0])), 1), mean_best=round(float(np.mean([z[1] for z in M if inp(z[0], p) and z[1] >= k] or [0])), 2), mean_end=round(float(np.mean([z[2] for z in M if inp(z[0], p) and z[1] >= k] or [0])), 2)) for k in (0, 1, 2, 3, 5)} for p in PER}
+    q = collections.defaultdict(list)
+    for r in days:
+        for b in r['seq']:
+            if b['own'] and b['atr5']: q[(b['m'][0], r['d'] >= '2015-09')].append(b['atr5'] / b['own'])
+    S['trail yardstick / own clock slot (median)'] = {f'{m // 60:02d}:{m % 60:02d}': round(float(np.median(v)), 2) for (m, z), v in sorted(q.items()) if z and m in (575, 580, 585, 590, 600, 615, 630, 660, 720, 780, 900, 940)}
+    json.dump(S, open(f'{A}/ql_look_{c.DATA}_{s}.json', 'w'), indent=1); print(c.DATA, s, len(days), 'days', S['picks'])
+if __name__ == '__main__':
+    if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
+    look(*sys.argv[2:])
