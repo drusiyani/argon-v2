@@ -1,4 +1,4 @@
-"""One real path, 2 Nov 2026 to the last day of data: the bot today, batch 206's pick and today's finds together (batch 215). A look, no test: nothing is picked from it.
+"""One real path, 2 Nov 2026 to the last day of data: the bot today, the version of 24 Dec (batches 206, 213) and the same with the night-side option (batch 214). A look, no test: nothing is picked from it.
 python analysis/nov_look4.py variants | run"""
 import os, sys, json, collections
 import numpy as np
@@ -6,9 +6,8 @@ A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import ba
 q.V += ',dumptr=1'
 g = lambda t: dict(cl=1, halt=1, idle=2, **({'tguard': t} if t else {}))
 import batch205, batch214                                                      # the rule sets (q.SET) and the noise trend's arm
-NT = os.environ.get('B215_NT') or json.load(open(f'{A}/batch214.json'))['pick']
-for s_ in ('b25', 'q0'): q.SET[f'{s_}nightk'] = q.SET[s_] + batch214.OPT[NT]
-q.ARMS = {'today': ('base', .9, 'base', .7, g(.085)), 'b206': ('b25', .9, 'q0', .7, g(None)), 'new': ('b25nightk', .9, 'q0nightk', .7, dict(g(None), cush=(.5, .5, .25, 1.5, 'f')))}
+for s_ in ('b25', 'q0'): q.SET[f'{s_}nightk'] = q.SET[s_] + batch214.OPT['N0']
+CU = dict(cush=(.5, .5, .25, 1.5, 'f')); q.ARMS = {'today': ('base', .9, 'base', .7, g(.085)), 'new': ('b25', .9, 'q0', .7, dict(g(None), **CU)), 'new, noise trend with the night only': ('b25nightk', .9, 'q0nightk', .7, dict(g(None), **CU))}
 if sys.argv[1] == 'variants': print(q.variants(q.ARMS, ['']))
 else:
     import batch86 as b, batch106 as b6, challenge as ch
