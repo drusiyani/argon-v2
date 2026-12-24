@@ -1736,3 +1736,16 @@ pre-FOMC drift on the b76 world indices (long-equity stack on the live pre-FOMC 
 into Jackson Hole (one event a year, no loser); NQ-ES duration pair after ZN sell-offs (pairs family b8 / b40, ZN-to-NQ
 lead-lag killed 19 Dec); aggregate earnings-surprise core timing (Kothari-Lewellen-Warner 2006 against it, core tilt).
 No batch dispatched; count stays about 364.
+
+**Gemini ideas not run (24 Dec, 03:45 UTC; 03:35 UTC email "none this pass"):** no ideas offered - a recap of the 00:45 UTC lab run and the 01:15 UTC nightly lab.
+
+**Lab ideas considered (24 Dec, 03:45 UTC; ref = b186's recipe on the corrected day, b191; no batch running, both slots free; the lab keeps 170-179):**
+- Core at half size over the nights the biggest Nasdaq companies report (Apple, Microsoft, Nvidia...; the index gap is known to be coming): the mega-cap earnings freeze (b25) and the mega-cap reaction trade are already
+  rejected, stocks tend to be paid for holding over earnings, and b194 closed the core's size; not run.
+- Core stays out overnight after a Nasdaq short ticket closes in profit (a falling day may carry on into the night): a slice of "core out for the rest of the day after a short" (b111, refused again 17 Dec), and the
+  after-a-down-day tilts lost (b9, b59); not run.
+- No new rule tickets around the 13:00 New York 10- and 30-year Treasury auction results (a jump in yields moves the Nasdaq): ~24 days a year, only a few tickets start in those minutes, and b168 found nothing to gain in
+  moving the news windows; not run.
+- One noise-trend signal filled half on the Nasdaq and half on the S&P (same risk, spread over two indices): uses both of the two allowed tickets for one bet, so it locks out other rules (the leak finder's costliest
+  refusals), and the two move ~0.9 together, so there is little to spread; close to b147's nt_es; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
