@@ -1,8 +1,12 @@
 {
- "updated": "2026-12-24T15:46:03Z",
+ "updated": "2026-12-24T17:27:34Z",
  "state": "found",
- "headline": "2 tests running",
+ "headline": "Funded sizing",
  "found": [
+  {
+   "batch": 213,
+   "name": "Funded: size by cushion"
+  },
   {
    "batch": 206,
    "name": "QuantLab: breakouts only"
@@ -21,17 +25,42 @@
   }
  ],
  "queue": 0,
- "tested": 211,
+ "tested": 216,
  "recent": [
   {
-   "batch": 211,
-   "name": "Size with the cushion",
+   "batch": 216,
+   "name": "Day follows the night?",
+   "result": "passed"
+  },
+  {
+   "batch": 215,
+   "name": "All finds together",
    "result": "running"
+  },
+  {
+   "batch": 214,
+   "name": "Trend with the night only",
+   "result": "failed"
+  },
+  {
+   "batch": 213,
+   "name": "Funded: size by cushion",
+   "result": "passed"
+  },
+  {
+   "batch": 212,
+   "name": "New 20-day highs",
+   "result": "failed"
+  },
+  {
+   "batch": 211,
+   "name": "Size by cushion",
+   "result": "failed"
   },
   {
    "batch": 210,
    "name": "Trades against the night",
-   "result": "running"
+   "result": "failed"
   },
   {
    "batch": 209,
@@ -96,31 +125,6 @@
   {
    "batch": 197,
    "name": "The settings, re-read",
-   "result": "failed"
-  },
-  {
-   "batch": 196,
-   "name": "Gold, dawn and the euro",
-   "result": "failed"
-  },
-  {
-   "batch": 195,
-   "name": "Tokyo leg at double size",
-   "result": "failed"
-  },
-  {
-   "batch": 194,
-   "name": "How much always-on Nasdaq",
-   "result": "failed"
-  },
-  {
-   "batch": 193,
-   "name": "Early ticket still open, new",
-   "result": "failed"
-  },
-  {
-   "batch": 192,
-   "name": "Early ticket still open",
    "result": "failed"
   }
  ],
