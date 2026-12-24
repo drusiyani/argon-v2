@@ -53,6 +53,9 @@ RULE_EXPO_MAX = 8.0                                     # all open notional (cor
 QL_EXPO_MAX = dict(step1=2.5, step2=2.5, funded=0)      # batches 169, 183, 186: one QuantLab ticket holds at most this x equity; 0 = no QuantLab in that stage. Its
                                                         # narrow stop asks for 4-6x: the most spread per R, on the noise trend's side 96% of the time, and first at the
                                                         # 8x cap. In the steps it still buys speed, once funded it only costs accounts
+QL_NIGHT_MAX = None                                     # batches 204-205: the same limit on days when QuantLab's opening candle (09:30-09:34) closes beyond the
+                                                        # overnight high (long) / low (short), 18:00-09:29 New York; QL_EXPO_MAX then holds for the other days. None = no difference made
+NIGHT_MIN_BARS = 600                                    # of 930 minutes; fewer = the range is not known = not a breakout day
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
 EPIC = {'NQ': 'US100', 'ES': 'US500'}                   # the mirror's names for the two markets (its feed code keys on them)
@@ -114,7 +117,33 @@ def ct_bars(connect, ids, epic, day, upto):
     c = connect()
     try: bars = c.trendbars(ids[epic], a * 1000, upto * 1000)
     finally: _done(connect, c)
-    return {t: (o, h, l, cl) for t, o, h, l, cl in bars if t + 60 <= upto}
+    _BARS[epic] = {t: (o, h, l, cl) for t, o, h, l, cl in bars if t + 60 <= upto}; return _BARS[epic]
+_BARS = {}                                              # the last answer, so the opening candle needs no request of its own at 09:35
+
+def night_bounds(day):
+    """(18:00 the evening before, 09:30, 09:35) New York, as epoch seconds."""
+    at = lambda d, h, m: int(dt.datetime.combine(d, dt.time(h, m), NY).timestamp()); return at(day - dt.timedelta(days=1), 18, 0), at(day, 9, 30), at(day, 9, 35)
+
+def night_fetch(connect, state, ids, day):
+    """The overnight range on the broker's own Nasdaq bars, once per day (asked for again next minute if it is not there). Never raises."""
+    n = state.get('night') or {}
+    if QL_NIGHT_MAX is None or (n.get('day') == day.isoformat() and n.get('bars', 0) >= NIGHT_MIN_BARS) or EPIC['NQ'] not in ids: return
+    a, b, _ = night_bounds(day)
+    try:
+        c = connect()
+        try: bars = [x for x in c.trendbars(ids[EPIC['NQ']], a * 1000, b * 1000) if a <= x[0] < b]
+        finally: _done(connect, c)
+        state['night'] = dict(day=day.isoformat(), bars=len(bars), **(dict(hi=max(x[2] for x in bars), lo=min(x[3] for x in bars)) if bars else {})); event(dict(kind='night', **state['night']))
+    except Exception as e: event(dict(kind='night', ok=False, why=f'{type(e).__name__}: {e}'[:200]))
+
+def night_break(state, trades, day):
+    """Did QuantLab's opening candle close beyond the overnight range on its trade's side? True / False / None = not known. Decided once, at the signal."""
+    n = state.get('night') or {}; q = next((t for t in trades if t.get('strategy') == 'quantlab'), None)
+    if q is None: return None
+    if n.get('day') == day.isoformat() and n.get('side') == q['side'] and n.get('out') is not None: return n['out']
+    _, b, e = night_bounds(day); x = _BARS.get(EPIC['NQ'], {}).get(e - 60); out = None
+    if x is not None and n.get('day') == day.isoformat() and n.get('bars', 0) >= NIGHT_MIN_BARS: out = bool(x[3] > n['hi'] if q['side'] == 1 else x[3] < n['lo'])
+    state['night'] = dict(n, side=q['side'], close=x[3] if x else None, out=out); event(dict(kind='night', signal=q['id'], **state['night'])); return out
 
 def rel_stop(dist, digits):
     """Stop distance in cTrader's 1/100000 units, rounded OUT to the symbol's price step (never tighter than asked)."""
@@ -147,7 +176,7 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
         return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
     return r, f'{msg} | placed with no attached stop, stop then set at {px}'
 
-def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None):
+def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)'):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
     if ql_max is None: ql_max = QL_EXPO_MAX['step1']
@@ -193,7 +222,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
-        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', 'QuantLab is off in this stage (b186)'); changed += 1; continue
+        if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', ql_why); changed += 1; continue
         late = now_min - t['entry_min']
         if late < ENTRY_WAIT_MIN and t.get('strategy') in WAIT_STRATS: continue  # batches 90/93: quantlab enters from the next minute
         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
@@ -391,6 +420,14 @@ def audit_fast(today):
         event(dict(kind='fastbook_audit', ok=same, trades=len(full), **({} if same else dict(fast=[t['id'] for t in fast], full=[t['id'] for t in full]))))
     except Exception as e: event(dict(kind='fastbook_audit', ok=None, why=f'{type(e).__name__}: {e}'[:300]))
 
+def ql_limit(state, trades, day, phase):
+    """How much one QuantLab ticket may hold today (x equity; 0 = none) and the reason if it is none."""
+    rest = QL_EXPO_MAX.get(phase, 0); why = 'QuantLab is off in this stage (b186)'
+    if QL_NIGHT_MAX is None: return dict(ql_max=rest, ql_why=why)
+    out = night_break(state, trades, day)
+    if out: return dict(ql_max=QL_NIGHT_MAX.get(phase, 0), ql_why=why)
+    return dict(ql_max=rest, ql_why='the opening candle did not break the overnight range (b205)' if out is False else 'the overnight range is not known (b205)')
+
 _CACHE = {}
 def cycle(connect, state, bst, now_min, today, ids, place):
     """One minute. Returns True when the session is finished for this account (end of day or a guard stop)."""
@@ -416,6 +453,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         syms, sinfo = _CACHE['syms'], _CACHE['sinfo']
     finally: _done(connect, c)
     MI.cfd_bars = lambda _c, epic, day, upto: ct_bars(connect, ids, epic, day, upto)
+    if now_min < 10 * 60: night_fetch(connect, state, ids, today)             # from 09:31, so 09:35 does not wait for it
     t_book = time.time()
     trades, skipped, info = book_now(today, connect, ids); t_done = time.time()
     if time.time() - t_book > SLOW_BOOK_S and hasattr(connect, 'drop'):    # 14 Dec dry run: while the book ran for minutes the idle
@@ -426,7 +464,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
         if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
-        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, ql_max=QL_EXPO_MAX.get(B.phase_of(bst), 0))
+        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, **ql_limit(state, trades, today, B.phase_of(bst)))
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: _done(connect, c)
