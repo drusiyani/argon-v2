@@ -150,6 +150,30 @@ def look3(s='NQ'):
     for k, x in X.items():
         b = {r['d']: w[0] / r['entry'] * 1e4 - 1.3 for r, w in x}; S[k] = {p: stat([v for d, v in b.items() if PER[p][0] <= d < PER[p][1]]) for p in PER}; S[k]['by year'] = {y: round(float(np.mean([v for d, v in b.items() if d[:4] == y])), 1) for y in sorted({d[:4] for d in b})}
     json.dump(S, open(f'{A}/ql_look3_{c.DATA}_{s}.json', 'w'), indent=1); print('look 3', c.DATA, s)
+def look4():
+    """Fourth look, Nasdaq 2010-2020, today's exits: does the S&P 500's first candle agree, is the first candle's body bigger than normal, and is a trade that is not outside the noise area at 10:00 / 10:30 still worth holding?"""
+    days, TK = load('NQ'); es = {r['d']: r['side'] for r in load('ES')[0]}; D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; six = {v: [(r, w) for r in D0 for w in [walk(r, 0.0, *o)] if w] for v, o in enumerate(OLD)}; base = wf(six)[0]; bp = lambda r, w: w[0] / r['entry'] * 1e4 - 1.3
+    PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')}; hist = collections.defaultdict(lambda: collections.deque(maxlen=14)); INFO = {}; prev = None
+    for r in D0:
+        px = {}
+        for b in r['seq']:
+            for m, cc in zip(b['m'], b['c']):
+                if m in (599, 629, 659): px[m] = cc
+        nb = {}
+        for m in (599, 629, 659):
+            q = hist[m]
+            if len(q) >= 10 and m in px: up, dn = max(r['op'], prev or r['op']) * (1 + sum(q) / len(q)), min(r['op'], prev or r['op']) * (1 - sum(q) / len(q)); nb[m] = 1 if px[m] > up else -1 if px[m] < dn else 0
+        body = abs(r['cl'] / r['op'] - 1); q = hist['body']; INFO[r['d']] = dict(px=px, nb=nb, body=body / (sum(q) / len(q)) if len(q) >= 10 and sum(q) > 0 else None); q.append(body)
+        for m in px: hist[m].append(abs(px[m] / r['op'] - 1))
+        prev = r['seq'][-1]['cl'] if r['seq'] else prev
+    strong = lambda r: (r['cl'] - r['op']) * r['side'] > 0 and abs(r['cl'] - r['ema']) / r['datr'] >= .05; S = {}
+    F = {'S&P same side': lambda r: es.get(r['d']) == r['side'], 'S&P other side': lambda r: es.get(r['d']) == -r['side'], 'body under half normal': lambda r: INFO[r['d']]['body'] is not None and INFO[r['d']]['body'] < .5, 'body 0.5-1 normal': lambda r: INFO[r['d']]['body'] is not None and .5 <= INFO[r['d']]['body'] < 1, 'body 1-1.75': lambda r: INFO[r['d']]['body'] is not None and 1 <= INFO[r['d']]['body'] < 1.75, 'body over 1.75': lambda r: INFO[r['d']]['body'] is not None and INFO[r['d']]['body'] >= 1.75}
+    for k, f in F.items(): S[k] = {p: dict(all=stat([bp(r, w) for r, w in base if PER[p][0] <= r['d'] < PER[p][1] and f(r)]), strong=stat([bp(r, w) for r, w in base if PER[p][0] <= r['d'] < PER[p][1] and f(r) and strong(r)])) for p in PER}
+    for m in (599, 629, 659):
+        for nm, ok in (("outside, the trade's way", lambda x, s: x == s), ('inside', lambda x, s: x == 0), ('outside, against', lambda x, s: x == -s)):
+            S[f'open at {(m + 1) // 60}:{(m + 1) % 60:02d}, {nm}: the rest of the trade'] = {p: {g: stat([(w[0] - (INFO[r['d']]['px'][m] - r['entry']) * r['side']) / r['entry'] * 1e4 for r, w in base if PER[p][0] <= r['d'] < PER[p][1] and w[1] > m and m in INFO[r['d']]['nb'] and ok(INFO[r['d']]['nb'][m], r['side']) and (g == 'all' or strong(r))]) for g in ('all', 'strong')} for p in PER}
+    json.dump(S, open(f'{A}/ql_look4_{c.DATA}_NQ.json', 'w'), indent=1); print('look 4', c.DATA)
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
+    if sys.argv[1] == 'look4': look4(); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
