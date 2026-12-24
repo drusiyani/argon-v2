@@ -131,7 +131,7 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qlnight=float(flt['qlnight']) if 'qlnight' in flt else None, qlnightk=flt.get('qlnightk', ''), qlnightinv=flt.get('qlnightinv') == '1', qlin=float(flt['qlin']) if 'qlin' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
                     nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
@@ -191,6 +191,11 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]; b5_, EM_, _, dr_ = c.bars5('NQ', 12)
         for j_, b_ in enumerate(b5_):
             if mi_[b_[1]] == 570 and dr_.get(dy_[b_[1]]) and (b_[6] - b_[3]) * (1 if b_[6] > EM_[j_] else -1) > 0: STRONG[dy_[b_[1]]] = abs(b_[6] - EM_[j_]) / dr_[dy_[b_[1]]]
+    NIGHT = {}                                                                 # batch 205: how far the opening candle closes beyond the overnight high (long) / low (short), in average day's ranges
+    if live and live.get('qlnight') is not None:
+        import ql_look; Z_ = ql_look.night('NQ'); mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]; b5_, EM_, _, dr_ = c.bars5('NQ', 12); k_ = live['qlnightk']
+        for j_, b_ in enumerate(b5_):
+            if mi_[b_[1]] == 570 and dr_.get(dy_[b_[1]]) and dy_[b_[1]] in Z_: z_ = Z_[dy_[b_[1]]]; NIGHT[dy_[b_[1]]] = ((b_[6] - z_[k_ + 'hi']) if b_[6] > EM_[j_] else (z_[k_ + 'lo'] - b_[6])) / dr_[dy_[b_[1]]]
     RVOL = {}
     if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
         D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
@@ -278,6 +283,12 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
         if live and live.get('qlstrong') is not None and t['strat'] == 'quantlab' and not STRONG.get(t['date'], -1.0) >= live['qlstrong']: continue   # batch 201: only on strong mornings
+        if live and live.get('qlnight') is not None and t['strat'] == 'quantlab':   # batch 205: only when the open breaks out of the night (qlnightinv: only when it does not)
+            out_ = NIGHT.get(t['date'], -9.0) > live['qlnight']
+            if out_ and live.get('qlnightinv'): continue
+            if not out_ and not live.get('qlnightinv'):
+                if live.get('qlin') is None: continue
+                t = dict(t, qlin=1)
         if live and live.get('qladd') and t['strat'] == 'quantlab': t = dict(t, gross=t['gross'] + live['qladd'])   # batch 182: what if QuantLab's edge is better than history says
         if live and live.get('ntsub') and t['strat'] == 'noisetrend': t = dict(t, gross=t['gross'] - live['ntsub'])   # batch 183: ... or the noise trend's worse
         if OCS and t['strat'] == 'noisetrend' and t['date'] in OCS:            # batch 157
@@ -405,6 +416,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                         k_ = next((z for z, u in enumerate(keep) if u['strat'] == 'quantlab' and u['entry_min'] <= t['entry_min'] < u['exit_min']), None); cu_ = handover(keep[k_], t['entry_min']) if k_ is not None else None
                         if cu_ is not None: keep[k_] = cu_; room += op_[k_][3]; op_[k_] = (op_[k_][0], t['entry_min']) + tuple(op_[k_][2:])
                     if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
+                    if t.get('qlin'): room = min(room, live['qlin'])          # batch 205: inside the night, a smaller ticket
                     if live.get('tkmax'): room = min(room, live['tkmax'])           # batch 169: any rule's ticket
                     if nl > room:
                         if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; WHY[t.get('id0')] = 'cap'; continue
