@@ -4,7 +4,7 @@ Signals: the EXACT official book code, through the same machinery as the Capital
 Yahoo's delayed 1-minute futures bars, extended to the last finished minute with the broker's real-time CFD bars shifted
 by the measured futures-minus-CFD gap). Only the broker side is new: bars and orders go to cTrader (prop/ctrader.py).
 
-Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 1.1% in the steps, 0.9% funded since b186) x the
+Sizing: each rule trade risks K of equity (prop/bot.py SIZES: 0.9% in the steps, 0.7% funded) x the
 same throttle / lock-in / Step 2 multiplier as the daily legs, so units = risk x equity / the trade's risk in points
 (1 CFD unit = $1 a point). No AI-desk multiplier. Trades whose stop is within 3 spreads of the price are skipped.
 Each order goes out with its stop attached (relative stop, so it exists on the server from the first moment).
@@ -50,11 +50,10 @@ FUNDED_LOCK = True                                      # once funded the same a
 FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
 MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
 RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
-QL_EXPO_MAX = dict(step1=2.5, step2=2.5, funded=0)      # batches 169, 183, 186: one QuantLab ticket holds at most this x equity; 0 = no QuantLab in that stage. Its
-                                                        # narrow stop asks for 4-6x: the most spread per R, on the noise trend's side 96% of the time, and first at the
-                                                        # 8x cap. In the steps it still buys speed, once funded it only costs accounts
-QL_NIGHT_MAX = None                                     # batches 204-205: the same limit on days when QuantLab's opening candle (09:30-09:34) closes beyond the
-                                                        # overnight high (long) / low (short), 18:00-09:29 New York; QL_EXPO_MAX then holds for the other days. None = no difference made
+QL_NIGHT_MAX = dict(step1=2.5, step2=2.5, funded=0)     # batches 204-206: QuantLab trades only when its opening candle (09:30-09:34) closes beyond the overnight high (long) or
+                                                        # low (short), 18:00-09:29 New York, on the broker's own bars: one day in five, most of its profit. One ticket holds at most
+                                                        # this x equity (its narrow stop asks for 4-6x and squeezes the noise trend out of the 8x cap); 0 = none in that stage
+QL_EXPO_MAX = dict(step1=0, step2=0, funded=0)          # ... the same limit on all other days: none. (QL_NIGHT_MAX = None: no difference between days, QL_EXPO_MAX holds for all)
 NIGHT_MIN_BARS = 600                                    # of 930 minutes; fewer = the range is not known = not a breakout day
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}

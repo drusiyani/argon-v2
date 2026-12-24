@@ -61,7 +61,7 @@ def test_limits_by_stage_and_day(monkeypatch):
 @pytest.mark.parametrize('close,held', [(25150.0, True), (25050.0, False)])
 def test_a_whole_minute_with_the_ticket(loopenv, monkeypatch, close, held):
     """09:35 end to end: on a breakout day the ticket is sized by its stop, on the others it is skipped (limit 0) and says why; the noise trend is not touched."""
-    fc, _ = loopenv; bars = tape(DAY, close=close); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in bars if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=0, step2=0, funded=0))
+    fc, _ = loopenv; bars = tape(DAY, close=close); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in bars if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=0, step2=0, funded=0)); monkeypatch.setattr(R, 'QL_NIGHT_MAX', dict(step1=8.0, step2=8.0, funded=8.0))
     q = trade(id='ql', entry_min=575, stop=25000.0); nt = trade(id='nt', entry_min=575, stop=25000.0, strategy='noisetrend')
     def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0): R.ct_bars(lambda: fc, IDS, 'US100', day, at(day, 9, 35)); return [q, nt], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=574)
     monkeypatch.setattr(R.MI, 'compute', compute); s = R.load_state(DAY); b = B.load_state()
