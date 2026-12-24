@@ -1772,3 +1772,14 @@ No batch dispatched; count stays about 364.
   to reach the +5% bar; not run.
 - Sterling after Bank of England decisions, in the direction of the first move: ~8 to 12 days a year, the same follow-the-announcement idea that lost on Fed days (b57, b64), and we hold no release calendar for it; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
+
+**Gemini ideas (24 Dec, 12:45 UTC):** no new "ARGON LAB IDEAS" email since 09:20 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (24 Dec, 12:45 UTC; ref = b186's recipe on the corrected day, b191; the main session's b205 is running, one slot free; the lab keeps 170-179):**
+- An S&P QuantLab ticket on mornings when only the S&P opens outside its own night range (b204 found the pattern on the S&P too): a direct extension of the test running now in b205, and b204 has already shown the S&P result
+  for all years, so no unseen years are left to confirm it on; b147's nt_es also showed how little a second index adds; not run. b205 comes first.
+- Core bigger from 09:35 to the close on mornings that open above the night's high: sizes the core by a signal whose results on both eras are already known, and the core's size is closed (b194); not run.
+- Stops moved just past round index levels, where other traders' stops pile up (Osler 2003, on currencies): our history is Nasdaq futures, which trade away from the index price the bot sees at the broker, so the round numbers
+  in the test would not be the live ones; not testable with our data, not run.
+- Tokyo leg skipped when the broker's spread is wide at entry: we have no history of the broker's spreads at that hour, so any limit would be a guess; the real fills b195 waits for are what can answer it; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. b200-b204 have finished and are the main session's to judge and log, as is b205.
