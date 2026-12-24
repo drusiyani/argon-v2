@@ -1749,3 +1749,14 @@ No batch dispatched; count stays about 364.
 - One noise-trend signal filled half on the Nasdaq and half on the S&P (same risk, spread over two indices): uses both of the two allowed tickets for one bet, so it locks out other rules (the leak finder's costliest
   refusals), and the two move ~0.9 together, so there is little to spread; close to b147's nt_es; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
+
+**Gemini ideas not run (24 Dec, 06:45 UTC; 06:30 UTC email "none this pass"):** no ideas offered - a recap of the 03:45 UTC lab run.
+
+**Lab ideas considered (24 Dec, 06:45 UTC; ref = b186's recipe on the corrected day, b191; no batch running, both slots free; the lab keeps 170-179):**
+- Gold around the London afternoon fix (15:00 London; Caminschi & Heaney 2014): what they found is a move once the old telephone fix was under way, not a direction known beforehand, and that fix was replaced
+  by an electronic auction in March 2015, before the ranking era starts; a few bp at best against 1.7 bp of cost; not run.
+- Nikkei long after a weak Tokyo morning (the Bank of Japan used to buy index funds in the afternoon on such days): the forced buyer ended the programme in March 2024, so there is nothing left to trade live; not run.
+- USDCAD in oil's direction after the weekly US oil stocks report: a second-hand copy of b124, where oil itself had no edge after the same report (+0.3R / -3.6R); not run.
+- Nasdaq morning trade on VIX settlement Wednesdays (options trading at the open moves the VIX settlement, Griffin & Shams 2018): the paper is about the VIX, not the index's direction, so there is no side to take;
+  12 mornings a year; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
