@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-24T15:36:39Z",
+ "updated": "2026-12-24T15:46:03Z",
  "state": "found",
- "headline": "QuantLab fixed",
+ "headline": "2 tests running",
  "found": [
   {
    "batch": 206,
@@ -20,9 +20,14 @@
    "name": "NR4 tilt (weak pass)"
   }
  ],
- "queue": 1,
- "tested": 209,
+ "queue": 0,
+ "tested": 211,
  "recent": [
+  {
+   "batch": 211,
+   "name": "Size with the cushion",
+   "result": "running"
+  },
   {
    "batch": 210,
    "name": "Trades against the night",
@@ -117,13 +122,8 @@
    "batch": 192,
    "name": "Early ticket still open",
    "result": "failed"
-  },
-  {
-   "batch": 191,
-   "name": "Recipe on corrected day",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
- "gmail_after": "2026-12-24T09:20:35Z"
+ "gmail_after": "2026-12-24T15:33:10Z"
 }

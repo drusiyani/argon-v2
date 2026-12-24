@@ -1827,3 +1827,11 @@ opening candle counts. Closed both. S&P 500, unseen before: the noise trend make
 2015-20. An extra S&P 500 noise-trend ticket on the S&P's own breakout days +0.5 / -2.5%. Nearest: noise trend x1.5 on breakout days with the ATR band at half size on the others, +10.6 / +8.6% for one account and +6.9 / +10.7% over three years, all four money lines up, but 2.2 points less often funded and 2.4 points slower at half edge in 2021-26 (lines -0.5 and -2). No second stage was run.
 **Look 10 (main session, 24 Dec; ql_look10_lockbox2010_NQ.json, Nasdaq 2010-2020 only)**: fifteen splits of the noise trend's and the ATR band's trades by what is known at 09:35. The size of the opening candle and the gap tell nothing stable. Which half of the overnight range the open stood in does: towards it +0.05 / +0.33R (noise trend, 2010-15 / 2015-20) and -0.02 / +0.08R (ATR band), against it
 -0.16 / +0.08R and -0.11 / -0.07R -> b210.
+
+**Gemini ideas not run (24 Dec, 15:45 UTC; 12:49 and 15:33 UTC emails, both "none this pass"):** no ideas offered - recaps of the 09:45 and 12:45 UTC lab runs and of b206.
+**Lab ideas considered (24 Dec, 15:45 UTC; ref = b206's pick; the main session's b210 and b211 are running = no free slot; the lab keeps 170-179):**
+- Two accounts, each with half of the bot (one the core and the Tokyo leg, the other the rule tickets), so that one bad day does not hit both: unlike the twin accounts refused before, the two would differ, but each half alone has less edge
+  to reach +10% and +5% with, the fee is paid twice, and how many accounts to buy is Dru's decision, not a bot rule; not run.
+- The night's high and low for QuantLab taken from five-minute closes instead of the extreme ticks, so that one thin-hours spike does not move the line: a variant of b204's filter, whose neighbours are already known on both eras, and QuantLab filters are closed (b205); not run.
+- The night counted from London's open in the few weeks when Europe and the US change their clocks on different dates: about four weeks a year, and the breakout comes one day in five, so some four trades a year - no power to test; also a QuantLab filter; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b207-b209 are already logged); b210 and b211 are the main session's to judge and log.
