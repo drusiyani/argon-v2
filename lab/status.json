@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T14:17:21Z",
+ "updated": "2026-12-24T15:36:39Z",
  "state": "found",
  "headline": "QuantLab fixed",
  "found": [
@@ -20,9 +20,29 @@
    "name": "NR4 tilt (weak pass)"
   }
  ],
- "queue": 0,
- "tested": 206,
+ "queue": 1,
+ "tested": 209,
  "recent": [
+  {
+   "batch": 210,
+   "name": "Trades against the night",
+   "result": "running"
+  },
+  {
+   "batch": 209,
+   "name": "Breakouts, 11 markets",
+   "result": "failed"
+  },
+  {
+   "batch": 208,
+   "name": "Trend bigger on breakouts",
+   "result": "failed"
+  },
+  {
+   "batch": 207,
+   "name": "Sizes for one account",
+   "result": "failed"
+  },
   {
    "batch": 206,
    "name": "QuantLab, one account",
@@ -102,16 +122,6 @@
    "batch": 191,
    "name": "Recipe on corrected day",
    "result": "passed"
-  },
-  {
-   "batch": 190,
-   "name": "Big days told beforehand",
-   "result": "failed"
-  },
-  {
-   "batch": 189,
-   "name": "Noise trend gets its place",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
