@@ -1869,3 +1869,16 @@ One path since 2 November (nov_look4.json, a look): the version that waits passe
   we have no source for which side the firms are on; not run.
 - The funded cushion of b213 counted from closed balance instead of equity, so that a swing in the open core does not change the next ticket's size: a close variant of a rule that passed hours ago on the same years and waits for Dru; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b210-b216 are already logged by the main session).
+
+**Gemini ideas not run (24 Dec, 21:45 UTC; 21:15 UTC email "none this pass"):** no ideas offered - a recap of the live core trade of 24 Dec and the 18:45 UTC lab run.
+
+**Lab ideas considered (24 Dec, 21:45 UTC; ref = b206's pick, plus b213's funded cushion; no batch running, both slots free; the lab keeps 170-179):**
+- Long USDJPY into the Tokyo fix on the first trading days of a month (Japanese savers' monthly fund plans buy foreign funds then): the larger tax-free savings scheme behind this flow only began in January 2024, so the ranking years cannot show it,
+  and on ordinary fix days the other side of the leg has already been measured as a loser (-26.7R in 2015-20); not run.
+- Core smaller on Sunday night when Bitcoin fell hard over the weekend (it trades while the Nasdaq is shut, so it may show bad news first): Bitcoin as a gauge for the core is closed (b67, worked in one era only, "no BTC as sizing"), and by the time
+  the bot can trade, the Nasdaq has reopened with the news in its price; not run.
+- Noise-trend ticket only when 10-year Treasury futures moved overnight in a way that backs it (yields drive the Nasdaq on some mornings): our Treasury prices for both eras are daily bars, so the state at 09:35 cannot be rebuilt; not testable
+  with our data, not run.
+- The three profitable days collected first with small tickets, before the full step sizes start: slows every account down, and b206's near neighbours already show that smaller tickets in the steps fail on speed; the leak finder found no leak in
+  the wait for those days; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b210-b216 are already logged by the main session).
