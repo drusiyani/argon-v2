@@ -278,8 +278,23 @@ def look6(s='NQ'):
             B[nm] = {k: {p: stat([net(t) for t in tr if a <= t['date'] < b and f(t)]) for p, (a, b) in PER.items()} for k, f in F.items()}
         S['other rules, R a trade after costs'] = B
     json.dump(S, open(f'{A}/ql_look6_{c.DATA}_{s}.json', 'w'), indent=1); print('look 6', c.DATA, s, len(X))
+def look7():
+    """Seventh look, Nasdaq 2010-2020: on the days that count (the opening candle closes past the night's end, b204) are QuantLab's own stop and exits still the right ones? Every stop with every exit, at a constant size and in R."""
+    days, TK = load('NQ'); N = night('NQ'); D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days if r['d'] in N]; far = lambda r: ((r['cl'] - N[r['d']]['hi']) if r['side'] == 1 else (N[r['d']]['lo'] - r['cl'])) / r['datr']
+    PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')}; S = {}; base = wf({v: [(r, w) for r in D0 for w in [walk(r, 0.0, *o)] if w] for v, o in enumerate(OLD)})[0]
+    def put(k, x):
+        S[k] = {}
+        for p, (a, b) in PER.items():
+            y = [(r, w) for r, w in x if a <= r['d'] < b]; q = stat([w[0] / r['entry'] * 1e4 - 1.3 for r, w in y])
+            if 'mean' in q: q['sharpe'] = round(q['mean'] / q['sd'] * (len(y) / 5.2) ** .5, 2); q['R'] = round(float(np.mean([(w[0] - 1.3e-4 * r['entry']) / w[2] for r, w in y])), 3); q['won'] = round(100 * float(np.mean([w[0] > 1.3e-4 * r['entry'] for r, w in y])), 1)
+            S[k][p] = q
+    put('today (re-picked)', [(r, w) for r, w in base if far(r) > 0]); G = [r for r in D0 if far(r) > 0]
+    for a, st in STOPS.items():
+        for b, tr in TRAILS.items(): put(f'{a}|{b}', [(r, w) for r in G for w in [walk(r, 0.0, st, tr)] if w])
+    for t in (630, 660, 720, 780, 840, 900): put(f'0.10|ch3 out {t // 60}:{t % 60:02d}', [(r, w) for r in G for w in [walk(r, 0.0, ('atr', .10), ('ch', 3.0), t)] if w]); put(f'0.50|eod out {t // 60}:{t % 60:02d}', [(r, w) for r in G for w in [walk(r, 0.0, ('atr', .5), 'eod', t)] if w])
+    json.dump(S, open(f'{A}/ql_look7_{c.DATA}_NQ.json', 'w'), indent=1); print('look 7', c.DATA, len(D0), len(G))
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
     if sys.argv[1] == 'look6': look6(*sys.argv[2:]); sys.exit()
-    if sys.argv[1] in ('look4', 'look5'): (look4 if sys.argv[1] == 'look4' else look5)(); sys.exit()
+    if sys.argv[1] in ('look4', 'look5', 'look7'): globals()[sys.argv[1]](); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
