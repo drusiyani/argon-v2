@@ -1,0 +1,7 @@
+# Batch 212 pre-registration (main session, 24 Dec 2026 ~15:55 UTC) - tickets at a new 20-day extreme
+
+Look 11 (Nasdaq 2010-2020 only, ql_look11_lockbox2010_NQ.json) asked what is true at the moment the noise trend or the ATR band gets in: twenty splits. One points the same way for both rules in both periods: an entry already past the highest high (long) or lowest low (short) of the last 20 regular sessions earns less. Noise trend -0.40 / +0.16R a trade (n 40 / 112, 2010-15 / 2015-20)
+against +0.02 / +0.30 for the others; ATR band -0.15 / -0.08R (n 115 / 125) against -0.05 / +0.05. The same at five sessions (-0.13 / +0.12 and -0.11 / -0.03). Read: a trend day that is still inside the month's range has room to run, one that is already at the edge of it has spent it. With twenty splits looked at, one such pattern can be luck; the unseen data decide.
+STEP 1, on trades never split this way (Nasdaq 2021-26, S&P 500 2010-26). IT HOLDS if on the Nasdaq in 2021-26 both rules earn less past the 20-day extreme than inside it, their tickets past it together average at most +0.05R after costs, on the S&P 500 the noise trend is worse past it in at least three of 2010-15 / 2015-20 / 2021-23 / 2024-26, and the neighbours 10 and 40 sessions
+show the same sign for the two Nasdaq rules together in 2021-26. If not, the idea is closed and nothing else is run.
+STEP 2 (only then), in the account against C = b206's pick with the lines, yardsticks and stress cells of b208: no such ticket for the ATR band / for both rules / half size for both.
