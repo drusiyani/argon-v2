@@ -63,8 +63,15 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('brake_funded_only') and opt.get('dd98'):                           # batch 135 (Gemini): Steps brake only while under 98%
             m *= np.where(f3 | (eq < 0.98), br_, 1.0)
         else: m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+        po = opt.get('pol')                                                             # batch 221: core and ticket multipliers from a table (stage, three good days in or not, equity)
+        if po:                                                                          # in place of lock-in, step 2 and cushion; the vol brake stays on top
+            st_ = np.clip(ph, 1, 3) - 1; g3_ = prof >= b.MIN_PROF; mcp = np.ones(N); m_nb = np.ones(N); bb_ = np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+            for a_ in range(3):
+                for n_ in (0, 1):
+                    z_ = (st_ == a_) & (g3_ == bool(n_)); mcp[z_] = np.interp(eq[z_], po['x'], po['mc'][a_][n_]); m_nb[z_] = np.interp(eq[z_], po['x'], po['mr'][a_][n_])
+            m = m_nb * bb_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
-        e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
+        e = (mcp * bb_ if po else m) * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
         rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
