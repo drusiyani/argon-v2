@@ -44,6 +44,8 @@ def campaign(day, cfg, idx, opt, retry=True):
         m = np.ones(N)
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0)
         if opt.get('ft'): m *= np.where(f3, np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0), 1.0)   # batch 108: funded-only throttle
+        cu_ = opt.get('cush')                                                          # batch 211: everything sized with the cushion: (slope below the start, slope above it, least, most, 'all' | 's' steps | 'f' funded)
+        if cu_: cm_ = np.clip(1.0 + np.where(eq < 1, cu_[0], cu_[1]) * (eq - 1.0) / b.MAXLOSS, cu_[2], cu_[3]); m *= cm_ if cu_[4] == 'all' else np.where(f3 if cu_[4] == 'f' else ~f3, cm_, 1.0)
         la = opt.get('lock_at', 0.75)
         lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
@@ -66,6 +68,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
+        if opt.get('kdiv'): kk = kk * np.where(f3, opt['kdiv'][1], opt['kdiv'][0])     # batch 211: day records built for bigger tickets than the ones sized here
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
         kg = (m_nb if opt.get('got_free') else m) * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN
         if opt.get('taper'):                                                           # batch 134 (Dru): once funded, slide from Step 1's
