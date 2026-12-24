@@ -349,8 +349,25 @@ def look9(s='NQ'):
         S['breakout days whose first ticket was stopped before 11:00'] = per(first)
         for en in EX: S[f'second try on them, {en}'] = per(X[en])
     json.dump(S, open(f'{A}/ql_look9_{c.DATA}_{s}.json', 'w'), indent=1); print('look 9', c.DATA, s, len(tr))
+def look10():
+    """Tenth look, Nasdaq 2010-2020 only: which opens are good for the noise trend and the ATR band? The Nasdaq's own break of the night, the S&P 500's, both, the size of the opening candle, the gap - everything known at 09:35, always taken in the direction of the trade."""
+    import noisetrend as NTR
+    PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')}; net = lambda t: t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']; Z = {}
+    for s in ('NQ', 'ES'):
+        days, _ = load(s); N = night(s); q = collections.deque(maxlen=14)
+        for r in days:
+            b = r['cl'] / r['op'] - 1; o = Z.setdefault(r['d'], {}); nb = sum(q) / len(q) if len(q) >= 10 else None; q.append(abs(b)); z = N.get(r['d'])
+            o[s] = dict(brk=(1 if r['cl'] > z['hi'] else -1 if r['cl'] < z['lo'] else 0) if z else None, past=((r['cl'] - z['hi']) if r['cl'] > z['hi'] else (z['lo'] - r['cl']) if r['cl'] < z['lo'] else 0.0) / r['datr'] if z else None, big=(1 if b > 0 else -1) if nb and abs(b) >= nb else 0, dir=1 if b > 0 else -1, gap=(1 if r['gap'] > 0 else -1) if r['gap'] is not None and abs(r['gap']) * r['op'] >= .25 * r['datr'] else 0,
+                        mid=(1 if r['cl'] > (z['hi'] + z['lo']) / 2 else -1) if z else None)
+    F = {'all': lambda o, w: True, 'Nasdaq broke its way': lambda o, w: o['NQ']['brk'] == w, 'S&P broke its way': lambda o, w: o['ES']['brk'] == w, 'both': lambda o, w: o['NQ']['brk'] == w and o['ES']['brk'] == w, 'only the Nasdaq': lambda o, w: o['NQ']['brk'] == w and o['ES']['brk'] != w, 'only the S&P': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] == w, 'neither': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w,
+         'neither, big candle its way': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['big'] == w, 'neither, candle its way': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['dir'] == w, 'neither, candle against': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['dir'] == -w, 'neither, gap its way': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['gap'] == w,
+         'neither, gap against': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['gap'] == -w, 'neither, no gap': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['gap'] == 0, 'neither, its half of the night': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['mid'] == w, 'neither, the other half': lambda o, w: o['NQ']['brk'] != w and o['ES']['brk'] != w and o['NQ']['mid'] == -w}
+    S = {}
+    for nm, tr in (('noise trend', NTR.trades(c, 'NQ')), ('ATR band', [t for t in c.atrband('NQ') if t['date'] not in c.FOMC])):
+        tr = [t for t in tr if t['cost'] <= .1 and t['date'] in Z and all(Z[t['date']].get(x) and Z[t['date']][x]['brk'] is not None for x in ('NQ', 'ES'))]; S[nm] = {k: {p: stat([net(t) for t in tr if a <= t['date'] < b and f(Z[t['date']], t['side'])]) for p, (a, b) in PER.items()} for k, f in F.items()}
+    json.dump(S, open(f'{A}/ql_look10_{c.DATA}_NQ.json', 'w'), indent=1); print('look 10', c.DATA)
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
     if sys.argv[1] in ('look6', 'look9'): globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
-    if sys.argv[1] in ('look4', 'look5', 'look7', 'look8'): globals()[sys.argv[1]](); sys.exit()
+    if sys.argv[1] in ('look4', 'look5', 'look7', 'look8', 'look10'): globals()[sys.argv[1]](); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
