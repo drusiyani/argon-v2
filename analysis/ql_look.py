@@ -366,8 +366,26 @@ def look10():
     for nm, tr in (('noise trend', NTR.trades(c, 'NQ')), ('ATR band', [t for t in c.atrband('NQ') if t['date'] not in c.FOMC])):
         tr = [t for t in tr if t['cost'] <= .1 and t['date'] in Z and all(Z[t['date']].get(x) and Z[t['date']][x]['brk'] is not None for x in ('NQ', 'ES'))]; S[nm] = {k: {p: stat([net(t) for t in tr if a <= t['date'] < b and f(Z[t['date']], t['side'])]) for p, (a, b) in PER.items()} for k, f in F.items()}
     json.dump(S, open(f'{A}/ql_look10_{c.DATA}_NQ.json', 'w'), indent=1); print('look 10', c.DATA)
+def look11():
+    """Eleventh look, Nasdaq 2010-2020 only: what is true at the MOMENT the noise trend or the ATR band gets in? Beyond the night's end, yesterday's, the last 5 and 20 sessions'; the time of day; is the S&P 500 moving with it, and which of the two leads?"""
+    import noisetrend as NTR, bisect
+    PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')}; net = lambda t: t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']; NG = night('NQ'); D, dl, atrd = c.daily('NQ'); pos = {d: k for k, d in enumerate(dl)}; DE, _, atre = c.daily('ES'); PE = c.prep('ES'); PN = c.prep('NQ'); S = {}
+    clE = {}
+    for d in DE: clE[d] = {PE[6][i]: PE[4][i] for i in DE[d]['r']}
+    def feat(t):
+        d, w, e = t['date'], t['side'], t['entry']; z = NG.get(d); k = pos.get(d)
+        if not z or not k or k < 21 or d not in atrd or d not in DE or d not in atre: return None
+        hh = lambda n: max(D[x]['h'] for x in dl[k - n:k]); ll = lambda n: min(D[x]['l'] for x in dl[k - n:k]); a = atrd[d]; m = t['entry_min'] - 1; q = clE[d].get(m) or clE[d].get(m - 1)
+        if not q: return None
+        mv = w * (e - D[d]['o']) / a; me = w * (q - DE[d]['o']) / atre[d]; gap = w * (D[d]['o'] - D[dl[k - 1]]['c']) / a
+        return dict(night=((e - z['hi']) if w == 1 else (z['lo'] - e)) / a, yday=((e - z['yhi']) if w == 1 else (z['ylo'] - e)) / a, d5=((e - hh(5)) if w == 1 else (ll(5) - e)) / a, d20=((e - hh(20)) if w == 1 else (ll(20) - e)) / a, m=t['entry_min'], es=me, lead=mv - me, mv=mv, gap=gap)
+    F = {'all': lambda f: True, 'past the night': lambda f: f['night'] > 0, 'inside the night': lambda f: f['night'] <= 0, 'past the night by 0.25+': lambda f: f['night'] > .25, 'past yesterday': lambda f: f['yday'] > 0, 'inside yesterday': lambda f: f['yday'] <= 0, 'past 5 days': lambda f: f['d5'] > 0, 'inside 5 days': lambda f: f['d5'] <= 0, 'past 20 days': lambda f: f['d20'] > 0, 'inside 20 days': lambda f: f['d20'] <= 0,
+         'before 10:00': lambda f: f['m'] < 600, '10:00-10:59': lambda f: 600 <= f['m'] < 660, '11:00-12:59': lambda f: 660 <= f['m'] < 780, '13:00 on': lambda f: f['m'] >= 780, 'S&P moved 0.3+ its way': lambda f: f['es'] > .3, 'S&P moved 0-0.3': lambda f: 0 < f['es'] <= .3, 'S&P against': lambda f: f['es'] <= 0, 'Nasdaq leads by 0.1+': lambda f: f['lead'] > .1, 'side by side': lambda f: abs(f['lead']) <= .1, 'S&P leads by 0.1+': lambda f: f['lead'] < -.1}
+    for nm, tr in (('noise trend', NTR.trades(c, 'NQ')), ('ATR band', [t for t in c.atrband('NQ') if t['date'] not in c.FOMC])):
+        tr = [(t, feat(t)) for t in tr if t['cost'] <= .1]; tr = [(t, f) for t, f in tr if f]; S[nm] = {k: {p: stat([net(t) for t, f in tr if a <= t['date'] < b and g(f)]) for p, (a, b) in PER.items()} for k, g in F.items()}
+    json.dump(S, open(f'{A}/ql_look11_{c.DATA}_NQ.json', 'w'), indent=1); print('look 11', c.DATA)
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
     if sys.argv[1] in ('look6', 'look9'): globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
-    if sys.argv[1] in ('look4', 'look5', 'look7', 'look8', 'look10'): globals()[sys.argv[1]](); sys.exit()
+    if sys.argv[1] in ('look4', 'look5', 'look7', 'look8', 'look10', 'look11'): globals()[sys.argv[1]](); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])

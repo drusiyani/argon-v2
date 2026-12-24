@@ -19,13 +19,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet numpy yfinance lxml holidays
-      - name: The tenth look (Nasdaq 2010-2020 only)
+      - name: The eleventh look (Nasdaq 2010-2020 only)
         env:
           ARGON_FULL: '1'
           ARGON_DATA: lockbox2010
-        run: python analysis/ql_look.py look10 2>&1 | tail -n 3
+        run: python analysis/ql_look.py look11 2>&1 | tail -n 3
       - name: Save results
         run: |
           git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
-          git add analysis/ql_look10_lockbox2010_NQ.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
+          git add analysis/ql_look11_lockbox2010_NQ.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1
