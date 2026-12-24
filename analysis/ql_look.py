@@ -242,7 +242,44 @@ def look5():
     for k, f in W.items():
         for nm, g in (('', lambda r: True), (', strong mornings', strong)): put(k + nm, {d: b for d, b in T.items() if d in N and f(R[d], N[d]) and g(R[d])})
     json.dump(S, open(f'{A}/ql_look5_{c.DATA}_NQ.json', 'w'), indent=1); print('look 5', c.DATA, len(D0), len(N))
+def look6(s='NQ'):
+    """After b204 passed: trying to break it (any era; nothing is chosen here), and - on 2010-2020 only - whether the noise trend and the ATR band also live off opens that break out of the night."""
+    import batch200 as b0
+    days, TK = load(s); N = night(s); D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days]; base = wf({v: [(r, w) for r in D0 for w in [walk(r, 0.0, *o)] if w] for v, o in enumerate(OLD)})[0]; X = []; q = collections.deque(maxlen=14); body = {}
+    for r in days:
+        b = abs(r['cl'] / r['op'] - 1)
+        if len(q) >= 10 and sum(q) > 0: body[r['d']] = b / (sum(q) / len(q))
+        q.append(b)
+    for r, w in base:
+        z = N.get(r['d'])
+        if z: X.append(dict(d=r['d'], side=r['side'], bp=w[0] / r['entry'] * 1e4 - 1.3, far=((r['cl'] - z['hi']) if r['side'] == 1 else (z['lo'] - r['cl'])) / r['datr'], body=body.get(r['d']), strong=b0.strong(r), risk=w[2] / r['entry'] * 1e4, min=w[1], R=(w[0] - COST) / w[2], ok=COST / w[2] <= .1))
+    PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')} if c.DATA == 'lockbox2010' else {'2021-23': ('2021', '2024'), '2024-26': ('2024', '2027'), '2021-26': ('2021', '2027')}; S = {}; rng = np.random.default_rng(7)
+    for p, (a, b) in PER.items():
+        Y = [x for x in X if a <= x['d'] < b]; out = np.array([x['bp'] for x in Y if x['far'] > 0]); ins = np.array([x['bp'] for x in Y if x['far'] <= 0]); T = {}
+        if len(out) < 20: continue
+        cut = lambda v, k: float(np.sort(v)[:len(v) - k].mean()); T['breakout'] = dict(stat(out), median=round(float(np.median(out)), 2), won=round(100 * float((out > 0).mean()), 1), without_best_5=round(cut(out, 5), 2), without_best_10=round(cut(out, 10), 2), at_double_cost=round(float(out.mean()) - 1.3, 2)); T['the others'] = dict(stat(ins), median=round(float(np.median(ins)), 2), won=round(100 * float((ins > 0).mean()), 1), without_best_5=round(cut(ins, 5), 2), without_best_10=round(cut(ins, 10), 2))
+        yr = np.array([x['d'][:4] for x in Y]); f = np.array([x['far'] > 0 for x in Y]); v = np.array([x['bp'] for x in Y]); obs = v[f].mean() - v[~f].mean(); n = 0
+        for _ in range(5000):
+            g = f.copy()
+            for y in set(yr): ix = np.flatnonzero(yr == y); g[ix] = rng.permutation(g[ix])
+            n += v[g].mean() - v[~g].mean() >= obs
+        T['difference, bp'] = round(float(obs), 2); T['chance of that by luck (days shuffled within each year)'] = round((n + 1) / 5001, 4)
+        T['by distance past the night (day ranges)'] = {k: stat([x['bp'] for x in Y if lo < x['far'] <= hi]) for k, lo, hi in (('inside by over 0.20', -99, -.2), ('inside 0.10-0.20', -.2, -.1), ('inside 0.05-0.10', -.1, -.05), ('inside under 0.05', -.05, 0), ('beyond under 0.05', 0, .05), ('beyond 0.05-0.10', .05, .1), ('beyond over 0.10', .1, 99))}
+        T['two ways'] = {f'{"breakout" if u else "inside"}, {nm}': stat([x['bp'] for x in Y if (x['far'] > 0) == u and g(x)]) for u in (True, False) for nm, g in (('long', lambda x: x['side'] == 1), ('short', lambda x: x['side'] == -1), ('candle under its normal size', lambda x: x['body'] is not None and x['body'] < 1), ('candle over its normal size', lambda x: x['body'] is not None and x['body'] >= 1), ('strong', lambda x: x['strong']))}
+        T['in R, tickets the bot would take'] = {k: dict(stat([x['R'] for x in Y if (x['far'] > 0) == u and x['ok']]), stop_bp=round(float(np.median([x['risk'] for x in Y if (x['far'] > 0) == u and x['ok']] or [0])), 1), stopped_in_15_min=round(100 * float(np.mean([x['min'] < 590 for x in Y if (x['far'] > 0) == u and x['ok']] or [0])), 1)) for k, u in (('breakout', True), ('the others', False))}
+        S[p] = T
+    if c.DATA == 'lockbox2010' and s == 'NQ':
+        import noisetrend as NTR
+        T_, O, H, L, C, n, mins, dd, wd = c.prep(s); at = {(dd[i], mins[i]): i for i in range(n)}; opn = {r['d']: (r['cl'], r['side']) for r in days}; B = {}
+        for nm, tr in (('noise trend', NTR.trades(c, s)), ('ATR band', [t for t in c.atrband(s) if t['date'] not in c.FOMC])):
+            tr = [t for t in tr if t['date'] in N and (t['date'], t['entry_min'] - 1) in at and t['cost'] <= .1]; px = lambda t: C[at[(t['date'], t['entry_min'] - 1)]]; way = lambda t, a, b, x: (x > a) if t['side'] == 1 else (x < b); net = lambda t: t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']; Z = lambda t: N[t['date']]
+            F = {'all': lambda t: True, 'price past the night, its way': lambda t: way(t, Z(t)['hi'], Z(t)['lo'], px(t)), 'price still inside the night (or the wrong end)': lambda t: not way(t, Z(t)['hi'], Z(t)['lo'], px(t)), 'price past yesterday, its way': lambda t: way(t, Z(t)['yhi'], Z(t)['ylo'], px(t)), 'price not past yesterday': lambda t: not way(t, Z(t)['yhi'], Z(t)['ylo'], px(t)), 'the opening candle broke the night, its way': lambda t: t['date'] in opn and way(t, Z(t)['hi'], Z(t)['lo'], opn[t['date']][0]), 'the opening candle did not': lambda t: not (t['date'] in opn and way(t, Z(t)['hi'], Z(t)['lo'], opn[t['date']][0])),
+                 'past the night and past yesterday': lambda t: way(t, Z(t)['hi'], Z(t)['lo'], px(t)) and way(t, Z(t)['yhi'], Z(t)['ylo'], px(t)), 'past neither': lambda t: not way(t, Z(t)['hi'], Z(t)['lo'], px(t)) and not way(t, Z(t)['yhi'], Z(t)['ylo'], px(t))}
+            B[nm] = {k: {p: stat([net(t) for t in tr if a <= t['date'] < b and f(t)]) for p, (a, b) in PER.items()} for k, f in F.items()}
+        S['other rules, R a trade after costs'] = B
+    json.dump(S, open(f'{A}/ql_look6_{c.DATA}_{s}.json', 'w'), indent=1); print('look 6', c.DATA, s, len(X))
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
+    if sys.argv[1] == 'look6': look6(*sys.argv[2:]); sys.exit()
     if sys.argv[1] in ('look4', 'look5'): (look4 if sys.argv[1] == 'look4' else look5)(); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
