@@ -138,12 +138,14 @@ def night_fetch(connect, state, ids, day):
 
 def night_break(state, trades, day):
     """Did QuantLab's opening candle close beyond the overnight range on its trade's side? True / False / None = not known. Decided once, at the signal."""
-    n = state.get('night') or {}; q = next((t for t in trades if t.get('strategy') == 'quantlab'), None)
+    n = state.get('night') or {}; n = n if n.get('day') == day.isoformat() else {}; q = next((t for t in trades if t.get('strategy') == 'quantlab'), None)
     if q is None: return None
-    if n.get('day') == day.isoformat() and n.get('side') == q['side'] and n.get('out') is not None: return n['out']
-    _, b, e = night_bounds(day); x = _BARS.get(EPIC['NQ'], {}).get(e - 60); out = None
-    if x is not None and n.get('day') == day.isoformat() and n.get('bars', 0) >= NIGHT_MIN_BARS: out = bool(x[3] > n['hi'] if q['side'] == 1 else x[3] < n['lo'])
-    state['night'] = dict(n, side=q['side'], close=x[3] if x else None, out=out); event(dict(kind='night', signal=q['id'], **state['night'])); return out
+    if n.get('side') == q['side'] and n.get('out') is not None: return n['out']
+    x = _BARS.get(EPIC['NQ'], {}).get(night_bounds(day)[2] - 60); out = None                                  # the 09:34 bar
+    if x is not None and n.get('bars', 0) >= NIGHT_MIN_BARS: out = bool(x[3] > n['hi'] if q['side'] == 1 else x[3] < n['lo'])
+    new = dict(n, day=day.isoformat(), side=q['side'], close=x[3] if x else None, out=out)
+    if new != n: state['night'] = new; event(dict(kind='night', signal=q['id'], **new))                    # (once, not every minute)
+    return out
 
 def rel_stop(dist, digits):
     """Stop distance in cTrader's 1/100000 units, rounded OUT to the symbol's price step (never tighter than asked)."""

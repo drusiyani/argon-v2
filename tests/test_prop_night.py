@@ -68,3 +68,9 @@ def test_a_whole_minute_with_the_ticket(loopenv, monkeypatch, close, held):
     R.cycle(lambda: fc, s, b, 575, DAY, IDS, True)
     assert (s['trades']['ql']['status'] == 'open') is held and s['trades']['nt']['status'] == 'open'
     if not held: assert 'did not break the overnight range' in s['trades']['ql']['reason']
+
+def test_an_unknown_night_is_logged_once_not_every_minute(monkeypatch):
+    seen = []; monkeypatch.setattr(R, 'event', lambda r: seen.append(r)); s = st(); q = [trade(id='q', side=1)]
+    for _ in range(5): assert R.night_break(s, q, DAY) is None
+    assert len(seen) == 1 and s['night']['out'] is None
+    c = Tape(tape(DAY)); R.night_fetch(lambda: c, s, IDS, DAY); R.ct_bars(lambda: c, IDS, 'US100', DAY, at(DAY, 9, 35)); assert R.night_break(s, q, DAY) is True and len(seen) == 3   # the range came after all
