@@ -1,6 +1,6 @@
 # Batch 221: the best size in every state of the account
 
-Written 24 Dec 2026, 23:45 UK, before any code ran on real data.
+Written 24 Dec 2026, 23:29 UK, before any code ran on real data.
 
 **Why.** Every size rule tried so far (lock-in, step 2 smaller, brake, throttle, cushion, tickets by level) was a guess, tested
 one at a time. How far they are from the best possible was never known. For a given set of trading days that best can be worked
