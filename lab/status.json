@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-24T13:11:48Z",
+ "updated": "2026-12-24T14:17:21Z",
  "state": "found",
- "headline": "QuantLab dug",
+ "headline": "QuantLab fixed",
  "found": [
+  {
+   "batch": 206,
+   "name": "QuantLab: breakouts only"
+  },
   {
    "batch": 191,
    "name": "Lock +10% once funded"
-  },
-  {
-   "batch": 186,
-   "name": "QuantLab halved, off once funded"
   },
   {
    "batch": 184,
@@ -21,8 +21,13 @@
   }
  ],
  "queue": 0,
- "tested": 205,
+ "tested": 206,
  "recent": [
+  {
+   "batch": 206,
+   "name": "QuantLab, one account",
+   "result": "passed"
+  },
   {
    "batch": 205,
    "name": "Breakouts, in the account",
@@ -106,11 +111,6 @@
   {
    "batch": 189,
    "name": "Noise trend gets its place",
-   "result": "failed"
-  },
-  {
-   "batch": 188,
-   "name": "Day stop on the server",
    "result": "failed"
   }
  ],
