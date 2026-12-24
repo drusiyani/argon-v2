@@ -1,0 +1,48 @@
+name: One-off analysis - batch 209 (QuantLab on opens that break out of the night, other markets)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-analysis
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: FX 1-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 150
+        run: |
+          mkdir -p /tmp/dk
+          for ins in deuidxeur gbridxgbp jpnidxjpy ausidxaud hkgidxhkd xauusd xagusd lightcmdusd eurusd gbpusd usdjpy usa30idxusd ussc2000idxusd; do for y in $(seq 2010 2026); do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-22"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls /tmp/dk | wc -l
+          ls -la /tmp/dk | awk '{print $5, $9}' | sort -k2 | awk '{split($2,a,"-"); n[a[1]]++; b[a[1]]+=$1} END {for (k in n) print k, n[k], b[k]}'
+      - name: QuantLab on every market (one process each) and combine
+        run: |
+          for k in DAX FTSE Nikkei ASX HangSeng gold silver oil EURUSD GBPUSD USDJPY Dow Russell; do echo $k; done | xargs -P 4 -I{} sh -c 'python analysis/xfer2.py run {} 2>&1 | tail -n 3 || echo "FAILED {}"'
+          python analysis/xfer2.py combine
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/batch209.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 209 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1
