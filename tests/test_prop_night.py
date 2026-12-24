@@ -74,3 +74,36 @@ def test_an_unknown_night_is_logged_once_not_every_minute(monkeypatch):
     for _ in range(5): assert R.night_break(s, q, DAY) is None
     assert len(seen) == 1 and s['night']['out'] is None
     c = Tape(tape(DAY)); R.night_fetch(lambda: c, s, IDS, DAY); R.ct_bars(lambda: c, IDS, 'US100', DAY, at(DAY, 9, 35)); assert R.night_break(s, q, DAY) is True and len(seen) == 3   # the range came after all
+
+# --- the noise trend and the night's side (batches 210 / 214)
+def side_of(day, **k):
+    c = Tape(tape(day, **k)); s = st(); R.night_fetch(lambda: c, s, IDS, day); R.ct_bars(lambda: c, IDS, 'US100', day, at(day, 9, 45)); return R.night_side(s, day), s
+
+@pytest.mark.parametrize('close,half', [(25000.25, 1), (24999.75, -1), (25000.0, 0), (25300.0, 1), (24700.0, -1)])
+def test_the_half_the_opening_candle_closed_in(monkeypatch, close, half):
+    monkeypatch.setattr(R, 'NT_NIGHT', 0.0); k, s = side_of(DAY, close=close); assert k == half and s['night']['half'] == half
+    assert R.nt_limit(s, DAY) == ({-half: 0.0} if half else {})
+    R._BARS.clear(); assert R.night_side(s, DAY) == half                                                       # kept for the rest of the day (also by the afternoon job, from the state file)
+    assert R.night_side(s, MON) is None and R.nt_limit(s, MON) == {}                                             # yesterday's answer is not today's
+
+def test_an_unknown_night_changes_nothing_and_none_switches_it_off(monkeypatch):
+    monkeypatch.setattr(R, 'NT_NIGHT', 0.0); assert side_of(DAY, skip=400)[0] is None and R.nt_limit(side_of(DAY, skip=400)[1], DAY) == {} and R.nt_limit(st(), DAY) == {}
+    k, s = side_of(DAY, close=24950.0); assert R.nt_limit(s, DAY) == {1: 0.0}; monkeypatch.setattr(R, 'NT_NIGHT', None); assert R.nt_limit(s, DAY) == {} and R.ql_limit(s, [], DAY, 'step1')['nt_x'] == {}
+
+@pytest.mark.parametrize('share,close,side,want', [(0.0, 24950.0, 1, None), (0.0, 25050.0, 1, 1.0), (0.0, 25050.0, -1, None), (0.0, 24950.0, -1, 1.0), (0.5, 24950.0, 1, 0.5), (0.0, 25000.0, 1, 1.0), (None, 24950.0, 1, 1.0)])
+def test_a_whole_minute_with_a_noise_trend_ticket(loopenv, monkeypatch, share, close, side, want):
+    """09:45 end to end: against the night's side no ticket (or a share of it), with it the full one; the ATR band is not touched."""
+    fc, _ = loopenv; bars = tape(DAY, close=close); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in bars if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'NT_NIGHT', share)
+    P = 25100.0; mk = lambda i, s, k: trade(id=i, entry_min=585, strategy=k, side=s, entry=P, stop=P - 100 * s); nt = mk('nt', side, 'noisetrend'); ab = mk('ab', side, 'atrband')
+    def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0): R.ct_bars(lambda: fc, IDS, 'US100', day, at(day, 9, 45)); return [nt, ab], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=584)
+    monkeypatch.setattr(R.MI, 'compute', compute); s = R.load_state(DAY); b = B.load_state(); R.cycle(lambda: fc, s, b, 588, DAY, IDS, True); v = s['trades']
+    assert v['ab']['status'] == 'open'
+    if want is None: assert v['nt']['status'] == 'skipped' and "against the night's side" in v['nt']['reason']
+    else: assert v['nt']['status'] == 'open' and abs(v['nt']['volume'] / v['ab']['volume'] - want) < .02 and (("against the night's side" in (v['nt']['size_note'] or '')) == (want < 1))
+
+def test_the_night_is_asked_for_again_later_in_the_day_if_it_is_missing(loopenv, monkeypatch):
+    fc, _ = loopenv; bars = tape(DAY); n = []; monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: n.append(1) or [x for x in bars if a / 1000 <= x[0] <= b / 1000])
+    monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: ([], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=766))); s = R.load_state(DAY); b = B.load_state()
+    R.cycle(lambda: fc, s, b, 767, DAY, IDS, True); assert not n and 'night' not in s
+    R.cycle(lambda: fc, s, b, 770, DAY, IDS, True); assert len(n) == 1 and s['night']['bars'] == 930
+    R.cycle(lambda: fc, s, b, 775, DAY, IDS, True); assert len(n) == 1

@@ -291,6 +291,15 @@ def test_wire_timeout_when_server_silent():
     with pytest.raises((CT.CTraderError, socket.timeout, TimeoutError)): c.positions()
 
 # ---------------------------------------------------------------- batch 88 lead sizing
+def test_funded_sizes_follow_the_cushion(monkeypatch):
+    """Batches 211 / 213: once funded x 1 + 0.5 x (equity / level start - 1) / 10%, between x0.25 and x1.5; the steps never."""
+    st = dict(phase='funded', start_balance=5000.0, ewv=0.005 ** 2)
+    for eq, want in ((5000.0, 1.0), (4750.0, .75), (4500.0, .5), (5200.0, 1.2), (5400.0, 1.4), (5500.0, 1.5), (6000.0, 1.5), (3000.0, .25)): assert abs(P.size_mult(st, eq)[0] - want) < 1e-9 and abs(P.size_mult(st, eq, brake=False)[0] - want) < 1e-9
+    assert any('cushion x1.40' in n for n in P.size_mult(st, 5400.0)[1]) and not any('cushion' in n for n in P.size_mult(st, 5000.0)[1])
+    st['ewv'] = 0.03 ** 2; assert abs(P.size_mult(st, 5400.0)[0] - .7) < 1e-9 and abs(P.size_mult(st, 5400.0, brake=False)[0] - 1.4) < 1e-9      # the vol brake works on top
+    for ph in ('step1', 'step2'): assert not any('cushion' in n for eq in (4700.0, 5200.0) for n in P.size_mult(dict(phase=ph, start_balance=5000.0), eq)[1])
+    monkeypatch.setattr(P, 'FUNDED_CUSHION', 0); st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5400.0)[0] == 1.0 and P.size_mult(st, 4600.0)[0] == 1.0
+
 def test_size_mult_throttle_lockin_step2(monkeypatch):
     monkeypatch.setattr(P, 'THROTTLE', True)
     st = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])

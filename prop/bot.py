@@ -47,6 +47,8 @@ THROTTLE = False                                       # batch 99
 STEPS_BRAKE = False                                    # batch 133 G (Dru, 13 Dec)
 VOL_TARGET = 0.01                                     # the daily swing a new account is assumed to have (the simulator's start value)
 FUNDED_BRAKE = 0.015                                  # batch 91: size x clip(this / the account's recent daily swing, 0.5, 1), funded only; was 1%, 1.5% since batch 161
+FUNDED_CUSHION = 0.5                                  # batches 211 / 213: once funded everything (core, tickets, Tokyo leg) is sized with the room above the floor: x 1 + this x (equity / level start - 1) / 10%,
+CUSHION_LIMITS = (0.25, 1.5)                          # between these. At -5% x0.75, at the start x1, at +8% x1.4. 0 = off. One account lives longer (after a year 26 / 45% still funded instead of 17 / 24%)
 LADDER = (2500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000)   # High Stakes levels: profit left inside is a cushion,
                                                       # not a new start (b158, b161) - loss floor and targets stay on the level's own size
 def official_start(bal):
@@ -99,6 +101,9 @@ def size_mult(st, eq, brake=True):
     if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
     if ph == 'funded' and SIZES['step1']['K'] / SIZES['funded']['K'] > 1.5:   # G (13 Dec): decide funded sizing with The5ers
         notes.append('SIZE GAP: Steps rule risk > 1.5x funded - check The5ers before trading funded')
+    if ph == 'funded' and FUNDED_CUSHION:
+        cu = min(CUSHION_LIMITS[1], max(CUSHION_LIMITS[0], round(1 + FUNDED_CUSHION * (x - 1) / FIRM_TOTAL, 9)))
+        if cu != 1: m *= cu; notes.append(f'cushion x{cu:.2f}')
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
         notes.append('no vol brake in the steps'); return m, notes

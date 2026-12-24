@@ -8,7 +8,7 @@ Plan from `analysis/batch85.py` (Classic $39, `crypto1_then_half`): during the c
 | cTrader connection | `ctrader.py` | built, offline-tested; not yet run against a real account |
 | Core + crypto, daily at ~15:50 New York | `bot.py` (`trade`) | built; manual runs only |
 | Loss guards (4% a day; in total the firm's own 10% floor; the firm's day limit is 5%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
-| Intraday rules (0.9% risk in the steps, 0.7% funded; QuantLab only on opens that break out of the overnight range, at most 2.5x equity, off once funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
+| Intraday rules (0.9% risk in the steps, 0.7% funded; QuantLab only on opens that break out of the overnight range, at most 2.5x equity, off once funded; the noise trend only with the night's side), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
 
 **Secrets** (GitHub only, never in chat or files): `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN`,
 optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at openapi.ctrader.com by the account holder.
@@ -61,6 +61,11 @@ the next level; once it is there run `reset-cycle` (works while the bot is stopp
 **QuantLab and the total stop from b182-b206 (28 Dec):** QuantLab trades only when its opening candle (09:30-09:34 New York) closes beyond the overnight high (a long) or low (a short) of 18:00-09:29, read from the broker's own
 one-minute bars; one ticket holds at most 2.5x equity (`rules.py` `QL_NIGHT_MAX`); on every other day (`QL_EXPO_MAX`), and once funded, there is no QuantLab. If the overnight bars are missing it is not a breakout day. Ticket sizes stay at 0.9% in the steps and
 0.7% once funded. The bot no longer stops for good at -8.5% but trades on to the firm's own floor at -10%. Day stop 4%, 8x exposure cap, two tickets at most, every ticket's own stop: unchanged. The check itself is proved against the simulator by `night_parity.py` (3,913 of 3,914 days). After every change to `rules.py` run the replay of the live order code against the simulator (`analysis/replay.py`, workflow batch181).
+
+**The noise trend and the night's side (batches 210, 214, 215; 28 Dec):** a noise-trend ticket is taken only towards the half of the overnight range (18:00-09:29 New York, the broker's own bars) in which the opening candle closed: long after an open in the upper half, short after one in the lower half
+(`rules.py` `NT_NIGHT` = share of its size a ticket the other way gets; 0 = none, None = off). About one signal in four is left out. If the overnight bars are missing nothing changes. `night_parity.py` checks this answer too. The ATR band, the expiry rule and the Tokyo leg do not look at the night.
+
+**Once funded, sizes follow the cushion (`bot.py` `FUNDED_CUSHION`, batches 211 / 213; 28 Dec):** core, tickets and Tokyo leg x 1 + 0.5 x (equity / the level's start balance - 1) / 10%, never under x0.25 or over x1.5: x0.75 at -5%, x1 at the start, x1.4 with 8% left inside. The vol brake works on top. The steps do not use it.
 
 **Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
 start balance ($25 on $5K), as min(midnight balance, midnight equity) minus the previous day's balance; 3 such days per
