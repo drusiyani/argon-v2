@@ -19,13 +19,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet numpy yfinance lxml holidays
-      - name: The look (explains batch 205, chooses nothing)
+      - name: The ninth look (Nasdaq 2010-2020; the noise trend on the S&P 500, both eras)
         env:
           ARGON_FULL: '1'
         run: |
-          for e in lockbox2010 databento; do (ARGON_DATA=$e python analysis/ql_look.py look8 > /tmp/l8_$e.txt 2>&1 || { echo FAILED $e; tail -n 20 /tmp/l8_$e.txt; }) & done; wait
+          for x in "lockbox2010 NQ" "lockbox2010 ES" "databento ES"; do set -- $x; (ARGON_DATA=$1 python analysis/ql_look.py look9 $2 > /tmp/l9_$1$2.txt 2>&1 || { echo FAILED $x; tail -n 20 /tmp/l9_$1$2.txt; }) & done; wait
       - name: Save results
         run: |
           git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
-          git add analysis/ql_look8_*.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
+          git add analysis/ql_look9_*.json; git commit -qm "analysis: QuantLab taken apart, 2010-2020 (a look)" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1

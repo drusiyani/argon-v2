@@ -309,8 +309,48 @@ def look8():
         S[p] = T
     S['days with no overnight range'] = [(r['d'], round(w[0] / r['entry'] * 1e4 - 1.3, 1)) for r, w in base if r['d'] not in N and r['d'] >= '2015-09']
     json.dump(S, open(f'{A}/ql_look8_{c.DATA}_NQ.json', 'w'), indent=1); print('look 8', c.DATA)
+def look9(s='NQ'):
+    """Ninth look (24 Dec, "keep looking harder"). Nasdaq 2010-2020 only: (b) a LATER break of the night - the first five-minute close past its end after 09:35 on days when the opening candle stayed inside; (d) a second try on breakout days after QuantLab's
+    ticket was stopped. S&P 500, any era: (a) does the noise trend earn more on days when the opening candle broke the night its way? (seen on the Nasdaq already, so the S&P has to say)."""
+    import noisetrend as NTR
+    days, TK = load(s); N = night(s); S = {}; PER = {'2010-15': ('2010', '2015-09'), '2015-20': ('2015-09', '2021')} if c.DATA == 'lockbox2010' else {'2021-23': ('2021', '2024'), '2024-26': ('2024', '2027'), '2021-26': ('2021', '2027')}
+    brk = {r['d']: 1 if r['cl'] > N[r['d']]['hi'] else -1 if r['cl'] < N[r['d']]['lo'] else 0 for r in days if r['d'] in N}; net = lambda t: t['gross'] - t['cost'] - SPREAD * t['entry'] / t['risk_pts']
+    tr = [t for t in NTR.trades(c, s) if t['cost'] <= (.1 if s == 'NQ' else .2) and t['date'] in brk]
+    S['noise trend, R after costs'] = {k: {p: stat([net(t) for t in tr if a <= t['date'] < b and f(t)]) for p, (a, b) in PER.items()} for k, f in {'all': lambda t: True, 'the open broke the night its way': lambda t: brk[t['date']] == t['side'], 'inside the night': lambda t: brk[t['date']] == 0, 'broke it the other way': lambda t: brk[t['date']] == -t['side']}.items()}
+    S['noise trend, bp'] = {k: {p: stat([(t['exit'] - t['entry']) * t['side'] / t['entry'] * 1e4 - 1.3 for t in tr if a <= t['date'] < b and f(t)]) for p, (a, b) in PER.items()} for k, f in {'broke its way': lambda t: brk[t['date']] == t['side'], 'the rest': lambda t: brk[t['date']] != t['side']}.items()}
+    if s == 'NQ' and c.DATA == 'lockbox2010':
+        D0 = [dict(r, entry=r['entry'] - r['side'] * 2 * TK) for r in days if r['d'] in N]; EX = {'0.10 average': (('atr', .10), 'ema'), '0.10 ch3': (('atr', .10), ('ch', 3.0)), '0.20 ch4': (('atr', .20), ('ch', 4.0)), '0.30 close': (('atr', .30), 'eod')}; bp = lambda r, w: w[0] / r['entry'] * 1e4 - 1.3; per = lambda X: {p: stat([z for d, z in X if a <= d < b]) for p, (a, b) in PER.items()}
+        WIN = {'09:40-10:00': (575, 600), '10:00-10:30': (600, 630), '10:30-11:30': (630, 690), '11:30-13:00': (690, 780), '13:00-15:00': (780, 900), 'all to 11:30': (575, 690)}; L = []
+        for r in D0:
+            z = N[r['d']]
+            if brk[r['d']]: continue
+            for k, b in enumerate(r['seq'][:-1]):
+                m = b['m'][-1] + 1
+                if m > 900: break
+                sd = 1 if b['cl'] > z['hi'] else -1 if b['cl'] < z['lo'] else 0
+                if sd: L.append((m, dict(r, side=sd, entry=b['nxt'], hi=b['hi'], lo=b['lo'], seq=r['seq'][k + 1:]))); break
+        S['days without a break at 09:35'] = sum(v == 0 for v in brk.values()); S['of these a later break by 15:00'] = len(L)
+        for en, (st, tp) in EX.items():
+            X = [(m, r['d'], bp(r, w)) for m, r in L for w in [walk(r, 0.0, st, tp)] if w]; S[f'later break, {en}'] = {k: per([(d, z) for m, d, z in X if a < m <= b]) for k, (a, b) in WIN.items()}
+        X = {en: [] for en in EX}; first = []
+        for r in D0:
+            if brk[r['d']] != r['side']: continue
+            w = walk(r, 0.0, ('atr', .10), 'ema')
+            if not w or w[3] != 'stop' or w[1] >= 660: continue
+            first.append((r['d'], bp(r, w))); top = r['hi'] if r['side'] == 1 else r['lo']
+            for k, b in enumerate(r['seq'][:-1]):
+                if b['m'][0] <= w[1] or b['m'][-1] + 1 > 690: continue
+                if (b['cl'] > top) if r['side'] == 1 else (b['cl'] < top):
+                    r2 = dict(r, entry=b['nxt'], hi=b['hi'], lo=b['lo'], seq=r['seq'][k + 1:])
+                    for en, (st, tp) in EX.items():
+                        w2 = walk(r2, 0.0, st, tp)
+                        if w2: X[en].append((r['d'], bp(r2, w2)))
+                    break
+        S['breakout days whose first ticket was stopped before 11:00'] = per(first)
+        for en in EX: S[f'second try on them, {en}'] = per(X[en])
+    json.dump(S, open(f'{A}/ql_look9_{c.DATA}_{s}.json', 'w'), indent=1); print('look 9', c.DATA, s, len(tr))
 if __name__ == '__main__':
     if sys.argv[1] == 'check': sys.exit(0 if check(*sys.argv[2:]) else 1)
-    if sys.argv[1] == 'look6': look6(*sys.argv[2:]); sys.exit()
+    if sys.argv[1] in ('look6', 'look9'): globals()[sys.argv[1]](*sys.argv[2:]); sys.exit()
     if sys.argv[1] in ('look4', 'look5', 'look7', 'look8'): globals()[sys.argv[1]](); sys.exit()
     (look3 if sys.argv[1] == 'look3' else look2 if sys.argv[1] == 'look2' else look)(*sys.argv[2:])
