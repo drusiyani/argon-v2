@@ -1718,3 +1718,14 @@ b186's recipe 70 / 58% and 72 / 54%; with the Tokyo leg at 2.0% on top 71 / 57% 
   already ease that squeeze), and it adds a core round trip per ticket; not run.
 - No Tokyo leg on 25 December and around New Year (importers' fix flow runs, but the rest of the market is shut): one or two days a year, no power to test, same reason as the Christmas-week skip of 17 Dec; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b195-b199 are already logged by the main session).
+
+**Gemini ideas not run (24 Dec, 00:45 UTC; 00:42 UTC email "b199 closed EURUSD, next-bot ready"):** no ideas offered - a recap of b195-b199, now_look and the 21:45 UTC lab run.
+
+**Lab ideas considered (24 Dec, 00:45 UTC; ref = b186's recipe on the corrected day, b191; no batch running, both slots free; the lab keeps 170-179):**
+- The whole core out from 13:55 to 15:56 on Fed announcement days (today only the extra pre-FOMC leg is sold; the drift is earned before the statement, the swing comes after it): ~8 afternoons a year, no power to
+  reach the +5% bar, and b57 already looked at that afternoon; not run.
+- Core sized by the Nasdaq's own recent swing instead of VXN (the bot pays for real moves, not the option premium): the vol-managed core family (b9, b110's other VXN anchors, LOG 6 Dec), and b194 closed the core's size; not run.
+- ATR band only on days the noise trend has no ticket (b198: the band costs in 2015-20 what it earns in 2021-26, so keep it only where it adds a day): a slice picked from results already seen on both eras, and slot,
+  priority and rule-set changes are closed (b183, b189, b198); not run.
+- Replacement accounts bought at $10K instead of $5K once the first payout is banked: a purchase decision, not a bot rule; all risk is a % of the account, so it scales the dollars and not the odds of being funded; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged.
