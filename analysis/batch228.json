@@ -1,0 +1,2211 @@
+{
+ "prereg": "analysis/BATCH228_PREREG.md",
+ "check": {
+  "lockbox2010": {
+   "histories": 80,
+   "same": 80,
+   "days": 18264,
+   "differences": [],
+   "averages": {
+    "full": {
+     "one": [
+      5132.0,
+      5130.6
+     ],
+     "middle": [
+      1306.0,
+      1350.6
+     ],
+     "funded": [
+      78.3,
+      78.3
+     ],
+     "alive": [
+      19.7,
+      19.7
+     ],
+     "again": [
+      4029.1,
+      4038.5
+     ],
+     "accounts": [
+      3.0,
+      2.95
+     ],
+     "unlucky": [
+      1717.0,
+      1717
+     ]
+    },
+    "half": {
+     "one": [
+      1342.0,
+      1341.8
+     ],
+     "middle": [
+      141.0,
+      186.4
+     ],
+     "funded": [
+      64.0,
+      64.0
+     ],
+     "alive": [
+      6.1,
+      6.1
+     ],
+     "again": [
+      1380.8,
+      1381.0
+     ],
+     "accounts": [
+      4.6,
+      4.58
+     ],
+     "unlucky": [
+      224.0,
+      227
+     ]
+    }
+   }
+  },
+  "databento": {
+   "histories": 80,
+   "same": 80,
+   "days": 18412,
+   "differences": [],
+   "averages": {
+    "full": {
+     "one": [
+      7448.3,
+      7448.3
+     ],
+     "middle": [
+      4013.0,
+      4057.9
+     ],
+     "funded": [
+      81.9,
+      81.9
+     ],
+     "alive": [
+      37.2,
+      37.2
+     ],
+     "again": [
+      4942.1,
+      4943.6
+     ],
+     "accounts": [
+      2.3,
+      2.26
+     ],
+     "unlucky": [
+      2320.0,
+      2352
+     ]
+    },
+    "half": {
+     "one": [
+      1113.4,
+      1113.2
+     ],
+     "middle": [
+      136.0,
+      181.5
+     ],
+     "funded": [
+      62.3,
+      62.3
+     ],
+     "alive": [
+      4.9,
+      4.9
+     ],
+     "again": [
+      1256.8,
+      1254.4
+     ],
+     "accounts": [
+      4.6,
+      4.58
+     ],
+     "unlucky": [
+      187.0,
+      187
+     ]
+    }
+   }
+  }
+ },
+ "check_ok": true,
+ "families": {
+  "H4": {
+   "fitted": {
+    "cs": 1.0,
+    "ks": 1.15,
+    "cf": 1.0,
+    "kf": 1.0,
+    "stop": 0.024,
+    "fs": 0.036000000000000004,
+    "cush": 0.0,
+    "buf1": 0.0,
+    "buf2": 0.0
+   },
+   "log": [
+    [
+     "simple rule",
+     10961
+    ],
+    [
+     "funded",
+     11826,
+     {
+      "cf": 1.15,
+      "kf": 1.15
+     }
+    ],
+    [
+     "steps",
+     13394,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ],
+    [
+     "own stop",
+     13417,
+     {
+      "stop": 0.024
+     }
+    ],
+    [
+     "left in",
+     13930,
+     {
+      "buf1": 0.0,
+      "buf2": 0.0
+     }
+    ],
+    [
+     "cushion",
+     14028,
+     {
+      "cush": 0.0
+     }
+    ],
+    [
+     "funded again",
+     14190,
+     {
+      "cf": 1.0,
+      "kf": 1.0
+     }
+    ],
+    [
+     "steps again",
+     14229,
+     {
+      "cs": 1.0,
+      "ks": 1.15
+     }
+    ]
+   ],
+   "money": {
+    "simple": {
+     "lockbox2010": {
+      "full": 16029,
+      "half": 6434
+     },
+     "databento": {
+      "full": 19130,
+      "half": 6134
+     }
+    },
+    "fitted": {
+     "lockbox2010": {
+      "full": 20192,
+      "half": 8720
+     },
+     "databento": {
+      "full": 20723,
+      "half": 7080
+     }
+    }
+   },
+   "gain_2015": 0.287,
+   "taken": "fitted"
+  },
+  "H5": {
+   "fitted": {
+    "cs": 1.15,
+    "ks": 1.15,
+    "cf": 1.15,
+    "kf": 1.15,
+    "stop": 0.04,
+    "fs": 0.046,
+    "cush": 0.0,
+    "buf1": 0.2,
+    "buf2": 0.04
+   },
+   "log": [
+    [
+     "simple rule",
+     9097
+    ],
+    [
+     "funded",
+     9519,
+     {
+      "cf": 1.15,
+      "kf": 1.15
+     }
+    ],
+    [
+     "steps",
+     9815,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ],
+    [
+     "own stop",
+     9815,
+     {
+      "stop": 0.04
+     }
+    ],
+    [
+     "left in",
+     9904,
+     {
+      "buf1": 0.2,
+      "buf2": 0.04
+     }
+    ],
+    [
+     "cushion",
+     10337,
+     {
+      "cush": 0.0
+     }
+    ],
+    [
+     "funded again",
+     10337,
+     {
+      "cf": 1.15,
+      "kf": 1.15
+     }
+    ],
+    [
+     "steps again",
+     10337,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ]
+   ],
+   "money": {
+    "simple": {
+     "lockbox2010": {
+      "full": 13174,
+      "half": 5460
+     },
+     "databento": {
+      "full": 14769,
+      "half": 5027
+     }
+    },
+    "fitted": {
+     "lockbox2010": {
+      "full": 14633,
+      "half": 6426
+     },
+     "databento": {
+      "full": 15686,
+      "half": 5813
+     }
+    }
+   },
+   "gain_2015": 0.13,
+   "taken": "fitted"
+  },
+  "W": {
+   "fitted": {
+    "cs": 1.15,
+    "ks": 1.15,
+    "cf": 0.85,
+    "kf": 0.85,
+    "stop": 0.018,
+    "fs": 0.026,
+    "cush": 0.0,
+    "buf1": 0.0,
+    "buf2": 0.04
+   },
+   "log": [
+    [
+     "simple rule",
+     6774
+    ],
+    [
+     "funded",
+     7069,
+     {
+      "cf": 0.5,
+      "kf": 0.5
+     }
+    ],
+    [
+     "steps",
+     8239,
+     {
+      "cs": 1.0,
+      "ks": 1.15
+     }
+    ],
+    [
+     "own stop",
+     8336,
+     {
+      "stop": 0.018
+     }
+    ],
+    [
+     "left in",
+     8336,
+     {
+      "days": 13
+     }
+    ],
+    [
+     "cushion",
+     8481,
+     {
+      "cush": 0.0
+     }
+    ],
+    [
+     "funded again",
+     9288,
+     {
+      "cf": 0.85,
+      "kf": 0.85
+     }
+    ],
+    [
+     "steps again",
+     9347,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ]
+   ],
+   "money": {
+    "simple": {
+     "lockbox2010": {
+      "full": 8617,
+      "half": 5146
+     },
+     "databento": {
+      "full": 10187,
+      "half": 5538
+     }
+    },
+    "fitted": {
+     "lockbox2010": {
+      "full": 11110,
+      "half": 7755
+     },
+     "databento": {
+      "full": 11691,
+      "half": 6815
+     }
+    }
+   },
+   "gain_2015": 0.371,
+   "taken": "fitted"
+  },
+  "S": {
+   "fitted": {
+    "cs": 1.15,
+    "ks": 1.15,
+    "cf": 1.15,
+    "kf": 0.7,
+    "stop": 0.021,
+    "fs": 0.026,
+    "cush": 0.0,
+    "buf1": 0.0,
+    "buf2": 0.0
+   },
+   "log": [
+    [
+     "simple rule",
+     9071
+    ],
+    [
+     "funded",
+     9528,
+     {
+      "cf": 1.15,
+      "kf": 0.6
+     }
+    ],
+    [
+     "steps",
+     11937,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ],
+    [
+     "own stop",
+     12127,
+     {
+      "stop": 0.021
+     }
+    ],
+    [
+     "left in",
+     14632,
+     {
+      "buf1": 0.0,
+      "buf2": 0.0
+     }
+    ],
+    [
+     "cushion",
+     16675,
+     {
+      "cush": 0.0
+     }
+    ],
+    [
+     "funded again",
+     17085,
+     {
+      "cf": 1.15,
+      "kf": 0.7
+     }
+    ],
+    [
+     "steps again",
+     17085,
+     {
+      "cs": 1.15,
+      "ks": 1.15
+     }
+    ]
+   ],
+   "money": {
+    "simple": {
+     "lockbox2010": {
+      "full": 12896,
+      "half": 5550
+     },
+     "databento": {
+      "full": 16570,
+      "half": 6203
+     }
+    },
+    "fitted": {
+     "lockbox2010": {
+      "full": 21508,
+      "half": 12867
+     },
+     "databento": {
+      "full": 20811,
+      "half": 10063
+     }
+    }
+   },
+   "gain_2015": 0.864,
+   "taken": "fitted"
+  }
+ },
+ "sets": {
+  "H5": {
+   "cs": 1.15,
+   "ks": 1.15,
+   "cf": 1.15,
+   "kf": 1.15,
+   "stop": 0.04,
+   "fs": 0.046,
+   "cush": 0.0,
+   "buf1": 0.2,
+   "buf2": 0.04
+  },
+  "H4": {
+   "cs": 1.0,
+   "ks": 1.15,
+   "cf": 1.0,
+   "kf": 1.0,
+   "stop": 0.024,
+   "fs": 0.036000000000000004,
+   "cush": 0.0,
+   "buf1": 0.0,
+   "buf2": 0.0
+  },
+  "W": {
+   "cs": 1.15,
+   "ks": 1.15,
+   "cf": 0.85,
+   "kf": 0.85,
+   "stop": 0.018,
+   "fs": 0.026,
+   "cush": 0.0,
+   "buf1": 0.0,
+   "buf2": 0.04
+  },
+  "S": {
+   "cs": 1.15,
+   "ks": 1.15,
+   "cf": 1.15,
+   "kf": 0.7,
+   "stop": 0.021,
+   "fs": 0.026,
+   "cush": 0.0,
+   "buf1": 0.0,
+   "buf2": 0.0
+  }
+ },
+ "accounts": {
+  "5K": {
+   "as it is": {
+    "lock full": {
+     "per_year": 4621,
+     "middle_3y": 11896,
+     "unlucky_3y": 4243,
+     "funded_share": 0.639,
+     "months_to_first": 2.6,
+     "bought": 4.1,
+     "size_end_avg": 15877,
+     "size_end_mid": 10000,
+     "own_most": 56,
+     "times_5k": 0.8
+    },
+    "lock half": {
+     "per_year": 1614,
+     "middle_3y": 3585,
+     "unlucky_3y": 983,
+     "funded_share": 0.472,
+     "months_to_first": 3.4,
+     "bought": 6.3,
+     "size_end_avg": 8079,
+     "size_end_mid": 5000,
+     "own_most": 85,
+     "times_5k": 0.8
+    },
+    "data full": {
+     "per_year": 5362,
+     "middle_3y": 15322,
+     "unlucky_3y": 5798,
+     "funded_share": 0.69,
+     "months_to_first": 2.5,
+     "bought": 3.4,
+     "size_end_avg": 17040,
+     "size_end_mid": 12500,
+     "own_most": 52,
+     "times_5k": 0.81
+    },
+    "data half": {
+     "per_year": 1488,
+     "middle_3y": 3266,
+     "unlucky_3y": 873,
+     "funded_share": 0.472,
+     "months_to_first": 3.5,
+     "bought": 6.3,
+     "size_end_avg": 7699,
+     "size_end_mid": 5000,
+     "own_most": 87,
+     "times_5k": 0.83
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 5342,
+     "middle_3y": 11896,
+     "unlucky_3y": 4243,
+     "funded_share": 0.647,
+     "months_to_first": 2.6,
+     "bought": 3.8,
+     "size_end_avg": 30234,
+     "size_end_mid": 12500,
+     "own_most": 56,
+     "times_5k": 0.92
+    },
+    "lock half": {
+     "per_year": 1645,
+     "middle_3y": 3585,
+     "unlucky_3y": 983,
+     "funded_share": 0.473,
+     "months_to_first": 3.4,
+     "bought": 6.2,
+     "size_end_avg": 9144,
+     "size_end_mid": 5000,
+     "own_most": 85,
+     "times_5k": 0.82
+    },
+    "data full": {
+     "per_year": 7030,
+     "middle_3y": 17180,
+     "unlucky_3y": 5798,
+     "funded_share": 0.704,
+     "months_to_first": 2.5,
+     "bought": 2.8,
+     "size_end_avg": 49521,
+     "size_end_mid": 25000,
+     "own_most": 52,
+     "times_5k": 1.06
+    },
+    "data half": {
+     "per_year": 1530,
+     "middle_3y": 3266,
+     "unlucky_3y": 873,
+     "funded_share": 0.472,
+     "months_to_first": 3.5,
+     "bought": 6.2,
+     "size_end_avg": 8788,
+     "size_end_mid": 5000,
+     "own_most": 87,
+     "times_5k": 0.85
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 5790,
+     "middle_3y": 13048,
+     "unlucky_3y": 5219,
+     "funded_share": 0.611,
+     "months_to_first": 2.2,
+     "bought": 5.3,
+     "size_end_avg": 23167,
+     "size_end_mid": 10000,
+     "own_most": 64,
+     "times_5k": 1.0
+    },
+    "lock half": {
+     "per_year": 2014,
+     "middle_3y": 4520,
+     "unlucky_3y": 1394,
+     "funded_share": 0.442,
+     "months_to_first": 3.0,
+     "bought": 8.2,
+     "size_end_avg": 7679,
+     "size_end_mid": 5000,
+     "own_most": 105,
+     "times_5k": 1.0
+    },
+    "lock none": {
+     "per_year": 580,
+     "middle_3y": 1285,
+     "unlucky_3y": -148,
+     "funded_share": 0.292,
+     "months_to_first": 4.1,
+     "bought": 12.7,
+     "size_end_avg": 3422,
+     "size_end_mid": 0,
+     "own_most": 206,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 6657,
+     "middle_3y": 15620,
+     "unlucky_3y": 6247,
+     "funded_share": 0.642,
+     "months_to_first": 2.2,
+     "bought": 4.7,
+     "size_end_avg": 27548,
+     "size_end_mid": 10000,
+     "own_most": 60,
+     "times_5k": 1.0
+    },
+    "data half": {
+     "per_year": 1799,
+     "middle_3y": 4108,
+     "unlucky_3y": 1225,
+     "funded_share": 0.415,
+     "months_to_first": 3.1,
+     "bought": 8.9,
+     "size_end_avg": 6835,
+     "size_end_mid": 5000,
+     "own_most": 112,
+     "times_5k": 1.0
+    },
+    "data none": {
+     "per_year": 389,
+     "middle_3y": 775,
+     "unlucky_3y": -455,
+     "funded_share": 0.241,
+     "months_to_first": 4.5,
+     "bought": 15.1,
+     "size_end_avg": 2760,
+     "size_end_mid": 0,
+     "own_most": 270,
+     "times_5k": null
+    }
+   }
+  },
+  "25K": {
+   "as it is": {
+    "lock full": {
+     "per_year": 10134,
+     "middle_3y": 28257,
+     "unlucky_3y": 15286,
+     "funded_share": 0.623,
+     "months_to_first": 2.6,
+     "bought": 5.4,
+     "size_end_avg": 34446,
+     "size_end_mid": 30000,
+     "own_most": 275,
+     "times_5k": 1.75
+    },
+    "lock half": {
+     "per_year": 4821,
+     "middle_3y": 13334,
+     "unlucky_3y": 4641,
+     "funded_share": 0.468,
+     "months_to_first": 3.4,
+     "bought": 7.0,
+     "size_end_avg": 22036,
+     "size_end_mid": 25000,
+     "own_most": 411,
+     "times_5k": 2.39
+    },
+    "data full": {
+     "per_year": 10276,
+     "middle_3y": 29213,
+     "unlucky_3y": 17162,
+     "funded_share": 0.678,
+     "months_to_first": 2.5,
+     "bought": 4.9,
+     "size_end_avg": 32840,
+     "size_end_mid": 30000,
+     "own_most": 257,
+     "times_5k": 1.54
+    },
+    "data half": {
+     "per_year": 4401,
+     "middle_3y": 12242,
+     "unlucky_3y": 4076,
+     "funded_share": 0.47,
+     "months_to_first": 3.5,
+     "bought": 7.0,
+     "size_end_avg": 21061,
+     "size_end_mid": 25000,
+     "own_most": 421,
+     "times_5k": 2.45
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 13008,
+     "middle_3y": 34259,
+     "unlucky_3y": 16687,
+     "funded_share": 0.648,
+     "months_to_first": 2.6,
+     "bought": 3.8,
+     "size_end_avg": 83589,
+     "size_end_mid": 50000,
+     "own_most": 275,
+     "times_5k": 2.25
+    },
+    "lock half": {
+     "per_year": 5339,
+     "middle_3y": 14151,
+     "unlucky_3y": 4641,
+     "funded_share": 0.473,
+     "months_to_first": 3.4,
+     "bought": 6.2,
+     "size_end_avg": 31548,
+     "size_end_mid": 25000,
+     "own_most": 411,
+     "times_5k": 2.65
+    },
+    "data full": {
+     "per_year": 15522,
+     "middle_3y": 41417,
+     "unlucky_3y": 20518,
+     "funded_share": 0.704,
+     "months_to_first": 2.5,
+     "bought": 2.8,
+     "size_end_avg": 128472,
+     "size_end_mid": 75000,
+     "own_most": 257,
+     "times_5k": 2.33
+    },
+    "data half": {
+     "per_year": 5043,
+     "middle_3y": 13155,
+     "unlucky_3y": 4076,
+     "funded_share": 0.472,
+     "months_to_first": 3.5,
+     "bought": 6.2,
+     "size_end_avg": 30896,
+     "size_end_mid": 25000,
+     "own_most": 421,
+     "times_5k": 2.8
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 14633,
+     "middle_3y": 39008,
+     "unlucky_3y": 20349,
+     "funded_share": 0.616,
+     "months_to_first": 2.2,
+     "bought": 5.3,
+     "size_end_avg": 66205,
+     "size_end_mid": 40000,
+     "own_most": 323,
+     "times_5k": 2.53
+    },
+    "lock half": {
+     "per_year": 6426,
+     "middle_3y": 17403,
+     "unlucky_3y": 6095,
+     "funded_share": 0.446,
+     "months_to_first": 3.0,
+     "bought": 8.4,
+     "size_end_avg": 25688,
+     "size_end_mid": 25000,
+     "own_most": 527,
+     "times_5k": 3.19
+    },
+    "lock none": {
+     "per_year": 2259,
+     "middle_3y": 5602,
+     "unlucky_3y": -751,
+     "funded_share": 0.292,
+     "months_to_first": 4.1,
+     "bought": 12.8,
+     "size_end_avg": 14156,
+     "size_end_mid": 0,
+     "own_most": 1037,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 15686,
+     "middle_3y": 41578,
+     "unlucky_3y": 22674,
+     "funded_share": 0.636,
+     "months_to_first": 2.2,
+     "bought": 5.0,
+     "size_end_avg": 73296,
+     "size_end_mid": 40000,
+     "own_most": 303,
+     "times_5k": 2.36
+    },
+    "data half": {
+     "per_year": 5813,
+     "middle_3y": 15704,
+     "unlucky_3y": 5466,
+     "funded_share": 0.415,
+     "months_to_first": 3.1,
+     "bought": 9.1,
+     "size_end_avg": 23335,
+     "size_end_mid": 25000,
+     "own_most": 563,
+     "times_5k": 3.23
+    },
+    "data none": {
+     "per_year": 1491,
+     "middle_3y": 3443,
+     "unlucky_3y": -2288,
+     "funded_share": 0.241,
+     "months_to_first": 4.5,
+     "bought": 15.2,
+     "size_end_avg": 11745,
+     "size_end_mid": 0,
+     "own_most": 1355,
+     "times_5k": null
+    }
+   }
+  },
+  "50K": {
+   "as it is": {
+    "lock full": {
+     "per_year": 10651,
+     "middle_3y": 28690,
+     "unlucky_3y": 11204,
+     "funded_share": 0.256,
+     "months_to_first": 2.9,
+     "bought": 17.6,
+     "size_end_avg": 46711,
+     "size_end_mid": 50000,
+     "own_most": 1099,
+     "times_5k": 1.84
+    },
+    "lock half": {
+     "per_year": 3726,
+     "middle_3y": 9468,
+     "unlucky_3y": -1552,
+     "funded_share": 0.181,
+     "months_to_first": 4.0,
+     "bought": 23.0,
+     "size_end_avg": 24426,
+     "size_end_mid": 0,
+     "own_most": 2109,
+     "times_5k": 1.85
+    },
+    "data full": {
+     "per_year": 9095,
+     "middle_3y": 24817,
+     "unlucky_3y": 8662,
+     "funded_share": 0.228,
+     "months_to_first": 2.9,
+     "bought": 21.9,
+     "size_end_avg": 38797,
+     "size_end_mid": 50000,
+     "own_most": 1379,
+     "times_5k": 1.37
+    },
+    "data half": {
+     "per_year": 2109,
+     "middle_3y": 5014,
+     "unlucky_3y": -5013,
+     "funded_share": 0.134,
+     "months_to_first": 4.3,
+     "bought": 30.8,
+     "size_end_avg": 19622,
+     "size_end_mid": 0,
+     "own_most": 3208,
+     "times_5k": 1.17
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 16029,
+     "middle_3y": 43091,
+     "unlucky_3y": 19348,
+     "funded_share": 0.618,
+     "months_to_first": 3.3,
+     "bought": 3.9,
+     "size_end_avg": 123608,
+     "size_end_mid": 70000,
+     "own_most": 407,
+     "times_5k": 2.77
+    },
+    "lock half": {
+     "per_year": 6434,
+     "middle_3y": 16807,
+     "unlucky_3y": 4744,
+     "funded_share": 0.429,
+     "months_to_first": 4.4,
+     "bought": 6.4,
+     "size_end_avg": 48077,
+     "size_end_mid": 50000,
+     "own_most": 643,
+     "times_5k": 3.2
+    },
+    "data full": {
+     "per_year": 19130,
+     "middle_3y": 51992,
+     "unlucky_3y": 24428,
+     "funded_share": 0.659,
+     "months_to_first": 3.1,
+     "bought": 2.9,
+     "size_end_avg": 181815,
+     "size_end_mid": 125000,
+     "own_most": 383,
+     "times_5k": 2.87
+    },
+    "data half": {
+     "per_year": 6134,
+     "middle_3y": 15797,
+     "unlucky_3y": 3960,
+     "funded_share": 0.432,
+     "months_to_first": 4.5,
+     "bought": 6.3,
+     "size_end_avg": 47963,
+     "size_end_mid": 50000,
+     "own_most": 661,
+     "times_5k": 3.41
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 20146,
+     "middle_3y": 53856,
+     "unlucky_3y": 27427,
+     "funded_share": 0.568,
+     "months_to_first": 2.4,
+     "bought": 7.1,
+     "size_end_avg": 77624,
+     "size_end_mid": 60000,
+     "own_most": 466,
+     "times_5k": 3.48
+    },
+    "lock half": {
+     "per_year": 8717,
+     "middle_3y": 23484,
+     "unlucky_3y": 8523,
+     "funded_share": 0.391,
+     "months_to_first": 3.1,
+     "bought": 11.6,
+     "size_end_avg": 32137,
+     "size_end_mid": 0,
+     "own_most": 760,
+     "times_5k": 4.33
+    },
+    "lock none": {
+     "per_year": 3361,
+     "middle_3y": 8547,
+     "unlucky_3y": -657,
+     "funded_share": 0.253,
+     "months_to_first": 4.4,
+     "bought": 16.2,
+     "size_end_avg": 18374,
+     "size_end_mid": 0,
+     "own_most": 1461,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 20592,
+     "middle_3y": 54383,
+     "unlucky_3y": 27501,
+     "funded_share": 0.517,
+     "months_to_first": 2.5,
+     "bought": 7.7,
+     "size_end_avg": 83443,
+     "size_end_mid": 60000,
+     "own_most": 513,
+     "times_5k": 3.09
+    },
+    "data half": {
+     "per_year": 7080,
+     "middle_3y": 18834,
+     "unlucky_3y": 5316,
+     "funded_share": 0.318,
+     "months_to_first": 3.7,
+     "bought": 13.3,
+     "size_end_avg": 27822,
+     "size_end_mid": 0,
+     "own_most": 959,
+     "times_5k": 3.94
+    },
+    "data none": {
+     "per_year": 1445,
+     "middle_3y": 2787,
+     "unlucky_3y": -4265,
+     "funded_share": 0.164,
+     "months_to_first": 6.0,
+     "bought": 20.0,
+     "size_end_avg": 13031,
+     "size_end_mid": 0,
+     "own_most": 2401,
+     "times_5k": null
+    }
+   }
+  },
+  "100K": {
+   "as it is": {
+    "lock full": {
+     "per_year": 18333,
+     "middle_3y": 48321,
+     "unlucky_3y": 19800,
+     "funded_share": 0.257,
+     "months_to_first": 2.9,
+     "bought": 16.7,
+     "size_end_avg": 126542,
+     "size_end_mid": 100000,
+     "own_most": 1764,
+     "times_5k": 3.17
+    },
+    "lock half": {
+     "per_year": 6452,
+     "middle_3y": 16596,
+     "unlucky_3y": -1745,
+     "funded_share": 0.181,
+     "months_to_first": 4.0,
+     "bought": 22.9,
+     "size_end_avg": 55219,
+     "size_end_mid": 0,
+     "own_most": 3363,
+     "times_5k": 3.2
+    },
+    "data full": {
+     "per_year": 16673,
+     "middle_3y": 42779,
+     "unlucky_3y": 15883,
+     "funded_share": 0.229,
+     "months_to_first": 2.9,
+     "bought": 20.6,
+     "size_end_avg": 121210,
+     "size_end_mid": 100000,
+     "own_most": 2209,
+     "times_5k": 2.5
+    },
+    "data half": {
+     "per_year": 3865,
+     "middle_3y": 9437,
+     "unlucky_3y": -7553,
+     "funded_share": 0.134,
+     "months_to_first": 4.3,
+     "bought": 30.7,
+     "size_end_avg": 42111,
+     "size_end_mid": 0,
+     "own_most": 5088,
+     "times_5k": 2.15
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 24257,
+     "middle_3y": 67210,
+     "unlucky_3y": 33128,
+     "funded_share": 0.619,
+     "months_to_first": 3.3,
+     "bought": 3.8,
+     "size_end_avg": 218734,
+     "size_end_mid": 175000,
+     "own_most": 661,
+     "times_5k": 4.19
+    },
+    "lock half": {
+     "per_year": 10679,
+     "middle_3y": 29086,
+     "unlucky_3y": 8944,
+     "funded_share": 0.429,
+     "months_to_first": 4.4,
+     "bought": 6.4,
+     "size_end_avg": 100321,
+     "size_end_mid": 100000,
+     "own_most": 1036,
+     "times_5k": 5.3
+    },
+    "data full": {
+     "per_year": 28495,
+     "middle_3y": 78300,
+     "unlucky_3y": 40649,
+     "funded_share": 0.66,
+     "months_to_first": 3.1,
+     "bought": 2.9,
+     "size_end_avg": 291892,
+     "size_end_mid": 300000,
+     "own_most": 622,
+     "times_5k": 4.28
+    },
+    "data half": {
+     "per_year": 10190,
+     "middle_3y": 27301,
+     "unlucky_3y": 7647,
+     "funded_share": 0.432,
+     "months_to_first": 4.5,
+     "bought": 6.3,
+     "size_end_avg": 100019,
+     "size_end_mid": 100000,
+     "own_most": 1067,
+     "times_5k": 5.66
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 33376,
+     "middle_3y": 94279,
+     "unlucky_3y": 51529,
+     "funded_share": 0.57,
+     "months_to_first": 2.4,
+     "bought": 6.7,
+     "size_end_avg": 173278,
+     "size_end_mid": 125000,
+     "own_most": 756,
+     "times_5k": 5.76
+    },
+    "lock half": {
+     "per_year": 16218,
+     "middle_3y": 44628,
+     "unlucky_3y": 17303,
+     "funded_share": 0.391,
+     "months_to_first": 3.1,
+     "bought": 11.3,
+     "size_end_avg": 72850,
+     "size_end_mid": 100000,
+     "own_most": 1224,
+     "times_5k": 8.05
+    },
+    "lock none": {
+     "per_year": 6567,
+     "middle_3y": 17156,
+     "unlucky_3y": 58,
+     "funded_share": 0.253,
+     "months_to_first": 4.4,
+     "bought": 16.1,
+     "size_end_avg": 38338,
+     "size_end_mid": 0,
+     "own_most": 2321,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 34726,
+     "middle_3y": 97124,
+     "unlucky_3y": 51739,
+     "funded_share": 0.521,
+     "months_to_first": 2.5,
+     "bought": 7.0,
+     "size_end_avg": 192874,
+     "size_end_mid": 125000,
+     "own_most": 833,
+     "times_5k": 5.22
+    },
+    "data half": {
+     "per_year": 13262,
+     "middle_3y": 35875,
+     "unlucky_3y": 11132,
+     "funded_share": 0.318,
+     "months_to_first": 3.7,
+     "bought": 13.1,
+     "size_end_avg": 62220,
+     "size_end_mid": 0,
+     "own_most": 1539,
+     "times_5k": 7.37
+    },
+    "data none": {
+     "per_year": 3083,
+     "middle_3y": 6581,
+     "unlucky_3y": -6528,
+     "funded_share": 0.164,
+     "months_to_first": 6.0,
+     "bought": 19.9,
+     "size_end_avg": 27021,
+     "size_end_mid": 0,
+     "own_most": 3787,
+     "times_5k": null
+    }
+   }
+  },
+  "W50": {
+   "as it is": {
+    "lock full": {
+     "per_year": -628,
+     "middle_3y": -2064,
+     "unlucky_3y": -4005,
+     "funded_share": 0.172,
+     "months_to_first": 3.0,
+     "bought": 38.7,
+     "size_end_avg": 13622,
+     "size_end_mid": 0,
+     "own_most": 2487,
+     "times_5k": -0.11
+    },
+    "lock half": {
+     "per_year": -975,
+     "middle_3y": -3115,
+     "unlucky_3y": -4628,
+     "funded_share": 0.123,
+     "months_to_first": 3.8,
+     "bought": 43.6,
+     "size_end_avg": 11495,
+     "size_end_mid": 0,
+     "own_most": 3220,
+     "times_5k": -0.48
+    },
+    "data full": {
+     "per_year": -1300,
+     "middle_3y": -4094,
+     "unlucky_3y": -5340,
+     "funded_share": 0.138,
+     "months_to_first": 2.9,
+     "bought": 51.3,
+     "size_end_avg": 11378,
+     "size_end_mid": 0,
+     "own_most": 4066,
+     "times_5k": -0.2
+    },
+    "data half": {
+     "per_year": -1663,
+     "middle_3y": -5162,
+     "unlucky_3y": -6327,
+     "funded_share": 0.082,
+     "months_to_first": 4.5,
+     "bought": 60.2,
+     "size_end_avg": 8350,
+     "size_end_mid": 0,
+     "own_most": 5071,
+     "times_5k": -0.92
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 4294,
+     "middle_3y": 13236,
+     "unlucky_3y": 7728,
+     "funded_share": 0.742,
+     "months_to_first": 4.8,
+     "bought": 2.2,
+     "size_end_avg": 39790,
+     "size_end_mid": 50000,
+     "own_most": 114,
+     "times_5k": 0.74
+    },
+    "lock half": {
+     "per_year": 2556,
+     "middle_3y": 7446,
+     "unlucky_3y": 1566,
+     "funded_share": 0.561,
+     "months_to_first": 6.8,
+     "bought": 2.6,
+     "size_end_avg": 38982,
+     "size_end_mid": 50000,
+     "own_most": 162,
+     "times_5k": 1.27
+    },
+    "data full": {
+     "per_year": 5082,
+     "middle_3y": 15706,
+     "unlucky_3y": 10430,
+     "funded_share": 0.831,
+     "months_to_first": 4.3,
+     "bought": 1.7,
+     "size_end_avg": 42350,
+     "size_end_mid": 50000,
+     "own_most": 99,
+     "times_5k": 0.76
+    },
+    "data half": {
+     "per_year": 2756,
+     "middle_3y": 8228,
+     "unlucky_3y": 2254,
+     "funded_share": 0.622,
+     "months_to_first": 6.5,
+     "bought": 2.0,
+     "size_end_avg": 43792,
+     "size_end_mid": 50000,
+     "own_most": 146,
+     "times_5k": 1.53
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 5540,
+     "middle_3y": 17192,
+     "unlucky_3y": 12552,
+     "funded_share": 0.675,
+     "months_to_first": 2.3,
+     "bought": 2.3,
+     "size_end_avg": 46672,
+     "size_end_mid": 50000,
+     "own_most": 141,
+     "times_5k": 0.96
+    },
+    "lock half": {
+     "per_year": 3854,
+     "middle_3y": 11710,
+     "unlucky_3y": 5793,
+     "funded_share": 0.501,
+     "months_to_first": 3.0,
+     "bought": 3.6,
+     "size_end_avg": 46098,
+     "size_end_mid": 50000,
+     "own_most": 216,
+     "times_5k": 1.91
+    },
+    "lock none": {
+     "per_year": 1778,
+     "middle_3y": 5078,
+     "unlucky_3y": 380,
+     "funded_share": 0.309,
+     "months_to_first": 4.2,
+     "bought": 8.1,
+     "size_end_avg": 35365,
+     "size_end_mid": 50000,
+     "own_most": 428,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 5833,
+     "middle_3y": 17667,
+     "unlucky_3y": 13236,
+     "funded_share": 0.645,
+     "months_to_first": 2.4,
+     "bought": 2.0,
+     "size_end_avg": 48090,
+     "size_end_mid": 50000,
+     "own_most": 146,
+     "times_5k": 0.88
+    },
+    "data half": {
+     "per_year": 3378,
+     "middle_3y": 10252,
+     "unlucky_3y": 3869,
+     "funded_share": 0.404,
+     "months_to_first": 3.5,
+     "bought": 4.6,
+     "size_end_avg": 45582,
+     "size_end_mid": 50000,
+     "own_most": 278,
+     "times_5k": 1.88
+    },
+    "data none": {
+     "per_year": 961,
+     "middle_3y": 2184,
+     "unlucky_3y": -1328,
+     "funded_share": 0.215,
+     "months_to_first": 5.3,
+     "bought": 12.4,
+     "size_end_avg": 26675,
+     "size_end_mid": 50000,
+     "own_most": 699,
+     "times_5k": null
+    }
+   }
+  },
+  "W100": {
+   "as it is": {
+    "lock full": {
+     "per_year": -753,
+     "middle_3y": -2588,
+     "unlucky_3y": -6255,
+     "funded_share": 0.172,
+     "months_to_first": 3.0,
+     "bought": 38.7,
+     "size_end_avg": 27245,
+     "size_end_mid": 0,
+     "own_most": 3716,
+     "times_5k": -0.13
+    },
+    "lock half": {
+     "per_year": -1384,
+     "middle_3y": -4611,
+     "unlucky_3y": -7228,
+     "funded_share": 0.123,
+     "months_to_first": 3.8,
+     "bought": 43.6,
+     "size_end_avg": 22990,
+     "size_end_mid": 0,
+     "own_most": 4875,
+     "times_5k": -0.69
+    },
+    "data full": {
+     "per_year": -1932,
+     "middle_3y": -6394,
+     "unlucky_3y": -8340,
+     "funded_share": 0.138,
+     "months_to_first": 2.9,
+     "bought": 51.3,
+     "size_end_avg": 22755,
+     "size_end_mid": 0,
+     "own_most": 6206,
+     "times_5k": -0.29
+    },
+    "data half": {
+     "per_year": -2544,
+     "middle_3y": -7985,
+     "unlucky_3y": -9869,
+     "funded_share": 0.082,
+     "months_to_first": 4.5,
+     "bought": 60.2,
+     "size_end_avg": 16700,
+     "size_end_mid": 0,
+     "own_most": 7825,
+     "times_5k": -1.41
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 8617,
+     "middle_3y": 26549,
+     "unlucky_3y": 15555,
+     "funded_share": 0.742,
+     "months_to_first": 4.8,
+     "bought": 2.2,
+     "size_end_avg": 79580,
+     "size_end_mid": 100000,
+     "own_most": 179,
+     "times_5k": 1.49
+    },
+    "lock half": {
+     "per_year": 5146,
+     "middle_3y": 14969,
+     "unlucky_3y": 3250,
+     "funded_share": 0.561,
+     "months_to_first": 6.8,
+     "bought": 2.6,
+     "size_end_avg": 77965,
+     "size_end_mid": 100000,
+     "own_most": 254,
+     "times_5k": 2.56
+    },
+    "data full": {
+     "per_year": 10187,
+     "middle_3y": 31474,
+     "unlucky_3y": 20898,
+     "funded_share": 0.831,
+     "months_to_first": 4.3,
+     "bought": 1.7,
+     "size_end_avg": 84700,
+     "size_end_mid": 100000,
+     "own_most": 154,
+     "times_5k": 1.53
+    },
+    "data half": {
+     "per_year": 5538,
+     "middle_3y": 16518,
+     "unlucky_3y": 4628,
+     "funded_share": 0.622,
+     "months_to_first": 6.5,
+     "bought": 2.0,
+     "size_end_avg": 87585,
+     "size_end_mid": 100000,
+     "own_most": 228,
+     "times_5k": 3.08
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 11110,
+     "middle_3y": 34462,
+     "unlucky_3y": 25221,
+     "funded_share": 0.675,
+     "months_to_first": 2.3,
+     "bought": 2.3,
+     "size_end_avg": 93345,
+     "size_end_mid": 100000,
+     "own_most": 221,
+     "times_5k": 1.92
+    },
+    "lock half": {
+     "per_year": 7755,
+     "middle_3y": 23519,
+     "unlucky_3y": 11796,
+     "funded_share": 0.501,
+     "months_to_first": 3.0,
+     "bought": 3.6,
+     "size_end_avg": 92195,
+     "size_end_mid": 100000,
+     "own_most": 337,
+     "times_5k": 3.85
+    },
+    "lock none": {
+     "per_year": 3662,
+     "middle_3y": 10468,
+     "unlucky_3y": 1280,
+     "funded_share": 0.309,
+     "months_to_first": 4.2,
+     "bought": 8.1,
+     "size_end_avg": 70730,
+     "size_end_mid": 100000,
+     "own_most": 666,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 11691,
+     "middle_3y": 35373,
+     "unlucky_3y": 26549,
+     "funded_share": 0.645,
+     "months_to_first": 2.4,
+     "bought": 2.0,
+     "size_end_avg": 96180,
+     "size_end_mid": 100000,
+     "own_most": 228,
+     "times_5k": 1.76
+    },
+    "data half": {
+     "per_year": 6815,
+     "middle_3y": 20620,
+     "unlucky_3y": 8067,
+     "funded_share": 0.404,
+     "months_to_first": 3.5,
+     "bought": 4.6,
+     "size_end_avg": 91165,
+     "size_end_mid": 100000,
+     "own_most": 434,
+     "times_5k": 3.79
+    },
+    "data none": {
+     "per_year": 2082,
+     "middle_3y": 4824,
+     "unlucky_3y": -1946,
+     "funded_share": 0.215,
+     "months_to_first": 5.3,
+     "bought": 12.4,
+     "size_end_avg": 53350,
+     "size_end_mid": 100000,
+     "own_most": 1080,
+     "times_5k": null
+    }
+   }
+  },
+  "S50": {
+   "as it is": {
+    "lock full": {
+     "per_year": 1752,
+     "middle_3y": 5047,
+     "unlucky_3y": -110,
+     "funded_share": 0.17,
+     "months_to_first": 3.0,
+     "bought": 35.4,
+     "size_end_avg": 19460,
+     "size_end_mid": 0,
+     "own_most": 1002,
+     "times_5k": 0.3
+    },
+    "lock half": {
+     "per_year": 326,
+     "middle_3y": 671,
+     "unlucky_3y": -3142,
+     "funded_share": 0.121,
+     "months_to_first": 3.8,
+     "bought": 41.2,
+     "size_end_avg": 15027,
+     "size_end_mid": 0,
+     "own_most": 1803,
+     "times_5k": 0.16
+    },
+    "data full": {
+     "per_year": 834,
+     "middle_3y": 2241,
+     "unlucky_3y": -2327,
+     "funded_share": 0.14,
+     "months_to_first": 2.9,
+     "bought": 47.7,
+     "size_end_avg": 15344,
+     "size_end_mid": 0,
+     "own_most": 1617,
+     "times_5k": 0.13
+    },
+    "data half": {
+     "per_year": -616,
+     "middle_3y": -2188,
+     "unlucky_3y": -5600,
+     "funded_share": 0.083,
+     "months_to_first": 4.5,
+     "bought": 57.9,
+     "size_end_avg": 10616,
+     "size_end_mid": 0,
+     "own_most": 3301,
+     "times_5k": -0.34
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 6856,
+     "middle_3y": 20935,
+     "unlucky_3y": 8822,
+     "funded_share": 0.754,
+     "months_to_first": 4.8,
+     "bought": 1.8,
+     "size_end_avg": 58134,
+     "size_end_mid": 70000,
+     "own_most": 125,
+     "times_5k": 1.18
+    },
+    "lock half": {
+     "per_year": 3050,
+     "middle_3y": 7054,
+     "unlucky_3y": 1726,
+     "funded_share": 0.561,
+     "months_to_first": 6.8,
+     "bought": 2.6,
+     "size_end_avg": 50830,
+     "size_end_mid": 60000,
+     "own_most": 172,
+     "times_5k": 1.51
+    },
+    "data full": {
+     "per_year": 8740,
+     "middle_3y": 26901,
+     "unlucky_3y": 14248,
+     "funded_share": 0.856,
+     "months_to_first": 4.3,
+     "bought": 1.4,
+     "size_end_avg": 62886,
+     "size_end_mid": 70000,
+     "own_most": 109,
+     "times_5k": 1.31
+    },
+    "data half": {
+     "per_year": 3431,
+     "middle_3y": 7940,
+     "unlucky_3y": 1996,
+     "funded_share": 0.624,
+     "months_to_first": 6.5,
+     "bought": 2.1,
+     "size_end_avg": 57170,
+     "size_end_mid": 70000,
+     "own_most": 158,
+     "times_5k": 1.91
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 10885,
+     "middle_3y": 33911,
+     "unlucky_3y": 21706,
+     "funded_share": 0.671,
+     "months_to_first": 2.2,
+     "bought": 2.7,
+     "size_end_avg": 65392,
+     "size_end_mid": 70000,
+     "own_most": 151,
+     "times_5k": 1.88
+    },
+    "lock half": {
+     "per_year": 6547,
+     "middle_3y": 18692,
+     "unlucky_3y": 8647,
+     "funded_share": 0.5,
+     "months_to_first": 2.9,
+     "bought": 5.7,
+     "size_end_avg": 51226,
+     "size_end_mid": 70000,
+     "own_most": 221,
+     "times_5k": 3.25
+    },
+    "lock none": {
+     "per_year": 2640,
+     "middle_3y": 7123,
+     "unlucky_3y": 1574,
+     "funded_share": 0.31,
+     "months_to_first": 4.1,
+     "bought": 10.8,
+     "size_end_avg": 29291,
+     "size_end_mid": 50000,
+     "own_most": 402,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 10525,
+     "middle_3y": 32670,
+     "unlucky_3y": 19108,
+     "funded_share": 0.616,
+     "months_to_first": 2.3,
+     "bought": 3.3,
+     "size_end_avg": 63347,
+     "size_end_mid": 70000,
+     "own_most": 166,
+     "times_5k": 1.58
+    },
+    "data half": {
+     "per_year": 5125,
+     "middle_3y": 13977,
+     "unlucky_3y": 5640,
+     "funded_share": 0.402,
+     "months_to_first": 3.2,
+     "bought": 7.8,
+     "size_end_avg": 42596,
+     "size_end_mid": 50000,
+     "own_most": 278,
+     "times_5k": 2.85
+    },
+    "data none": {
+     "per_year": 1681,
+     "middle_3y": 4214,
+     "unlucky_3y": -344,
+     "funded_share": 0.227,
+     "months_to_first": 4.9,
+     "bought": 14.7,
+     "size_end_avg": 22406,
+     "size_end_mid": 0,
+     "own_most": 613,
+     "times_5k": null
+    }
+   }
+  },
+  "S100": {
+   "as it is": {
+    "lock full": {
+     "per_year": 4201,
+     "middle_3y": 12045,
+     "unlucky_3y": 1710,
+     "funded_share": 0.17,
+     "months_to_first": 3.0,
+     "bought": 35.2,
+     "size_end_avg": 41178,
+     "size_end_mid": 0,
+     "own_most": 1412,
+     "times_5k": 0.73
+    },
+    "lock half": {
+     "per_year": 1321,
+     "middle_3y": 3206,
+     "unlucky_3y": -4011,
+     "funded_share": 0.121,
+     "months_to_first": 3.8,
+     "bought": 41.2,
+     "size_end_avg": 30911,
+     "size_end_mid": 0,
+     "own_most": 2492,
+     "times_5k": 0.66
+    },
+    "data full": {
+     "per_year": 2477,
+     "middle_3y": 6776,
+     "unlucky_3y": -2118,
+     "funded_share": 0.14,
+     "months_to_first": 2.9,
+     "bought": 47.6,
+     "size_end_avg": 31832,
+     "size_end_mid": 0,
+     "own_most": 2211,
+     "times_5k": 0.37
+    },
+    "data half": {
+     "per_year": -305,
+     "middle_3y": -1677,
+     "unlucky_3y": -8046,
+     "funded_share": 0.083,
+     "months_to_first": 4.5,
+     "bought": 57.9,
+     "size_end_avg": 21605,
+     "size_end_mid": 0,
+     "own_most": 4528,
+     "times_5k": -0.17
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 12896,
+     "middle_3y": 38942,
+     "unlucky_3y": 15873,
+     "funded_share": 0.755,
+     "months_to_first": 4.8,
+     "bought": 1.8,
+     "size_end_avg": 141179,
+     "size_end_mid": 175000,
+     "own_most": 188,
+     "times_5k": 2.23
+    },
+    "lock half": {
+     "per_year": 5550,
+     "middle_3y": 13318,
+     "unlucky_3y": 3495,
+     "funded_share": 0.56,
+     "months_to_first": 6.8,
+     "bought": 2.7,
+     "size_end_avg": 114555,
+     "size_end_mid": 125000,
+     "own_most": 259,
+     "times_5k": 2.76
+    },
+    "data full": {
+     "per_year": 16570,
+     "middle_3y": 51057,
+     "unlucky_3y": 25019,
+     "funded_share": 0.856,
+     "months_to_first": 4.3,
+     "bought": 1.3,
+     "size_end_avg": 154952,
+     "size_end_mid": 175000,
+     "own_most": 164,
+     "times_5k": 2.49
+    },
+    "data half": {
+     "per_year": 6203,
+     "middle_3y": 14420,
+     "unlucky_3y": 3942,
+     "funded_share": 0.622,
+     "months_to_first": 6.5,
+     "bought": 2.2,
+     "size_end_avg": 130460,
+     "size_end_mid": 150000,
+     "own_most": 237,
+     "times_5k": 3.45
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 21508,
+     "middle_3y": 67056,
+     "unlucky_3y": 41374,
+     "funded_share": 0.669,
+     "months_to_first": 2.2,
+     "bought": 2.9,
+     "size_end_avg": 158241,
+     "size_end_mid": 175000,
+     "own_most": 227,
+     "times_5k": 3.71
+    },
+    "lock half": {
+     "per_year": 12867,
+     "middle_3y": 36162,
+     "unlucky_3y": 17500,
+     "funded_share": 0.5,
+     "months_to_first": 2.9,
+     "bought": 5.9,
+     "size_end_avg": 114614,
+     "size_end_mid": 125000,
+     "own_most": 332,
+     "times_5k": 6.39
+    },
+    "lock none": {
+     "per_year": 5340,
+     "middle_3y": 14618,
+     "unlucky_3y": 3746,
+     "funded_share": 0.31,
+     "months_to_first": 4.1,
+     "bought": 10.8,
+     "size_end_avg": 60561,
+     "size_end_mid": 100000,
+     "own_most": 597,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 20811,
+     "middle_3y": 64547,
+     "unlucky_3y": 36729,
+     "funded_share": 0.616,
+     "months_to_first": 2.3,
+     "bought": 3.4,
+     "size_end_avg": 152072,
+     "size_end_mid": 175000,
+     "own_most": 250,
+     "times_5k": 3.13
+    },
+    "data half": {
+     "per_year": 10063,
+     "middle_3y": 27464,
+     "unlucky_3y": 11673,
+     "funded_share": 0.402,
+     "months_to_first": 3.2,
+     "bought": 8.0,
+     "size_end_avg": 92548,
+     "size_end_mid": 100000,
+     "own_most": 416,
+     "times_5k": 5.59
+    },
+    "data none": {
+     "per_year": 3510,
+     "middle_3y": 9004,
+     "unlucky_3y": 115,
+     "funded_share": 0.227,
+     "months_to_first": 4.9,
+     "bought": 14.7,
+     "size_end_avg": 45709,
+     "size_end_mid": 0,
+     "own_most": 899,
+     "times_5k": null
+    }
+   }
+  },
+  "S200": {
+   "as it is": {
+    "lock full": {
+     "per_year": 2284,
+     "middle_3y": 6353,
+     "unlucky_3y": -4592,
+     "funded_share": 0.172,
+     "months_to_first": 3.0,
+     "bought": 38.0,
+     "size_end_avg": 57900,
+     "size_end_mid": 0,
+     "own_most": 3566,
+     "times_5k": 0.39
+    },
+    "lock half": {
+     "per_year": -447,
+     "middle_3y": -1895,
+     "unlucky_3y": -10758,
+     "funded_share": 0.122,
+     "months_to_first": 3.8,
+     "bought": 42.9,
+     "size_end_avg": 49040,
+     "size_end_mid": 0,
+     "own_most": 6126,
+     "times_5k": -0.22
+    },
+    "data full": {
+     "per_year": -356,
+     "middle_3y": -1483,
+     "unlucky_3y": -10622,
+     "funded_share": 0.139,
+     "months_to_first": 2.9,
+     "bought": 50.6,
+     "size_end_avg": 47660,
+     "size_end_mid": 0,
+     "own_most": 6183,
+     "times_5k": -0.05
+    },
+    "data half": {
+     "per_year": -3162,
+     "middle_3y": -10057,
+     "unlucky_3y": -17736,
+     "funded_share": 0.082,
+     "months_to_first": 4.5,
+     "bought": 59.8,
+     "size_end_avg": 35230,
+     "size_end_mid": 0,
+     "own_most": 11397,
+     "times_5k": -1.76
+    }
+   },
+   "simple": {
+    "lock full": {
+     "per_year": 23853,
+     "middle_3y": 73090,
+     "unlucky_3y": 39336,
+     "funded_share": 0.75,
+     "months_to_first": 4.8,
+     "bought": 2.0,
+     "size_end_avg": 168130,
+     "size_end_mid": 200000,
+     "own_most": 376,
+     "times_5k": 4.12
+    },
+    "lock half": {
+     "per_year": 12863,
+     "middle_3y": 35139,
+     "unlucky_3y": 6255,
+     "funded_share": 0.565,
+     "months_to_first": 6.8,
+     "bought": 2.5,
+     "size_end_avg": 160230,
+     "size_end_mid": 200000,
+     "own_most": 519,
+     "times_5k": 6.39
+    },
+    "data full": {
+     "per_year": 29858,
+     "middle_3y": 91657,
+     "unlucky_3y": 56678,
+     "funded_share": 0.85,
+     "months_to_first": 4.3,
+     "bought": 1.5,
+     "size_end_avg": 179600,
+     "size_end_mid": 200000,
+     "own_most": 330,
+     "times_5k": 4.49
+    },
+    "data half": {
+     "per_year": 14590,
+     "middle_3y": 39739,
+     "unlucky_3y": 7436,
+     "funded_share": 0.628,
+     "months_to_first": 6.5,
+     "bought": 2.0,
+     "size_end_avg": 179000,
+     "size_end_mid": 200000,
+     "own_most": 476,
+     "times_5k": 8.11
+    }
+   },
+   "taken": {
+    "lock full": {
+     "per_year": 34665,
+     "middle_3y": 106937,
+     "unlucky_3y": 78136,
+     "funded_share": 0.677,
+     "months_to_first": 2.2,
+     "bought": 2.2,
+     "size_end_avg": 192500,
+     "size_end_mid": 200000,
+     "own_most": 456,
+     "times_5k": 5.99
+    },
+    "lock half": {
+     "per_year": 23340,
+     "middle_3y": 70161,
+     "unlucky_3y": 33765,
+     "funded_share": 0.5,
+     "months_to_first": 2.9,
+     "bought": 4.6,
+     "size_end_avg": 172910,
+     "size_end_mid": 200000,
+     "own_most": 666,
+     "times_5k": 11.59
+    },
+    "lock none": {
+     "per_year": 10036,
+     "middle_3y": 27113,
+     "unlucky_3y": 6268,
+     "funded_share": 0.31,
+     "months_to_first": 4.1,
+     "bought": 9.8,
+     "size_end_avg": 115930,
+     "size_end_mid": 200000,
+     "own_most": 1202,
+     "times_5k": null
+    },
+    "data full": {
+     "per_year": 34145,
+     "middle_3y": 106015,
+     "unlucky_3y": 70478,
+     "funded_share": 0.614,
+     "months_to_first": 2.3,
+     "bought": 2.7,
+     "size_end_avg": 189260,
+     "size_end_mid": 200000,
+     "own_most": 502,
+     "times_5k": 5.13
+    },
+    "data half": {
+     "per_year": 19042,
+     "middle_3y": 55065,
+     "unlucky_3y": 22405,
+     "funded_share": 0.403,
+     "months_to_first": 3.2,
+     "bought": 6.6,
+     "size_end_avg": 152820,
+     "size_end_mid": 200000,
+     "own_most": 835,
+     "times_5k": 10.59
+    },
+    "data none": {
+     "per_year": 6618,
+     "middle_3y": 16508,
+     "unlucky_3y": -450,
+     "funded_share": 0.228,
+     "months_to_first": 4.9,
+     "bought": 13.7,
+     "size_end_avg": 92010,
+     "size_end_mid": 0,
+     "own_most": 1824,
+     "times_5k": null
+    }
+   }
+  }
+ },
+ "copes": {
+  "5K": {
+   "as it is": true,
+   "simple": true,
+   "taken": true
+  },
+  "25K": {
+   "as it is": true,
+   "simple": true,
+   "taken": true
+  },
+  "50K": {
+   "as it is": false,
+   "simple": true,
+   "taken": false
+  },
+  "100K": {
+   "as it is": false,
+   "simple": true,
+   "taken": false
+  },
+  "W50": {
+   "as it is": false,
+   "simple": false,
+   "taken": false
+  },
+  "W100": {
+   "as it is": false,
+   "simple": false,
+   "taken": true
+  },
+  "S50": {
+   "as it is": false,
+   "simple": false,
+   "taken": true
+  },
+  "S100": {
+   "as it is": false,
+   "simple": true,
+   "taken": true
+  },
+  "S200": {
+   "as it is": false,
+   "simple": true,
+   "taken": true
+  }
+ },
+ "histories": 20000
+}
