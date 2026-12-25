@@ -1940,3 +1940,15 @@ On a 25K bought again when lost, everything x1.15 with no cushion makes +13% and
 **Look 16 (look16.json), the ladder that ends at the 50K he asked for: 5K > 10K > 25K > 50K.** Middle after one / two / three years: $3,984 / 40,752 / 88,666 and 299 / 7,316 / 24,197 (2015-20, full and half edge), 5,690 / 49,714 / 107,286 and 273 / 5,765 / 20,714 (2021-26); the 5K alone after three $12,258 / 3,691 and 17,110 / 3,413. The 50K is funded in the 11th to 18th month (middle), within a year in 51 / 21 / 58 / 19%. The bot as it runs today on the same ladder: $47,643 / 13,259 and 72,401 / 20,463, twice as many funded accounts lost. One payout in ten refused with the account: a bit over half. No edge at all: middle -$47 to +$120, unlucky tenth -$270 to -$384, all of it 5Ks bought again.
 Branch **big-accounts** (nt-night plus: limits by account size, the firm's real ladder, 16 more tests; 235 of the bot's tests pass). NOT live. Still to build before a second account: one session for several accounts.
 Numbers 231-239 are free for the main session; the 3-hourly lab keeps 170-179.
+
+**Gemini ideas not run (25 Dec, 06:46 UTC; 03:55 and 06:29 UTC emails, both "none this pass"):** no ideas offered - recaps of b226-b230, look 16 and the 03:45 UTC lab run.
+
+**Lab ideas considered (25 Dec, 06:46 UTC; ref = b206's pick, plus b213's funded cushion; the main session's b238 (opening overshoot) holds one slot, one free; the lab keeps 170-179; read first: the plans of the main session's b231-b238):**
+- QuantLab's ticket five minutes later (09:40) on mornings when the half hour before the open pushed on in the night's direction (that push tends to give back until about 09:40, look 36): a slice of b238's own finding,
+  already seen in both eras, so there are no unseen years left to judge it on, and b238's plan already asks how its ticket and QuantLab's fit together from 09:35; not run.
+- The long core out from 09:28 to 09:40 on the mornings where that push was up: the same trade as b238's short ticket with the core's size on it, and b238's plan already takes the core out for shorts; not run.
+- The closing ticket (b235) only, or bigger, on the days index funds must trade at the close (MSCI and Russell changes, quarterly S&P reweighting): a real forced buyer, but about ten days a year and mostly in single shares,
+  so no power, and a slice of a ticket the main session is still building; not run.
+- The core's daily resize kept out of the 15:50 to 16:00 minutes when the closing push goes against the order (wait until the push is over): the resize is a small part of the core, and trading costs on it are a thin slice
+  (b115, the resize band refused 18 Dec); too small to measure in the account; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b231-b238 are the main session's to judge and log.
