@@ -72,6 +72,7 @@ def campaign(day, cfg, idx, opt, retry=True):
             m = m_nb * bb_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
         e = (mcp * bb_ if po else m) * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
+        if opt.get('corelow'): e = e * np.where(day[opt['corelow'][0]][j] > 0, 1.0, opt['corelow'][1])   # batch 224: the core at x times its size while yesterday's close is below its own average
         rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
