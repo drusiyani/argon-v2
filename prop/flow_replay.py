@@ -46,7 +46,7 @@ class Quotes(F.Feed):
     def pump(self, until, now=None): s = self.c.s; s.to(until); self.q = {k: (*q, s.t) for k, i in self.ids.items() for q in [s.ba(i)] if q}
 def rehearse(M, name, digits, first, last, T, table=None):
     from run_days import trading, half_day
-    s = Past(M, name, digits); tmp = tempfile.mkdtemp(); F.Feed = Quotes; F.LOG = f'{tmp}/log.jsonl'; F.RULES = f'{tmp}/none.json'; F.time = types.SimpleNamespace(sleep=s.sleep, time=s.time); F.BRAKE_FROM = '2000-01-01'; F.GOLD = .5; B.STATE = f'{tmp}/state.json'; B.STOP = f'{tmp}/STOP'; B.safety = lambda *a: None; B.save_state(dict(phase='step1', start_balance=5000.0, day={})); jobs = []; R = []; bad = []
+    s = Past(M, name, digits); tmp = tempfile.mkdtemp(); F.Feed = Quotes; F.LOG = f'{tmp}/log.jsonl'; F.RULES = f'{tmp}/none.json'; F.time = types.SimpleNamespace(sleep=s.sleep, time=s.time); F.BRAKE_FROM = '2000-01-01'; B.STATE = f'{tmp}/state.json'; B.STOP = f'{tmp}/STOP'; B.safety = lambda *a: None; B.save_state(dict(phase='step1', start_balance=5000.0, day={})); jobs = []; R = []; bad = []
     d = first
     while d <= last:
         jobs += [(t, w.split('until=')[1]) for t, f, w in AP.jobs_on(d) if f == 'prop-flows.yml']
