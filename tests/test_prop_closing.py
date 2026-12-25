@@ -34,7 +34,7 @@ def start(c, stage='funded', **k): b = dict(B.load_state(), phase=stage, start_b
 def info(c): return c.symbol_info([1, 5])
 def go(c, s, b, m=951, place=True): K.prepare(c, s, b, 930, DAY, SY, R.event); return K.enter(c, s, b, m, DAY, SY, info(c), place)
 
-def test_it_is_off_until_dru_says_so(): assert W0 is False
+def test_it_is_on_but_only_for_a_funded_account(): assert W0 is True and K.STAGES == ('funded',)
 def test_what_it_needs_is_read_once_from_the_brokers_bars():
     c = Tape(usual=8.0, rng=300.0, holes=[dt.date(2026, 12, 25), dt.date(2026, 11, 26)]); s, b = start(c); K.prepare(c, s, b, 929, DAY, SY, R.event); assert 'closing' not in s and not c.asked   # not before 15:30
     K.prepare(c, s, b, 930, DAY, SY, R.event); p = s['closing']; assert p['usual'] == pytest.approx(8.0, abs=.001) and p['sessions'] == 20 and p['range'] == pytest.approx(300.0)

@@ -58,7 +58,7 @@ def quiet(monkeypatch, tmp_path):
 def go(c, mode='trade', until=None, start=None):
     c.k.t = (start or (c.T - dt.timedelta(minutes=8))).timestamp(); return F.run(until or c.T + dt.timedelta(minutes=12), mode, connect=lambda: c, now=c.k.now, sleep=c.k.sleep, clock_=c.k.time)
 
-def test_it_is_off_and_starts_small(): assert MODE0 == 'off' and set(LEV0.values()) == {1.0} and F.run(T, None, connect=None) == []
+def test_it_starts_by_watching_and_small(): assert MODE0 in ('watch', 'trade') and set(LEV0.values()) == {1.0} and F.run(T, 'off', connect=None) == []
 def test_the_table_is_the_machines(): J = json.load(open(os.path.join(ROOT, 'prop', 'flow_minutes.json'))); assert set(J) == {'2026', '2027'} and all(0.05 < sh < .5 and c in F.ZONE for y in J.values() for k in y.values() for c, hm, sh in k) and len(J['2027']['fx']) == 6
 def test_the_minutes_follow_each_clock():
     TB = {'2026': dict(fx=[['London', '00:00', .2], ['Tokyo', '09:55', .2], ['NY', '16:02', .2]], gold=[]), '2027': dict(fx=[['London', '21:02', .2]], gold=[])}; a = lambda *x: dt.datetime(*x, tzinfo=U)

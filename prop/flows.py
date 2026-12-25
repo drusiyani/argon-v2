@@ -1,4 +1,4 @@
-"""Currency tickets at the flow minutes (batches 239 to 243, 25 Dec 2026). SWITCHED OFF until Dru says so (MODE = 'off').
+"""Currency tickets at the flow minutes (batches 239 to 243, 25 Dec 2026). First day: MODE = 'watch' (no orders).
 
 At a few set minutes of the day (fixes, settlements, session ends) big orders push a currency pair further than the news does, and part of the push comes back within ten minutes.
 A machine picks those minutes every 1 January from the five years before (analysis/walkmin.py -> prop/flow_minutes.json). At such a minute:
@@ -13,7 +13,7 @@ import os, sys, json, math, time, select, traceback, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
 from bot import is_flow, FLOW_LABEL as LABEL
-MODE = 'off'                                             # <- Dru's word needed
+MODE = 'watch'                                           # 'trade' (real orders, a third of the tested size) from Tuesday 29 Dec if Monday's log is right
 LEV = {'step1': 1.0, 'step2': 1.0, 'funded': 1.0}        # times the account a ticket; the test is on 3.0 (batch 243). 1.0 = the first weeks, to see real fills
 GOLD = 0.5; MAX_LEV = 3.0; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
 UTC = dt.timezone.utc; NY = ZoneInfo('America/New_York'); ZONE = {'NY': NY, 'London': ZoneInfo('Europe/London'), 'Tokyo': ZoneInfo('Asia/Tokyo')}

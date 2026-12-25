@@ -148,6 +148,17 @@ class CTrader:
         d = r.moneyDigits if r.HasField('moneyDigits') else self.digits
         return {u.positionId: _money(u.netUnrealizedPnL, d) for u in r.positionUnrealizedPnL}
 
+    def closings(self, from_ms, to_ms):
+        """Deals that closed (part of) a position in this window (at most a week per call), oldest first. Read-only."""
+        out = []
+        r = self.call(M.ProtoOADealListReq(ctidTraderAccountId=self.acc, fromTimestamp=int(from_ms), toTimestamp=int(to_ms), maxRows=1000))
+        for d in r.deal:
+            if not d.HasField('closePositionDetail'): continue
+            x = d.closePositionDetail; k = x.moneyDigits if x.HasField('moneyDigits') else self.digits
+            out.append(dict(position=d.positionId, symbol=d.symbolId, at=d.executionTimestamp / 1000, exit=d.executionPrice, entry=x.entryPrice, volume=x.closedVolume or d.filledVolume,
+                            gross=_money(x.grossProfit, k), swap=_money(x.swap, k), commission=_money(x.commission, k)))
+        return sorted(out, key=lambda q: q['at'])
+
     def equity(self):
         """Balance + open net P/L (what the firm's loss limits are measured on). Returns (equity, balance)."""
         b = self.trader()['balance']; return b + sum(self.unrealized().values()), b

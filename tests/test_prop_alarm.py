@@ -46,8 +46,9 @@ REAL_LIVE_FROM = P.LIVE_FROM
 
 @pytest.fixture(autouse=True)
 def _dry_unless_a_test_says_so(monkeypatch):
-    """The timetable tests check the jobs themselves; the live switch has its own tests."""
-    monkeypatch.setattr(P, 'LIVE_FROM', None)
+    """The timetable tests check the jobs themselves; the live switch and the currency minutes have their own tests."""
+    monkeypatch.setattr(P, 'LIVE_FROM', None); monkeypatch.setattr(P, 'flow_minutes', lambda day: [])
+REAL_MINUTES = P.flow_minutes
 
 def test_no_empty_string_ternary_in_bot_workflows():
     """17 Dec: `x && '' || '--dry'` is ALWAYS '--dry' in GitHub Actions ('' is falsy) - the first live day ran dry."""
@@ -63,9 +64,9 @@ def test_rules_workflow_maps_dry_no_to_orders():
 
 def test_currency_minutes_only_when_switched_on(monkeypatch, tmp_path):
     """prop/flows.py off: the timetable is the old one. On: a job ten minutes before every currency minute outside the rules session, never one inside it."""
-    assert P.flow_minutes(dt.date(2027, 1, 13)) == []
-    import shutil
-    here = tmp_path / 'prop'; here.mkdir(); src = open(os.path.join(P.HERE, 'flows.py')).read(); assert "MODE = 'off'" in src; (here / 'flows.py').write_text(src.replace("MODE = 'off'", "MODE = 'watch'")); shutil.copy(os.path.join(P.HERE, 'flow_minutes.json'), here); monkeypatch.setattr(P, 'HERE', str(here))
+    import re, shutil; monkeypatch.setattr(P, 'flow_minutes', REAL_MINUTES)
+    here = tmp_path / 'prop'; here.mkdir(); src = open(os.path.join(P.HERE, 'flows.py')).read(); shutil.copy(os.path.join(P.HERE, 'flow_minutes.json'), here); monkeypatch.setattr(P, 'HERE', str(here)); setm = lambda m: (here / 'flows.py').write_text(re.sub(r"^MODE = '\w+'", f"MODE = '{m}'", src, flags=re.M))
+    setm('off'); assert P.flow_minutes(dt.date(2027, 1, 13)) == []; setm('watch')
     f = lambda *d: [t.strftime('%d %H:%M') for t in P.flow_minutes(dt.date(*d))]
     assert f(2027, 1, 13) == ['13 00:00', '13 00:55', '13 05:59'] and f(2027, 7, 14) == ['14 00:55', '14 05:59', '14 23:00']                        # winter, summer (London midnight = 23:00 UTC)
     assert f(2027, 1, 16) == [] and f(2027, 1, 18) == ['18 00:00', '18 00:55', '18 05:59', '18 15:58', '18 20:00', '18 21:02']                       # a Saturday; a US holiday: no rules session, so its minutes get jobs of their own

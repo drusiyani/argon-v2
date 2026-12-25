@@ -1,4 +1,4 @@
-"""The closing ticket, once the account is funded (batches 231, 235 and 237, 25 Dec 2026). SWITCHED OFF until Dru says so (ON = False).
+"""The closing ticket, once the account is funded (batches 231, 235 and 237, 25 Dec 2026). ON from the load of 28 Dec 2026.
 
 At 15:50:00 New York the exchanges publish the first imbalances of the closing auction. When that first minute moves the Nasdaq by at least its usual size
 (the average of the last 20 sessions' first minutes) and by at least 6.5 basis points (five times what a round trip costs), the move carries on into the close:
@@ -13,7 +13,7 @@ In the simulator, as the bot does it: one account over two years +16.5% / +14.0%
 import math, time, datetime as dt
 from zoneinfo import ZoneInfo
 NY = ZoneInfo('America/New_York')
-ON = False                                              # <- Dru's word needed
+ON = True                                               # acts only once the account is funded (STAGES)
 STAGES = ('funded',)                                    # in the steps it cost funded accounts at half edge (batch 235)
 MIN_BP = 6.5; TIMES_USUAL = 1.0; DAYS = 20; MIN_DAYS = 10
 STOP_RANGE = 0.2; RANGE_DAYS = 14; MAX_X = 2.5; LEAST = 0.1

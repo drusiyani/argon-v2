@@ -144,3 +144,12 @@ guard, equity already 2.5% of start under the day reference, spread > 1.0 pip un
 label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves it alone). Workflow
 prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20
 $659 -> $798, funded within 3 months 16.9% -> 19.7%. Live gate: The5ers all-in cost <= ~1.3 pips at 00:55 UTC.
+
+**The load of 28 December 2026 (batches 200 to 244):** QuantLab only on opens that break out of the overnight range, at most 2.5x, off once funded; sizes follow the cushion once funded; limits by account size;
+**the closing ticket** (`closing.py`, batches 231, 235, 237): once funded, when the minute 15:50 New York is at least its usual size, with it from 15:51 to 16:00, stop 0.2 of a daily range, 0.7% at risk, at most 2.5x;
+**the currency tickets** (`flows.py`, batches 239 to 244): at a few set minutes of the day (`flow_minutes.json`, chosen every 1 January from the five years before by `analysis/walkmin.py`) the one pair that was pushed at least twice as far
+as usual in the last five minutes, against the push, out after ten minutes, stop 30 bp. One at a time (The5ers: no several trades opened at once), none on a Gotobi day at the Tokyo fix, none within two minutes of that currency's own news times.
+`MODE` = 'watch' writes down the real bid and ask without an order, 'trade' sends them; `LEV` = times the account a ticket (tested: 3; the first weeks: 1). It runs beside the rules loop on its own connection and, for the night's minutes, as
+`prop-flows.yml` (started by the alarm ten minutes before). Whatever happens to the line, an open ticket is held to the end of its ten minutes and closed; the rules loop and the daily jobs close anything left over. Log: `flows_log.jsonl`.
+Off: the opening ticket (`opening.py`, missed one line of batch 238 and its cousins lost in 2024-26) and the noise trend's night side (`NT_NIGHT`, missed one check of batch 214).
+
