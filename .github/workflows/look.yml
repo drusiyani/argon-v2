@@ -10,6 +10,7 @@ on:
       dk5: {description: "1 = restore the free five-minute bars", required: false, default: "0"}
       private: {description: "1 = the futures data", required: false, default: "1"}
       m1: {description: "free one-minute bars of these symbols (Dukascopy), kept in /tmp", required: false, default: ""}
+      ask: {description: "1 = ask bars too", required: false, default: "0"}
       sec: {description: "1 = restore the seconds of the two index CFDs", required: false, default: "0"}
       combine: {description: "1 = run '<script> combine' at the end", required: false, default: "0"}
 permissions:
@@ -139,11 +140,15 @@ jobs:
         timeout-minutes: 120
         env:
           SYMS: ${{ inputs.m1 }}
+          ASK: ${{ inputs.ask }}
         run: |
           mkdir -p /tmp/dk; for ins in $SYMS; do case "$ins" in *[!a-z0-9]*) echo "bad symbol"; exit 1;; esac; for y in $(seq 2012 2026); do echo "$ins $y"; done; done > /tmp/jobs
           dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -v true -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
           export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
           xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs; ls /tmp/dk | wc -l
+          if [ "$ASK" = "1" ]; then
+            dla() { mkdir -p /tmp/dka; to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -p ask -f csv -v true -dir /tmp/dka -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED ask $1 $2"; }
+            export -f dla; xargs -P 8 -L 1 bash -c 'dla $0 $1' < /tmp/jobs; ls /tmp/dka | head -3; fi
       - name: The look
         run: |
           case "$SCRIPT" in *[!a-zA-Z0-9_]*) echo "bad script name"; exit 1;; esac
