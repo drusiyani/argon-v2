@@ -2019,3 +2019,16 @@ Numbers 250-259 are free for the main session; the 3-hourly lab keeps 170-179.
   between the two right now; not run.
 - The closing ticket in Step 2 only (half the target of Step 1, so one more small edge might shorten it): a slice of b235's "in the steps as well", which failed the funded line, on years that have all been seen; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b245-b248 have finished and are the main session's to judge and log; b249 is still running.
+
+**Gemini ideas not run (25 Dec, 15:45 UTC; 15:28 UTC email, "none this pass"):** no ideas offered - a recap of b245-b249 and the 12:46 UTC lab run.
+
+**Lab ideas considered (25 Dec, 15:45 UTC; ref = b206's pick, plus b213's funded cushion, and b244's final mix; no batch running, both slots free; the lab keeps 170-179; read first: the plans of b243, b245, b247 and b249):**
+- Currency ticket as a waiting order at the near side of the price instead of a market order (saves the spread): the spread at those minutes is only 0.13 bp in the middle, most of the cost is commission, and a waiting order is filled most surely when
+  the push carries on, so it would miss some of the winners to save very little; not run.
+- Currency ticket closed early once the expected give-back is in, instead of after the full ten minutes: caps the winners and keeps every loser; look 47 already shows how much sits in the good days (each day cut at 15 bp leaves 339 of 446 bp a year),
+  and all years it could be judged on have been seen; not run.
+- No currency ticket when a scheduled US release (10:00 New York) falls inside the five-minute push (news should stay, orders should come back): b247 asked this through its stand-ins for news (many pairs pushed at once, the S&P 500 moving too) and the
+  same share came back either way; a close variant; not run.
+- Currency tickets at double size on days the Nasdaq side has no rule ticket (its share of the day's risk is unused): the bot only knows such a day once the session is nearly over, after most of the currency minutes have passed, and it is a slice of
+  b249's 6x question, which waits for the real cost of some thirty live tickets; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b245-b249 are already judged and logged by the main session.
