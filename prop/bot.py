@@ -144,6 +144,8 @@ def is_rule(p): return (p.get('label') or '').startswith(RULE_LABEL)
 # The guards still close EVERYTHING when a loss limit trips: the firm's limits count the whole account.
 def is_mine(p): return (p.get('label') or '').startswith('argon')
 def is_core(p): return is_mine(p) and not is_rule(p)
+FLOW_LABEL = 'argon-rule-flow'                         # the ten-minute currency tickets (prop/flows.py): not in the Nasdaq exposure, not in the core's stop room
+def is_flow(p): return (p.get('label') or '').startswith(FLOW_LABEL)
 def own_positions(c): return [p for p in c.positions() if is_core(p)]
 
 def norm(s): return ''.join(ch for ch in s.upper() if ch.isalnum())
@@ -297,7 +299,7 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     allp = c.positions(); pos = [p for p in allp if is_core(p)]; rec['stops'] = []
     if not pos: return
     px = {}; notional = 0.0; rule_risk = 0.0
-    rules_ = [q for q in allp if not is_core(q)]; names = {}          # rule trades AND hand-placed ones: their risk comes off the room
+    rules_ = [q for q in allp if not is_core(q) and not is_flow(q)]; names = {}          # rule trades AND hand-placed ones: their risk comes off the room
     if any(not is_mine(q) for q in rules_): rec['manual_positions'] = sum(not is_mine(q) for q in rules_)
     if rules_:
         try: names = {v: k for k, v in c.symbols().items()}

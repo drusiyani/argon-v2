@@ -99,6 +99,7 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
     if dist < R.MIN_STOP_SPREADS * (ask - bid): say(f'stop only {dist:.1f} points away with a {ask - bid:.1f}-point spread'); return n
     pos = c.positions(); notional = 0.0
     for q in pos:
+        if B.is_flow(q): continue
         if s == -1 and q['symbol'] == sym['id'] and B.is_core(q) and q['side'] == 'BUY': continue                      # the core goes out for a short
         try: z = c.quote(q['symbol']); notional += q['volume'] / 100 * (z[0] + z[1]) / 2
         except Exception: notional += q['volume'] / 100 * q['price']

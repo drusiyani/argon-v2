@@ -206,6 +206,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     ql_max *= B.SIZE_ALL * share; expo_max = RULE_EXPO_MAX * B.SIZE_ALL * share  # batch 225: the caps shrink with the sizes, so that every ticket keeps its share (share: 50K to 200K, B.limits)
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
     pos = c.positions(); live = {p['id']: p for p in pos}; stale = False         # stale: a ticket was closed in this pass, `pos` still lists it
+    if place and any(B.is_flow(p) for p in pos):                                 # the net under prop/flows.py: a currency ticket that is over is closed here too
+        try: import flows as FL; n_ = FL.sweep(c, pos=pos); n_ and event(dict(kind='error', error=f'{n_} currency ticket(s) left over, closed'))
+        except Exception as e: event(dict(kind='error', error=f'currency ticket not closed: {e}'[:200]))
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
         if v.get('status') == 'open' and v.get('position') not in live:
             v.update(status='closed', closed_at=hm(now_min), close_reason='stop hit on the server (or closed elsewhere)'); changed += 1; event(dict(kind='gone', id=tid))
@@ -281,6 +284,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             fc = t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS
             nq = syms.get('NQ'); notional = 0.0
             for p in pos:
+                if B.is_flow(p): continue
                 if fc and nq and p['symbol'] == nq['id'] and B.is_core(p) and p['side'] == 'BUY': continue   # the core goes out for this short
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
