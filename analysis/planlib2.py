@@ -37,12 +37,13 @@ def stream(era, tag, edge=1., extra=0., crash=0., seed=5, off=0.):
     if k not in _F:
         d = [str(x) for x in np.load(f'{TMP}/days_{era}{tag}_full.npz')['d']]; pos = {x: i for i, x in enumerate(d)}; q = D[D.day.isin(pos)]; fx = np.zeros(len(d)); g = np.zeros((len(d), 390), np.float32); j = q.day.map(pos).to_numpy(); c = q.sym.map(COST).to_numpy() + extra
         w = np.where(q.sym == 'xauusd', .5, 1.) * (q.w.to_numpy() if 'w' in q else 1.); r = q.r.to_numpy() - c; mean = pd.Series(r).groupby(q.flow.to_numpy()).transform('mean').to_numpy(); less = mean * (1 - edge); bad = np.where(np.random.default_rng(seed).random(len(q)) < crash, off, 0.); r = r - less - bad; st = q.start.to_numpy(); path = q.path.tolist()
-        np.add.at(fx, j, w * r * 1e-4)
+        np.add.at(fx, j, w * r * 1e-4)                                                         # what is taken off for a smaller edge comes off the whole day's path from its first minute, as in planlib (legs' sr)
         for i in range(len(j)):
+            g[j[i]] -= np.float32(w[i] * 1e-4 * less[i])
             if st[i] >= 390: continue
             a = max(0, int(st[i])); n = min(len(path[i]), 390 - a) if st[i] >= 0 else 0
-            if n: g[j[i], a:a + n] += (w[i] * 1e-4 * (path[i][:n] - c[i] - less[i])).astype(np.float32)
-            g[j[i], a + n:] += np.float32(w[i] * 1e-4 * r[i])
+            if n: g[j[i], a:a + n] += (w[i] * 1e-4 * (path[i][:n] - c[i])).astype(np.float32)
+            g[j[i], a + n:] += np.float32(w[i] * 1e-4 * (r[i] + less[i]))
         _F[k] = (np.ascontiguousarray(fx, C64), np.ascontiguousarray(g, CF))
     return _F[k]
 _I = {}
