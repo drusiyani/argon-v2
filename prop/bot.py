@@ -290,11 +290,22 @@ def set_leg(c, leg, sym, target_vol, pos, mode, rec, realize=False):
     if diff != 0:
         r = c.market(sid, 'BUY' if diff > 0 else 'SELL', abs(diff), label=f'argon-{leg}'.lower()); done.append(['open', diff, r])
 
-def close_all(c, pos, why, rec):
-    rec['closed'] = []; rec['why'] = why
-    for p in pos:
-        try: rec['closed'].append([p['id'], c.close_position(p['id'], p['volume'])])
-        except Exception as e: rec['closed'].append([p['id'], f'error: {e}'])
+def rules_shut(now): return not 9 * 60 + 30 <= now.hour * 60 + now.minute < 15 * 60 + 56      # New York: no rule ticket may be open then
+def close_all(c, pos, why, rec, tries=3):
+    """Close these positions. What fails is looked up (its answer may only have got lost) and tried again; rec['left'] = the ids that are still open after all that (25 Dec: one refused closing used to
+    stay open while the day - or, at the target, the whole bot - stopped)."""
+    rec['closed'] = []; rec['why'] = why; left = list(pos)
+    for k in range(tries):
+        bad = []
+        for p in left:
+            try: rec['closed'].append([p['id'], c.close_position(p['id'], p['volume'])])
+            except Exception as e: rec['closed'].append([p['id'], f'error: {e}']); bad.append(p)
+        if not bad: left = []; break
+        try: now_ = {q['id']: q for q in c.positions()}; left = [now_[p['id']] for p in bad if p['id'] in now_]
+        except Exception: left = bad; break                                                # the line is gone: the caller comes back over a new one
+        if not left: break
+        time.sleep(.4 * (k + 1))
+    if left: rec['left'] = [p['id'] for p in left]
 
 def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     """Server-side backstop: one adverse move f (the same % for every position) that takes equity down to the firm's
@@ -450,6 +461,10 @@ def main(mode, force, crypto_refresh=False):
         if mode in ('trade', 'guard') and any(is_flow(p) for p in c.positions()):   # the net under prop/flows.py
             try: import flows; rec['currency_tickets_left_over'] = flows.sweep(c)
             except Exception as e: rec['currency_ticket_error'] = str(e)[:200]
+        if mode in ('trade', 'guard') and rules_shut(now):                          # 25 Dec: rule tickets never stay overnight; the net for a loop that could not close one (or died)
+            for p in [p for p in c.positions() if is_rule(p) and not is_flow(p) and not (p.get('label') or '').startswith(RULE_LABEL + '-gotobi')]:
+                try: rec.setdefault('rule_tickets_left_over', []).append([p['id'], c.close_position(p['id'], p['volume'])])
+                except Exception as e: rec.setdefault('rule_tickets_left_over', []).append([p['id'], f'error: {e}'[:120]])
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:
             if not stop_now: place_stops(c, st, ref, eq, rec, mode)

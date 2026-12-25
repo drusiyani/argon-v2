@@ -392,12 +392,20 @@ def test_booking_dry_run_only_describes(env, monkeypatch):
     f, tmp = env; P.main('trade', True); n = len(f.orders); f.px[1] = 25500.0; P.main('dry', True)
     assert len(f.orders) == n and 'book the day' in last_log(tmp)['legs'][0]['would']
 
-def test_booking_leaves_rule_positions_alone(env):
-    f, tmp = env; P.main('trade', True)
+def test_booking_leaves_rule_positions_alone(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P, 'rules_shut', lambda now: False); P.main('trade', True)
     f.market(1, 'SELL', 10, label='argon-rule-quantlab')                       # an intraday rule short on the same symbol
     P.main('trade', True)
     assert any(p['label'].startswith('argon-rule') and p['volume'] == 10 for p in f.pos.values())
 
+@pytest.mark.parametrize('mode', ['trade', 'guard'])
+def test_a_rule_ticket_left_over_after_the_close_is_closed_by_the_daily_jobs(env, monkeypatch, mode):
+    """25 Dec: rule tickets never stay overnight - not even when the rules loop died or its server refused every closing. The Tokyo leg, a running currency ticket and hand-placed trades are not touched."""
+    f, tmp = env; P.main('trade', True); monkeypatch.setattr(P, 'rules_shut', lambda now: True); import datetime as dt; t = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M')
+    f.market(1, 'SELL', 10, label='argon-rule'); f.market(1, 'SELL', 11, label='argon-rule-gotobi'); f.market(1, 'SELL', 12, label='argon-rule-flow'); f.pos[max(f.pos)]['comment'] = f'flow {t}'; f.market(1, 'SELL', 13, label='')
+    P.main(mode, True); assert sorted(p['volume'] for p in f.pos.values() if p['side'] == 'SELL') == [11, 12, 13] and last_log(tmp)['rule_tickets_left_over']
+def test_the_clock_of_that_net():
+    import datetime as dt; assert [P.rules_shut(dt.datetime(2026, 12, 28, *q)) for q in ((9, 29), (9, 30), (12, 0), (15, 55), (15, 56), (16, 3), (17, 5))] == [True, False, False, False, True, True, True]
 def test_profitable_days_counted_like_the5ers():
     st = dict(phase='step1', start_balance=5000.0, day={'2026-12-10': dict(bal0=5000.0)})
     P.score_day(st, '2026-12-11', eq=5030.0, bal=5030.0, mode='guard')       # +30 booked >= 25 (0.5% of 5000)

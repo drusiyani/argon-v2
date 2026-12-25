@@ -56,7 +56,7 @@ def test_short_trade_is_its_own_position_and_core_steps_aside(f):
 
 def test_short_skipped_by_exposure_cap_leaves_core_in(f):
     """Gemini 5th audit: check the cap BEFORE the core goes out, so a skipped short never closes and reopens the core."""
-    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 158, label=B.RULE_LABEL)   # 39,500 of 40,000 used
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'SELL', 158, label=B.RULE_LABEL)   # 39,500 of 40,000 used
     R.reconcile(f, [trade(id='sh', side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['sh']['status'] == 'skipped' and 'exposure' in s['trades']['sh']['reason']
     assert 'core_off' not in s and sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core') == 24
@@ -168,7 +168,7 @@ def test_daily_bot_ignores_rule_positions(f, tmp_path, monkeypatch):
     import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
     from test_prop import trend
     monkeypatch.setattr(B, 'yahoo_closes', lambda t: trend(1.002) if 'BTC' in t else trend(0.998))
-    f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 25030.0
+    f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 25030.0; monkeypatch.setattr(B, 'rules_shut', lambda now: False)
     B.main('trade', True)
     core_net = sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core')
     rule = [p for p in f.pos.values() if p['label'] == B.RULE_LABEL][0]
@@ -654,3 +654,43 @@ def test_late_fill_is_adopted_even_after_the_last_try(f):
     f.market = real; r = real(*pending[0]); f.pos[r['position']]['comment'] = pending[0][4]
     R.reconcile(f, [trade(entry_min=590)], s, 620, INFO_FEEDS, 5000.0, 0.005, SY, SI)        # 30 minutes on: still adopted
     assert s['trades']['t1']['status'] == 'open' and s['trades']['t1']['position'] == r['position'] and len(f.pos) == 1
+
+# ---- 25 Dec: what the random days of test_prop_rules_chaos.py found, each on its own
+def test_no_long_next_to_a_short_that_would_not_close(f):
+    """its closing failed: the new long waits, minute by minute, and is dropped when it is too late for it"""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'SELL', 80, label=B.RULE_LABEL, comment='old'); i = max(f.pos); s['trades']['old'] = dict(id='old', sym='NQ', side=-1, status='close_failed', position=i, flat_core=True, close_tries=9)
+    R.reconcile(f, [trade(id='new', entry_min=615)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert 'new' not in s['trades'] and len(f.pos) == 1
+    R.reconcile(f, [trade(id='new', entry_min=615)], s, 615 + R.LATE_MAX_MIN, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['new']['status'] == 'skipped' and 'opposite' in s['trades']['new']['reason'] and len(f.pos) == 1
+    f.pos.clear(); s2 = st(); R.reconcile(f, [trade(id='new', entry_min=615)], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s2['trades']['new']['status'] == 'open'
+def test_the_core_is_not_bought_twice_when_the_answer_gets_lost(f):
+    s = st(); f.px[1] = 25000.0; s['core_off'] = dict(volume=24, kept=0, since='10:00', by=['x']); real = f.market
+    def lost(*a, **k): real(*a, **k); raise TimeoutError('timed out')
+    f.market = lost; R.core_sync(f, s, SY, 640, True); assert s['core_off']; f.market = real; R.core_sync(f, s, SY, 641, True)
+    assert not s['core_off'] and s['need_stops'] and sum(p['volume'] for p in f.pos.values()) == 24
+def test_a_core_that_went_although_the_answer_got_lost_comes_back(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); real = f.close_position
+    def lost(i, v): real(i, v); raise TimeoutError('timed out')
+    f.close_position = lost; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); f.close_position = real; assert s['core_off']['volume'] == 24 and s['trades']['t1']['status'] == 'open'
+    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0, state='closed', exit_min=640, exit=25050.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert [p['label'] for p in f.pos.values()] == ['argon-core'] and list(f.pos.values())[0]['volume'] == 24
+def test_the_core_waits_a_minute_after_a_short_whose_answer_got_lost(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); real = f.market
+    def lost(*a, **k): raise CT.CTraderError('ProtoOANewOrderReq: no answer in 20s')
+    f.market = lost; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['t1']['status'] == 'rejected' and not f.pos and s['core_off']      # nothing sent back yet
+    f.market = real; f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[max(f.pos)]['comment'] = 't1'; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['t1']['status'] == 'open' and [p['side'] for p in f.pos.values()] == ['SELL']      # it had filled late: adopted
+def test_the_end_of_the_day_is_not_over_before_the_last_ticket_is_out(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10)); R.cycle(CT.connect_from_env, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True); real = fc.close_position; n = []
+    def no(i, v): n.append(1); raise CT.CTraderError('order error: TRADING_DISABLED ')
+    fc.close_position = no
+    for m in (956, 957): assert R.minute(R.Session(CT.connect_from_env), s, bst, m, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True, 0) == (False, 0)
+    fc.close_position = real; assert R.minute(R.Session(CT.connect_from_env), s, bst, 958, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True, 0) == (True, 0) and s['done'] and not fc.pos and len(n) == 2
+def test_the_guard_comes_back_until_everything_is_out(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); d = dt.date(2026, 12, 10); s = R.load_state(d); R.cycle(CT.connect_from_env, s, bst, 631, d, {'US100': 1}, True); fc.extra_upl = -0.045 * 5000; real = fc.close_position
+    fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('order error: busy')); assert R.minute(R.Session(CT.connect_from_env), s, bst, 640, d, {'US100': 1}, True, 0) == (False, 0) and not s.get('halted') and fc.pos
+    fc.close_position = real; fc.extra_upl = 0.0; assert R.minute(R.Session(CT.connect_from_env), s, bst, 641, d, {'US100': 1}, True, 0) == (True, 0) and s['halted'] and not fc.pos
+def test_five_failed_checks_do_not_end_the_day_with_a_ticket_open(loopenv, monkeypatch):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); d = dt.date(2026, 12, 10); s = R.load_state(d); R.cycle(CT.connect_from_env, s, bst, 631, d, {'US100': 1}, True); monkeypatch.setattr(R, 'cycle', lambda *a: 1 / 0); real = fc.close_position; fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('busy')); e = 0
+    for m in range(632, 638): over, e = R.minute(R.Session(CT.connect_from_env), s, bst, m, d, {'US100': 1}, True, e); assert not over
+    fc.close_position = real; assert R.minute(R.Session(CT.connect_from_env), s, bst, 638, d, {'US100': 1}, True, e)[0] and s['halted'] and not fc.pos

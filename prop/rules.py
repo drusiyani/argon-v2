@@ -177,6 +177,11 @@ def rel_stop(dist, digits):
     step = 10 ** (5 - digits); return int(math.ceil(dist * 1e5 / step)) * step
 
 ENTRY_TRIES = 3
+def is_lost(err): return isinstance(err, OSError) or any(k in str(err).lower() for k in ('no answer', 'connection', 'timed out', 'broken pipe'))     # we do not know whether the server did it
+def core_in(c, syms, pos=None):
+    """Is a long core on the account right now? (25 Dec: the state file can be wrong after a lost answer, the account cannot.)"""
+    import bot as B
+    return any(p['symbol'] == syms['NQ']['id'] and B.is_core(p) and p['side'] == 'BUY' for p in (c.positions() if pos is None else pos))
 
 def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
     """17 Dec (the first live day's 09:35 entry was not placed). After a failed entry order: (1) if our position exists
@@ -188,8 +193,7 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
     try: mine = [p for p in c.positions() if p.get('comment') == tid and p['symbol'] == sym['id']]
     except Exception: mine = []
     if mine: return dict(position=mine[0]['id'], fill=mine[0].get('price')), f'adopted our position after: {msg}'
-    lost = isinstance(err, OSError) or any(k in msg.lower() for k in ('no answer', 'connection', 'timed out', 'broken pipe'))
-    if lost: return None, msg or type(err).__name__      # 17 Dec review: a socket timeout is a lost answer too (it raises TimeoutError,
+    if is_lost(err): return None, msg or type(err).__name__      # 17 Dec review: a socket timeout is a lost answer too (it raises TimeoutError,
                                                          # not 'no answer') - the next minute adopts a late fill or tries again
     side = 'BUY' if t['side'] == 1 else 'SELL'
     try: r = c.market(sym['id'], side, vol, label=label, comment=tid, rel_stop=None)
@@ -280,6 +284,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             act = ('open',) if place else ('open', 'would_open')
             mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
             if any(v['side'] != t['side'] for v in mine): why = 'an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)'   # b117
+            elif any(B.is_rule(p) and not B.is_flow(p) and p['symbol'] in {syms[k]['id'] for k in FLAT_CORE_SYMS if syms.get(k)} and (p['side'] == 'BUY') != (t['side'] == 1) for p in pos):
+                if late < LATE_MAX_MIN: continue                              # 25 Dec: on its way out (its closing failed a moment ago): look again next minute
+                why = 'an opposite rule ticket could not be closed yet (The5ers: no opposing positions)'
             elif t['sym'] == 'NQ' and sum(v['sym'] == 'NQ' for v in mine) >= MAX_OPEN_NQ: why = f'{MAX_OPEN_NQ} Nasdaq rule trades already open (bulk-trading cap)'
             if not why and t['sym'] in FLAT_CORE_SYMS:                      # 17 Dec: a hand-placed Nasdaq/S&P trade the other way is
                 ids_ = {syms[k]['id'] for k in FLAT_CORE_SYMS if syms.get(k)}   # never closed by the bot - so the rule trade waits
@@ -299,9 +306,9 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {capx}'); vol = fit
                 else: why = f'exposure cap ({expo_max:g}x equity)'
-            if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
+            if not why and fc and place and core_in(c, syms):                 # core out FIRST (never long and short together) -
                 changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
-                if not state.get('core_off') or state['core_off'].get('partial'): why = 'the core could not be stepped out first'
+                if core_in(c, syms, pos): why = 'the core could not be stepped out first'
         if why: done('skipped', why); changed += 1; continue
         if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
         if not place: done('would_open', None, 'would_open'); changed += 1; continue
@@ -309,7 +316,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:
             r, note = recover_order(c, sym, t, vol, tid, stop_cash, inf, e)
-            if r is None: done('rejected', note[:300], 'rejected'); changed += 1; continue
+            if r is None: rec['lost_min'] = now_min if is_lost(e) else None; done('rejected', note[:300], 'rejected'); changed += 1; continue
             rec['order_note'] = note[:300]
         if not r.get('position'):                                                # cancelled / expired: no position to manage
             done('rejected', f"order {r.get('type')} with no position", 'rejected'); changed += 1; continue
@@ -320,6 +327,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     if not news: changed += core_sync(c, state, syms, now_min, place)
     return changed
 
+class StillOpen(Exception):
+    """Everything has to go and something would not close: the loop comes back next minute over a new line, as often as it takes."""
 def flat_at_target(c, state, bst, now_min, place, eq):
     """Batch 119: in Steps 1-2, the first minute equity >= start x (1 + target + 0.05%) and the step has its 3 profitable
     days (or today makes the 3rd), close every position and stop - the step is passed. +$23-32 half-edge net a campaign,
@@ -329,15 +338,17 @@ def flat_at_target(c, state, bst, now_min, place, eq):
     ph = B.phase_of(bst)
     fun = FUNDED_LOCK and ph == 'funded'
     if not (ph in B.TARGET or fun) or in_news(now_min) or state.get('target_flat'): return False
-    start = bst['start_balance']; paid = float(bst.get('level_paid') or 0) if fun else 0.0
-    if eq + paid < start * (1 + (B.SCALE_AT if fun else B.TARGET[ph]) + TARGET_OVER): return False
+    start = bst['start_balance']; paid = float(bst.get('level_paid') or 0) if fun else 0.0; again = bool(state.get('flatten'))              # begun last minute, something would not close: go on whatever the price did since
+    if not again and eq + paid < start * (1 + (B.SCALE_AT if fun else B.TARGET[ph]) + TARGET_OVER): return False
     booked = len(bst.get('prof_days', [])) if bst.get('prof_phase') == ph else 0
     bal0 = bst.get('day', {}).get(dt.datetime.now(B.SERVER).date().isoformat(), {}).get('bal0')
-    if not (booked >= B.MIN_PROF_DAYS or (booked == B.MIN_PROF_DAYS - 1 and bal0 is not None and eq - bal0 >= B.PROF_DAY * start)): return False
+    if not again and not (booked >= B.MIN_PROF_DAYS or (booked == B.MIN_PROF_DAYS - 1 and bal0 is not None and eq - bal0 >= B.PROF_DAY * start)): return False
     pos = c.positions(); rec = dict(kind='target_flat' if place else 'would_target_flat', phase=ph, equity=round(eq, 2), positions=len(pos), booked_days=booked)
-    state['target_flat'] = rec
     if place:
         B.close_all(c, pos, f'{ph} target reached', rec)
+        if rec.get('left'): state['flatten'] = f'{ph} target reached'; raise StillOpen(f"target reached, but {len(rec['left'])} position(s) still open: again in a minute")
+    state['target_flat'] = rec; state.pop('flatten', None)
+    if place:
         for v in state['trades'].values():
             if v.get('status') == 'open': v.update(status='closed', closed_at=hm(now_min), close_reason='target reached: everything flat')
         state['core_off'] = None
@@ -368,11 +379,15 @@ def core_out(c, state, syms, now_min, place, by):
     if place:
         for p in core:                                            # 17 Dec: a failed close must not lose the core for the day:
             try: c.close_position(p['id'], p['volume']); gone += p['volume']   # remember only what really went, and say so
-            except Exception as e: err = str(e)[:200]; break
+            except Exception as e:
+                err = str(e)[:200]
+                try: there = {q['id']: q['volume'] for q in c.positions()}; gone += p['volume'] - there.get(p['id'], 0); err = err if p['id'] in there else None       # 25 Dec: only the answer got lost - it is closed
+                except Exception: pass
+                if err: break
     else: gone = vol
     if err and not gone:                                          # nothing closed: no core_off, the short is not sent (caller checks)
         event(dict(kind='error', error=f'core step-out failed, short not sent: {err}')); return 0
-    state['core_off'] = dict(volume=gone, since=hm(now_min), by=by, **({'partial': err} if err else {}))
+    state['core_off'] = dict(volume=gone, kept=vol - gone, since=hm(now_min), by=by, **({'partial': err} if err else {}))
     event(dict(kind='core_out' if place else 'would_core_out', volume=gone, by=by, **({'error': err} if err else {}))); return 1
 
 def core_sync(c, state, syms, now_min, place):
@@ -381,20 +396,24 @@ def core_sync(c, state, syms, now_min, place):
     core goes out BEFORE the short is sent (reconcile), so the account never holds a long and a short Nasdaq together.
     Coming back: state is cleared only once the buy has filled, and the caller re-sets every server stop from the
     account's room right now (place_stops) - never an old stop distance."""
+    import bot as B
     act = ('open', 'close_failed') if place else ('open', 'would_open')      # 25 Dec: a short whose close failed is still there - the core waits
-    shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and v.get('status') in act]
+    shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and (v.get('status') in act or (v.get('status') == 'rejected' and v.get('lost_min') == now_min))]      # a short whose answer got lost this minute may still fill: the core waits one more
     off = state.get('core_off'); sym = syms.get('NQ')
     if sym is None: return 0
     if shorts and not off: return core_out(c, state, syms, now_min, place, shorts)
     if off and not shorts:
         vol = off.get('volume', 0)
+        if place and vol > 0 and 'kept' in off:                              # 25 Dec: what is there already? (a buy whose answer got lost must not be sent twice)
+            vol = max(0, vol + off['kept'] - sum(p['volume'] for p in c.positions() if p['symbol'] == sym['id'] and B.is_core(p) and p['side'] == 'BUY'))
+            if vol < .02 * off['volume']: vol = 0; state['need_stops'] = True
         if place and vol > 0:
             try: c.market(sym['id'], 'BUY', vol, label='argon-core')
             except Exception as e:
                 event(dict(kind='error', error=f'core return failed, will retry next minute: {e}'[:300])); return 0
             state['need_stops'] = True
         state['core_off'] = None
-        event(dict(kind='core_back' if place else 'would_core_back', volume=vol)); return 1
+        event(dict(kind='core_back' if place else 'would_core_back', volume=off.get('volume', 0), **({} if vol == off.get('volume', 0) else dict(sent=vol)))); return 1
     return 0
 
 def close_one(c, tid, v, live, now_min, why):
@@ -474,7 +493,8 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         rec = dict(ts_ny=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M'), mode='rules')
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
         if stop_now:
-            state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
+            if place and rec.get('left'): state['flatten'] = rec.get('why') or 'guard'; raise StillOpen(f"guard: {len(rec['left'])} position(s) still open: again in a minute")
+            state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); state.pop('flatten', None); event(dict(kind='guard', **state['halted'])); return True
         if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
         if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
         if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening ticket: out at 09:40, before the book, seconds count
@@ -496,7 +516,9 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             return False
         if now_min >= EOD_MIN:
             if in_news(now_min): return False
-            if place: close_rules(c, state, now_min, 'end of day (15:56)')
+            if place:
+                close_rules(c, state, now_min, 'end of day (15:56)'); left = [p for p in c.positions() if B.is_rule(p) and not B.is_flow(p)]
+                if left: raise StillOpen(f'end of day: {len(left)} rule ticket(s) still open: again in a minute')      # 25 Dec: one refused closing used to stay open overnight
             state['core_off'] = None; state['done'] = True; return True          # the daily run re-sets the core
         if _CACHE.get('syms') is None:                                    # symbols and their sizes, once per loop
             _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
@@ -541,6 +563,23 @@ def open_due(state, bst, mins):
     if not OPN.wanted(bst) or state.get('watch') or not OPN.PREP_MIN <= mins < OPN.EXIT_MIN: return False
     p = state.get('opening') or {}
     return not p.get('usual') and p.get('tries', 0) < OPN.PREP_TRIES if mins < OPN.ENTRY_MIN else not p.get('answer')
+
+def minute(sess, state, bst, mins, today, ids, place, errors):
+    """One check with the net under it -> (is the session over?, failed checks in a row)."""
+    import ctrader, bot as B
+    try: return bool(cycle(sess, state, bst, mins, today, ids, place)), 0
+    except Exception as e:
+        errors += 1; traceback.print_exc(); event(dict(kind='error', error=str(e)[:400])); sess.drop()   # reconnect cleanly
+        if isinstance(e, StillOpen): return False, 0                            # not finished: it comes back every minute until nothing is left
+        if 'FREQUENCY' in str(e): time.sleep(min(30, 5 * errors))                                  # back off when throttled
+        if errors < 5 or not place: return False, errors
+        try:                                                                    # something is badly wrong: flatten the rules and stop
+            c = ctrader.connect_from_env()
+            try: close_rules(c, state, mins, f'{errors} failed cycles in a row'); left = [p for p in c.positions() if B.is_rule(p) and not B.is_flow(p)]
+            finally: c.close()
+        except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400])); return False, errors       # 25 Dec: ... but only once they are out; until then again every minute
+        if left: event(dict(kind='error', error=f'emergency close: {len(left)} still open')); return False, errors
+        state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); return True, errors
 
 def loop(until, place=True):
     import ctrader, bot as B
@@ -596,18 +635,8 @@ def loop(until, place=True):
                 save_state(state); B.flush_widget(); continue
             till = OPN.ENTRY_MIN if OPN.wanted(bst) and mins < OPN.ENTRY_MIN else 9 * 60 + 31          # one second after the minute
             time.sleep(min(30, max(1, till * 60 - (mins * 60 + now.second) + 1))); continue
-        t0 = time.time()
-        try:
-            if cycle(sess, state, bst, mins, today, ids, place): break
-            errors = 0
-        except Exception as e:
-            errors += 1; traceback.print_exc(); event(dict(kind='error', error=str(e)[:400])); sess.drop()   # reconnect cleanly
-            if 'FREQUENCY' in str(e): time.sleep(min(30, 5 * errors))                                  # back off when throttled
-            if errors >= 5 and place:                                               # something is badly wrong: flatten the rules and stop
-                try:
-                    c = ctrader.connect_from_env(); close_rules(c, state, mins, f'{errors} failed cycles in a row'); c.close()
-                except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400]))
-                state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); break
+        t0 = time.time(); over, errors = minute(sess, state, bst, mins, today, ids, place, errors)
+        if over: break
         save_state(state); B.flush_widget()
         took = time.time() - t0                       # start each check 1s after the minute closes (its bar is then final)
         wake = time.time() + (0.5 if took > 55 else max(0.5, 60 - (time.time() % 60) + 1))

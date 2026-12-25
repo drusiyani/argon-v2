@@ -92,6 +92,7 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
             n += 1
     if any(v.get('status') in act + ('close_failed',) and v.get('sym') in ('NQ', 'ES') and v.get('side') == -s for v in state['trades'].values()): say('a ticket the other way could not be closed'); return n
     same = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') == 'NQ' and v.get('side') == s]
+    if place and any(B.is_rule(q) and not B.is_flow(q) and q['symbol'] in ids_ and (q['side'] == 'BUY') != (s == 1) for q in c.positions()): say('a ticket the other way is still on the account'); return n
     if len(same) >= R.MAX_OPEN_NQ: say(f'{len(same)} Nasdaq tickets are open the same way already'); return n
     eq, _ = c.equity(); mlt, notes = B.size_mult(bst, eq); bid, ask = c.quote(sym['id']); px = (bid + ask) / 2; dist = STOP_RANGE * p['range']; k = B.SIZES[B.phase_of(bst)]['K'] * state.get('vxn_mult', 1.0)
     lev = min(MAX_X, k * px / dist) * mlt; held = sum(v.get('volume', 0) / 100 * px for v in same); want = lev * eq - held; p.update(size_x=round(lev, 3), held_x=round(held / eq, 3), stop_points=round(dist, 2))
@@ -108,9 +109,9 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
     rec = dict(id=tid, sym='NQ', side=s, closing=True, entry_time=R.hm(ENTRY_MIN), first_seen=R.hm(now_min), price_at_signal=round(px, 2), risk_pts=round(dist, 2), stop=round(px - s * dist, 2), units=vol / 100, volume=vol, push_bp=p['push_bp'], usual_bp=p['usual'], size_note=note or '; '.join(notes))
     if s == -1:
         rec['flat_core'] = True
-        if place and not state.get('core_off'):
+        if place and R.core_in(c, syms):
             n += R.core_out(c, state, syms, now_min, place, [tid])
-            if not state.get('core_off') or state['core_off'].get('partial'): say('the core could not be stepped out first'); return n
+            if R.core_in(c, syms): say('the core could not be stepped out first'); return n
     if not place: rec['status'] = 'would_open'; state['trades'][tid] = rec; R.event(dict(kind='would_open', **rec)); say('would go with it'); return n + 1
     try: r = c.market(sym['id'], 'BUY' if s == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=R.rel_stop(dist, inf['digits']))
     except Exception as e:
