@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-25T09:46:00Z",
+ "updated": "2026-12-25T09:59:19Z",
  "state": "found",
- "headline": "4 ideas weighed",
+ "headline": "Currency find",
  "found": [
   {
    "batch": 243,
-   "name": "Currency tickets"
+   "name": "Currency minutes"
   },
   {
    "batch": 237,
-   "name": "Closing ticket, funded"
+   "name": "Closing ticket"
   },
   {
    "batch": 230,
@@ -44,13 +44,28 @@
  "tested": 244,
  "recent": [
   {
+   "batch": 244,
+   "name": "Final mix",
+   "result": "passed"
+  },
+  {
    "batch": 243,
-   "name": "Currency tickets",
+   "name": "Currency minutes",
    "result": "passed"
   },
   {
    "batch": 242,
-   "name": "Minutes by machine",
+   "name": "Machine picks",
+   "result": "passed"
+  },
+  {
+   "batch": 240,
+   "name": "Night+close+open",
+   "result": "passed"
+  },
+  {
+   "batch": 238,
+   "name": "Opening push",
    "result": "failed"
   },
   {
@@ -59,18 +74,8 @@
    "result": "failed"
   },
   {
-   "batch": 240,
-   "name": "Nasdaq parts together",
-   "result": "failed"
-  },
-  {
    "batch": 239,
    "name": "Currency baskets",
-   "result": "failed"
-  },
-  {
-   "batch": 238,
-   "name": "Opening overshoot",
    "result": "failed"
   },
   {
@@ -137,11 +142,6 @@
    "batch": 225,
    "name": "Full size or 70%?",
    "result": "passed"
-  },
-  {
-   "batch": 224,
-   "name": "Core in falling markets",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
