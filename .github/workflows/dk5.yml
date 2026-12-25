@@ -1,0 +1,46 @@
+name: One-off analysis - free five-minute bars of 29 markets into the cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  grids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        syms: ["eurusd gbpusd", "usdjpy audusd", "usdcad usdchf", "nzdusd eurgbp", "eurjpy eurchf", "gbpjpy audjpy", "euraud gbpaud", "xauusd xagusd", "lightcmdusd brentcmdusd", "usatechidxusd usa500idxusd", "usa30idxusd deuidxeur", "gbridxgbp ausidxaud", "eusidxeur jpnidxjpy", "hkgidxhkd ussc2000idxusd", "btcusd ethusd"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: One-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 140
+        env:
+          SYMS: ${{ matrix.syms }}
+        run: |
+          mkdir -p /tmp/dk
+          for ins in $SYMS; do for y in $(seq 2010 2026); do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -v true -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls -la /tmp/dk | awk '{print $5, $9}' | sort -k2 | awk '{split($2,a,"-"); n[a[1]]++; b[a[1]]+=$1} END {for (k in n) print k, n[k], b[k]}'
+          f=$(ls /tmp/dk/*.csv | head -1); head -2 $f
+      - name: Five-minute grids
+        env:
+          SYMS: ${{ matrix.syms }}
+        run: |
+          mkdir -p /tmp/dk5; for s in $SYMS; do python analysis/dk5.py $s 2>&1 | tail -n 3 | cut -c1-900 || echo "FAILED $s"; done; ls -la /tmp/dk5
+          s=$(echo $SYMS | tr ' ' '_'); echo "KEY=$s" >> $GITHUB_ENV
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/dk5
+          key: dk5-v1-${{ env.KEY }}
