@@ -234,7 +234,7 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
         S = {}
         for k in SAMPLES:
             feed.pump(T + k - (LEAD_S if k == HOLD_S else 0), clock_); q = feed.get(sym); S[k] = q
-        rec['quotes'] = {str(k): q for k, q in S.items()}; out = S[600.0]
+        rec['quotes'] = {str(k): q for k, q in S.items()}; out = S[SAMPLES[-1]]
         paper = {str(k): round(side * 1e4 * math.log((out[0] / S[k][1]) if side == 1 else (out[1] / S[k][0])) * 1.0 - COMM[sym], 2) for k in SAMPLES[:4] if S[k] and out}; rec['paper_bp'] = paper                    # real ask or bid in, real bid or ask out, commission off
         if pos:
             for i in range(4):
