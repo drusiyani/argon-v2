@@ -28,9 +28,9 @@ def legs(era):
         for a in ('everywhere 6x', 'funded only 6x'): s, f = ARMS[a]; out[f'{a} | {v}'] = FX.add(era, '_night_co' + tag(f'{a}_{i}'), E, s, f, ref='_night_co', **kw0, **kw)
     json.dump(dict(out, share=share, picked={k: int(v) for k, v in D.sym.value_counts().items()}), open(f'/tmp/plan/legs_{era}.json', 'w')); [print(era, a, v) for a, v in out.items() if '|' not in a]
 def walk(t, now=False):
-    """every start day since 2 November 2026, one new 5K, not bought again: funded, lost, money"""
+    """every start day since 2 November 2026, one new 5K, not bought again: funded, lost, money (corrected 25 Dec, 20:30 UK: the open profit was counted twice; the walks in batch241/243/244.json still have it)"""
     F = np.load(f'{L.TMP}/days_{ERAS[1]}{t}_full.npz'); d = [str(q) for q in F['d']]; i0 = next(j for j, q in enumerate(d) if q >= '2026-11-02'); S = z.sets(dict(z.RULE, cush=0.), dict(z.SMALL, cush=0.)) if now else y.SETS; t5 = .085 if now else .10; lv, rng = L.table(S, None, t5); ty = L.types(['5K'], S, rng, 1.0, .7, t5); C = {c: i for i, c in enumerate(L.COLS)}; R = []
-    for i in range(i0, len(d) - 5): n = len(d) - i; idx = np.repeat(np.arange(i, len(d))[None, :], 2, 0); o = L.run(ERAS[1] + t, 'full', ty, lv, [0], [2], start=None, hz=(n,), idx=idx)[0, 0]; q, ph = float(o[C['x']]), int(o[C['ph']]); R.append((d[i], ph, round(q, 4), round(float(o[C['net']] + (.8 * 5000 * max(0., q - 1) if ph == 3 and q > 0 else 0.)), 1), bool(o[C['funded']] > 0)))
+    for i in range(i0, len(d) - 5): n = len(d) - i; idx = np.repeat(np.arange(i, len(d))[None, :], 2, 0); o = L.run(ERAS[1] + t, 'full', ty, lv, [0], [2], start=None, hz=(n,), idx=idx)[0, 0]; q, ph = float(o[C['x']]), int(o[C['ph']]); R.append((d[i], ph, round(q, 4), round(float(o[C['net']]), 1), bool(o[C['funded']] > 0)))
     return dict(start_days=len(R), funded=sum(r[4] for r in R), lost=sum(r[2] <= 0 for r in R), money_avg=round(float(np.mean([r[3] for r in R]))), money_mid=round(float(np.median([r[3] for r in R]))), from_2_nov=R[0], all=R)
 def main():
     m = lambda P, e, k='avg': sum(P[key(e, h)][k] for h in hh) / 2; res = {}
