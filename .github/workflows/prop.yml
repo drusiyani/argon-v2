@@ -8,6 +8,9 @@ on:
       force:
         description: run outside the 15:35-16:30 New York window (yes/no)
         default: 'no'
+      paid:
+        description: reset-cycle after a payout on the same level - the profit that left the account, before the split (0 if none)
+        default: ''
       timed:
         description: started by prop-alarm.yml - wait for the daily-legs window, then take the 21:40 UTC spreads sample (yes/no)
         default: 'no'
@@ -35,6 +38,7 @@ jobs:
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
+          PAID: ${{ inputs.paid }}
         run: |
           MODE="${{ inputs.mode || 'dry' }}"                     # no mode given: dry
           if [ "${{ inputs.timed }}" = "yes" ]; then python prop/wait_window.py; fi   # wait for 15:40 NY (12:40 half days)
@@ -51,11 +55,21 @@ jobs:
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
         run: python prop/wait_until.py 21:40 UTC && timeout 120 python prop/bot.py spreads > /dev/null || true
+      - name: What closed rule tickets really paid, read-only (23 Dec)
+        if: inputs.timed == 'yes'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: timeout 120 python prop/fills.py 7 || true
       - name: Save the log
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          for f in prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl prop/fills.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -qm "prop: log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

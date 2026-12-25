@@ -14,7 +14,7 @@ and The5ers forbids executing orders from 2 minutes before to 2 minutes after hi
   - equity below GUARD_TOTAL of the start balance -> close everything and write prop/STOP (delete by hand to restart);
   - every position gets a server-side stop, set so that all of them stopping together still leaves the account above
     the firm's limits less a buffer (a backstop for moves between guard runs).
-The firm's own limits are 5% a day and 10% in total; the guards trip first.
+The firm's own limits are 5% a day and 10% in total; the day guard trips first, the total guard is the firm's own floor (b182).
 Sizing on top (batches 86-91): throttle, lock-in, Step 2 x0.6, and a volatility brake (size x clip(1% / the account's
 recent daily swing, 0.5, 1)), shared with the intraday rules (prop/rules.py), which also skip Fed decision days.
 Refuses to trade if: the account is not the one in state.json, the balance is far from the start balance, the account
@@ -36,15 +36,22 @@ SIZES = {'step1': dict(C=1.0, S=0.0, K=0.009), 'step2': dict(C=1.0, S=0.0, K=0.0
 # 13 Dec (Dru, batch 133 'G steps'): Steps rules 0.9% (was 0.75%), no vol brake in the Steps, Step 2 x0.85; funded unchanged.
 # 23 Dec (batches 160, 161, 163): funded rules 0.7% (was 0.5%) with a 1.5% vol brake (was 1%) - judged over 3 years with a lost account replaced;
 # better in both eras and in 23 of 24 stress checks. Steps / funded risk is now 1.29x (was 1.8x), well inside The5ers' size-change rule.
+# 24 Dec (batches 200-206): the tickets stay at 0.9% / 0.7%. What changes is QuantLab: only when the open breaks out of the overnight range, at most 2.5x
+# equity in the steps, off once funded (prop/rules.py QL_NIGHT_MAX). For ONE account that is not replaced this beats the 1.1% / 0.9% version of batch 186 by
+# about a fifth in both eras and in 22 of 22 stress checks; over three years with lost accounts replaced the two are level.
 TARGET = {'step1': 0.10, 'step2': 0.05}
+SCALE_AT = 0.10                                        # funded: the next level comes at +10% in total (paid out + still inside) with 3 profitable days
 MAX_CRYPTO = 1.0                                       # crypto notional <= 1x equity (crypto margin at The5ers is high)
 
 THROTTLE = False                                       # batch 99
 STEPS_BRAKE = False                                    # batch 133 G (Dru, 13 Dec)
 VOL_TARGET = 0.01                                     # the daily swing a new account is assumed to have (the simulator's start value)
 FUNDED_BRAKE = 0.015                                  # batch 91: size x clip(this / the account's recent daily swing, 0.5, 1), funded only; was 1%, 1.5% since batch 161
-LADDER = (2500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000)   # High Stakes levels: profit left inside is a cushion,
-                                                      # not a new start (b158, b161) - loss floor and targets stay on the level's own size
+FUNDED_CUSHION = 0.5                                  # batches 211 / 213: once funded everything (core, tickets, Tokyo leg) is sized with the room above the floor: x 1 + this x (equity / level start - 1) / 10%,
+CUSHION_LIMITS = (0.25, 1.5)                          # between these. At -5% x0.75, at the start x1, at +8% x1.4. 0 = off. One account lives longer (after a year 26 / 45% still funded instead of 17 / 24%)
+LADDER = (2500, 3500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 70000, 80000, 100000, 125000, 150000, 175000, 200000, 250000, 300000, 350000,
+          400000, 450000, 500000)                     # High Stakes levels (The5ers' catalogue, 25 Dec): profit left inside is a cushion, not a new start (b158, b161) - loss floor
+                                                      # and targets stay on the level's own size
 def official_start(bal):
     """The account level a balance belongs to. Never more than 11% above it (the account is scaled up at +10%): if it is, the level is one we do not
     know, and the balance itself is used - the stricter loss floor, as before 23 Dec."""
@@ -80,14 +87,30 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
+# 25 Dec (batches 228 to 230; loaded 25 Dec 2026): a bigger account has other limits. High Stakes: 5% a day / 10% in all up to 40K and again from 250K, but 4% / 8% from
+# 50K to 200K, bought or grown into. With nothing changed our own 4% day stop IS the firm's limit there, and only 13 to 26% of such accounts got funded in the simulator.
+TIGHT = (45000.0, 240000.0)                             # start balances of the levels 50K to 200K. A balance of 45K to 50K is no level we know (40K grows at 44K): the tighter limits then
+TIGHT_DAY = 0.04; TIGHT_TOTAL = 0.08                    # own day stop then 3.2%, server stop 0.4 points inside the firm's limit
+TIGHT_SHARE = dict(steps=0.8, funded=1.0); TIGHT_CUSHION = 0.0   # batch 230: every size and cap at 0.8 in the steps, as on a 5K once funded, no cushion there. 42 to 65% of the accounts
+                                                        # get funded (13 to 26% with nothing changed, 43 to 70% on a 5K); $19,100 / 8,200 and 20,900 / 7,100 a year on a 50K that is bought again when lost
+def limits(st):
+    """The firm's limits for this account's size, our own day stop inside them, and the share of the sizes that goes with them."""
+    tight = TIGHT[0] <= float(st['start_balance']) < TIGHT[1]; day, total = (TIGHT_DAY, TIGHT_TOTAL) if tight else (FIRM_DAY, FIRM_TOTAL)
+    return dict(tight=tight, day=day, total=total, guard=round(GUARD_DAY * day / FIRM_DAY, 6), floor=1 - total if tight else GUARD_TOTAL, cushion=TIGHT_CUSHION if tight else FUNDED_CUSHION, share=TIGHT_SHARE['steps' if phase_of(st) in TARGET else 'funded'] if tight else 1.0)
+SIZE_ALL = 1.0                                          # batches 225 to 227 (25 Dec), an OPTION: everything - core, tickets, Tokyo leg, exposure caps - at this share of its size. 1.0 is best if a
+                                                        # lost account is simply bought again ($45). If this one has to last: 0.7 gets it funded 70-91% of the time (61-81), in 3 to 4 months
+                                                        # (2 to 3), alive after two years 24-79% (5-35), middle outcome $370-4,600 (130-3,300). 0.85 is in between. Dru's and his parents' choice
 def size_mult(st, eq, brake=True):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
     target is made), Step 2 x0.6. All relative to this account's start balance."""
     ph = phase_of(st); x = eq / st['start_balance']; notes = []
-    m = 1.0                                             # throttle removed by batch 99 (leave-one-out without crypto); was
+    m = SIZE_ALL                                        # throttle removed by batch 99 (leave-one-out without crypto); was
+    if SIZE_ALL != 1: notes.append(f'all sizes x{SIZE_ALL:g}')
+    lim = limits(st)
+    if lim['tight']: m *= lim['share']; notes.append(f'limits {lim["day"]:.0%} / {lim["total"]:.0%} at this size: x{lim["share"]:g}')
     if THROTTLE:                                        # x clip(0.25 + 0.75 (x - 0.90) / 0.10, 0.25, 1)
-        m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
-        if m < 1: notes.append(f'throttle x{m:.2f}')
+        th = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9))); m *= th
+        if th < 1: notes.append(f'throttle x{th:.2f}')
     booked = len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0      # batch 103 (LQ): lock in only once the step
     if ph in TARGET and x >= 1 + 0.75 * TARGET[ph] and booked >= MIN_PROF_DAYS:     # has its 3 profitable days
         m *= 0.3; notes.append('lock-in x0.3')
@@ -95,6 +118,9 @@ def size_mult(st, eq, brake=True):
     if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
     if ph == 'funded' and SIZES['step1']['K'] / SIZES['funded']['K'] > 1.5:   # G (13 Dec): decide funded sizing with The5ers
         notes.append('SIZE GAP: Steps rule risk > 1.5x funded - check The5ers before trading funded')
+    if ph == 'funded' and lim['cushion']:
+        cu = min(CUSHION_LIMITS[1], max(CUSHION_LIMITS[0], round(1 + lim['cushion'] * (x - 1) / lim['total'], 9)))
+        if cu != 1: m *= cu; notes.append(f'cushion x{cu:.2f}')
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
         notes.append('no vol brake in the steps'); return m, notes
@@ -102,7 +128,9 @@ def size_mult(st, eq, brake=True):
     if vb < 1: m *= vb; notes.append(f'vol brake x{vb:.2f}')
     return m, notes
 WMAX = 1.5; CRYPTO_VOL = 0.05; MIN_CHANGE = 0.10; MAX_EXPOSURE = 3.0
-GUARD_DAY = 0.04; GUARD_TOTAL = 0.915                  # our trip points (firm: 5% a day, 10% total)
+GUARD_DAY = 0.04                                        # our trip point for the day (firm: 5%)
+GUARD_TOTAL = 0.90                                      # the firm's own floor. It was 0.915 from 8 to 23 Dec: the bot then stopped for good at -8.5%, which loses the
+                                                        # account just as surely as the firm's -10% and cost 23-30% of the money in batches 182 / 184. Tickets keep their stops
 FIRM_DAY = 0.05; FIRM_TOTAL = 0.10; STOP_BUFFER = 0.004 # server-side stops keep 0.4% of the start balance in hand
 NAMES = {'core': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100', 'NAS100CASH', 'US100CASH', 'USTECH'),
          'BTC': ('BTCUSD', 'BITCOIN', 'BTCUSDT'), 'ETH': ('ETHUSD', 'ETHEREUM', 'ETHUSDT')}
@@ -116,6 +144,8 @@ def is_rule(p): return (p.get('label') or '').startswith(RULE_LABEL)
 # The guards still close EVERYTHING when a loss limit trips: the firm's limits count the whole account.
 def is_mine(p): return (p.get('label') or '').startswith('argon')
 def is_core(p): return is_mine(p) and not is_rule(p)
+FLOW_LABEL = 'argon-rule-flow'                         # the ten-minute currency tickets (prop/flows.py): not in the Nasdaq exposure, not in the core's stop room
+def is_flow(p): return (p.get('label') or '').startswith(FLOW_LABEL)
 def own_positions(c): return [p for p in c.positions() if is_core(p)]
 
 def norm(s): return ''.join(ch for ch in s.upper() if ch.isalnum())
@@ -129,7 +159,11 @@ def find_symbols(syms):
 def load_state():
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
     s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); return s
-def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
+def save_state(s):
+    """In one stroke: the currency program reads this file while the rules loop writes it every minute (25 Dec)."""
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f: json.dump(s, f, indent=1)
+    os.replace(tmp, STATE)
 
 def live_day(day=None):
     """Is `day` (default today) a real-money day per prop/alarm_plan.LIVE_FROM? Loaded by path: engine/ has its own alarm_plan.py."""
@@ -256,20 +290,31 @@ def set_leg(c, leg, sym, target_vol, pos, mode, rec, realize=False):
     if diff != 0:
         r = c.market(sid, 'BUY' if diff > 0 else 'SELL', abs(diff), label=f'argon-{leg}'.lower()); done.append(['open', diff, r])
 
-def close_all(c, pos, why, rec):
-    rec['closed'] = []; rec['why'] = why
-    for p in pos:
-        try: rec['closed'].append([p['id'], c.close_position(p['id'], p['volume'])])
-        except Exception as e: rec['closed'].append([p['id'], f'error: {e}'])
+def rules_shut(now): return not 9 * 60 + 30 <= now.hour * 60 + now.minute < 15 * 60 + 56      # New York: no rule ticket may be open then
+def close_all(c, pos, why, rec, tries=3):
+    """Close these positions. What fails is looked up (its answer may only have got lost) and tried again; rec['left'] = the ids that are still open after all that (25 Dec: one refused closing used to
+    stay open while the day - or, at the target, the whole bot - stopped)."""
+    rec['closed'] = []; rec['why'] = why; left = list(pos)
+    for k in range(tries):
+        bad = []
+        for p in left:
+            try: rec['closed'].append([p['id'], c.close_position(p['id'], p['volume'])])
+            except Exception as e: rec['closed'].append([p['id'], f'error: {e}']); bad.append(p)
+        if not bad: left = []; break
+        try: now_ = {q['id']: q for q in c.positions()}; left = [now_[p['id']] for p in bad if p['id'] in now_]
+        except Exception: left = bad; break                                                # the line is gone: the caller comes back over a new one
+        if not left: break
+        time.sleep(.4 * (k + 1))
+    if left: rec['left'] = [p['id'] for p in left]
 
 def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     """Server-side backstop: one adverse move f (the same % for every position) that takes equity down to the firm's
     nearest limit plus a buffer. f = room / total notional, capped at 50%."""
-    start = st['start_balance']; floor = max(day_ref - (FIRM_DAY - STOP_BUFFER) * start, start * (1 - FIRM_TOTAL + STOP_BUFFER))
+    start = st['start_balance']; lim = limits(st); floor = max(day_ref - (lim['day'] - STOP_BUFFER) * start, start * (1 - lim['total'] + STOP_BUFFER))
     allp = c.positions(); pos = [p for p in allp if is_core(p)]; rec['stops'] = []
     if not pos: return
     px = {}; notional = 0.0; rule_risk = 0.0
-    rules_ = [q for q in allp if not is_core(q)]; names = {}          # rule trades AND hand-placed ones: their risk comes off the room
+    rules_ = [q for q in allp if not is_core(q) and not is_flow(q)]; names = {}          # rule trades AND hand-placed ones: their risk comes off the room
     if any(not is_mine(q) for q in rules_): rec['manual_positions'] = sum(not is_mine(q) for q in rules_)
     if rules_:
         try: names = {v: k for k, v in c.symbols().items()}
@@ -293,18 +338,23 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
         try: digits = {k: v['digits'] for k, v in c.symbol_info(sorted({p['symbol'] for p in pos})).items()}
         except Exception: digits = {}
     for p in pos:
-        if not px[p['symbol']]: continue
+        if not px[p['symbol']]:                                     # 25 Dec (random evenings): the line went at this quote, and the new core had no stop with nobody noticing
+            if not p.get('sl') and mode in ('trade', 'guard'): rec['stops'].append([p['id'], None, 'NO STOP, error: no quote'])
+            continue
         b, a = px[p['symbol']]; nd = digits.get(p['symbol'], 2)
         stop = math.floor(b * (1 - f) * 10 ** nd) / 10 ** nd if p['side'] == 'BUY' else math.ceil(a * (1 + f) * 10 ** nd) / 10 ** nd
         if p.get('sl') and abs(p['sl'] / stop - 1) < 0.001: continue
         if mode in ('trade', 'guard'):
-            try: rec['stops'].append([p['id'], stop, c.set_stop(p['id'], stop)])
-            except Exception as e: rec['stops'].append([p['id'], stop, f'error: {e}'])
+            for k in range(2):
+                try: rec['stops'].append([p['id'], stop, c.set_stop(p['id'], stop)]); break
+                except Exception as e:
+                    if k: rec['stops'].append([p['id'], stop, f'error: {e}' if p.get('sl') else f'NO STOP, error: {e}'])
+                    else: time.sleep(1)
         else: rec['stops'].append([p['id'], stop, 'would set'])
 
 def guard(c, st, rec, mode):
     """Day and total loss guards. Returns (stop trading now?, equity, day reference)."""
-    now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']
+    now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']; lim = limits(st)
     new_day = day not in st['day']
     d = st['day'].setdefault(day, dict(ref=max(eq, bal), first_seen=now.strftime('%H:%M'), bal0=round(bal, 2)))
     if new_day: score_day(st, day, eq, bal, mode)
@@ -313,13 +363,14 @@ def guard(c, st, rec, mode):
                profitable_days=len(st.get('prof_days', [])))
     pos = c.positions()
     write_widget(st, eq, bal, d, day, len(pos), mode)
-    if eq < start * GUARD_TOTAL:
+    if eq < start * lim['floor']:
         if mode in ('trade', 'guard'):
-            close_all(c, pos, f'equity {eq:.2f} < {GUARD_TOTAL:.1%} of {start}', rec); open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')
+            close_all(c, pos, f'equity {eq:.2f} < {lim["floor"]:.1%} of {start}', rec)
+            if not rec.get('left'): open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')      # 25 Dec: stopped for good only once everything is out
         else: rec['would'] = 'close everything and STOP (total guard)'
         return True, eq, d['ref']
-    if d['ref'] - eq >= GUARD_DAY * start or d.get('halted'):
-        if mode in ('trade', 'guard') and pos: close_all(c, pos, f'day loss {d["ref"] - eq:.2f} >= {GUARD_DAY:.0%} of {start}', rec)
+    if d['ref'] - eq >= lim['guard'] * start or d.get('halted'):
+        if mode in ('trade', 'guard') and pos: close_all(c, pos, f'day loss {d["ref"] - eq:.2f} >= {lim["guard"]:.1%} of {start}', rec)
         if mode in ('trade', 'guard'): d['halted'] = True
         rec['halted_today'] = True; return True, eq, d['ref']
     return False, eq, d['ref']
@@ -349,10 +400,28 @@ def safety(c, st, t, ccy):
     if abs(t['balance'] / st['start_balance'] - 1) > 0.20:
         raise Refuse(f'balance {t["balance"]} is more than 20% from start_balance {st["start_balance"]}: wrong account or state')
 
+def done_today(today):
+    """Did a daily run finish today? One that broke halfway does not count: the next one puts right what is missing (25 Dec: it used to say 'already done', with the core perhaps in without a stop)."""
+    if not os.path.exists(LOG): return False
+    return any(r.get('mode') == 'trade' and r.get('legs') and not r.get('error') and r['ts_ny'][:10] == today.isoformat() for r in map(json.loads, open(LOG)))
+def run(mode, force, crypto_refresh=False, tries=3):
+    """main(), once more over a new line if it broke halfway (25 Dec). It looks at the account before every step, so the next try only does what is still missing. Never for reset-cycle: that one counts a payout."""
+    for k in range(tries):
+        try: return main(mode, force, crypto_refresh)
+        except Exception as e:
+            if k == tries - 1 or mode not in ('trade', 'guard'): raise
+            print(f'try {k + 1} broke: {type(e).__name__}: {e}'[:200]); time.sleep(30 * (k + 1))
+def need_all(rec, mode):
+    """Something that has to be out is still in, or a position has no stop at all: that is a failed run (run() tries again)."""
+    if mode not in ('trade', 'guard'): return
+    if rec.get('left'): raise RuntimeError(f"{len(rec['left'])} position(s) would not close")
+    bad = [x[2] for x in rec.get('stops', []) if str(x[2]).startswith('NO STOP')] + [x[1] for x in rec.get('rule_tickets_left_over', []) if str(x[1]).startswith('error')] + [x for x in (rec.get('currency_ticket_error'),) if x]
+    if bad: raise RuntimeError(f'not done: {bad[0]}'[:200])
 def main(mode, force, crypto_refresh=False):
     import ctrader
     now = dt.datetime.now(NY); today = now.date(); rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
-    if os.path.exists(STOP) and mode not in ('check', 'spreads'): rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
+    # reset-cycle places no order and comes BEFORE the STOP file is deleted, so it may run while the bot is stopped
+    if os.path.exists(STOP) and mode not in ('check', 'spreads', 'reset-cycle'): rec['skip'] = 'prop/STOP exists; delete it by hand to restart'; return log(rec)
     st = load_state(); rec['phase'] = st['phase']
     if mode in ('dry', 'trade'):
         from run_days import trading, next_session
@@ -361,8 +430,7 @@ def main(mode, force, crypto_refresh=False):
             from run_days import half_day
             lo, hi = (12 * 60 + 35, 12 * 60 + 55) if half_day(now.date()) else (15 * 60 + 35, 16 * 60 + 30)   # half days close 13:00
             if not (lo <= now.hour * 60 + now.minute <= hi): return print(f'outside {lo // 60}:{lo % 60:02d}-{hi // 60}:{hi % 60:02d} New York')
-            if os.path.exists(LOG) and any(json.loads(l).get('mode') == 'trade' and json.loads(l).get('legs') and json.loads(l)['ts_ny'][:10] == today.isoformat() for l in open(LOG)):
-                return print('already done today')
+            if done_today(today): return print('already done today')
         import core                                              # all slow network reads BEFORE the cTrader session opens
         inp = core.inputs(next_session(today).isoformat(), today.isoformat()); w = min(WMAX, max(0.0, float(inp['w'])))
         # crypto: the trend signal is refreshed once a week (as tested: every 5 days); the SIZE follows today's multiplier
@@ -371,7 +439,12 @@ def main(mode, force, crypto_refresh=False):
         no_crypto = all(v['S'] == 0 for v in SIZES.values())
         wts = {'BTC': 0.0, 'ETH': 0.0} if no_crypto else ({leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if fresh else dict(st['crypto_w']))
         rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()}, crypto_signal='refreshed' if fresh else 'this week\'s')
-    c = ctrader.connect_from_env()
+    for k in range(6):                                          # 25 Dec: the server may be away for a moment; no job is lost for that
+        try: c = ctrader.connect_from_env(); break
+        except Exception as e:
+            print(f'connect, try {k + 1}: {type(e).__name__}: {e}'[:200])
+            if k == 5: raise
+            time.sleep(10 * (k + 1))
     try:
         t = c.trader(); ccy = c.asset_name(t['deposit_asset']); allsyms = c.symbols(); syms = find_symbols(allsyms)
         info = c.symbol_info([s['id'] for s in syms.values()]) if syms else {}
@@ -401,18 +474,28 @@ def main(mode, force, crypto_refresh=False):
             return print(json.dumps(out))
         if mode == 'reset-cycle':                                   # after a payout or a scale-up (funded): new start, new count
             if st.get('login_tag') not in (None, login_tag(c.login)): raise Refuse('different account than state.json: not resetting')
-            eq, bal = c.equity(); old = st['start_balance']
-            st.update(start_balance=official_start(bal), prof_days=[], prof_phase=phase_of(st))
+            eq, bal = c.equity(); old = st['start_balance']; new = official_start(bal); paid = os.environ.get('PAID', '').strip()
+            if phase_of(st) == 'funded' and new <= old * 1.0005 and not paid:   # a payout, not a new level: what left the account still counts towards the +10%
+                raise Refuse(f'balance {bal:.2f} is still level {old:g}: give the profit that left the account (the whole amount before the split) as "paid"; 0 if none')
+            lp = 0.0 if phase_of(st) != 'funded' or new > old * 1.0005 else round(float(st.get('level_paid') or 0) + float(paid), 2)
+            st.update(start_balance=new, prof_days=[], prof_phase=phase_of(st), level_paid=lp)
             st['last_close_equity'] = round(eq, 2)                          # (Gemini 11th) no fake -x% swing for the vol brake,
             sday = dt.datetime.now(SERVER).date().isoformat()                # and no same-day guard trip from the payout itself
             st.setdefault('day', {})[sday] = dict(st['day'].get(sday, {}), ref=max(eq, bal), bal0=round(bal, 2), first_seen=dt.datetime.now(SERVER).strftime('%H:%M'))
             save_state(st)
-            rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared'); return log(rec)
+            rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared, paid out on this level so far {lp}'); return log(rec)
         safety(c, st, t, ccy)
+        if mode in ('trade', 'guard') and any(is_flow(p) for p in c.positions()):   # the net under prop/flows.py
+            try: import flows; rec['currency_tickets_left_over'] = flows.sweep(c)
+            except Exception as e: rec['currency_ticket_error'] = str(e)[:200]
+        if mode in ('trade', 'guard') and rules_shut(now):                          # 25 Dec: rule tickets never stay overnight; the net for a loop that could not close one (or died)
+            for p in [p for p in c.positions() if is_rule(p) and not is_flow(p) and not (p.get('label') or '').startswith(RULE_LABEL + '-gotobi')]:
+                try: rec.setdefault('rule_tickets_left_over', []).append([p['id'], c.close_position(p['id'], p['volume'])])
+                except Exception as e: rec.setdefault('rule_tickets_left_over', []).append([p['id'], f'error: {e}'[:120]])
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:
             if not stop_now: place_stops(c, st, ref, eq, rec, mode)
-            save_state(st); return log(rec)
+            need_all(rec, mode); save_state(st); return log(rec)
         legs = ('core',) if no_crypto and not any(p['symbol'] in [syms[k]['id'] for k in ('BTC', 'ETH') if k in syms] for p in own_positions(c)) else ('core', 'BTC', 'ETH')
         missing = [k for k in legs if k not in syms]                      # crypto off (batch 98): BTC / ETH not needed
         if missing: raise Refuse(f'symbols not found: {missing}')
@@ -458,7 +541,7 @@ def main(mode, force, crypto_refresh=False):
             rec['target'] = (f'{ph} target booked ({bal_now:.2f}); profitable days so far {len(st.get("prof_days", []))} of {MIN_PROF_DAYS}'
                              ' - The5ers should move the account on once both are met')
         if mode == 'trade' and fresh: st['crypto_week'] = week; st['crypto_w'] = wts
-        eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode)
+        eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode); need_all(rec, mode)
         save_state(st); log(rec)
     except Refuse as e:
         rec['refused'] = str(e); save_state(st); log(rec)
@@ -468,4 +551,4 @@ def main(mode, force, crypto_refresh=False):
 
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('check', 'dry', 'trade', 'guard', 'spreads', 'reset-cycle') else 'check'
-    main(mode, '--force' in sys.argv, '--crypto' in sys.argv)
+    run(mode, '--force' in sys.argv, '--crypto' in sys.argv)

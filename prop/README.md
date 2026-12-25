@@ -7,8 +7,8 @@ Plan from `analysis/batch85.py` (Classic $39, `crypto1_then_half`): during the c
 |---|---|---|
 | cTrader connection | `ctrader.py` | built, offline-tested; not yet run against a real account |
 | Core + crypto, daily at ~15:50 New York | `bot.py` (`trade`) | built; manual runs only |
-| Loss guards (4% day, 8.5% total; the firm's are 5% / 10%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
-| Intraday rules (0.9% risk in the steps, 0.7% funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
+| Loss guards (4% a day; in total the firm's own 10% floor; the firm's day limit is 5%) + server-side stops | `bot.py` (`guard`) | built; manual runs only |
+| Intraday rules (0.9% risk in the steps, 0.7% funded; QuantLab only on opens that break out of the overnight range, at most 2.5x equity, off once funded), stop sent with each order | `rules.py` + `prop-rules.yml` | built 9 Dec, offline-tested (16 tests); manual runs only, `--dry` by default |
 
 **Secrets** (GitHub only, never in chat or files): `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`, `CTRADER_ACCESS_TOKEN`,
 optional `CTRADER_ACCOUNT` (the cTrader login number). From an app registered at openapi.ctrader.com by the account holder.
@@ -28,7 +28,7 @@ and start balance; the old name "challenge" means step 1).
 
 **Safety (each one has a test that fails if it is removed - checked by breaking each in turn, 8 Dec 2026):**
 equity = balance + net open P/L counted once (the Capital.com double-count bug); today's loss measured from the higher of
-balance and equity at the day's first look (as the firm does); day guard 4%, total guard 8.5% + `STOP`; server-side
+balance and equity at the day's first look (as the firm does); day guard 4%, total guard 10%, the firm's own floor, + `STOP` (was 8.5% until 23 Dec: b182); server-side
 stops on every position so that all stopping at once still leaves the account above the firm's limits less 0.4%; refuses
 a different account than `state.json`, a non-USD account, a balance >20% from the start, exposure > 2.5x equity, or any
 broker whose name lacks "5ers" (so a real-money account on the same cTrader ID is never touched); waits for its own fill
@@ -53,6 +53,19 @@ daily swing (was 1%), Tokyo leg 1.00% (was 0.75%). Steps unchanged (rules 0.9%, 
 cushion: `reset-cycle` keeps the start balance at the level's own size ($5,000, $7,500, ...), so the loss floor and the +10% scale-up stay
 where The5ers has them. How much to leave in is the account owner's choice (first payout in full, then about 4%, or nothing out until the
 scale-up: both beat taking everything in every test).
+**Locked at +10% once funded (`FUNDED_LOCK`, 23 Dec; batches 131, 161, 191):** the minute the level's total profit - what was paid out plus what is still
+inside - reaches 10.05% with 3 profitable days, everything is closed and `prop/STOP` is written, exactly as in the steps. Then the account owner asks The5ers for
+the next level; once it is there run `reset-cycle` (works while the bot is stopped) and delete `prop/STOP`. After an ordinary payout `reset-cycle` needs
+`paid` = the whole profit that left the account, before the split, so that it still counts towards the +10%.
+
+**QuantLab and the total stop from b182-b206 (28 Dec):** QuantLab trades only when its opening candle (09:30-09:34 New York) closes beyond the overnight high (a long) or low (a short) of 18:00-09:29, read from the broker's own
+one-minute bars; one ticket holds at most 2.5x equity (`rules.py` `QL_NIGHT_MAX`); on every other day (`QL_EXPO_MAX`), and once funded, there is no QuantLab. If the overnight bars are missing it is not a breakout day. Ticket sizes stay at 0.9% in the steps and
+0.7% once funded. The bot no longer stops for good at -8.5% but trades on to the firm's own floor at -10%. Day stop 4%, 8x exposure cap, two tickets at most, every ticket's own stop: unchanged. The check itself is proved against the simulator by `night_parity.py` (3,913 of 3,914 days). After every change to `rules.py` run the replay of the live order code against the simulator (`analysis/replay.py`, workflow batch181).
+
+**Option, OFF: the noise trend and the night's side (`rules.py` `NT_NIGHT`; batches 210, 214, 216):** a noise-trend ticket only towards the half of the overnight range (18:00-09:29 New York, the broker's own bars) in which the opening candle closed: long after an open in the upper half, short after one in the
+lower half. 0 = no ticket the other way, 0.5 = half of one, None = off. About one signal in four would be left out. It missed one of its checks (the range since 04:00 cost money in 2015-20), so it needs Dru's own yes. If the overnight bars are missing nothing changes. `night_parity.py` checks the answer (3,911 of 3,914 days).
+
+**Once funded, sizes follow the cushion (`bot.py` `FUNDED_CUSHION`, batches 211 / 213; 28 Dec):** core, tickets and Tokyo leg x 1 + 0.5 x (equity / the level's start balance - 1) / 10%, never under x0.25 or over x1.5: x0.75 at -5%, x1 at the start, x1.4 with 8% left inside. The vol brake works on top. The steps do not use it.
 
 **Profitable days (batch 103, 10 Dec):** The5ers counts a step's day only if its CLOSED result is at least 0.5% of the
 start balance ($25 on $5K), as min(midnight balance, midnight equity) minus the previous day's balance; 3 such days per
@@ -131,3 +144,20 @@ guard, equity already 2.5% of start under the day reference, spread > 1.0 pip un
 label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves it alone). Workflow
 prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20
 $659 -> $798, funded within 3 months 16.9% -> 19.7%. Live gate: The5ers all-in cost <= ~1.3 pips at 00:55 UTC.
+
+**The load of 25 December 2026, first session 28 December (batches 200 to 244; Dru's OK 25 Dec 16:22, "load it"; the currency tickets watch on the 28th and trade at a third of the tested size from the 29th if that log is right):** QuantLab only on opens that break out of the overnight range, at most 2.5x, off once funded; sizes follow the cushion once funded; limits by account size;
+**the closing ticket** (`closing.py`, batches 231, 235, 237): once funded, when the minute 15:50 New York is at least its usual size, with it from 15:51 to 16:00, stop 0.2 of a daily range, 0.7% at risk, at most 2.5x;
+**the currency tickets** (`flows.py`, batches 239 to 244): at a few set minutes of the day (`flow_minutes.json`, chosen every 1 January from the five years before by `analysis/walkmin.py`) the one pair that was pushed at least twice as far
+as usual in the last five minutes, against the push, out after ten minutes, stop 30 bp. One at a time (The5ers: no several trades opened at once), none on a Gotobi day at the Tokyo fix, none within two minutes of that currency's own news times.
+`MODE` = 'watch' writes down the real bid and ask without an order, 'trade' sends them; `LEV` = times the account a ticket (tested: 3; the first weeks: 1). It runs beside the rules loop on its own connection and, for the night's minutes, as
+`prop-flows.yml` (started by the alarm ten minutes before). Whatever happens to the line, an open ticket is held to the end of its ten minutes and closed; the rules loop and the daily jobs close anything left over. Log: `flows_log.jsonl`.
+Reviewed line by line on 25 Dec, then broken on purpose (`tests/test_prop_flows_chaos.py`: thousands of nights with lost lines, lost answers, refused orders, part fills, a server that is away, a job killed at any second) and rehearsed on the account's own past
+minutes (`flow_replay.py`, read-only). What came out of it: a job that starts late does nothing instead of waiting for the next day; the account's state is read again before every ticket; history is asked for at the server's pace; the size follows the same
+multipliers as every other ticket; no tickets at Christmas and New Year (from 17:00 UTC on the eves) nor over a New Zealand rate decision; the job ends with a step of its own that closes what a crash left open (`flows.py finish`); the program goes back to
+watching by itself once its real tickets are 200 bp under their best point (the deepest hole in 17 tested years: 159), or when the server's quotes come more than a second late. In the rules loop: a breakout ticket whose overnight range is not there at 09:35
+gets one more minute; the 15:56 clear-out leaves a running currency ticket alone.
+Starting and starting again: every program tries for minutes to reach the server before it gives up (one refused connection used to end a whole session); the job starts a rules loop that crashed again, up to six times (exit 3 = refused on purpose, stays off);
+the state file is written right after every order, and a ticket found on the account that the file does not know is taken over, never sent twice (`tests/test_prop_rules_chaos.py` kills the session at random moments).
+The daily job repairs itself: a run that broke halfway no longer counts as "already done today", it goes again over a new line, and a core without a stop is a failed run (`tests/test_prop_daily_chaos.py`). The alarm chain tries again when GitHub refuses a start and catches up on what fell into a gap of up to eight minutes.
+Off: the opening ticket (`opening.py`, missed one line of batch 238 and its cousins lost in 2024-26) and the noise trend's night side (`NT_NIGHT`, missed one check of batch 214).
+

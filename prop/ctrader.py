@@ -148,6 +148,17 @@ class CTrader:
         d = r.moneyDigits if r.HasField('moneyDigits') else self.digits
         return {u.positionId: _money(u.netUnrealizedPnL, d) for u in r.positionUnrealizedPnL}
 
+    def closings(self, from_ms, to_ms):
+        """Deals that closed (part of) a position in this window (at most a week per call), oldest first. Read-only."""
+        out = []
+        r = self.call(M.ProtoOADealListReq(ctidTraderAccountId=self.acc, fromTimestamp=int(from_ms), toTimestamp=int(to_ms), maxRows=1000))
+        for d in r.deal:
+            if not d.HasField('closePositionDetail'): continue
+            x = d.closePositionDetail; k = x.moneyDigits if x.HasField('moneyDigits') else self.digits
+            out.append(dict(position=d.positionId, symbol=d.symbolId, at=d.executionTimestamp / 1000, exit=d.executionPrice, entry=x.entryPrice, volume=x.closedVolume or d.filledVolume,
+                            gross=_money(x.grossProfit, k), swap=_money(x.swap, k), commission=_money(x.commission, k)))
+        return sorted(out, key=lambda q: q['at'])
+
     def equity(self):
         """Balance + open net P/L (what the firm's loss limits are measured on). Returns (equity, balance)."""
         b = self.trader()['balance']; return b + sum(self.unrealized().values()), b
@@ -234,7 +245,16 @@ for _n in dir(M):
         try: _CLASSES[_c().payloadType] = _c
         except Exception: pass
 
-def connect_from_env():
+def connect_from_env(tries=3):
+    """_connect, tried again at once when the line (not the login) fails: one refused connection used to cost a minute, at a job's start the whole job (25 Dec)."""
+    for k in range(tries):
+        t0 = time.time()
+        try: return _connect()
+        except (OSError, CTraderError) as e:
+            line = isinstance(e, OSError) or any(w in str(e) for w in ('connection closed', 'no answer', 'bad frame'))
+            if not line or k == tries - 1 or time.time() - t0 > 8: raise
+            time.sleep(1 + 2 * k)
+def _connect():
     """App auth + account auth from the environment, with the safety checks: exactly one account, broker name contains
     EXPECTED_BROKER (so a real-money broker account on the same cTrader ID is never touched)."""
     cid, sec = os.environ['CTRADER_CLIENT_ID'], os.environ['CTRADER_CLIENT_SECRET']

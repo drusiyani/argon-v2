@@ -130,9 +130,15 @@ def test_day_guard_closes_and_blocks_new_trades(env):
 
 def test_total_guard_stops(env):
     f, tmp = env; P.main('trade', True); put_state(tmp, day={})
-    f.extra_upl = -0.09 * 5000; P.main('guard', False)
+    f.extra_upl = -0.101 * 5000; P.main('guard', False)                       # under the firm's own floor
     assert f.pos == {} and os.path.exists(tmp / 'STOP')
     n = len(f.orders); P.main('trade', True); assert len(f.orders) == n and 'STOP' in last_log(tmp)['skip']
+
+def test_bot_trades_on_between_the_old_stop_and_the_firms_floor(env):
+    """b182 / b184: at -9% the account is alive (the firm's floor is -10%), so the bot keeps going - it used to stop for good at -8.5%."""
+    f, tmp = env; put_state(tmp, day={}); f.balance = 4550.0; P.main('guard', False); assert not os.path.exists(tmp / 'STOP')
+    P.main('trade', True); assert f.pos and not os.path.exists(tmp / 'STOP') and P.GUARD_TOTAL == 1 - P.FIRM_TOTAL
+    assert all(p['sl'] for p in f.pos.values())                               # and the core's server stop still sits above the floor
 
 def test_server_side_stops_keep_account_above_the_firm_limits(env):
     """If every position hit its stop at once, equity must stay above both of the firm's limits."""
@@ -183,6 +189,48 @@ def test_two_accounts_without_pin_refused(monkeypatch):
     monkeypatch.setattr(CT, 'CTrader', C); monkeypatch.delenv('CTRADER_ACCOUNT', raising=False)
     for k in ('CTRADER_CLIENT_ID', 'CTRADER_CLIENT_SECRET', 'CTRADER_ACCESS_TOKEN'): monkeypatch.setenv(k, 'x')
     with pytest.raises(CT.CTraderError, match='expected one account'): CT.connect_from_env()
+
+def test_only_a_broken_line_is_tried_again_not_a_refused_login(monkeypatch):
+    """25 Dec: connect_from_env tries three times when the line fails, once when the server says no, and never for long"""
+    n = []; w = []; monkeypatch.setattr(CT.time, 'sleep', w.append)
+    def conn(*errs):
+        n.clear(); w.clear(); left = list(errs)
+        def f(): n.append(1); x = left.pop(0) if left else 'ok'; return x if x == 'ok' else (_ for _ in ()).throw(x)
+        monkeypatch.setattr(CT, '_connect', f)
+    conn(ConnectionError('reset'), CT.CTraderError('connection closed by server')); assert CT.connect_from_env() == 'ok' and len(n) == 3 and w == [1, 3]
+    conn(*[TimeoutError('timed out')] * 5)
+    with pytest.raises(TimeoutError): CT.connect_from_env()
+    assert len(n) == 3
+    conn(CT.CTraderError('ProtoOAAccountAuthReq: CH_ACCESS_TOKEN_INVALID '))
+    with pytest.raises(CT.CTraderError): CT.connect_from_env()
+    assert len(n) == 1 and not w
+    clock = [0.0]; monkeypatch.setattr(CT.time, 'time', lambda: (clock.__setitem__(0, clock[0] + 20), clock[0])[1]); conn(TimeoutError('timed out'))
+    with pytest.raises(TimeoutError): CT.connect_from_env()                       # it hung for 20 s: the caller decides
+    assert len(n) == 1
+
+def test_a_daily_run_that_broke_halfway_is_put_right(env, monkeypatch):
+    """25 Dec: the core's order filled but its answer got lost: the run ended there, without a stop, and the next one said 'already done today' - over a weekend nothing would have set it"""
+    f, tmp = env; w = []; monkeypatch.setattr(P.time, 'sleep', w.append); real = f.market; n = []
+    def market(*a, **k): r = real(*a, **k); n.append(1); return r if len(n) > 1 else (_ for _ in ()).throw(TimeoutError('timed out'))
+    f.market = market; P.run('trade', True); core = [p for p in f.pos.values() if p['label'] == 'argon-core']; assert len(core) == 1 and core[0]['sl'] and len(n) == 1 and w == [30]                                        # no second core, and its stop is there
+    L = [json.loads(l) for l in open(P.LOG)]; assert [bool(r.get('error')) for r in L] == [True, False]; d = dt.date.fromisoformat(L[-1]['ts_ny'][:10]); assert P.done_today(d)
+    open(P.LOG, 'w').write(json.dumps(L[0]) + '\n'); assert not P.done_today(d)
+def test_a_core_without_a_stop_is_a_failed_run(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P.time, 'sleep', lambda s: None); real = f.set_stop; n = []
+    def set_stop(i, px): n.append(1); return real(i, px) if len(n) > 5 else (_ for _ in ()).throw(CT.CTraderError('order error: MARKET_CLOSED'))
+    f.set_stop = set_stop; P.run('trade', True); L = [json.loads(l) for l in open(P.LOG)]; assert [('NO STOP' in str(r.get('error'))) for r in L] == [True, True, False] and all(p['sl'] for p in f.pos.values())
+    n.clear(); f.px[1] = 25500.0; P.run('guard', False); assert not last_log(tmp).get('error')                                                              # it has one already: the old stop stays, nothing to alarm about
+def test_the_bot_stops_for_good_only_once_everything_is_out(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P.time, 'sleep', lambda s: None); P.main('trade', True); put_state(tmp, day={}); f.extra_upl = -0.101 * 5000; real = f.close_position; n = []
+    def close(i, v): n.append(1); return real(i, v) if len(n) > 4 else (_ for _ in ()).throw(CT.CTraderError('order error: busy'))
+    f.close_position = close; seen = []; orig = P.save_state; monkeypatch.setattr(P, 'save_state', lambda s: (seen.append((bool(f.pos), os.path.exists(P.STOP))), orig(s))[1]); P.run('guard', False); assert not f.pos and os.path.exists(P.STOP) and (True, True) not in seen and (True, False) in seen
+def test_a_payout_is_never_counted_twice(env, monkeypatch):
+    f, tmp = env; n = []; monkeypatch.setattr(P, 'main', lambda *a: (n.append(1), 1 / 0)); monkeypatch.setattr(P.time, 'sleep', lambda s: None)
+    with pytest.raises(ZeroDivisionError): P.run('reset-cycle', True)
+    assert len(n) == 1
+def test_the_daily_job_waits_for_the_server(env, monkeypatch):
+    f, _ = env; n = []; w = []; monkeypatch.setattr(P.time, 'sleep', w.append)
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), f)[1] if len(n) == 2 else (n.append(1), (_ for _ in ()).throw(ConnectionError('refused')))[1]); P.main('trade', True); assert len(n) == 3 and w[:2] == [10, 20] and any(p['label'] == 'argon-core' for p in f.pos.values())
 
 # ---------------------------------------------------------------- the wire client against a fake server
 def frame(msg, mid=''):
@@ -285,6 +333,24 @@ def test_wire_timeout_when_server_silent():
     with pytest.raises((CT.CTraderError, socket.timeout, TimeoutError)): c.positions()
 
 # ---------------------------------------------------------------- batch 88 lead sizing
+def test_funded_sizes_follow_the_cushion(monkeypatch):
+    """Batches 211 / 213: once funded x 1 + 0.5 x (equity / level start - 1) / 10%, between x0.25 and x1.5; the steps never."""
+    st = dict(phase='funded', start_balance=5000.0, ewv=0.005 ** 2)
+    for eq, want in ((5000.0, 1.0), (4750.0, .75), (4500.0, .5), (5200.0, 1.2), (5400.0, 1.4), (5500.0, 1.5), (6000.0, 1.5), (3000.0, .25)): assert abs(P.size_mult(st, eq)[0] - want) < 1e-9 and abs(P.size_mult(st, eq, brake=False)[0] - want) < 1e-9
+    assert any('cushion x1.40' in n for n in P.size_mult(st, 5400.0)[1]) and not any('cushion' in n for n in P.size_mult(st, 5000.0)[1])
+    st['ewv'] = 0.03 ** 2; assert abs(P.size_mult(st, 5400.0)[0] - .7) < 1e-9 and abs(P.size_mult(st, 5400.0, brake=False)[0] - 1.4) < 1e-9      # the vol brake works on top
+    for ph in ('step1', 'step2'): assert not any('cushion' in n for eq in (4700.0, 5200.0) for n in P.size_mult(dict(phase=ph, start_balance=5000.0), eq)[1])
+    monkeypatch.setattr(P, 'FUNDED_CUSHION', 0); st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5400.0)[0] == 1.0 and P.size_mult(st, 4600.0)[0] == 1.0
+
+def test_all_sizes_option(monkeypatch):
+    """Batch 225: one number shrinks everything, on top of lock-in, step 2, cushion and brake. Off (1.0) unless Dru picks it."""
+    assert P.SIZE_ALL == 1.0; monkeypatch.setattr(P, 'SIZE_ALL', 0.7); s1 = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])
+    m, n = P.size_mult(s1, 5000.0); assert abs(m - .7) < 1e-9 and any('all sizes x0.7' in x for x in n)
+    assert abs(P.size_mult(s1, 5380.0)[0] - .21) < 1e-9 and abs(P.size_mult(dict(s1, phase='step2'), 5000.0)[0] - .7 * .85) < 1e-9
+    fu = dict(phase='funded', start_balance=5000.0, ewv=0.005 ** 2); assert abs(P.size_mult(fu, 5200.0)[0] - .7 * 1.2) < 1e-9 and abs(P.size_mult(fu, 4000.0)[0] - .7 * .25) < 1e-9
+    fu['ewv'] = 0.03 ** 2; assert abs(P.size_mult(fu, 5000.0)[0] - .35) < 1e-9 and abs(P.size_mult(fu, 5000.0, brake=False)[0] - .7) < 1e-9
+    monkeypatch.setattr(P, 'THROTTLE', True); assert abs(P.size_mult(dict(phase='step1', start_balance=5000.0), 4750.0)[0] - .7 * .625) < 1e-9
+
 def test_size_mult_throttle_lockin_step2(monkeypatch):
     monkeypatch.setattr(P, 'THROTTLE', True)
     st = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])
@@ -368,12 +434,20 @@ def test_booking_dry_run_only_describes(env, monkeypatch):
     f, tmp = env; P.main('trade', True); n = len(f.orders); f.px[1] = 25500.0; P.main('dry', True)
     assert len(f.orders) == n and 'book the day' in last_log(tmp)['legs'][0]['would']
 
-def test_booking_leaves_rule_positions_alone(env):
-    f, tmp = env; P.main('trade', True)
+def test_booking_leaves_rule_positions_alone(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P, 'rules_shut', lambda now: False); P.main('trade', True)
     f.market(1, 'SELL', 10, label='argon-rule-quantlab')                       # an intraday rule short on the same symbol
     P.main('trade', True)
     assert any(p['label'].startswith('argon-rule') and p['volume'] == 10 for p in f.pos.values())
 
+@pytest.mark.parametrize('mode', ['trade', 'guard'])
+def test_a_rule_ticket_left_over_after_the_close_is_closed_by_the_daily_jobs(env, monkeypatch, mode):
+    """25 Dec: rule tickets never stay overnight - not even when the rules loop died or its server refused every closing. The Tokyo leg, a running currency ticket and hand-placed trades are not touched."""
+    f, tmp = env; P.main('trade', True); monkeypatch.setattr(P, 'rules_shut', lambda now: True); import datetime as dt; t = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M')
+    f.market(1, 'SELL', 10, label='argon-rule'); f.market(1, 'SELL', 11, label='argon-rule-gotobi'); f.market(1, 'SELL', 12, label='argon-rule-flow'); f.pos[max(f.pos)]['comment'] = f'flow {t}'; f.market(1, 'SELL', 13, label='')
+    P.main(mode, True); assert sorted(p['volume'] for p in f.pos.values() if p['side'] == 'SELL') == [11, 12, 13] and last_log(tmp)['rule_tickets_left_over']
+def test_the_clock_of_that_net():
+    import datetime as dt; assert [P.rules_shut(dt.datetime(2026, 12, 28, *q)) for q in ((9, 29), (9, 30), (12, 0), (15, 55), (15, 56), (16, 3), (17, 5))] == [True, False, False, False, True, True, True]
 def test_profitable_days_counted_like_the5ers():
     st = dict(phase='step1', start_balance=5000.0, day={'2026-12-10': dict(bal0=5000.0)})
     P.score_day(st, '2026-12-11', eq=5030.0, bal=5030.0, mode='guard')       # +30 booked >= 25 (0.5% of 5000)
@@ -401,7 +475,7 @@ def test_lock_in_waits_for_three_profitable_days():
 def test_g_setup_sizes(monkeypatch):
     """13 Dec (Dru, batch 133 G): Steps rules 0.9%. 23 Dec (batches 160-163): funded 0.7%, so the steps are 1.29x the funded size
     and the size-gap warning is gone; it comes back if anyone widens the gap past 1.5x again."""
-    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.007) and P.FUNDED_BRAKE == 0.015
+    assert P.SIZES['step1']['K'] == P.SIZES['step2']['K'] == 0.009 and P.SIZES['funded'] == dict(C=0.75, S=0.0, K=0.007) and P.FUNDED_BRAKE == 0.015   # b206 keeps them
     assert P.STEP2_MULT == 0.85 and P.STEPS_BRAKE is False
     assert not any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
     monkeypatch.setitem(P.SIZES, 'funded', dict(C=0.75, S=0.0, K=0.005)); assert any('SIZE GAP' in n for n in P.size_mult(dict(phase='funded', start_balance=5000.0), 5000.0)[1])
@@ -428,13 +502,29 @@ def test_reset_cycle_new_start_and_count(env):
     f.balance = 7500.0; P.main('reset-cycle', True)
     s = state(tmp); assert s['start_balance'] == 7500.0 and s['prof_days'] == [] and s['prof_phase'] == 'funded'
 
-def test_reset_cycle_keeps_the_official_start_when_profit_is_left_in(env):
+def test_reset_cycle_keeps_the_official_start_when_profit_is_left_in(env, monkeypatch):
     """Batches 158 / 161: $200 left inside a $5K account is a cushion above the firm's $4,500 floor, not a new start balance."""
     f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a'], phase='funded')
-    f.balance = 5200.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 5000.0
+    f.balance = 5200.0; monkeypatch.setenv('PAID', '300'); P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 5000.0
     f.balance = 7650.0; P.main('reset-cycle', True); assert state(tmp)['start_balance'] == 7500.0
     assert [P.official_start(x) for x in (4999.0, 5000.0, 5480.0, 7499.99, 10000.0)] == [5000.0, 5000.0, 5000.0, 7500.0, 10000.0]
     assert [P.official_start(x) for x in (1200.0, 17500.0, 6000.0)] == [1200.0, 17500.0, 6000.0]     # not a level we know: the stricter floor
+
+def test_reset_cycle_counts_what_was_paid_out_on_the_level(env, monkeypatch):
+    """The +10% for the next level counts paid-out profit: a payout adds to level_paid, a new level clears it, a missing amount is refused."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a', 'b', 'c'], phase='funded')
+    monkeypatch.delenv('PAID', raising=False); f.balance = 5200.0; P.main('reset-cycle', True); s = state(tmp)
+    assert s['prof_days'] == ['a', 'b', 'c'] and not s.get('level_paid')                                       # refused: nothing changed
+    monkeypatch.setenv('PAID', '300'); P.main('reset-cycle', True); assert state(tmp)['level_paid'] == 300.0 and state(tmp)['prof_days'] == []
+    monkeypatch.setenv('PAID', '120.5'); P.main('reset-cycle', True); assert state(tmp)['level_paid'] == 420.5
+    monkeypatch.delenv('PAID'); f.balance = 7500.0; P.main('reset-cycle', True); s = state(tmp); assert s['level_paid'] == 0.0 and s['start_balance'] == 7500.0
+
+def test_reset_cycle_runs_while_stopped_and_places_nothing(env, monkeypatch):
+    """The target lock leaves prop/STOP behind; the new level is read in first, then the file is deleted by hand."""
+    f, tmp = env; P.main('trade', True); put_state(tmp, prof_phase='funded', prof_days=['a'], phase='funded'); n = len(f.orders)
+    open(P.STOP, 'w').write('funded target reached\n'); f.balance = 7500.0; P.main('reset-cycle', True)
+    assert state(tmp)['start_balance'] == 7500.0 and len(f.orders) == n and __import__('os').path.exists(P.STOP)
+    P.main('trade', True); assert len(f.orders) == n                                                              # still stopped
 
 def test_spreads_mode_logs_and_places_nothing(env, monkeypatch, tmp_path):
     f, tmp = env; monkeypatch.setattr(P, 'HERE', str(tmp_path)); n = len(f.orders)

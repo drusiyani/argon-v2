@@ -87,7 +87,12 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if os.path.exists(B.STOP): rec.update(kind='skip', reason='prop/STOP exists'); log(rec); return rec
     import ctrader
     wait_until(at(today, CONNECT_AT), None, now, sleep)   # (Gemini 12th) no socket open for 45 min of pings before entry
-    c = (connect or ctrader.connect_from_env)()
+    for k in range(12):                                    # 25 Dec: one refused connection at 00:46 used to cost the night; there are eight minutes
+        try: c = (connect or ctrader.connect_from_env)(); break
+        except Exception as e:
+            rec.setdefault('connect_errors', []).append(f'{type(e).__name__}: {e}'[:120])
+            if k == 11 or now() > at(today, (0, 53, 0)): rec.update(kind='skip', reason='no connection'); log(rec); raise
+            sleep(10 + 5 * k)
     def reconnect(c, why):                                 # a failed reconnect is logged and retried, never fatal
         try: c.close()
         except Exception: pass
@@ -105,15 +110,20 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if mode == 'trade' else 'dry')
         if mode == 'trade': B.save_state(bst)
         if stop_now: rec.update(kind='skip', reason='daily guard says stop'); log(rec); return rec
-        if eq <= ref - DAY_SKIP * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already 2.5% under the day reference {ref:.2f}'); log(rec); return rec
+        skip = DAY_SKIP * B.limits(bst)['day'] / B.FIRM_DAY                                     # half the firm's day limit: 2.5%, on 50K to 200K accounts 2%
+        if eq <= ref - skip * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already {100 * skip:g}% under the day reference {ref:.2f}'); log(rec); return rec
         mlt, notes = B.size_mult(bst, eq, brake=False); risk_usd = RISK[ph] * mlt * eq   # b127: no Nasdaq vol brake on this leg
         a = atr14(c, sid, today, now()); dist = ATR_K * a
         rec.update(phase=ph, equity=round(eq, 2), size_mult=round(mlt, 3), size_notes=notes, risk_usd=round(risk_usd, 2), atr14=round(a, 4), stop_dist=round(dist, 4))
         wait_until(at(today, SAMPLES[0]), c, now, sleep); rec['spreads'].append(sample(c, sid, '00:50'))
         import rules as RL                                     # loaded now, not in the entry second
         def look():                                            # one quote; None if it fails or the spread is too wide
+            nonlocal c
             try: b, ak = c.quote(sid)
-            except Exception as e: rec.setdefault('quote_errors', []).append(f'{type(e).__name__}: {e}'[:120]); return None
+            except Exception as e:
+                rec.setdefault('quote_errors', []).append(f'{type(e).__name__}: {e}'[:120])
+                if RL.is_lost(e): c = reconnect(c, 'quote')     # 25 Dec: the line died before the entry - a new one, there is time
+                return None
             return (b, ak) if ak - b <= MAX_SPREAD + 1e-9 else None
         wait_until(at(today, PREP), c, now, sleep); q = look()
         wait_until(at(today, ENTRY), c, now, sleep)
@@ -131,17 +141,23 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
             except Exception as e:                                    # 17 Dec: same recovery as the rule entries
                 r, note = RL.recover_order(c, dict(id=sid), dict(side=-1), vol, 'gotobi leg B', b + dist, si, e, label=LABEL)
                 rec['order_note'] = note[:300]
-                if r is None: rec.update(kind='skip', reason='order failed: ' + note[:200]); log(rec); return rec
-            rec.update(kind='sold', fill=r); pos_id = r.get('position')
+                if r is None and not (RL.is_lost(e) or RL.is_lost(note)): rec.update(kind='skip', reason='order failed: ' + note[:200]); log(rec); return rec
+                if r is None:                                   # 25 Dec: only the answer is lost - the short may be in: stay, see that it has its stop, and close whatever carries our label at 01:30
+                    for k in range(4):
+                        try:
+                            for p in [p for p in c.positions() if p.get('label') == LABEL and not p.get('sl')]: c.set_stop(p['id'], round(b + dist, si.get('digits', 3)))
+                            break
+                        except Exception as e3: rec.setdefault('close_errors', []).append(f'after a lost answer: {type(e3).__name__}: {e3}'[:120]); sleep(1 + k); c = reconnect(c, 'order')
+            rec.update(kind='sold' if r else 'order answer lost', fill=r)
         wait_until(at(today, (1, 15, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:15'))
         wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:30'))
         if mode == 'trade':
             def close_mine(c):
                 for p in [p for p in c.positions() if p.get('label') == LABEL]: c.close_position(p['id'], p['volume'])
-            for k in range(3):                                 # (Gemini 11th) a dropped socket reconnects instead of stranding the short
+            for k in range(30):                                # (Gemini 11th) a dropped socket reconnects instead of stranding the short; 25 Dec: for about ten minutes, not three times
                 try: close_mine(c); break
                 except Exception as e:
-                    rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); sleep(2); c = reconnect(c, 'close')
+                    rec.setdefault('close_errors', []).append(f'{type(e).__name__}: {e}'[:120]); del rec['close_errors'][12:]; sleep(min(25, 2 * (k + 1))); c = reconnect(c, 'close')
             wait_until(at(today, SWEEP), c, now, sleep)
             for k in range(3):
                 try:

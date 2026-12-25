@@ -28,6 +28,8 @@ SI = {1: INFO[1], 5: INFO[1]}
 @pytest.fixture
 def f(tmp_path, monkeypatch):
     monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json'))
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=99.0, step2=99.0, funded=99.0))   # QuantLab's limits have their own tests (test_quantlab_*, test_prop_night.py): the others use narrow stops
+    monkeypatch.setattr(R, 'QL_NIGHT_MAX', None)
     return FakeR()
 
 def st(): return dict(date='2026-12-10', trades={}, carried=[])
@@ -54,7 +56,7 @@ def test_short_trade_is_its_own_position_and_core_steps_aside(f):
 
 def test_short_skipped_by_exposure_cap_leaves_core_in(f):
     """Gemini 5th audit: check the cap BEFORE the core goes out, so a skipped short never closes and reopens the core."""
-    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 158, label=B.RULE_LABEL)   # 39,500 of 40,000 used
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'SELL', 158, label=B.RULE_LABEL)   # 39,500 of 40,000 used
     R.reconcile(f, [trade(id='sh', side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert s['trades']['sh']['status'] == 'skipped' and 'exposure' in s['trades']['sh']['reason']
     assert 'core_off' not in s and sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core') == 24
@@ -104,6 +106,14 @@ def test_exposure_cap_shrinks_then_skips(f, monkeypatch):
     R.reconcile(f, [trade(id='t2')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert f.pos == {} and 'exposure' in s2['trades']['t2']['reason']
 
+def test_caps_shrink_with_all_sizes(f, monkeypatch):
+    """Batch 225: with everything at 0.5 the 1x cap is 0.5x, and QuantLab's own cap too."""
+    import bot as B
+    monkeypatch.setattr(B, 'SIZE_ALL', 0.5); monkeypatch.setattr(R, 'RULE_EXPO_MAX', 1.0); s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert list(f.pos.values())[0]['volume'] == 10 and '0.5x exposure cap' in s['trades']['t1']['size_note']
+    monkeypatch.setattr(R, 'RULE_EXPO_MAX', 8.0); s2 = st(); f.pos.clear()
+    R.reconcile(f, [trade(id='q', strategy='quantlab')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, ql_max=2.0); assert list(f.pos.values())[0]['volume'] == 20 and '1x limit for a QuantLab ticket' in s2['trades']['q']['size_note']
+
 def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
     """23 Dec: QuantLab out and a new ticket in at the same check - the closed one no longer counts against the 8x cap."""
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')
@@ -113,6 +123,34 @@ def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
     R.reconcile(f, [gone, new], s, 595, INFO_FEEDS, 5000.0, 0.008, SY, SI)
     v = s['trades']['nt']; assert s['trades']['ql']['status'] == 'closed' and v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
     assert f.pos[v['position']]['volume'] == ql
+
+QLD = dict(R.QL_NIGHT_MAX); QLR = dict(R.QL_EXPO_MAX); QLM = QLD['step1']   # the live values, read before any fixture touches them
+def test_quantlab_ticket_is_limited_and_leaves_room_for_the_noise_trend(f, monkeypatch):
+    """b165 / b167 / b169: a QuantLab ticket holds at most QL_EXPO_MAX x equity; its stop stays where it is, the noise trend keeps its full size."""
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')      # core 1.0x
+    ql = trade(id='ql', entry_min=575); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)                              # stops 30 and 70 points
+    R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['ql']; p = f.pos[v['position']]
+    full = 0.009 * 5000 / (f.quote(1)[1] - 24970) * 100; assert full * 250 > 5 * 5000                                                       # it asks for more than 5x
+    assert QLM * 5000 * .97 < p['volume'] / 100 * 25000 <= QLM * 5000 and 'limit for a QuantLab ticket' in v['size_note'] and abs(p['sl'] - 24970) <= 1.01
+    R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI); w = s['trades']['nt']; q = f.pos[w['position']]
+    assert w['status'] == 'open' and 'shrunk' not in (w.get('size_note') or '') and q['volume'] == round(0.009 * 5000 / (f.quote(1)[1] - 24930) * 100)
+    assert sum(x['volume'] for x in f.pos.values()) / 100 * 25000 <= 8.0 * 5000
+
+def test_quantlab_wide_stop_is_untouched_and_the_total_cap_still_rules(f, monkeypatch):
+    monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade(id='w', stop=24950.0)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['w']                              # 150 points: 1.5x
+    assert v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
+    f.pos.clear(); s = st(); f.market(1, 'BUY', 150, label='argon-core')                                                                      # 7.5x already open
+    R.reconcile(f, [trade(id='x')], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades']['x']
+    assert (v['status'] == 'skipped' and 'exposure cap (8x equity)' in v['reason']) or f.pos[v['position']]['volume'] / 100 * 25000 <= 0.5 * 5000 + 1
+
+def test_quantlab_is_off_once_funded(f):
+    """ql_max 0: the ticket is skipped once with its reason, the other rules trade on, and a long core stays in for a QuantLab short."""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')
+    ql = trade(id='ql', entry_min=575, side=-1, stop=25130.0); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)
+    R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0); R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0)
+    assert s['trades']['ql']['status'] == 'skipped' and 'off in this stage' in s['trades']['ql']['reason'] and s['trades']['nt']['status'] == 'open' and not s.get('core_off')
+    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == dict(step1=2.5, step2=2.5, funded=0) and QLR == dict(step1=0, step2=0, funded=0)   # b206
 
 def test_dry_places_nothing(f):
     s = st(); f.px[1] = 25000.0
@@ -130,7 +168,7 @@ def test_daily_bot_ignores_rule_positions(f, tmp_path, monkeypatch):
     import core; monkeypatch.setattr(core, 'inputs', lambda a, b: dict(w=1.2))
     from test_prop import trend
     monkeypatch.setattr(B, 'yahoo_closes', lambda t: trend(1.002) if 'BTC' in t else trend(0.998))
-    f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 25030.0
+    f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[list(f.pos)[0]]['sl'] = 25030.0; monkeypatch.setattr(B, 'rules_shut', lambda now: False)
     B.main('trade', True)
     core_net = sum(p['volume'] for p in f.pos.values() if p['label'] == 'argon-core')
     rule = [p for p in f.pos.values() if p['label'] == B.RULE_LABEL][0]
@@ -236,6 +274,38 @@ def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
     R.loop('00:00', place=True)
     assert fc.pos == {} and json.load(open(R.STATE))['carried'] == []
 
+def _open_day(monkeypatch):
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: False); monkeypatch.setattr(R, 'fomc_day', lambda d: False); monkeypatch.setattr(B, 'main', lambda *a, **k: None); w = []; monkeypatch.setattr(R.time, 'sleep', w.append); return w
+def test_a_refused_connection_at_the_start_does_not_end_the_session(loopenv, monkeypatch):
+    """25 Dec: one refused connection at 08:26 New York used to end the whole morning"""
+    fc, calls = loopenv; w = _open_day(monkeypatch); n = []
+    def conn(): n.append(1); return fc if len(n) > 3 else (_ for _ in ()).throw(ConnectionError('refused'))
+    monkeypatch.setattr(CT, 'connect_from_env', conn); R.loop('00:00', place=True); assert len(n) == 4 and w == [5, 10, 15] and json.load(open(R.STATE))['carried'] == []
+    n.clear(); w.clear(); monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), 1 / 0))
+    with pytest.raises(ZeroDivisionError): R.loop('00:00', place=True)
+    assert len(n) == R.START_TRIES and 400 < sum(w) < 600                       # then the job itself starts the program again
+def test_a_refusal_at_the_start_is_not_tried_again(loopenv, monkeypatch):
+    fc, calls = loopenv; w = _open_day(monkeypatch); n = []; monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1]); fc.acct = 'NETTED'
+    with pytest.raises(B.Refuse): R.loop('00:00', place=True)
+    assert len(n) == 1 and not w
+@pytest.mark.parametrize('was', ['open', 'close_failed'])
+def test_a_ticket_from_yesterday_that_will_not_close_is_tried_again_every_minute(loopenv, monkeypatch, was):
+    import datetime as dt
+    fc, calls = loopenv; _open_day(monkeypatch); r = fc.market(1, 'SELL', 50, label=B.RULE_LABEL); real = fc.close_position; fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('order error: MARKET_CLOSED'))
+    json.dump(dict(date='2000-01-01', trades={'old': dict(id='old', sym='NQ', side=-1, status=was, position=r['position'])}), open(R.STATE, 'w')); R.loop('00:00', place=True); s = json.load(open(R.STATE)); assert fc.pos and s['trades']['old']['status'] == 'close_failed' and s['carried'] == []
+    fc.close_position = real; R.minute(R.Session(CT.connect_from_env), s, B.load_state(), 640, dt.date(2026, 12, 10), {'US100': 1}, True, 0); assert s['trades']['old']['status'] == 'closed' and all(p['label'] != B.RULE_LABEL or p.get('comment') == 't1' for p in fc.pos.values())
+def test_the_file_knows_every_order_at_once(f, monkeypatch):
+    """killed right after an order: the file on disk already has it; with orders off nothing is written"""
+    s = st(); s.update(date='2026-12-10'); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); short = trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband'); assert not os.path.exists(R.STATE)
+    monkeypatch.setitem(R._LIVE, 'on', True); seen = []; real = f.market
+    def market(*a, **k): seen.append(json.load(open(R.STATE))); return real(*a, **k)
+    f.market = market; R.reconcile(f, [short], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert seen[0]['core_off']['volume'] == 24 and json.load(open(R.STATE))['trades']['nb']['status'] == 'open'
+    monkeypatch.setitem(R._LIVE, 'on', False); os.remove(R.STATE); R.reconcile(f, [dict(short, state='closed', exit_min=640, exit=25050.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert not os.path.exists(R.STATE)
+def test_a_ticket_the_file_lost_is_found_on_the_account(f):
+    """the order went out, then the program was gone before it could write: started again, it takes the ticket as its own (with a stop), no second one, and closes it on time"""
+    s = st(); f.px[1] = 25000.0; t = trade(id='x', entry_min=615, side=1, entry=25100.0, stop=25070.0); i = f.market(1, 'BUY', 80, label=B.RULE_LABEL)['position']; f.pos[i].update(comment='x', sl=None)
+    R.reconcile(f, [t], s, 618, INFO_FEEDS, 5000.0, 0.005, SY, SI); v = s['trades']['x']; assert v['status'] == 'open' and v['position'] == i and len(f.pos) == 1 and f.pos[i]['sl'] == v['stop_cash'] == 24970.0
+    R.reconcile(f, [dict(t, state='closed', exit_min=640, exit=25150.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert not f.pos and v['status'] == 'closed'
 def test_quantlab_late_entry_taken_after_a_run_up_as_tested(f):
     """Batch 105: quantlab enters one minute late at the price then, with Argon's stop, however far it ran; b117: sized
     off the real stop distance, so the stop-out still costs 1R, not 2.7R."""
@@ -357,8 +427,23 @@ def test_flat_at_target_waits_for_profitable_days_and_level(f, tmp_path, monkeyp
     assert not R.flat_at_target(f, st(), _bst(3), 700, True, 5501.0)          # under target + 0.05%
     assert not R.flat_at_target(f, st(), _bst(1), 700, True, 5600.0)          # only 1 profitable day
     assert R.flat_at_target(f, st(), _bst(2), 700, True, 5600.0)              # 2 + today (+120 >= 25) makes 3
-    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)   # funded: never
     assert not R.flat_at_target(f, st(), _bst(3), 840, True, 5600.0)          # 14:00 news window: wait
+
+def test_funded_lock_at_plus_ten_in_total(f, tmp_path, monkeypatch):
+    """Once funded: flat and stopped the minute the level's total profit (paid out + still inside) is 10.05% with 3 profitable days."""
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 30, label=B.RULE_LABEL)
+    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 5502.0)                                  # 10.04%
+    assert not R.flat_at_target(f, st(), _bst(1, 'funded'), 700, True, 5600.0)                                  # 1 profitable day + today = 2
+    assert not R.flat_at_target(f, st(), dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5302.0)          # 200 paid out + 302 inside: 10.04%
+    assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 840, True, 5600.0) and f.pos and not (tmp_path / 'STOP').exists()   # news window
+    monkeypatch.setattr(R, 'FUNDED_LOCK', False); assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)
+    monkeypatch.setattr(R, 'FUNDED_LOCK', True); s = st()
+    assert R.flat_at_target(f, s, dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5303.0)
+    assert f.pos == {} and 'next level' in (tmp_path / 'STOP').read_text() and s['target_flat']['phase'] == 'funded'
+
+def test_paid_out_money_never_counts_in_the_steps(f, tmp_path, monkeypatch):
+    monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core')
+    assert not R.flat_at_target(f, st(), dict(_bst(3), level_paid=400.0), 700, True, 5300.0)
 
 def test_flat_at_target_dry_run_only_records(f, tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core'); s = st()
@@ -601,3 +686,52 @@ def test_late_fill_is_adopted_even_after_the_last_try(f):
     f.market = real; r = real(*pending[0]); f.pos[r['position']]['comment'] = pending[0][4]
     R.reconcile(f, [trade(entry_min=590)], s, 620, INFO_FEEDS, 5000.0, 0.005, SY, SI)        # 30 minutes on: still adopted
     assert s['trades']['t1']['status'] == 'open' and s['trades']['t1']['position'] == r['position'] and len(f.pos) == 1
+
+# ---- 25 Dec: what the random days of test_prop_rules_chaos.py found, each on its own
+def test_no_long_next_to_a_short_that_would_not_close(f):
+    """its closing failed: the new long waits, minute by minute, and is dropped when it is too late for it"""
+    s = st(); f.px[1] = 25000.0; f.market(1, 'SELL', 80, label=B.RULE_LABEL, comment='old'); i = max(f.pos); s['trades']['old'] = dict(id='old', sym='NQ', side=-1, status='close_failed', position=i, flat_core=True, close_tries=9)
+    R.reconcile(f, [trade(id='new', entry_min=615)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert 'new' not in s['trades'] and len(f.pos) == 1
+    R.reconcile(f, [trade(id='new', entry_min=615)], s, 615 + R.LATE_MAX_MIN, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['new']['status'] == 'skipped' and 'opposite' in s['trades']['new']['reason'] and len(f.pos) == 1
+    f.pos.clear(); s2 = st(); R.reconcile(f, [trade(id='new', entry_min=615)], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s2['trades']['new']['status'] == 'open'
+def test_the_core_is_not_bought_twice_when_the_answer_gets_lost(f):
+    s = st(); f.px[1] = 25000.0; s['core_off'] = dict(volume=24, kept=0, since='10:00', by=['x']); real = f.market
+    def lost(*a, **k): real(*a, **k); raise TimeoutError('timed out')
+    f.market = lost; R.core_sync(f, s, SY, 640, True); assert s['core_off']; f.market = real; R.core_sync(f, s, SY, 641, True)
+    assert not s['core_off'] and s['need_stops'] and sum(p['volume'] for p in f.pos.values()) == 24
+def test_a_core_that_went_although_the_answer_got_lost_comes_back(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); real = f.close_position
+    def lost(i, v): real(i, v); raise TimeoutError('timed out')
+    f.close_position = lost; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); f.close_position = real; assert s['core_off']['volume'] == 24 and s['trades']['t1']['status'] == 'open'
+    R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0, state='closed', exit_min=640, exit=25050.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert [p['label'] for p in f.pos.values()] == ['argon-core'] and list(f.pos.values())[0]['volume'] == 24
+def test_the_core_waits_a_minute_after_a_short_whose_answer_got_lost(f):
+    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); real = f.market
+    def lost(*a, **k): raise CT.CTraderError('ProtoOANewOrderReq: no answer in 20s')
+    f.market = lost; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['t1']['status'] == 'rejected' and not f.pos and s['core_off']      # nothing sent back yet
+    f.market = real; f.market(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[max(f.pos)]['comment'] = 't1'; R.reconcile(f, [trade(side=-1, entry=25100.0, stop=25130.0)], s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['t1']['status'] == 'open' and [p['side'] for p in f.pos.values()] == ['SELL']      # it had filled late: adopted
+def test_the_end_of_the_day_is_not_over_before_the_last_ticket_is_out(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); s = R.load_state(dt.date(2026, 12, 10)); R.cycle(CT.connect_from_env, s, bst, 631, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True); real = fc.close_position; n = []
+    def no(i, v): n.append(1); raise CT.CTraderError('order error: TRADING_DISABLED ')
+    fc.close_position = no
+    for m in (956, 957): assert R.minute(R.Session(CT.connect_from_env), s, bst, m, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True, 0) == (False, 0)
+    fc.close_position = real; assert R.minute(R.Session(CT.connect_from_env), s, bst, 958, dt.date(2026, 12, 10), {'US100': 1, 'US500': 5}, True, 0) == (True, 0) and s['done'] and not fc.pos and len(n) == 2
+def test_the_guard_comes_back_until_everything_is_out(loopenv):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); d = dt.date(2026, 12, 10); s = R.load_state(d); R.cycle(CT.connect_from_env, s, bst, 631, d, {'US100': 1}, True); fc.extra_upl = -0.045 * 5000; real = fc.close_position
+    fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('order error: busy')); assert R.minute(R.Session(CT.connect_from_env), s, bst, 640, d, {'US100': 1}, True, 0) == (False, 0) and not s.get('halted') and fc.pos
+    fc.close_position = real; fc.extra_upl = 0.0; assert R.minute(R.Session(CT.connect_from_env), s, bst, 641, d, {'US100': 1}, True, 0) == (True, 0) and s['halted'] and not fc.pos
+def test_five_failed_checks_do_not_end_the_day_with_a_ticket_open(loopenv, monkeypatch):
+    import datetime as dt
+    fc, calls = loopenv; bst = B.load_state(); d = dt.date(2026, 12, 10); s = R.load_state(d); R.cycle(CT.connect_from_env, s, bst, 631, d, {'US100': 1}, True); monkeypatch.setattr(R, 'cycle', lambda *a: 1 / 0); real = fc.close_position; fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('busy')); e = 0
+    for m in range(632, 638): over, e = R.minute(R.Session(CT.connect_from_env), s, bst, m, d, {'US100': 1}, True, e); assert not over
+    fc.close_position = real; assert R.minute(R.Session(CT.connect_from_env), s, bst, 638, d, {'US100': 1}, True, e)[0] and s['halted'] and not fc.pos
+def test_no_order_the_other_way_while_an_answer_is_out(f):
+    """found on one of 700 very bad days: a short's answer was lost, a long went out in the same minute, then the short filled after all"""
+    s = st(); f.px[1] = 25000.0; real = f.market; n = []
+    def lost_short(sid, side, vol, **k):
+        if side == 'SELL': n.append(1); raise CT.CTraderError('no answer in 20s')
+        return real(sid, side, vol, **k)
+    f.market = lost_short; two = [trade(id='s', side=-1, entry=25100.0, stop=25130.0, entry_min=615), trade(id='l', side=1, entry=25100.0, stop=25070.0, entry_min=616)]
+    R.reconcile(f, two, s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert n and s['trades']['s']['status'] == 'rejected' and 'l' not in s['trades'] and not f.pos
+    real(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[max(f.pos)].update(comment='s', sl=25030.0); R.reconcile(f, two, s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['s']['status'] == 'open' and s['trades']['l']['status'] == 'skipped' and [p['side'] for p in f.pos.values()] == ['SELL']

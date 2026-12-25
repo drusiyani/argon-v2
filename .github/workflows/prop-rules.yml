@@ -71,12 +71,21 @@ jobs:
         run: |
           (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
           F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
-          if [ "$JOB" = "morning" ]; then python -u prop/rules.py loop --until 12:47 $F; else python -u prop/rules.py loop --until 16:05 $F; fi
+          FLOWS=""                                              # the currency tickets run beside the loop, on their own connection (prop/flows.py; it ends at once while MODE is 'off')
+          if [ "$DRY" = "live" ]; then if [ "$JOB" = "morning" ]; then U=NY12:46; else U=NY16:13; fi; python -u prop/flows.py "$U" > "$RUNNER_TEMP/flows.txt" 2>&1 & FLOWS=$!; fi
+          if [ "$JOB" = "morning" ]; then T=12:47; W=12; X=240; else T=16:05; W=80; X=900; fi
+          for n in 1 2 3 4 5 6; do                              # 25 Dec: a crash (or no memory) no longer ends the session: started again, the state file carries on. 3 = refused: stays off
+            RC=0; python -u prop/rules.py loop --until $T $F || RC=$?; if [ $RC -eq 0 ] || [ $RC -eq 3 ]; then break; fi; echo "the loop ended with $RC (start $n)"; sleep 5
+          done
+          if [ -n "$FLOWS" ]; then                              # some minutes more for it (morning 2, afternoon 13), then it is stopped: it must never hold up what comes next. What it left open is closed by the last line
+            for i in $(seq 1 $W); do kill -0 "$FLOWS" 2>/dev/null || break; sleep 10; done; kill "$FLOWS" 2>/dev/null || true
+            timeout $X python -u prop/flows.py finish >> "$RUNNER_TEMP/flows.txt" 2>&1 || true; tail -n 60 "$RUNNER_TEMP/flows.txt"
+          fi; exit $RC
       - name: Save the log
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl prop/flows_log.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -qm "prop: rules log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
@@ -143,12 +152,21 @@ jobs:
         run: |
           (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
           F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
-          if [ "$JOB" = "morning" ]; then python -u prop/rules.py loop --until 12:47 $F; else python -u prop/rules.py loop --until 16:05 $F; fi
+          FLOWS=""                                              # the currency tickets run beside the loop, on their own connection (prop/flows.py; it ends at once while MODE is 'off')
+          if [ "$DRY" = "live" ]; then if [ "$JOB" = "morning" ]; then U=NY12:46; else U=NY16:13; fi; python -u prop/flows.py "$U" > "$RUNNER_TEMP/flows.txt" 2>&1 & FLOWS=$!; fi
+          if [ "$JOB" = "morning" ]; then T=12:47; W=12; X=240; else T=16:05; W=80; X=900; fi
+          for n in 1 2 3 4 5 6; do                              # 25 Dec: a crash (or no memory) no longer ends the session: started again, the state file carries on. 3 = refused: stays off
+            RC=0; python -u prop/rules.py loop --until $T $F || RC=$?; if [ $RC -eq 0 ] || [ $RC -eq 3 ]; then break; fi; echo "the loop ended with $RC (start $n)"; sleep 5
+          done
+          if [ -n "$FLOWS" ]; then                              # some minutes more for it (morning 2, afternoon 13), then it is stopped: it must never hold up what comes next. What it left open is closed by the last line
+            for i in $(seq 1 $W); do kill -0 "$FLOWS" 2>/dev/null || break; sleep 10; done; kill "$FLOWS" 2>/dev/null || true
+            timeout $X python -u prop/flows.py finish >> "$RUNNER_TEMP/flows.txt" 2>&1 || true; tail -n 60 "$RUNNER_TEMP/flows.txt"
+          fi; exit $RC
       - name: Save the log
         if: always()
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in prop/rules_state.json prop/rules_log.jsonl prop/log.jsonl prop/state.json prop/STOP prop/spreads.jsonl prop/flows_log.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet && exit 0
           git commit -qm "prop: rules log"
           for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

@@ -83,7 +83,7 @@ def test_gotobi_position_is_a_rule_position_for_the_daily_bot():
 
 def test_total_guard_path_has_what_it_needs(env):
     json.dump(dict(phase='step1', start_balance=5000.0, day={}), open(B.STATE, 'w'))
-    r, f = run(dt.date(2026, 12, 15), bal=4500.0)                                        # under 91.5% of the start
+    r, f = run(dt.date(2026, 12, 15), bal=4499.0)                                        # under 90% of the start, the firm's floor
     assert r['kind'] == 'skip' and r['reason'] == 'daily guard says stop' and os.path.exists(B.STOP)
 
 class Flaky(Fake):
@@ -96,6 +96,15 @@ def test_reconnects_and_closes_when_the_socket_drops(env):
     day = dt.date(2026, 12, 15); ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Flaky(ck)
     r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
     assert r['kind'] == 'sold' and f.pos == {} and r['close_errors'] and r['left_after_sweep'] == 0
+
+def test_a_refused_connection_does_not_cost_the_night(env):
+    """25 Dec: one refused connection at 00:46 used to be the end of it; now it is tried again until 00:53"""
+    day = dt.date(2026, 12, 15); ck = Clock(dt.datetime(day.year, day.month, day.day, 0, 40, tzinfo=UTC)); f = Fake(ck); n = []
+    def conn(): n.append(ck.t); return f if len(n) > 5 else (_ for _ in ()).throw(ConnectionError('refused'))
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=conn); assert r['kind'] == 'sold' and len(r['connect_errors']) == 5 and f.orders[0][4] == '00:54:59' and not f.pos
+    ck = Clock(dt.datetime(day.year, day.month, day.day, 0, 40, tzinfo=UTC)); n.clear()
+    with pytest.raises(ConnectionError): G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: (n.append(1), (_ for _ in ()).throw(ConnectionError('refused')))[0])
+    last = json.loads(open(G.LOG).read().splitlines()[-1]); assert last['kind'] == 'skip' and last['reason'] == 'no connection' and ck.t.strftime('%H:%M') < '00:55' and len(n) > 8
 
 def test_new_year_bank_holidays_shift_gotobi():
     assert dt.date(2027, 12, 31) in G.JP and dt.date(2028, 1, 3) in G.JP
@@ -166,3 +175,57 @@ def test_wide_spread_before_the_fix_is_rechecked_at_the_fix(env):
     ck = Clock(dt.datetime(2026, 12, 15, 0, 40, tzinfo=UTC)); f = Wide(ck)
     r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
     assert r['kind'] == 'sold' and f.orders[0][4] == '00:54:59' and r['entry_quote']['spread_pips'] == 0.4
+
+# ---- 25 Dec: everything that can go wrong in one night
+import random
+class Chaos:
+    """one made-up server behind many thin lines: calls fail, answers get lost after the order went through, closings are refused"""
+    def __init__(self, seed, drop=0., lost=0., refuse=0., clock=None): self.r = random.Random(seed); self.drop, self.lost, self.refuse, self.k = drop, lost, refuse, clock; self.pos = {}; self.n = 0; self.log = []
+    def connect(self):
+        self.k.t += dt.timedelta(milliseconds=200)
+        if self.r.random() < self.drop * 2: raise ConnectionError('refused')
+        return Line(self)
+class Line(Fake):
+    def __init__(self, s): super().__init__(s.k); self.s, self.dead = s, False; self.pos = s.pos
+    def __getattribute__(self, a):
+        f = object.__getattribute__(self, a)
+        if a in ('symbols', 'symbol_info', 'trader', 'asset_name', 'equity', 'positions', 'quote', 'trendbars') and callable(f):
+            def g(*x, **k):
+                if self.dead or self.s.r.random() < self.s.drop: self.dead = True; raise ConnectionError('connection reset')
+                return f(*x, **k)
+            return g
+        return f
+    def ping(self):
+        if self.dead: raise ConnectionError('gone')
+    def close(self): self.dead = True
+    def set_stop(self, i, px):
+        if self.dead or self.s.r.random() < self.s.drop + self.s.refuse: raise RuntimeError('order error: TRADING_BAD_STOPS')
+        self.s.pos[i]['sl'] = px; return 'ORDER_REPLACED'
+    def _lost(self): self.dead = self.s.r.random() < .6; self.s.k.t += dt.timedelta(seconds=20); raise TimeoutError('timed out')
+    def market(self, sid, side, vol, label='', comment='', rel_stop=None):
+        x = self.s.r.random()
+        if self.dead or x < self.s.drop: self.dead = True; raise ConnectionError('connection reset')
+        if x < self.s.drop + self.s.refuse: raise RuntimeError('order error: MARKET_CLOSED')
+        went = x >= self.s.drop + self.s.refuse + self.s.lost or self.s.r.random() < .5
+        if went: self.s.n += 1; self.s.pos[self.s.n] = dict(id=self.s.n, symbol=sid, volume=vol, side=side, label=label, comment=comment, price=150.0, sl=150.3); self.s.log.append(('open', self.s.k.t))
+        if x < self.s.drop + self.s.refuse + self.s.lost: self._lost()
+        return dict(type='ORDER_FILLED', position=self.s.n, fill=150.0)
+    def close_position(self, i, vol):
+        x = self.s.r.random()
+        if self.dead or x < self.s.drop: self.dead = True; raise ConnectionError('connection reset')
+        if i not in self.s.pos: raise RuntimeError('POSITION_NOT_FOUND')
+        if x < self.s.drop + self.s.refuse: raise RuntimeError('order error: TRADING_DISABLED')
+        went = x >= self.s.drop + self.s.refuse + self.s.lost or self.s.r.random() < .5
+        if went: self.s.pos.pop(i); self.s.log.append(('close', self.s.k.t))
+        if x < self.s.drop + self.s.refuse + self.s.lost: self._lost()
+        return 'ORDER_FILLED'
+@pytest.mark.parametrize('kw', [dict(), dict(drop=.03), dict(lost=.4), dict(refuse=.4), dict(drop=.02, lost=.25, refuse=.25)], ids=str)
+def test_whatever_happens_the_short_is_out_by_twenty_to_two(env, kw):
+    n = 0
+    for i in range(int(os.environ.get('CHAOS', 60))):
+        k = Clock(dt.datetime(2026, 12, 30, 0, 40, tzinfo=dt.timezone.utc)); s = Chaos(i, clock=k, **kw)
+        try: G.main('trade', now=k.now, sleep=k.sleep, connect=s.connect)
+        except (ConnectionError, TimeoutError): assert not s.log                         # the line failed before anything was sent: no trade
+        assert not s.pos and sum(q[0] == 'open' for q in s.log) <= 1, (i, s.log); n += bool(s.log)
+        for w, t in s.log: assert (t.hour, t.minute) == (0, 54) or (0, 55, 0) <= (t.hour, t.minute, t.second) <= (0, 55, 40) if w == 'open' else (1, 30) <= (t.hour, t.minute) <= (1, 40) or (t - s.log[0][1]).total_seconds() < 41, (i, s.log)          # (or at once: no stop could be set)
+    assert n > 10
