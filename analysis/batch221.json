@@ -1,0 +1,1731 @@
+{
+ "prereg": "analysis/BATCH221_PREREG.md",
+ "start": {
+  "eq": 1.03844,
+  "prof": 2,
+  "cu": 0.0
+ },
+ "solve": {
+  "controls": {
+   "core": [
+    0,
+    0.5,
+    1.0,
+    1.5
+   ],
+   "tickets": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5
+   ]
+  },
+  "grid": [
+   0.9,
+   0.005,
+   71
+  ],
+  "values": {
+   "P15": {
+    "free": {
+     "from_today": 5419.0,
+     "funded_today_pct": 85.8,
+     "new_account": 4740.0,
+     "funded_new_pct": 79.4,
+     "just_funded": 7458.0
+    },
+    "free, smoothed to a table": {
+     "from_today": 3978.0,
+     "funded_today_pct": 86.0,
+     "new_account": 3424.0,
+     "funded_new_pct": 79.7,
+     "just_funded": 5736.0
+    },
+    "one size for all": {
+     "from_today": 5205.0,
+     "funded_today_pct": 85.7,
+     "new_account": 4548.0,
+     "funded_new_pct": 79.1,
+     "just_funded": 7210.0
+    },
+    "core as it is": {
+     "from_today": 4266.0,
+     "funded_today_pct": 73.6,
+     "new_account": 3619.0,
+     "funded_new_pct": 64.1,
+     "just_funded": 6354.0
+    },
+    "ref": {
+     "from_today": 2572.0,
+     "funded_today_pct": 63.9,
+     "new_account": 2093.0,
+     "funded_new_pct": 52.1,
+     "just_funded": 4075.0
+    }
+   },
+   "P21": {
+    "free": {
+     "from_today": 8310.0,
+     "funded_today_pct": 90.2,
+     "new_account": 7449.0,
+     "funded_new_pct": 85.5,
+     "just_funded": 10831.0
+    },
+    "free, smoothed to a table": {
+     "from_today": 6485.0,
+     "funded_today_pct": 90.2,
+     "new_account": 5733.0,
+     "funded_new_pct": 85.3,
+     "just_funded": 8781.0
+    },
+    "one size for all": {
+     "from_today": 7157.0,
+     "funded_today_pct": 89.4,
+     "new_account": 6390.0,
+     "funded_new_pct": 84.4,
+     "just_funded": 9465.0
+    },
+    "core as it is": {
+     "from_today": 3314.0,
+     "funded_today_pct": 67.6,
+     "new_account": 2777.0,
+     "funded_new_pct": 57.1,
+     "just_funded": 5042.0
+    },
+    "ref": {
+     "from_today": 3362.0,
+     "funded_today_pct": 66.2,
+     "new_account": 2762.0,
+     "funded_new_pct": 54.6,
+     "just_funded": 5142.0
+    }
+   },
+   "PALL": {
+    "free": {
+     "from_today": 6136.0,
+     "funded_today_pct": 86.7,
+     "new_account": 5414.0,
+     "funded_new_pct": 80.7,
+     "just_funded": 8298.0
+    },
+    "free, smoothed to a table": {
+     "from_today": 4601.0,
+     "funded_today_pct": 86.8,
+     "new_account": 3996.0,
+     "funded_new_pct": 80.7,
+     "just_funded": 6504.0
+    },
+    "one size for all": {
+     "from_today": 6106.0,
+     "funded_today_pct": 87.7,
+     "new_account": 5397.0,
+     "funded_new_pct": 82.0,
+     "just_funded": 8254.0
+    },
+    "core as it is": {
+     "from_today": 3643.0,
+     "funded_today_pct": 69.6,
+     "new_account": 3066.0,
+     "funded_new_pct": 59.3,
+     "just_funded": 5492.0
+    },
+    "ref": {
+     "from_today": 2944.0,
+     "funded_today_pct": 65.1,
+     "new_account": 2408.0,
+     "funded_new_pct": 53.4,
+     "just_funded": 4579.0
+    }
+   }
+  },
+  "policies": {
+   "P15": {
+    "mc": {
+     "0.90": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.92": [
+      0.25,
+      0.25,
+      0.12,
+      0.12,
+      0.38,
+      0.38
+     ],
+     "0.94": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "0.96": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "0.98": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.00": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      1.0,
+      1.0
+     ],
+     "1.02": [
+      0.75,
+      1.25,
+      0.37,
+      0.5,
+      1.0,
+      1.0
+     ],
+     "1.04": [
+      0.83,
+      1.5,
+      0.04,
+      0.75,
+      0.92,
+      1.12
+     ],
+     "1.06": [
+      0.54,
+      1.12,
+      0.0,
+      0.0,
+      0.89,
+      1.38
+     ],
+     "1.08": [
+      0.17,
+      0.75,
+      0.0,
+      0.0,
+      0.4,
+      0.88
+     ],
+     "1.10": [
+      0.0,
+      0.12,
+      0.0,
+      0.0,
+      0.15,
+      0.5
+     ],
+     "1.12": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.35,
+      0.46
+     ]
+    },
+    "mr": {
+     "0.90": [
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19
+     ],
+     "0.92": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.94": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.96": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.98": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.5,
+      0.5
+     ],
+     "1.00": [
+      0.5,
+      0.5,
+      0.4,
+      0.44,
+      0.5,
+      0.5
+     ],
+     "1.02": [
+      0.5,
+      0.5,
+      0.33,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.04": [
+      0.5,
+      0.5,
+      0.29,
+      0.25,
+      0.63,
+      0.81
+     ],
+     "1.06": [
+      0.5,
+      0.44,
+      0.48,
+      0.0,
+      0.6,
+      0.81
+     ],
+     "1.08": [
+      0.44,
+      0.44,
+      0.56,
+      0.0,
+      0.69,
+      0.85
+     ],
+     "1.10": [
+      0.44,
+      0.0,
+      0.9,
+      0.0,
+      0.75,
+      0.79
+     ],
+     "1.12": [
+      0.52,
+      0.0,
+      1.0,
+      0.0,
+      1.02,
+      0.75
+     ]
+    }
+   },
+   "P21": {
+    "mc": {
+     "0.90": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.92": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.94": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.96": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.08,
+      0.08
+     ],
+     "0.98": [
+      0.38,
+      0.38,
+      0.0,
+      0.0,
+      0.5,
+      0.5
+     ],
+     "1.00": [
+      0.46,
+      0.5,
+      0.21,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.02": [
+      0.33,
+      0.5,
+      0.17,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.04": [
+      0.33,
+      0.5,
+      0.04,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.06": [
+      0.29,
+      0.5,
+      0.0,
+      0.0,
+      0.29,
+      0.38
+     ],
+     "1.08": [
+      0.17,
+      0.5,
+      0.0,
+      0.0,
+      0.12,
+      0.42
+     ],
+     "1.10": [
+      0.0,
+      0.12,
+      0.0,
+      0.0,
+      0.0,
+      0.42
+     ],
+     "1.12": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.03,
+      0.29
+     ]
+    },
+    "mr": {
+     "0.90": [
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19
+     ],
+     "0.92": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.94": [
+      0.31,
+      0.31,
+      0.25,
+      0.25,
+      0.48,
+      0.48
+     ],
+     "0.96": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "0.98": [
+      0.5,
+      0.5,
+      0.52,
+      0.56,
+      0.73,
+      0.73
+     ],
+     "1.00": [
+      0.73,
+      0.75,
+      0.54,
+      0.62,
+      0.76,
+      0.75
+     ],
+     "1.02": [
+      0.75,
+      0.75,
+      0.54,
+      0.5,
+      1.01,
+      1.12
+     ],
+     "1.04": [
+      0.69,
+      0.81,
+      0.52,
+      0.31,
+      0.88,
+      1.0
+     ],
+     "1.06": [
+      0.6,
+      0.81,
+      0.5,
+      0.0,
+      1.01,
+      1.44
+     ],
+     "1.08": [
+      0.5,
+      0.5,
+      0.69,
+      0.0,
+      0.92,
+      1.23
+     ],
+     "1.10": [
+      0.52,
+      0.06,
+      1.02,
+      0.0,
+      0.87,
+      0.92
+     ],
+     "1.12": [
+      0.65,
+      0.0,
+      1.19,
+      0.0,
+      1.35,
+      1.0
+     ]
+    }
+   },
+   "PALL": {
+    "mc": {
+     "0.90": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.92": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "0.94": [
+      0.12,
+      0.12,
+      0.08,
+      0.12,
+      0.46,
+      0.46
+     ],
+     "0.96": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "0.98": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.00": [
+      0.5,
+      0.5,
+      0.37,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.02": [
+      0.5,
+      0.5,
+      0.17,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.04": [
+      0.5,
+      0.5,
+      0.04,
+      0.5,
+      0.51,
+      0.58
+     ],
+     "1.06": [
+      0.33,
+      0.62,
+      0.0,
+      0.0,
+      0.57,
+      0.79
+     ],
+     "1.08": [
+      0.17,
+      0.62,
+      0.0,
+      0.0,
+      0.18,
+      0.5
+     ],
+     "1.10": [
+      0.0,
+      0.12,
+      0.0,
+      0.0,
+      0.0,
+      0.42
+     ],
+     "1.12": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.17,
+      0.5
+     ]
+    },
+    "mr": {
+     "0.90": [
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19,
+      1.19
+     ],
+     "0.92": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.94": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+     ],
+     "0.96": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.46,
+      0.46
+     ],
+     "0.98": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "1.00": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.7,
+      0.73
+     ],
+     "1.02": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.75,
+      0.75
+     ],
+     "1.04": [
+      0.58,
+      0.75,
+      0.44,
+      0.25,
+      0.83,
+      1.0
+     ],
+     "1.06": [
+      0.54,
+      0.56,
+      0.5,
+      0.0,
+      0.83,
+      0.96
+     ],
+     "1.08": [
+      0.5,
+      0.44,
+      0.58,
+      0.0,
+      0.81,
+      1.04
+     ],
+     "1.10": [
+      0.48,
+      0.06,
+      0.94,
+      0.0,
+      0.81,
+      0.88
+     ],
+     "1.12": [
+      0.52,
+      0.0,
+      1.0,
+      0.0,
+      1.1,
+      0.83
+     ]
+    }
+   }
+  },
+  "two_years_own_world": {
+   "lock full ref": {
+    "from_today": 4525.0,
+    "funded_today_pct": 71.5,
+    "new_account": 3780.0,
+    "funded_new_pct": 60.6,
+    "just_funded": 6788.0
+   },
+   "lock full P15": {
+    "from_today": 3898.0,
+    "funded_today_pct": 92.7,
+    "new_account": 3337.0,
+    "funded_new_pct": 88.8,
+    "just_funded": 5805.0
+   },
+   "lock full P21": {
+    "from_today": 3644.0,
+    "funded_today_pct": 86.4,
+    "new_account": 3094.0,
+    "funded_new_pct": 80.0,
+    "just_funded": 5519.0
+   },
+   "lock full PALL": {
+    "from_today": 3704.0,
+    "funded_today_pct": 91.3,
+    "new_account": 3172.0,
+    "funded_new_pct": 86.7,
+    "just_funded": 5524.0
+   },
+   "lock half ref": {
+    "from_today": 1027.0,
+    "funded_today_pct": 55.7,
+    "new_account": 799.0,
+    "funded_new_pct": 43.6,
+    "just_funded": 1889.0
+   },
+   "lock half P15": {
+    "from_today": 1026.0,
+    "funded_today_pct": 73.7,
+    "new_account": 811.0,
+    "funded_new_pct": 63.9,
+    "just_funded": 1822.0
+   },
+   "lock half P21": {
+    "from_today": 1051.0,
+    "funded_today_pct": 68.0,
+    "new_account": 833.0,
+    "funded_new_pct": 57.3,
+    "just_funded": 1869.0
+   },
+   "lock half PALL": {
+    "from_today": 1039.0,
+    "funded_today_pct": 72.3,
+    "new_account": 823.0,
+    "funded_new_pct": 62.2,
+    "just_funded": 1842.0
+   },
+   "data full ref": {
+    "from_today": 6262.0,
+    "funded_today_pct": 74.6,
+    "new_account": 5305.0,
+    "funded_new_pct": 64.2,
+    "just_funded": 9014.0
+   },
+   "data full P15": {
+    "from_today": 4471.0,
+    "funded_today_pct": 92.1,
+    "new_account": 3901.0,
+    "funded_new_pct": 88.2,
+    "just_funded": 6462.0
+   },
+   "data full P21": {
+    "from_today": 6544.0,
+    "funded_today_pct": 95.9,
+    "new_account": 5777.0,
+    "funded_new_pct": 93.4,
+    "just_funded": 9110.0
+   },
+   "data full PALL": {
+    "from_today": 5466.0,
+    "funded_today_pct": 95.3,
+    "new_account": 4792.0,
+    "funded_new_pct": 92.6,
+    "just_funded": 7742.0
+   },
+   "data half ref": {
+    "from_today": 1180.0,
+    "funded_today_pct": 57.1,
+    "new_account": 922.0,
+    "funded_new_pct": 44.8,
+    "just_funded": 2119.0
+   },
+   "data half P15": {
+    "from_today": 1097.0,
+    "funded_today_pct": 72.4,
+    "new_account": 883.0,
+    "funded_new_pct": 62.9,
+    "just_funded": 1891.0
+   },
+   "data half P21": {
+    "from_today": 1523.0,
+    "funded_today_pct": 78.0,
+    "new_account": 1245.0,
+    "funded_new_pct": 69.1,
+    "just_funded": 2503.0
+   },
+   "data half PALL": {
+    "from_today": 1323.0,
+    "funded_today_pct": 76.8,
+    "new_account": 1070.0,
+    "funded_new_pct": 67.7,
+    "just_funded": 2231.0
+   }
+  }
+ },
+ "arms": {
+  "lockbox2010": {
+   "ref": {
+    "one": {
+     "full": {
+      "expected_net_usd": 5227.7,
+      "funded_pct": 79.2,
+      "funded_3m_pct": 64.8,
+      "median_months_to_funded": 2.0,
+      "funded_survive_12m_pct": 26.2
+     },
+     "half": {
+      "expected_net_usd": 1329.2,
+      "funded_pct": 64.2,
+      "funded_3m_pct": 51.4,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 9.3
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 5340.8,
+      "net_p10": 4181.0,
+      "funded_3m_pct": 59.8,
+      "accounts_bought": 3.8
+     },
+     "half": {
+      "net_per_year": 1600.3,
+      "net_p10": 940.0,
+      "funded_3m_pct": 45.7,
+      "accounts_bought": 6.2
+     }
+    }
+   },
+   "P21": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3707.8,
+      "funded_pct": 91.4,
+      "funded_3m_pct": 46.1,
+      "median_months_to_funded": 3.3,
+      "funded_survive_12m_pct": 89.1
+     },
+     "half": {
+      "expected_net_usd": 943.6,
+      "funded_pct": 72.3,
+      "funded_3m_pct": 33.6,
+      "median_months_to_funded": 5.6,
+      "funded_survive_12m_pct": 65.6
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2471.9,
+      "net_p10": 679.0,
+      "funded_3m_pct": 29.4,
+      "accounts_bought": 1.3
+     },
+     "half": {
+      "net_per_year": 527.9,
+      "net_p10": -90.0,
+      "funded_3m_pct": 18.4,
+      "accounts_bought": 2.0
+     }
+    }
+   },
+   "ref, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 5821.1,
+      "funded_pct": 79.2,
+      "funded_3m_pct": 64.8,
+      "median_months_to_funded": 2.0,
+      "funded_survive_12m_pct": 30.1
+     },
+     "half": {
+      "expected_net_usd": 1447.2,
+      "funded_pct": 64.2,
+      "funded_3m_pct": 51.4,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 11.1
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 5738.6,
+      "net_p10": 4536.0,
+      "funded_3m_pct": 59.8,
+      "accounts_bought": 3.6
+     },
+     "half": {
+      "net_per_year": 1703.5,
+      "net_p10": 893.0,
+      "funded_3m_pct": 45.7,
+      "accounts_bought": 5.9
+     }
+    }
+   },
+   "P21, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 4041.5,
+      "funded_pct": 91.4,
+      "funded_3m_pct": 46.1,
+      "median_months_to_funded": 3.3,
+      "funded_survive_12m_pct": 90.0
+     },
+     "half": {
+      "expected_net_usd": 1016.9,
+      "funded_pct": 72.3,
+      "funded_3m_pct": 33.6,
+      "median_months_to_funded": 5.6,
+      "funded_survive_12m_pct": 67.9
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2684.6,
+      "net_p10": 904.0,
+      "funded_3m_pct": 29.4,
+      "accounts_bought": 1.3
+     },
+     "half": {
+      "net_per_year": 575.6,
+      "net_p10": -135.0,
+      "funded_3m_pct": 18.4,
+      "accounts_bought": 2.0
+     }
+    }
+   },
+   "plain": {
+    "one": {
+     "full": {
+      "expected_net_usd": 4820.9,
+      "funded_pct": 73.6,
+      "funded_3m_pct": 62.8,
+      "median_months_to_funded": 2.1,
+      "funded_survive_12m_pct": 17.8
+     },
+     "half": {
+      "expected_net_usd": 1078.7,
+      "funded_pct": 57.5,
+      "funded_3m_pct": 48.6,
+      "median_months_to_funded": 3.2,
+      "funded_survive_12m_pct": 3.7
+     }
+    }
+   },
+   "P15": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3547.6,
+      "funded_pct": 92.8,
+      "funded_3m_pct": 41.3,
+      "median_months_to_funded": 3.6,
+      "funded_survive_12m_pct": 86.6
+     },
+     "half": {
+      "expected_net_usd": 841.3,
+      "funded_pct": 75.6,
+      "funded_3m_pct": 25.6,
+      "median_months_to_funded": 6.6,
+      "funded_survive_12m_pct": 64.3
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2548.3,
+      "net_p10": 1728.0,
+      "funded_3m_pct": 23.1,
+      "accounts_bought": 1.4
+     },
+     "half": {
+      "net_per_year": 511.3,
+      "net_p10": -34.0,
+      "funded_3m_pct": 11.3,
+      "accounts_bought": 2.1
+     }
+    }
+   },
+   "PALL": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3439.6,
+      "funded_pct": 95.0,
+      "funded_3m_pct": 42.4,
+      "median_months_to_funded": 3.6,
+      "funded_survive_12m_pct": 93.5
+     },
+     "half": {
+      "expected_net_usd": 906.4,
+      "funded_pct": 77.5,
+      "funded_3m_pct": 28.4,
+      "median_months_to_funded": 6.0,
+      "funded_survive_12m_pct": 76.8
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2345.3,
+      "net_p10": 1165.0,
+      "funded_3m_pct": 24.4,
+      "accounts_bought": 1.2
+     },
+     "half": {
+      "net_per_year": 524.6,
+      "net_p10": -65.0,
+      "funded_3m_pct": 13.3,
+      "accounts_bought": 1.7
+     }
+    }
+   },
+   "P15, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3979.0,
+      "funded_pct": 92.8,
+      "funded_3m_pct": 41.3,
+      "median_months_to_funded": 3.6,
+      "funded_survive_12m_pct": 87.0
+     },
+     "half": {
+      "expected_net_usd": 941.9,
+      "funded_pct": 75.6,
+      "funded_3m_pct": 25.6,
+      "median_months_to_funded": 6.6,
+      "funded_survive_12m_pct": 66.2
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2865.0,
+      "net_p10": 1785.0,
+      "funded_3m_pct": 23.1,
+      "accounts_bought": 1.4
+     },
+     "half": {
+      "net_per_year": 579.5,
+      "net_p10": -90.0,
+      "funded_3m_pct": 11.3,
+      "accounts_bought": 2.1
+     }
+    }
+   },
+   "PALL, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3785.3,
+      "funded_pct": 95.0,
+      "funded_3m_pct": 42.4,
+      "median_months_to_funded": 3.6,
+      "funded_survive_12m_pct": 94.3
+     },
+     "half": {
+      "expected_net_usd": 997.4,
+      "funded_pct": 77.5,
+      "funded_3m_pct": 28.4,
+      "median_months_to_funded": 6.0,
+      "funded_survive_12m_pct": 78.7
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2579.2,
+      "net_p10": 1303.0,
+      "funded_3m_pct": 24.4,
+      "accounts_bought": 1.2
+     },
+     "half": {
+      "net_per_year": 577.2,
+      "net_p10": -90.0,
+      "funded_3m_pct": 13.3,
+      "accounts_bought": 1.7
+     }
+    }
+   }
+  },
+  "databento": {
+   "ref": {
+    "one": {
+     "full": {
+      "expected_net_usd": 7368.5,
+      "funded_pct": 81.2,
+      "funded_3m_pct": 70.4,
+      "median_months_to_funded": 1.9,
+      "funded_survive_12m_pct": 44.4
+     },
+     "half": {
+      "expected_net_usd": 1159.8,
+      "funded_pct": 62.1,
+      "funded_3m_pct": 51.4,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 8.4
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 7176.2,
+      "net_p10": 5774.0,
+      "funded_3m_pct": 62.1,
+      "accounts_bought": 2.8
+     },
+     "half": {
+      "net_per_year": 1490.9,
+      "net_p10": 809.0,
+      "funded_3m_pct": 42.5,
+      "accounts_bought": 6.2
+     }
+    }
+   },
+   "P21": {
+    "one": {
+     "full": {
+      "expected_net_usd": 5688.0,
+      "funded_pct": 98.4,
+      "funded_3m_pct": 51.5,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 98.5
+     },
+     "half": {
+      "expected_net_usd": 1256.2,
+      "funded_pct": 81.8,
+      "funded_3m_pct": 33.8,
+      "median_months_to_funded": 5.0,
+      "funded_survive_12m_pct": 81.0
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 4019.4,
+      "net_p10": 2186.0,
+      "funded_3m_pct": 31.8,
+      "accounts_bought": 1.0
+     },
+     "half": {
+      "net_per_year": 711.4,
+      "net_p10": -45.0,
+      "funded_3m_pct": 17.9,
+      "accounts_bought": 1.6
+     }
+    }
+   },
+   "ref, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 8255.3,
+      "funded_pct": 81.2,
+      "funded_3m_pct": 70.4,
+      "median_months_to_funded": 1.9,
+      "funded_survive_12m_pct": 49.3
+     },
+     "half": {
+      "expected_net_usd": 1293.3,
+      "funded_pct": 62.1,
+      "funded_3m_pct": 51.4,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 10.6
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 7817.1,
+      "net_p10": 6220.0,
+      "funded_3m_pct": 62.1,
+      "accounts_bought": 2.6
+     },
+     "half": {
+      "net_per_year": 1602.8,
+      "net_p10": 753.0,
+      "funded_3m_pct": 42.5,
+      "accounts_bought": 5.9
+     }
+    }
+   },
+   "P21, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 6363.0,
+      "funded_pct": 98.4,
+      "funded_3m_pct": 51.5,
+      "median_months_to_funded": 2.9,
+      "funded_survive_12m_pct": 98.5
+     },
+     "half": {
+      "expected_net_usd": 1383.2,
+      "funded_pct": 81.8,
+      "funded_3m_pct": 33.8,
+      "median_months_to_funded": 5.0,
+      "funded_survive_12m_pct": 82.7
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 4543.6,
+      "net_p10": 2775.0,
+      "funded_3m_pct": 31.8,
+      "accounts_bought": 1.0
+     },
+     "half": {
+      "net_per_year": 785.5,
+      "net_p10": -90.0,
+      "funded_3m_pct": 17.9,
+      "accounts_bought": 1.6
+     }
+    }
+   },
+   "plain": {
+    "one": {
+     "full": {
+      "expected_net_usd": 6605.4,
+      "funded_pct": 74.7,
+      "funded_3m_pct": 66.8,
+      "median_months_to_funded": 1.9,
+      "funded_survive_12m_pct": 21.5
+     },
+     "half": {
+      "expected_net_usd": 1242.1,
+      "funded_pct": 57.1,
+      "funded_3m_pct": 50.3,
+      "median_months_to_funded": 3.0,
+      "funded_survive_12m_pct": 4.0
+     }
+    }
+   },
+   "P15": {
+    "one": {
+     "full": {
+      "expected_net_usd": 3837.1,
+      "funded_pct": 97.0,
+      "funded_3m_pct": 45.0,
+      "median_months_to_funded": 3.3,
+      "funded_survive_12m_pct": 95.4
+     },
+     "half": {
+      "expected_net_usd": 797.0,
+      "funded_pct": 76.4,
+      "funded_3m_pct": 25.9,
+      "median_months_to_funded": 6.5,
+      "funded_survive_12m_pct": 72.1
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 2712.7,
+      "net_p10": 1846.0,
+      "funded_3m_pct": 24.9,
+      "accounts_bought": 1.1
+     },
+     "half": {
+      "net_per_year": 474.9,
+      "net_p10": -90.0,
+      "funded_3m_pct": 11.2,
+      "accounts_bought": 1.9
+     }
+    }
+   },
+   "PALL": {
+    "one": {
+     "full": {
+      "expected_net_usd": 4951.5,
+      "funded_pct": 98.6,
+      "funded_3m_pct": 48.3,
+      "median_months_to_funded": 3.1,
+      "funded_survive_12m_pct": 99.1
+     },
+     "half": {
+      "expected_net_usd": 1073.1,
+      "funded_pct": 81.0,
+      "funded_3m_pct": 28.6,
+      "median_months_to_funded": 5.6,
+      "funded_survive_12m_pct": 84.9
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 3550.4,
+      "net_p10": 2610.0,
+      "funded_3m_pct": 25.6,
+      "accounts_bought": 1.0
+     },
+     "half": {
+      "net_per_year": 602.2,
+      "net_p10": -45.0,
+      "funded_3m_pct": 13.3,
+      "accounts_bought": 1.5
+     }
+    }
+   },
+   "P15, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 4318.3,
+      "funded_pct": 97.0,
+      "funded_3m_pct": 45.0,
+      "median_months_to_funded": 3.3,
+      "funded_survive_12m_pct": 96.1
+     },
+     "half": {
+      "expected_net_usd": 890.7,
+      "funded_pct": 76.4,
+      "funded_3m_pct": 25.9,
+      "median_months_to_funded": 6.5,
+      "funded_survive_12m_pct": 74.5
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 3037.5,
+      "net_p10": 1954.0,
+      "funded_3m_pct": 24.9,
+      "accounts_bought": 1.1
+     },
+     "half": {
+      "net_per_year": 532.8,
+      "net_p10": -90.0,
+      "funded_3m_pct": 11.2,
+      "accounts_bought": 1.8
+     }
+    }
+   },
+   "PALL, hold": {
+    "one": {
+     "full": {
+      "expected_net_usd": 5495.6,
+      "funded_pct": 98.6,
+      "funded_3m_pct": 48.3,
+      "median_months_to_funded": 3.1,
+      "funded_survive_12m_pct": 99.1
+     },
+     "half": {
+      "expected_net_usd": 1169.5,
+      "funded_pct": 81.0,
+      "funded_3m_pct": 28.6,
+      "median_months_to_funded": 5.6,
+      "funded_survive_12m_pct": 86.6
+     }
+    },
+    "long": {
+     "full": {
+      "net_per_year": 3946.1,
+      "net_p10": 2805.0,
+      "funded_3m_pct": 25.6,
+      "accounts_bought": 1.0
+     },
+     "half": {
+      "net_per_year": 660.2,
+      "net_p10": -90.0,
+      "funded_3m_pct": 13.3,
+      "accounts_bought": 1.5
+     }
+    }
+   }
+  }
+ },
+ "against_ref": {
+  "P15": {
+   "lock": {
+    "one": -0.3306,
+    "full": -0.3214,
+    "half": -0.3671,
+    "long": -0.5592,
+    "funded": [
+     13.6,
+     11.4
+    ],
+    "in_3m": [
+     -23.5,
+     -25.8
+    ]
+   },
+   "data": {
+    "one": -0.4566,
+    "full": -0.4793,
+    "half": -0.3128,
+    "long": -0.6322,
+    "funded": [
+     15.8,
+     14.3
+    ],
+    "in_3m": [
+     -25.4,
+     -25.5
+    ]
+   }
+  },
+  "P15, hold": {
+   "lock": {
+    "one": -0.323,
+    "full": -0.3165,
+    "half": -0.3492,
+    "long": -0.5372,
+    "funded": [
+     13.6,
+     11.4
+    ],
+    "in_3m": [
+     -23.5,
+     -25.8
+    ]
+   },
+   "data": {
+    "one": -0.4545,
+    "full": -0.4769,
+    "half": -0.3113,
+    "long": -0.621,
+    "funded": [
+     15.8,
+     14.3
+    ],
+    "in_3m": [
+     -25.4,
+     -25.5
+    ]
+   }
+  },
+  "P21": {
+   "lock": {
+    "one": -0.2906,
+    "full": -0.2907,
+    "half": -0.2901,
+    "long": -0.5678,
+    "funded": [
+     12.2,
+     8.1
+    ],
+    "in_3m": [
+     -18.7,
+     -17.8
+    ]
+   },
+   "data": {
+    "one": -0.1857,
+    "full": -0.2281,
+    "half": 0.0831,
+    "long": -0.4542,
+    "funded": [
+     17.2,
+     19.7
+    ],
+    "in_3m": [
+     -18.9,
+     -17.6
+    ]
+   }
+  },
+  "P21, hold": {
+   "lock": {
+    "one": -0.304,
+    "full": -0.3057,
+    "half": -0.2973,
+    "long": -0.5619,
+    "funded": [
+     12.2,
+     8.1
+    ],
+    "in_3m": [
+     -18.7,
+     -17.8
+    ]
+   },
+   "data": {
+    "one": -0.1888,
+    "full": -0.2292,
+    "half": 0.0695,
+    "long": -0.4343,
+    "funded": [
+     17.2,
+     19.7
+    ],
+    "in_3m": [
+     -18.9,
+     -17.6
+    ]
+   }
+  },
+  "PALL": {
+   "lock": {
+    "one": -0.3372,
+    "full": -0.342,
+    "half": -0.3181,
+    "long": -0.5865,
+    "funded": [
+     15.8,
+     13.3
+    ],
+    "in_3m": [
+     -22.4,
+     -23.0
+    ]
+   },
+   "data": {
+    "one": -0.2936,
+    "full": -0.328,
+    "half": -0.0748,
+    "long": -0.5209,
+    "funded": [
+     17.4,
+     18.9
+    ],
+    "in_3m": [
+     -22.1,
+     -22.8
+    ]
+   }
+  },
+  "PALL, hold": {
+   "lock": {
+    "one": -0.342,
+    "full": -0.3497,
+    "half": -0.3108,
+    "long": -0.5759,
+    "funded": [
+     15.8,
+     13.3
+    ],
+    "in_3m": [
+     -22.4,
+     -23.0
+    ]
+   },
+   "data": {
+    "one": -0.302,
+    "full": -0.3343,
+    "half": -0.0957,
+    "long": -0.511,
+    "funded": [
+     17.4,
+     18.9
+    ],
+    "in_3m": [
+     -22.1,
+     -22.8
+    ]
+   }
+  }
+ },
+ "unseen": {
+  "": {
+   "lock": {
+    "one": -0.2906,
+    "full": -0.2907,
+    "half": -0.2901,
+    "long": -0.5678,
+    "funded": [
+     12.2,
+     8.1
+    ],
+    "in_3m": [
+     -18.7,
+     -17.8
+    ]
+   },
+   "data": {
+    "one": -0.4566,
+    "full": -0.4793,
+    "half": -0.3128,
+    "long": -0.6322,
+    "funded": [
+     15.8,
+     14.3
+    ],
+    "in_3m": [
+     -25.4,
+     -25.5
+    ]
+   }
+  },
+  ", hold": {
+   "lock": {
+    "one": -0.304,
+    "full": -0.3057,
+    "half": -0.2973,
+    "long": -0.5619,
+    "funded": [
+     12.2,
+     8.1
+    ],
+    "in_3m": [
+     -18.7,
+     -17.8
+    ]
+   },
+   "data": {
+    "one": -0.4545,
+    "full": -0.4769,
+    "half": -0.3113,
+    "long": -0.621,
+    "funded": [
+     15.8,
+     14.3
+    ],
+    "in_3m": [
+     -25.4,
+     -25.5
+    ]
+   }
+  }
+ },
+ "lines": {
+  "first in full, then 4%": {
+   "money": false,
+   "edges": false,
+   "long_run": false,
+   "funded": true,
+   "speed": false
+  },
+  ", hold": {
+   "money": false,
+   "edges": false,
+   "long_run": false,
+   "funded": true,
+   "speed": false
+  }
+ },
+ "passed": {
+  "first in full, then 4%": false,
+  ", hold": false
+ },
+ "second_program": {
+  "lock full": {
+   "second_program": {
+    "from_today": 4525.0,
+    "funded_today_pct": 71.5,
+    "new_account": 3780.0,
+    "funded_new_pct": 60.6,
+    "just_funded": 6788.0
+   },
+   "simulator": {
+    "expected_net_usd": 4820.9,
+    "funded_pct": 73.6
+   },
+   "money_ratio": 0.939
+  },
+  "lock half": {
+   "second_program": {
+    "from_today": 1027.0,
+    "funded_today_pct": 55.7,
+    "new_account": 799.0,
+    "funded_new_pct": 43.6,
+    "just_funded": 1889.0
+   },
+   "simulator": {
+    "expected_net_usd": 1078.7,
+    "funded_pct": 57.5
+   },
+   "money_ratio": 0.952
+  },
+  "data full": {
+   "second_program": {
+    "from_today": 6262.0,
+    "funded_today_pct": 74.6,
+    "new_account": 5305.0,
+    "funded_new_pct": 64.2,
+    "just_funded": 9014.0
+   },
+   "simulator": {
+    "expected_net_usd": 6605.4,
+    "funded_pct": 74.7
+   },
+   "money_ratio": 0.948
+  },
+  "data half": {
+   "second_program": {
+    "from_today": 1180.0,
+    "funded_today_pct": 57.1,
+    "new_account": 922.0,
+    "funded_new_pct": 44.8,
+    "just_funded": 2119.0
+   },
+   "simulator": {
+    "expected_net_usd": 1242.1,
+    "funded_pct": 57.1
+   },
+   "money_ratio": 0.95
+  }
+ }
+}
