@@ -19,6 +19,8 @@ $600K.
 - `5K > 25K > W100`, `5K > W100 > 25K > 100K`
 **For comparison only, not a proposal**: a 25K, a 50K or a W100 paid from the parents' own pocket on day one.
 
+**For reading** (03:10 UK, still before any real run): the plan taken with every size times 0.85 and 0.7; a second 5K paid from the parents' pocket on day one; a second 5K bought when the first is 5% down in its steps.
+
 Each with purchases as soon as payouts cover the price, or only when they cover it twice; and with all payouts used, or half of every payout kept.
 
 **Read** after one, two and three years, average of the made-up histories, the middle one, the unlucky tenth: money after all fees, the most that ever came out of the parents' pocket, how often
