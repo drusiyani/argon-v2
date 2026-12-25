@@ -197,11 +197,11 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
         return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
     return r, f'{msg} | placed with no attached stop, stop then set at {px}'
 
-def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None):
+def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None, share=1.0):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
     if ql_max is None: ql_max = QL_EXPO_MAX['step1']
-    ql_max *= B.SIZE_ALL; expo_max = RULE_EXPO_MAX * B.SIZE_ALL                  # batch 225: the caps shrink with the sizes, so that every ticket keeps its share
+    ql_max *= B.SIZE_ALL * share; expo_max = RULE_EXPO_MAX * B.SIZE_ALL * share  # batch 225: the caps shrink with the sizes, so that every ticket keeps its share (share: 50K to 200K, B.limits)
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
     pos = c.positions(); live = {p['id']: p for p in pos}; stale = False         # stale: a ticket was closed in this pass, `pos` still lists it
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
@@ -489,7 +489,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         mlt, notes = B.size_mult(bst, eq); rv = state.get('vxn_mult', 1.0); risk = B.SIZES[B.phase_of(bst)]['K'] * mlt * rv
         if rv != 1.0: notes = notes + [f'VXN x{rv:.2f}']
         state['sizing'] = dict(risk_pct=round(100 * risk, 3), notes=notes)
-        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, **ql_limit(state, trades, today, B.phase_of(bst)))
+        changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, share=B.limits(bst)['share'], **ql_limit(state, trades, today, B.phase_of(bst)))
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
     finally: _done(connect, c)

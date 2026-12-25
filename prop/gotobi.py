@@ -105,7 +105,8 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         stop_now, eq, ref = B.guard(c, bst, rec, 'trade' if mode == 'trade' else 'dry')
         if mode == 'trade': B.save_state(bst)
         if stop_now: rec.update(kind='skip', reason='daily guard says stop'); log(rec); return rec
-        if eq <= ref - DAY_SKIP * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already 2.5% under the day reference {ref:.2f}'); log(rec); return rec
+        skip = DAY_SKIP * B.limits(bst)['day'] / B.FIRM_DAY                                     # half the firm's day limit: 2.5%, on 50K to 200K accounts 2%
+        if eq <= ref - skip * bst['start_balance']: rec.update(kind='skip', reason=f'equity {eq:.2f} already {100 * skip:g}% under the day reference {ref:.2f}'); log(rec); return rec
         mlt, notes = B.size_mult(bst, eq, brake=False); risk_usd = RISK[ph] * mlt * eq   # b127: no Nasdaq vol brake on this leg
         a = atr14(c, sid, today, now()); dist = ATR_K * a
         rec.update(phase=ph, equity=round(eq, 2), size_mult=round(mlt, 3), size_notes=notes, risk_usd=round(risk_usd, 2), atr14=round(a, 4), stop_dist=round(dist, 4))

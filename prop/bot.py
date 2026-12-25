@@ -49,8 +49,9 @@ VOL_TARGET = 0.01                                     # the daily swing a new ac
 FUNDED_BRAKE = 0.015                                  # batch 91: size x clip(this / the account's recent daily swing, 0.5, 1), funded only; was 1%, 1.5% since batch 161
 FUNDED_CUSHION = 0.5                                  # batches 211 / 213: once funded everything (core, tickets, Tokyo leg) is sized with the room above the floor: x 1 + this x (equity / level start - 1) / 10%,
 CUSHION_LIMITS = (0.25, 1.5)                          # between these. At -5% x0.75, at the start x1, at +8% x1.4. 0 = off. One account lives longer (after a year 26 / 45% still funded instead of 17 / 24%)
-LADDER = (2500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000)   # High Stakes levels: profit left inside is a cushion,
-                                                      # not a new start (b158, b161) - loss floor and targets stay on the level's own size
+LADDER = (2500, 3500, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000, 60000, 70000, 80000, 100000, 125000, 150000, 175000, 200000, 250000, 300000, 350000,
+          400000, 450000, 500000)                     # High Stakes levels (The5ers' catalogue, 25 Dec): profit left inside is a cushion, not a new start (b158, b161) - loss floor
+                                                      # and targets stay on the level's own size
 def official_start(bal):
     """The account level a balance belongs to. Never more than 11% above it (the account is scaled up at +10%): if it is, the level is one we do not
     know, and the balance itself is used - the stricter loss floor, as before 23 Dec."""
@@ -86,6 +87,16 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
+# 25 Dec (batches 228 to 230; branch big-accounts, NOT live): a bigger account has other limits. High Stakes: 5% a day / 10% in all up to 40K and again from 250K, but 4% / 8% from
+# 50K to 200K, bought or grown into. With nothing changed our own 4% day stop IS the firm's limit there, and only 13 to 26% of such accounts got funded in the simulator.
+TIGHT = (45000.0, 240000.0)                             # start balances of the levels 50K to 200K. A balance of 45K to 50K is no level we know (40K grows at 44K): the tighter limits then
+TIGHT_DAY = 0.04; TIGHT_TOTAL = 0.08                    # own day stop then 3.2%, server stop 0.4 points inside the firm's limit
+TIGHT_SHARE = dict(steps=0.8, funded=1.0); TIGHT_CUSHION = 0.0   # batch 230: every size and cap at 0.8 in the steps, as on a 5K once funded, no cushion there. 42 to 65% of the accounts
+                                                        # get funded (13 to 26% with nothing changed, 43 to 70% on a 5K); $19,100 / 8,200 and 20,900 / 7,100 a year on a 50K that is bought again when lost
+def limits(st):
+    """The firm's limits for this account's size, our own day stop inside them, and the share of the sizes that goes with them."""
+    tight = TIGHT[0] <= float(st['start_balance']) < TIGHT[1]; day, total = (TIGHT_DAY, TIGHT_TOTAL) if tight else (FIRM_DAY, FIRM_TOTAL)
+    return dict(tight=tight, day=day, total=total, guard=round(GUARD_DAY * day / FIRM_DAY, 6), floor=1 - total if tight else GUARD_TOTAL, cushion=TIGHT_CUSHION if tight else FUNDED_CUSHION, share=TIGHT_SHARE['steps' if phase_of(st) in TARGET else 'funded'] if tight else 1.0)
 SIZE_ALL = 1.0                                          # batches 225 to 227 (25 Dec), an OPTION: everything - core, tickets, Tokyo leg, exposure caps - at this share of its size. 1.0 is best if a
                                                         # lost account is simply bought again ($45). If this one has to last: 0.7 gets it funded 70-91% of the time (61-81), in 3 to 4 months
                                                         # (2 to 3), alive after two years 24-79% (5-35), middle outcome $370-4,600 (130-3,300). 0.85 is in between. Dru's and his parents' choice
@@ -95,6 +106,8 @@ def size_mult(st, eq, brake=True):
     ph = phase_of(st); x = eq / st['start_balance']; notes = []
     m = SIZE_ALL                                        # throttle removed by batch 99 (leave-one-out without crypto); was
     if SIZE_ALL != 1: notes.append(f'all sizes x{SIZE_ALL:g}')
+    lim = limits(st)
+    if lim['tight']: m *= lim['share']; notes.append(f'limits {lim["day"]:.0%} / {lim["total"]:.0%} at this size: x{lim["share"]:g}')
     if THROTTLE:                                        # x clip(0.25 + 0.75 (x - 0.90) / 0.10, 0.25, 1)
         th = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9))); m *= th
         if th < 1: notes.append(f'throttle x{th:.2f}')
@@ -105,8 +118,8 @@ def size_mult(st, eq, brake=True):
     if ph == 'step2': m *= STEP2_MULT; notes.append(f'step 2 x{STEP2_MULT:g}')
     if ph == 'funded' and SIZES['step1']['K'] / SIZES['funded']['K'] > 1.5:   # G (13 Dec): decide funded sizing with The5ers
         notes.append('SIZE GAP: Steps rule risk > 1.5x funded - check The5ers before trading funded')
-    if ph == 'funded' and FUNDED_CUSHION:
-        cu = min(CUSHION_LIMITS[1], max(CUSHION_LIMITS[0], round(1 + FUNDED_CUSHION * (x - 1) / FIRM_TOTAL, 9)))
+    if ph == 'funded' and lim['cushion']:
+        cu = min(CUSHION_LIMITS[1], max(CUSHION_LIMITS[0], round(1 + lim['cushion'] * (x - 1) / lim['total'], 9)))
         if cu != 1: m *= cu; notes.append(f'cushion x{cu:.2f}')
     if not brake: return m, notes                       # batch 127 (got_free): the Gotobi leg skips the Nasdaq vol brake
     if ph in TARGET and not STEPS_BRAKE:                # batch 133 G: no vol brake in Steps 1-2 (funded keeps it)
@@ -280,7 +293,7 @@ def close_all(c, pos, why, rec):
 def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
     """Server-side backstop: one adverse move f (the same % for every position) that takes equity down to the firm's
     nearest limit plus a buffer. f = room / total notional, capped at 50%."""
-    start = st['start_balance']; floor = max(day_ref - (FIRM_DAY - STOP_BUFFER) * start, start * (1 - FIRM_TOTAL + STOP_BUFFER))
+    start = st['start_balance']; lim = limits(st); floor = max(day_ref - (lim['day'] - STOP_BUFFER) * start, start * (1 - lim['total'] + STOP_BUFFER))
     allp = c.positions(); pos = [p for p in allp if is_core(p)]; rec['stops'] = []
     if not pos: return
     px = {}; notional = 0.0; rule_risk = 0.0
@@ -319,7 +332,7 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
 
 def guard(c, st, rec, mode):
     """Day and total loss guards. Returns (stop trading now?, equity, day reference)."""
-    now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']
+    now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']; lim = limits(st)
     new_day = day not in st['day']
     d = st['day'].setdefault(day, dict(ref=max(eq, bal), first_seen=now.strftime('%H:%M'), bal0=round(bal, 2)))
     if new_day: score_day(st, day, eq, bal, mode)
@@ -328,13 +341,13 @@ def guard(c, st, rec, mode):
                profitable_days=len(st.get('prof_days', [])))
     pos = c.positions()
     write_widget(st, eq, bal, d, day, len(pos), mode)
-    if eq < start * GUARD_TOTAL:
+    if eq < start * lim['floor']:
         if mode in ('trade', 'guard'):
-            close_all(c, pos, f'equity {eq:.2f} < {GUARD_TOTAL:.1%} of {start}', rec); open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')
+            close_all(c, pos, f'equity {eq:.2f} < {lim["floor"]:.1%} of {start}', rec); open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')
         else: rec['would'] = 'close everything and STOP (total guard)'
         return True, eq, d['ref']
-    if d['ref'] - eq >= GUARD_DAY * start or d.get('halted'):
-        if mode in ('trade', 'guard') and pos: close_all(c, pos, f'day loss {d["ref"] - eq:.2f} >= {GUARD_DAY:.0%} of {start}', rec)
+    if d['ref'] - eq >= lim['guard'] * start or d.get('halted'):
+        if mode in ('trade', 'guard') and pos: close_all(c, pos, f'day loss {d["ref"] - eq:.2f} >= {lim["guard"]:.1%} of {start}', rec)
         if mode in ('trade', 'guard'): d['halted'] = True
         rec['halted_today'] = True; return True, eq, d['ref']
     return False, eq, d['ref']
