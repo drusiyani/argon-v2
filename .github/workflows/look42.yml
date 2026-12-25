@@ -6,11 +6,11 @@ permissions:
 jobs:
   ticks:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        m: ["eurusd 2012 2015", "eurusd 2016 2018", "eurusd 2019 2021", "eurusd 2022 2024", "eurusd 2025 2026", "gbpusd 2012 2015", "gbpusd 2016 2018", "gbpusd 2019 2021", "gbpusd 2022 2024", "gbpusd 2025 2026", "usdjpy 2012 2015", "usdjpy 2016 2018", "usdjpy 2019 2021", "usdjpy 2022 2024", "usdjpy 2025 2026", "xauusd 2012 2016", "xauusd 2017 2021", "xauusd 2022 2026"]
+        m: ["eurusd 2026 2026", "gbpusd 2026 2026", "usdjpy 2026 2026", "eurusd 2025 2025", "gbpusd 2025 2025", "usdjpy 2025 2025", "eurusd 2024 2024", "gbpusd 2024 2024", "usdjpy 2024 2024", "eurusd 2023 2023", "gbpusd 2023 2023", "usdjpy 2023 2023", "eurusd 2022 2022", "gbpusd 2022 2022", "usdjpy 2022 2022", "eurusd 2021 2021", "gbpusd 2021 2021", "usdjpy 2021 2021", "eurusd 2020 2020", "gbpusd 2020 2020", "usdjpy 2020 2020", "eurusd 2019 2019", "gbpusd 2019 2019", "usdjpy 2019 2019", "eurusd 2018 2018", "gbpusd 2018 2018", "usdjpy 2018 2018", "eurusd 2017 2017", "gbpusd 2017 2017", "usdjpy 2017 2017", "eurusd 2016 2016", "gbpusd 2016 2016", "usdjpy 2016 2016", "eurusd 2015 2015", "gbpusd 2015 2015", "usdjpy 2015 2015", "eurusd 2014 2014", "gbpusd 2014 2014", "usdjpy 2014 2014", "eurusd 2013 2013", "gbpusd 2013 2013", "usdjpy 2013 2013", "eurusd 2012 2012", "gbpusd 2012 2012", "usdjpy 2012 2012", "xauusd 2012 2014", "xauusd 2015 2017", "xauusd 2018 2020", "xauusd 2021 2023", "xauusd 2024 2026"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

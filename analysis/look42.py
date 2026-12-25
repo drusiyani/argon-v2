@@ -9,7 +9,7 @@ def get(sym, u):
     url = f'https://datafeed.dukascopy.com/datafeed/{sym.upper()}/{u.year}/{u.month - 1:02d}/{u.day:02d}/{u.hour:02d}h_ticks.bi5'; sc = 1e3 if sym[3:6] == 'jpy' or sym[:3] == 'xau' else 1e5
     for i in range(7):
         try:
-            b = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=40).read(); r = lzma.decompress(b) if b else b''; x = np.frombuffer(r, dtype=[('t', '>u4'), ('a', '>u4'), ('b', '>u4'), ('av', '>f4'), ('bv', '>f4')]); return x['t'].astype(np.int64) + int(u.timestamp() * 1000), x['a'].astype(float) / sc, x['b'].astype(float) / sc
+            b = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read(); r = lzma.decompress(b) if b else b''; x = np.frombuffer(r, dtype=[('t', '>u4'), ('a', '>u4'), ('b', '>u4'), ('av', '>f4'), ('bv', '>f4')]); return x['t'].astype(np.int64) + int(u.timestamp() * 1000), x['a'].astype(float) / sc, x['b'].astype(float) / sc
         except urllib.error.HTTPError as e:
             if e.code == 404: break
         except Exception: pass
@@ -29,7 +29,7 @@ def ticks(sym, y1, y2):
     import look37 as K, look39 as M; q = M.pair(sym); o, cf, c, s = q; N = len(o); os.makedirs(OUT, exist_ok=True); fl = {n: v for n, v in FL.items() if sym != 'xauusd' or v == ('NY', 960)}
     for name, (ck, e0) in fl.items():
         d, I = M.clock(K.CL[ck], N); ie = I[:, e0]; x = cf[ie - 1] - o[ie - 5]; x[~np.isfinite(o[ie])] = np.nan; ax = np.abs(x); u = K.lag_mean(ax[:, None])[:, 0]; on = (ax >= 2 * u) & (ax >= 1.5) & (d.year >= y1) & (d.year <= y2); J = np.flatnonzero(on); t0 = time.time(); ms = [int(K.T0.timestamp() * 1000) + int(ie[i]) * 60000 for i in J]
-        with ThreadPoolExecutor(8) as ex: R = list(ex.map(lambda z: one(sym, z[0], z[1]), [(m, -np.sign(x[i])) for m, i in zip(ms, J)]))
+        with ThreadPoolExecutor(3) as ex: R = list(ex.map(lambda z: one(sym, z[0], z[1]), [(m, -np.sign(x[i])) for m, i in zip(ms, J)]))
         ok = [i for i, r in enumerate(R) if r is not None]; np.savez_compressed(f'{OUT}/{sym}_{name.replace(" ", "_").replace(":", "")}_{y1}.npz', day=np.array([d[J[i]].strftime('%Y-%m-%d') for i in ok]), x=np.array([ax[J[i]] for i in ok]), r=np.array([R[i] for i in ok]).reshape(len(ok), 2 * len(OFF) + 1)); print(sym, name, 'signals', len(J), 'read', len(ok), 'seconds', round(time.time() - t0), flush=True)
 def read():
     n = len(OFF); D = {}
