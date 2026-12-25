@@ -40,16 +40,27 @@ def feat(s, ck, m, N, h=10):
 FN = [f'f{i}' for i in range(6)]
 def fit(S, ck, m, y, N):
     Q = pd.concat([q[(q.d >= f'{y - 5}-01-01') & (q.d < f'{y}-01-01')] for q in (feat(s, ck, m, N) for s in S)]); X, t = Q[FN].to_numpy(np.float64), Q.y.to_numpy(np.float64); g = np.isfinite(X).all(1) & np.isfinite(t); X, t = np.clip(X[g], -12, 12), np.clip(t[g], -10, 10); sd = X.std(0) + 1e-9; X = X / sd; return np.linalg.solve(X.T @ X + .01 * len(X) * np.eye(6), X.T @ t) / sd, len(X)
-def learned():
-    out = {}; P, G, D, Y = base(); N = {p: W.length(p, ALL + ('xauusd',)) for p in PER}; T = []; B = {}
+def learned(least=.5, mix=False, nm='learned', out=None, B0_=None):
+    """least: the smallest expected gain after costs; mix: the mean of the plain share's expectation and the learned one (batch 246)"""
+    first = out is None; out = {} if first else out; P, G, D, Y = B0_ or base(); N = {p: W.length(p, ALL + ('xauusd',)) for p in PER}; T = []; B = {}
     for y in range(2010, 2027):
         for kind, S0, S1 in (('fx', W.PAIRS, ALL), ('gold', ('xauusd',), ('xauusd',))):
             for ck, hm, sg, sh, t, n in Y[y][kind]:
-                m = int(hm[:2]) * 60 + int(hm[3:]); beta, nr = fit(S0, ck, m, y, N); B[f'{y} {ck} {hm}' + (' gold' if kind == 'gold' else '')] = [round(float(v), 3) for v in beta]; F = {s: feat(s, ck, m, N) for s in S1}; k = F[S1[0]]; u = np.asarray(k.d.dt.year == y); E = np.stack([np.clip(F[s][FN].to_numpy(np.float64), -12, 12) @ beta * F[s].u.to_numpy() for s in S1], 1); V = np.where(np.isfinite(E), np.abs(E) - np.array([COST[s] for s in S1])[None, :], -9.); j = V.argmax(1); a = np.arange(len(V))
-                for i in np.flatnonzero(u & (V[a, j] > .5)): T.append((k.p.iat[i], int(k.ie.iat[i]), S1[j[i]], float(np.sign(E[i, j[i]])), float(V[i, j[i]]), f'{ck} {hm}', y))
-    T.sort(key=lambda r: (T_(r[0]) + r[1], -r[4])); X = book(T, 10); X['h'] = 10; out['weights'] = B; print('weights 2026 (last minute, four before, ten before, 45 before, again if big, x lively)', {k: v for k, v in B.items() if k[:4] == '2026'}); table(D, 'batch 243, the plain share', out); table(X, 'learned', out); a, c = out['batch 243, the plain share'], out['learned']; ad, cd = out['batch 243, the plain share, dearer'], out['learned, dearer']
-    L = dict(more=all(c[k]['bp_year'] >= 1.1 * a[k]['bp_year'] for k in TWO), sharpe=all(c[k]['sharpe'] >= a[k]['sharpe'] for k in TWO), dearer=all(cd[k]['bp_year'] > ad[k]['bp_year'] for k in TWO)); out.update(lines={k: bool(v) for k, v in L.items()}, kept=bool(all(L.values()))); print('LEARNED', 'KEPT' if out['kept'] else 'NOT KEPT', out['lines'])
-    big = pd.cut(X.exp, [.5, .75, 1, 1.5, 2.5, 99]); print('by expected gain, made', {str(k): (round(float(v.mean()), 2), len(v)) for k, v in (X.r - X.sym.map(COST)).groupby(big)}); save('learned', out)
+                m = int(hm[:2]) * 60 + int(hm[3:]); beta, nr = fit(S0, ck, m, y, N); B[f'{y} {ck} {hm}' + (' gold' if kind == 'gold' else '')] = [round(float(v), 3) for v in beta]; F = {s: feat(s, ck, m, N) for s in S1}; k = F[S1[0]]; u = np.asarray(k.d.dt.year == y); E = np.stack([np.clip(F[s][FN].to_numpy(np.float64), -12, 12) @ beta * F[s].u.to_numpy() for s in S1], 1)
+                if mix: X5 = np.stack([(F[s].f0 + F[s].f1).to_numpy() * F[s].u.to_numpy() for s in S1], 1); U = np.stack([F[s].u.to_numpy() for s in S1], 1); pl = np.where((np.abs(X5) >= 2 * U) & (np.abs(X5) >= 1.5), -sg * abs(sh) * X5, 0.); E = (E + pl) / 2; E = np.where((pl != 0) & (np.sign(E) != np.sign(pl)), 0., E)
+                V = np.where(np.isfinite(E), np.abs(E) - np.array([COST[s] for s in S1])[None, :], -9.); j = V.argmax(1); a = np.arange(len(V))
+                for i in np.flatnonzero(u & (V[a, j] > least)): T.append((k.p.iat[i], int(k.ie.iat[i]), S1[j[i]], float(np.sign(E[i, j[i]])), float(V[i, j[i]]), f'{ck} {hm}', y))
+    T.sort(key=lambda r: (T_(r[0]) + r[1], -r[4])); X = book(T, 10); X['h'] = 10; out['weights'] = B
+    if first: print('weights 2026 (last minute, four before, ten before, 45 before, again if big, x lively)', {k: v for k, v in B.items() if k[:4] == '2026'})
+    if 'batch 243, the plain share' not in out: table(D, 'batch 243, the plain share', out)
+    table(X, nm, out); a, c = out['batch 243, the plain share'], out[nm]; ad, cd = out['batch 243, the plain share, dearer'], out[nm + ', dearer']; up = sum(v > 0 for v in out[nm + ', by year'].values())
+    L = dict(more=all(c[k]['bp_year'] >= 1.1 * a[k]['bp_year'] for k in TWO), sharpe=all(c[k]['sharpe'] >= a[k]['sharpe'] for k in TWO), dearer=all(cd[k]['bp_year'] > ad[k]['bp_year'] for k in TWO)); L.update({} if first else dict(years=up >= 16)); out[nm + ', lines'] = {k: bool(v) for k, v in L.items()}; out[nm + ', kept'] = bool(all(L.values())); print(nm.upper(), 'KEPT' if all(L.values()) else 'NOT KEPT', out[nm + ', lines'], 'years above 0:', up)
+    big = pd.cut(X.exp, [.5, .75, 1, 1.5, 2.5, 99]); print('by expected gain, made', {str(k): (round(float(v.mean()), 2), len(v)) for k, v in (X.r - X.sym.map(COST)).groupby(big)}); q = X[X.day >= '2026-11-01']; print('since 1 Nov 2026', len(q), 'tickets', round(float((q.r - q.sym.map(COST)).sum()), 1), 'bp')
+    if first: save('learned', out)
+    return X
+def careful():
+    """batch 246"""
+    out = {}; B_ = base(); learned(1.0, False, 'asks for more', out, B_); learned(.5, True, 'asks both', out, B_); json.dump(out, open(f'{A}/batch246.json', 'w'), indent=0, default=str); print('minutes', round((time.time() - t0) / 60, 1))
 def book(T, h, stop=30.):
     """[(period, index, symbol, side, expected, name, year)] in time order, never two at once -> the tickets, as walkmin.walk makes them"""
     R, last = [], -99
