@@ -201,6 +201,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
     if ql_max is None: ql_max = QL_EXPO_MAX['step1']
+    ql_max *= B.SIZE_ALL; expo_max = RULE_EXPO_MAX * B.SIZE_ALL                  # batch 225: the caps shrink with the sizes, so that every ticket keeps its share
     changed = 0; offs = {s: (info['feeds'].get(s) or {}).get('offset') for s in EPIC}; news = in_news(now_min)
     pos = c.positions(); live = {p['id']: p for p in pos}; stale = False         # stale: a ticket was closed in this pass, `pos` still lists it
     for tid, v in state['trades'].items():                                       # stopped out on the server (or closed elsewhere)?
@@ -280,13 +281,13 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 if fc and nq and p['symbol'] == nq['id'] and B.is_core(p) and p['side'] == 'BUY': continue   # the core goes out for this short
                 try: q = c.quote(p['symbol']); notional += p['volume'] / 100 * (q[0] + q[1]) / 2
                 except Exception: notional += p['volume'] / 100 * p['price']
-            room = RULE_EXPO_MAX * equity - notional                         # batch 107: shrink to fit the cap, don't skip -
-            capx = f'{RULE_EXPO_MAX:g}x exposure cap'                         # (and QuantLab its own, smaller one: b169)
+            room = expo_max * equity - notional                              # batch 107: shrink to fit the cap, don't skip -
+            capx = f'{expo_max:g}x exposure cap'                         # (and QuantLab its own, smaller one: b169)
             if t.get('strategy') == 'quantlab' and ql_max * equity < room: room = ql_max * equity; capx = f'{ql_max:g}x limit for a QuantLab ticket'
             if not why and vol / 100 * px > room:                                          # skipping cost ~$310 a campaign on the middle setup
                 fit, _ = B.to_volume(max(0.0, room) / px, inf)
                 if fit >= 0.1 * vol and fit > 0: rec.update(volume=fit, size_note=f'shrunk {vol / 100} -> {fit / 100} units to fit the {capx}'); vol = fit
-                else: why = f'exposure cap ({RULE_EXPO_MAX:g}x equity)'
+                else: why = f'exposure cap ({expo_max:g}x equity)'
             if not why and fc and place and not state.get('core_off'):       # core out FIRST (never long and short together) -
                 changed += core_out(c, state, syms, now_min, place, [tid]); pos = c.positions()   # but only once the short will go
                 if not state.get('core_off') or state['core_off'].get('partial'): why = 'the core could not be stepped out first'

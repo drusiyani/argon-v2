@@ -300,6 +300,15 @@ def test_funded_sizes_follow_the_cushion(monkeypatch):
     for ph in ('step1', 'step2'): assert not any('cushion' in n for eq in (4700.0, 5200.0) for n in P.size_mult(dict(phase=ph, start_balance=5000.0), eq)[1])
     monkeypatch.setattr(P, 'FUNDED_CUSHION', 0); st['ewv'] = 0.005 ** 2; assert P.size_mult(st, 5400.0)[0] == 1.0 and P.size_mult(st, 4600.0)[0] == 1.0
 
+def test_all_sizes_option(monkeypatch):
+    """Batch 225: one number shrinks everything, on top of lock-in, step 2, cushion and brake. Off (1.0) unless Dru picks it."""
+    assert P.SIZE_ALL == 1.0; monkeypatch.setattr(P, 'SIZE_ALL', 0.7); s1 = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])
+    m, n = P.size_mult(s1, 5000.0); assert abs(m - .7) < 1e-9 and any('all sizes x0.7' in x for x in n)
+    assert abs(P.size_mult(s1, 5380.0)[0] - .21) < 1e-9 and abs(P.size_mult(dict(s1, phase='step2'), 5000.0)[0] - .7 * .85) < 1e-9
+    fu = dict(phase='funded', start_balance=5000.0, ewv=0.005 ** 2); assert abs(P.size_mult(fu, 5200.0)[0] - .7 * 1.2) < 1e-9 and abs(P.size_mult(fu, 4000.0)[0] - .7 * .25) < 1e-9
+    fu['ewv'] = 0.03 ** 2; assert abs(P.size_mult(fu, 5000.0)[0] - .35) < 1e-9 and abs(P.size_mult(fu, 5000.0, brake=False)[0] - .7) < 1e-9
+    monkeypatch.setattr(P, 'THROTTLE', True); assert abs(P.size_mult(dict(phase='step1', start_balance=5000.0), 4750.0)[0] - .7 * .625) < 1e-9
+
 def test_size_mult_throttle_lockin_step2(monkeypatch):
     monkeypatch.setattr(P, 'THROTTLE', True)
     st = dict(phase='step1', start_balance=5000.0, prof_phase='step1', prof_days=['a', 'b', 'c'])

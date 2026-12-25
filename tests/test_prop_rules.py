@@ -106,6 +106,14 @@ def test_exposure_cap_shrinks_then_skips(f, monkeypatch):
     R.reconcile(f, [trade(id='t2')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI)
     assert f.pos == {} and 'exposure' in s2['trades']['t2']['reason']
 
+def test_caps_shrink_with_all_sizes(f, monkeypatch):
+    """Batch 225: with everything at 0.5 the 1x cap is 0.5x, and QuantLab's own cap too."""
+    import bot as B
+    monkeypatch.setattr(B, 'SIZE_ALL', 0.5); monkeypatch.setattr(R, 'RULE_EXPO_MAX', 1.0); s = st(); f.px[1] = 25000.0
+    R.reconcile(f, [trade()], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert list(f.pos.values())[0]['volume'] == 10 and '0.5x exposure cap' in s['trades']['t1']['size_note']
+    monkeypatch.setattr(R, 'RULE_EXPO_MAX', 8.0); s2 = st(); f.pos.clear()
+    R.reconcile(f, [trade(id='q', strategy='quantlab')], s2, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI, ql_max=2.0); assert list(f.pos.values())[0]['volume'] == 20 and '1x limit for a QuantLab ticket' in s2['trades']['q']['size_note']
+
 def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
     """23 Dec: QuantLab out and a new ticket in at the same check - the closed one no longer counts against the 8x cap."""
     s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')

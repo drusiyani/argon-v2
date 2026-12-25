@@ -86,14 +86,18 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
+SIZE_ALL = 1.0                                          # batch 225 (25 Dec), an OPTION: everything - core, tickets, Tokyo leg, exposure caps - at this share of its size. 1.0 earns most if a lost
+                                                        # account is simply bought again ($45). 0.7: this one account gets funded more often (69-92 against 62-82%), more slowly (3-4 against 2-3
+                                                        # months), and lasts: alive after two years 24-81 against 5-37%. Dru's and his parents' choice
 def size_mult(st, eq, brake=True):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
     target is made), Step 2 x0.6. All relative to this account's start balance."""
     ph = phase_of(st); x = eq / st['start_balance']; notes = []
-    m = 1.0                                             # throttle removed by batch 99 (leave-one-out without crypto); was
+    m = SIZE_ALL                                        # throttle removed by batch 99 (leave-one-out without crypto); was
+    if SIZE_ALL != 1: notes.append(f'all sizes x{SIZE_ALL:g}')
     if THROTTLE:                                        # x clip(0.25 + 0.75 (x - 0.90) / 0.10, 0.25, 1)
-        m = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9)))
-        if m < 1: notes.append(f'throttle x{m:.2f}')
+        th = min(1.0, max(0.25, round(0.25 + 0.75 * (x - 0.90) / 0.10, 9))); m *= th
+        if th < 1: notes.append(f'throttle x{th:.2f}')
     booked = len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0      # batch 103 (LQ): lock in only once the step
     if ph in TARGET and x >= 1 + 0.75 * TARGET[ph] and booked >= MIN_PROF_DAYS:     # has its 3 profitable days
         m *= 0.3; notes.append('lock-in x0.3')
