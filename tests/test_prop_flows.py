@@ -54,7 +54,7 @@ class Feed(F.Feed):
 
 @pytest.fixture(autouse=True)
 def quiet(monkeypatch, tmp_path):
-    monkeypatch.setattr(F, 'Feed', Feed); monkeypatch.setattr(F, 'LOG', str(tmp_path / 'f.jsonl')); monkeypatch.setattr(F, 'RULES', str(tmp_path / 'r.json')); monkeypatch.setattr(F.time, 'sleep', lambda s: None); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'safety', lambda *a: None); monkeypatch.setattr(F, 'LEV', dict(step1=3.0, step2=3.0, funded=3.0))
+    monkeypatch.setattr(F, 'Feed', Feed); monkeypatch.setattr(F, 'LOG', str(tmp_path / 'f.jsonl')); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json')); monkeypatch.setattr(F, 'RULES', str(tmp_path / 'r.json')); monkeypatch.setattr(F.time, 'sleep', lambda s: None); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'safety', lambda *a: None); monkeypatch.setattr(F, 'LEV', dict(step1=3.0, step2=3.0, funded=3.0))
     monkeypatch.setattr(F, 'table', lambda: {'2026': dict(fx=[['NY', '10:58', .2], ['London', '20:00', .2]], gold=[['NY', '15:59', .3]])})
 def go(c, mode='trade', until=None, start=None):
     c.k.t = (start or (c.T - dt.timedelta(minutes=8))).timestamp(); return F.run(until or c.T + dt.timedelta(minutes=12), mode, connect=lambda: c, now=c.k.now, sleep=c.k.sleep, clock_=c.k.time)
