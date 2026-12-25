@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York')
 import closing as CLO                                   # the closing ticket once funded (batches 231 / 235 / 237), OFF until Dru says so
+import opening as OPN                                   # the opening ticket once funded (batches 238 / 240), OFF until Dru says so
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 MI.KEEP_DAYS = 300                                      # 12 Dec (mirror/speedtest.json): 270 days of history gave identical trades on
@@ -215,7 +216,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 v['close_tries'] = v.get('close_tries', 0) + 1; close_one(c, tid, v, live, now_min, 'retry of a failed close'); changed += 1; stale = True
     seen = {t['id'] for t in trades}
     for tid, v in state['trades'].items():                                       # vanished from the official book (data revision)
-        if v.get('closing'): continue                                            # the closing ticket is not in the book (prop/closing.py): out at 16:00
+        if v.get('closing') or v.get('opening'): continue                        # these two are not in the book (prop/closing.py, prop/opening.py): out at 16:00 / 09:40
         if v.get('status') == 'open' and tid not in seen:
             v['vanished'] = v.get('vanished', 0) + 1
             if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1; stale = True
@@ -372,7 +373,7 @@ def core_sync(c, state, syms, now_min, place):
     core goes out BEFORE the short is sent (reconcile), so the account never holds a long and a short Nasdaq together.
     Coming back: state is cleared only once the buy has filled, and the caller re-sets every server stop from the
     account's room right now (place_stops) - never an old stop distance."""
-    act = ('open',) if place else ('open', 'would_open')
+    act = ('open', 'close_failed') if place else ('open', 'would_open')      # 25 Dec: a short whose close failed is still there - the core waits
     shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and v.get('status') in act]
     off = state.get('core_off'); sym = syms.get('NQ')
     if sym is None: return 0
@@ -468,6 +469,9 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
         if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
         if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
+        if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening ticket: out at 09:40, before the book, seconds count
+            if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
+            OPN.finish(c, state, _CACHE['syms'], now_min, place)
         if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (off until Dru says so): 15:51, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             CLO.enter(c, state, bst, now_min, today, _CACHE['syms'], _CACHE['sinfo'], place)
@@ -512,6 +516,23 @@ def cycle(connect, state, bst, now_min, today, ids, place):
                          secs=dict(guard=round(t_book - t_start, 1), book=round(t_done - t_book, 1), orders=round(time.time() - t_done, 1), bar_wait=info.get('waited')),
                          fast=bool(info.get('fastbook')))
     print(json.dumps(state['last'])); return False
+
+def before_the_open(connect, state, bst, now_min, today, place):
+    """09:16 to 09:30, only while the opening ticket is switched on: what it needs, then its one decision at 09:28."""
+    import bot as B
+    c = connect()
+    try:
+        if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
+        if now_min < OPN.ENTRY_MIN: OPN.prepare(c, state, bst, now_min, today, _CACHE['syms'], event); return
+        rec = dict(ts_ny=dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M'), mode='rules'); stop_now, _, _ = B.guard(c, bst, rec, 'trade' if place else 'dry'); B.save_state(bst)
+        if stop_now: state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return
+        OPN.enter(c, state, bst, now_min, today, _CACHE['syms'], _CACHE['sinfo'], place)
+    finally: _done(connect, c)
+def open_due(state, bst, mins):
+    """Is there something for the opening ticket to do this minute?"""
+    if not OPN.wanted(bst) or state.get('watch') or not OPN.PREP_MIN <= mins < OPN.EXIT_MIN: return False
+    p = state.get('opening') or {}
+    return not p.get('usual') and p.get('tries', 0) < OPN.PREP_TRIES if mins < OPN.ENTRY_MIN else not p.get('answer')
 
 def loop(until, place=True):
     import ctrader, bot as B
@@ -561,7 +582,12 @@ def loop(until, place=True):
                 try: MI.warm_up(today, 100000.0)
                 except Exception as e: print('warm-up failed (checks fall back to the slow path):', str(e)[:300])
                 continue
-            time.sleep(min(30, max(1, (9 * 60 + 31) * 60 - (mins * 60 + now.second) + 1))); continue
+            if open_due(state, bst, mins):                                       # the opening ticket (off until Dru says so)
+                try: before_the_open(sess, state, bst, mins, today, place)
+                except Exception as e: traceback.print_exc(); event(dict(kind='error', error=f'opening ticket: {e}'[:400])); sess.drop(); time.sleep(1)
+                save_state(state); B.flush_widget(); continue
+            till = OPN.ENTRY_MIN if OPN.wanted(bst) and mins < OPN.ENTRY_MIN else 9 * 60 + 31          # one second after the minute
+            time.sleep(min(30, max(1, till * 60 - (mins * 60 + now.second) + 1))); continue
         t0 = time.time()
         try:
             if cycle(sess, state, bst, mins, today, ids, place): break
