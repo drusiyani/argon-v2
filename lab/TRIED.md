@@ -1979,3 +1979,16 @@ In the account +16.8 / -4.0 and +21.3 / +8.5% (funded only), +18.5 / -8.0 and +2
 **Look 47 (the tickets turned over):** 58% up, middle +1.1 bp; every day cut at 15 bp leaves 339 of 446 bp a year (t 12); no single pair, year or day carries it; deepest hole 159 bp at 1x (4.8% of the account at 3x), longest 275 trading days; the result rises step by step with the expected gain (0.4 to 2.9 bp).
 Built on branch **flow-tickets** (prop/flows.py, MODE off / watch / trade, starts at 1x; night jobs, 57 tests with the closing and opening tickets below it). NOT live, waits for Dru.
 
+
+**Gemini ideas not run (25 Dec, 09:45 UTC):** no new email since 06:29 UTC; nothing to run.
+
+**Lab ideas considered (25 Dec, 09:45 UTC; ref = b206's pick, plus b213's funded cushion; the main session's b244 (final mix, size of a currency ticket) holds one slot, one free; the lab keeps 170-179; read first: the plans of the main session's b241-b244 and looks 37-47):**
+- A second currency ticket one minute after the first, in the next-best pair (more from the same push): the two are mostly one bet on the same currency, and opening one ticket right behind another is what The5ers' page on several trades opened
+  at the same time is there to stop; rule risk, not run.
+- The currency minutes picked again every quarter instead of every 1 January (follows habits that move, such as London 15:58 / 16:02): one more setting of a machine whose 14 other settings all came out above 0 (b242 / b243), and every year it could be
+  judged on has now been seen; only live fills can add anything; not run.
+- Currency tickets paused after a losing half year (2019 lost, late 2017 made next to nothing): the dry spells are already known from look 47, so the rule would be fitted to them, and stopping after losses is the drawdown-brake family that has failed every
+  time (b94, b108, b135, b180); not run.
+- The same machine on silver and US oil (pushes into their own settlement minutes): a ticket costs about 4 bp there against 0.5 to 1.5 for the currencies, while gold, far cheaper at 1.85 bp, is worth 1% a year at most (b239); look 37's screen has also
+  covered the other markets in both eras; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b244 is still running and is the main session's to judge and log.
