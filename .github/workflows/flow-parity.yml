@@ -4,6 +4,7 @@ on:
     inputs:
       first: {description: "first day", required: false, default: "2026-07-01"}
       list: {description: "analysis/<list>_tickets.json on main", required: false, default: "batch243"}
+      what: {description: "flow_parity (the formulas) or flow_replay (the program itself, every job)", required: false, default: "flow_replay"}
 permissions:
   contents: read
 jobs:
@@ -12,7 +13,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: {ref: flow-tickets, path: branch}
+        with: {ref: load-monday, path: branch}
       - uses: actions/checkout@v4
         with: {ref: main, path: main}
       - uses: actions/setup-python@v5
@@ -24,4 +25,4 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
-        run: python branch/prop/flow_parity.py "${{ inputs.first }}" "main/analysis/${{ inputs.list }}_tickets.json"
+        run: python branch/prop/${{ inputs.what }}.py "${{ inputs.first }}" "main/analysis/${{ inputs.list }}_tickets.json"
