@@ -1,0 +1,27 @@
+name: Currency tickets - the bot's own code on the account's own bars against the test (read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      first: {description: "first day", required: false, default: "2026-07-01"}
+      list: {description: "analysis/<list>_tickets.json on main", required: false, default: "batch243"}
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: [self-hosted, argonuk]       # the UK server (the account is never read from GitHub's US runners)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: flow-tickets, path: branch}
+      - uses: actions/checkout@v4
+        with: {ref: main, path: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet ctrader-open-api holidays
+      - name: Bars only, no orders
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+        run: python branch/prop/flow_parity.py "${{ inputs.first }}" "main/analysis/${{ inputs.list }}_tickets.json"
