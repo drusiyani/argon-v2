@@ -11,10 +11,13 @@ def c1(X, th=1.5, stop=.2, late=0, end=959, skip=None):
 def d2(X, th=2.5, stop=.45, late=0, m=825, end=915):
     """The big afternoon: the day at 13:45 at least th times its usual size; with it from 13:46 to 15:15. Not on Fed days."""
     x = np.log(X['C'][:, k(m)] / X['px']); on = X['ok'] & ~X['roll'] & ~X['fomc'] & (zsize(X, x) >= th); return dict(side=np.where(on, np.sign(x), 0.), i0=k(m + 1 + late), i1=k(end), stop=stop * X['atr'] / X['px'])
+def po(X, a=540, b=568, x_=580, th=1.0, bp=6.5, stop=.3, late=0):
+    """The opening overshoot: the push of the half hour before the open, in the night's own direction, at least its usual size and at least bp; against it from 09:28 to 09:40."""
+    p = np.log(X['C'][:, k(b - 1)] / X['O'][:, k(a)]); q = np.log(X['C'][:, k(a - 1)] / X['px']); on = X['ok'] & ~X['roll'] & (zsize(X, p) >= th) & (np.abs(p) * 1e4 >= bp) & (np.sign(p) == np.sign(q)); return dict(side=np.where(on, -np.sign(p), 0.), i0=k(b + late), i1=k(x_ - 1), stop=stop * X['atr'] / X['px'])
 def path(X, L, cost):
     """-> rows (days with a ticket), frac after costs at each minute's low and open and at the end, as shares of the entry price; stop fraction. Minutes 09:30 ... 15:59 only."""
     r = np.flatnonzero((L['side'] != 0) & np.isfinite(L['stop']) & np.isfinite(X['O'][:, L['i0']])); s = L['side'][r][:, None]; a, b = L['i0'], L['i1']; e = X['O'][r, a][:, None]; O, H, Lo, C = (X[q][r] for q in 'OHLC'); lo = np.where(s > 0, Lo[:, a:b + 1] / e - 1, 1 - H[:, a:b + 1] / e); op = s * (O[:, a:b + 1] / e - 1); fin = (s * (C[:, b][:, None] / e - 1))[:, 0]; st = L['stop'][r]
-    hit = lo <= -st[:, None]; any_ = hit.any(1); j = np.where(any_, hit.argmax(1), b - a + 1); fill = np.where(any_, np.minimum(-st, op[np.arange(len(r)), np.minimum(j, b - a)]), fin); n = 390; k0 = k(570); PL_, PO = np.zeros((len(r), n)), np.zeros((len(r), n)); t = np.arange(a - k0, b - k0 + 1); idx = np.arange(b - a + 1)[None, :]
+    hit = lo <= -st[:, None]; any_ = hit.any(1); j = np.where(any_, hit.argmax(1), b - a + 1); fill = np.where(any_, np.minimum(-st, op[np.arange(len(r)), np.minimum(j, b - a)]), fin); n = 390; k0 = k(570); PL_, PO = np.zeros((len(r), n)), np.zeros((len(r), n)); t = np.arange(a - k0, b - k0 + 1); idx = np.arange(b - a + 1)[None, :]; w_ = t >= 0; t, idx, lo, op = t[w_], idx[:, w_], lo[:, w_], op[:, w_]   # (a ticket opened before 09:30 shows from 09:30 on)
     PL_[:, t] = np.where(idx < j[:, None], lo, np.where(idx == j[:, None], np.minimum(lo, fill[:, None]), fill[:, None])); PO[:, t] = np.where(idx <= j[:, None], op, fill[:, None]); tot = fill - cost / 1e4; c_ = cost / 1e4
     PL_[:, t] -= c_; PO[:, t] -= c_; PL_[:, t[-1] + 1:] = tot[:, None]; PO[:, t[-1] + 1:] = tot[:, None]
     return r, PL_, PO, tot, st
@@ -22,8 +25,9 @@ def add(era, tag, X, legs, cost=1.3, cap=2.5, ref='', edge=1.0):
     """legs: [(ticket dict, risk % in the steps, risk % once funded)]. Writes days_<era><tag>_<h>.npz next to the reference's; returns what each leg did on its own (full edge). edge: share of each leg's average kept in the full arm (stress)."""
     T = PL.TMP; pos = {d: i for i, d in enumerate(X['days'])}; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); rows = np.array([pos.get(str(d), -1) for d in F['d']]); inv = np.full(len(X['days']), -1); inv[rows[rows >= 0]] = np.flatnonzero(rows >= 0); info = []
     for n_, (L, rs, rf) in enumerate(legs):
+        if not ((L['side'] != 0) & np.isfinite(L['stop']) & np.isfinite(X['O'][:, L['i0']])).any(): info.append(dict(leg=n_, n=0)); continue
         r, lo, op, tot, st = path(X, L, cost); j = inv[r]; ok = j >= 0; r, lo, op, tot, st, j = r[ok], lo[ok], op[ok], tot[ok], st[ok], j[ok]
-        if edge != 1.0: d = tot.mean() * (1 - edge); t0 = L['i0'] - k(570); tot = tot - d; lo[:, t0:] -= d; op[:, t0:] -= d
+        if edge != 1.0: d = tot.mean() * (1 - edge); t0 = max(0, L['i0'] - k(570)); tot = tot - d; lo[:, t0:] -= d; op[:, t0:] -= d
         for s, rk in (('s', rs), ('f', rf)):
             if rk <= 0: continue
             kk = F[s + 'k'][j]; rv = kk / KK[s]; lev = np.minimum(cap, rk / 100 * rv / st); u = lev / kk; F[s + 'R'][j] += u * tot; F[s + 'g'][j, :, 2] += (u[:, None] * lo).astype(np.float32); F[s + 'g'][j, :, 3] += (u[:, None] * op).astype(np.float32); d = tot.mean() / 2
