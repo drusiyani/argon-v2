@@ -57,6 +57,9 @@ def combine():
 REF = {'_night_co': 'the pick of batch 240', '': 'the version that waits', '_night': 'the version that waits with the night side only (information)'}; ARMS = {f'{w} {l:g}x': ((l, l) if w == 'everywhere' else (0., l)) for w in ('everywhere', 'funded only') for l in (3., 6.)}; VAR = {'half a basis point dearer': dict(extra=.5), 'edge at two thirds': dict(edge=2 / 3), 'edge halved': dict(edge=.5), 'edge gone': dict(edge=0.)}; INFO = ('edge halved', 'edge gone')
 def save():
     import walkmin as W; D, Y = W.walk(W.mats(W.PAIRS), W.mats(('xauusd',))); os.makedirs(TMP, exist_ok=True); D.to_pickle(f'{TMP}/tickets.pkl'); print('tickets', len(D), 'by year', D.groupby('year').size().to_dict())
+def listing():
+    """the machine's tickets since 2023 as a small list (time, pair, side, what the free minute bars say it made before costs), for the check on the account's own past quotes; and the minutes chosen for 2026 and 2027"""
+    import walkmin as W; D, Y = W.walk(W.mats(W.PAIRS), W.mats(('xauusd',)), years=range(2023, 2028)); json.dump(dict(tickets=[(int(r.ms), r.flow, r.sym, int(r.side), round(float(r.exp), 2), round(float(r.r), 2)) for r in D.itertuples()], picks={y: Y[y] for y in (2026, 2027)}), open(f'{A}/batch242_tickets.json', 'w'), default=str); print('tickets', len(D))
 def legs(era):
     import batch241 as b41, batch235 as x5, flowlegs as FX, ql_look as Q_, daytens as DT, legs as G
     X = DT.tens(Q_.c, 'NQ'); out = {}; G.add_bot(era, '_night_c', X, x5.ticket(X), .7, ref='_night', keep=False); G.add_open(era, '_night_co', X, G.po(X), .7, ref='_night_c'); D = pd.read_pickle(f'{TMP}/tickets.pkl'); kw0 = dict(cost=FX.COST1)
@@ -79,7 +82,7 @@ def main():
     W = {"today's bot": b41.walk('_now', True), 'the version that waits': b41.walk(''), 'waits + night side': b41.walk('_night'), 'waits + night side + closing + opening': b41.walk('_night_co'), **{f'{nm} + currencies {a}': b41.walk(r + tag(a)) for r, nm in (('', 'waits'), ('_night', 'waits + night side'), ('_night_co', 'all')) for a in ARMS}}; [print('SINCE 2 NOV', a, {k: v for k, v in q.items() if k != 'all'}) for a, q in W.items()]
     json.dump(dict(prereg='analysis/BATCH242_PREREG.md', results=res, good=good, pick=pick, passed=bool(pick), since_2_nov=W, own={e: json.load(open(f'/tmp/plan/legs_{e}.json')) for e in ERAS}), open(f'{A}/batch242.json', 'w'), indent=0)
 if __name__ == '__main__':
-    if CMD in ('fx', 'nq', 'combine', 'save'): globals()[CMD]()
+    if CMD in ('fx', 'nq', 'combine', 'save', 'listing'): globals()[CMD]()
     elif CMD in ('variants', 'dump'): import batch241 as b41; b41.variants() if CMD == 'variants' else b41.dump(os.environ.get('ARGON_DATA', 'databento'))
     elif CMD == 'legs': legs(os.environ.get('ARGON_DATA', 'databento'))
     else: main()
