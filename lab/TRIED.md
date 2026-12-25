@@ -1998,3 +1998,15 @@ From each of 31 start days since 2 November 2026: today's bot funded 8, lost 1, 
 Branch **load-monday** holds the final mix with its switches set (closing ticket on for a funded account, currency tickets watching first, then 1x), 351 tests. NOT live, waits for Dru's yes.
 Numbers 245-249 are free for the main session; the 3-hourly lab keeps 170-179.
 
+
+**Gemini ideas not run (25 Dec, 12:46 UTC; 09:52 and 12:39 UTC emails, both "none this pass"):** no ideas offered - recaps of b238, b242-b244 and the 09:45 UTC lab run.
+
+**Lab ideas considered (25 Dec, 12:46 UTC; ref = b206's pick, plus b213's funded cushion, and b244's final mix; the main session's b249 (balance between the Nasdaq and the currencies) holds one slot, one free; the lab keeps 170-179; read first: the plans of the main session's b245-b249):**
+- No currency ticket at a fixing minute when its own city is on holiday (no Tokyo fix orders on a Japanese holiday, thin London ones on a UK bank holiday, so a push there is not the order flow that comes back): the reason is clear, but it is some 16 Japanese
+  and 8 UK days a year out of about 300 tickets on all minutes together, far too few to reach the 10% more a year that b245-b247 asked for; not run.
+- Fade only the part of a pair's push that the other dollar pairs do not share (one pair alone is an order, all of them is news): the same question as b247's "crowd" version, which has finished and met only one of its five lines, and b247's plan closes
+  the question when none of its versions passes; not run.
+- Currency tickets alone right after funding, the Nasdaq side joining once a cushion is there (the steadier half builds it first): close to "core joins after +1%" (refused before) and to b213's funded cushion, and b249 is asking about the balance
+  between the two right now; not run.
+- The closing ticket in Step 2 only (half the target of Step 1, so one more small edge might shorten it): a slice of b235's "in the steps as well", which failed the funded line, on years that have all been seen; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b245-b248 have finished and are the main session's to judge and log; b249 is still running.
