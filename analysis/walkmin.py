@@ -70,5 +70,5 @@ def walk(P, G=None, years=range(2010, 2027), S=FX.FIVE, w=5, z=2.0, h=10, m0=.5,
         o, cf = q_(s, p)[:2]
         if not (np.isfinite(o[ie]) and np.isfinite(cf[ie + h - 1])): continue
         q = sd * (cf[ie:ie + h] - o[ie]); q = np.where(np.isfinite(q), q, 0.0); hit = np.flatnonzero(q <= -stop); r = min(q[hit[0]], -stop) if len(hit) else q[-1]; q = np.where(np.arange(h) < (hit[0] if len(hit) else h - 1), q, r); last = a; ny = (PER[p] + pd.Timedelta(minutes=int(ie))).tz_convert('America/New_York'); m = ny.hour * 60 + ny.minute; day = (ny + pd.Timedelta(hours=6)).strftime('%Y-%m-%d')                    # 18:00 on belongs to the next session
-        R.append((day, name, s, -1 if m < 570 or m >= 1080 else 999 if m >= 960 else m - 570, float(sd), float(r), q.astype(np.float32), y, e))
-    return pd.DataFrame(R, columns=['day', 'flow', 'sym', 'start', 'side', 'r', 'path', 'year', 'exp']), Y
+        R.append((day, name, s, -1 if m < 570 or m >= 1080 else 999 if m >= 960 else m - 570, float(sd), float(r), q.astype(np.float32), y, e, int(a) * 60000))
+    return pd.DataFrame(R, columns=['day', 'flow', 'sym', 'start', 'side', 'r', 'path', 'year', 'exp', 'ms']), Y
