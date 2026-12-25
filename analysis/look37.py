@@ -5,7 +5,7 @@ python analysis/look37.py <symbol> <cost bp>   (DK_DIR bid, DK_ASK ask, NPZ = a 
 import os, sys, glob, json, warnings
 import numpy as np, pandas as pd
 warnings.filterwarnings('ignore')
-A = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('OUT', '/tmp/l37'); CL = {'NY': 'America/New_York', 'London': 'Europe/London', 'Tokyo': 'Asia/Tokyo'}; W = (1, 5, 15, 30, 60, 120, 0); H = (5, 10, 20, 45, 90, 240); T0 = pd.Timestamp('2012-01-02', tz='UTC'); SPLIT = '2019-04-01'; TMIN = 3.2
+A = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('OUT', '/tmp/l37'); CL = {'NY': 'America/New_York', 'London': 'Europe/London', 'Tokyo': 'Asia/Tokyo'}; W = (1, 5, 15, 30, 60, 120, 0); H = (5, 10, 20, 45, 90, 240); T0 = pd.Timestamp(os.environ.get('T0', '2012-01-02'), tz='UTC'); SPLIT = os.environ.get('SPLIT', '2019-04-01'); TMIN = 3.2
 hm = lambda m: '%02d:%02d' % divmod(int(m) % 1440, 60)
 def load(d, sym):
     X = []
@@ -60,4 +60,4 @@ def main(sym, cost):
 def combine():
     J = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f'{OUT}/**/*.json', recursive=True))}; json.dump(J, open(f'{A}/look37.json', 'w'), indent=0)
     for s, q in sorted(J.items(), key=lambda r: -len(r[1]['hits'])): print(s, 'cost', q['cost'], 'cells', q['cells'], 'hits', len(q['hits']), 'luck', q['luck'], '| best', q['hits'][:3])
-if __name__ == '__main__': combine() if sys.argv[1] == 'combine' else main(sys.argv[1], float(sys.argv[2]))
+if __name__ == '__main__': combine() if sys.argv[1] == 'combine' else (lambda q: print(sys.argv[2], 'packed', len(q[0]), 'minutes with a price', int(np.isfinite(q[1]).sum())))(pack(sys.argv[2])) if sys.argv[1] == 'pack' else main(sys.argv[1], float(sys.argv[2]))

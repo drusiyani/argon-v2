@@ -1,0 +1,35 @@
+name: One-off analysis - free one-minute bars never looked at (currencies 2005-11, twelve more pairs 2012-26), packed into the cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        m: ["eurusd 2005 2011 m1o", "usdjpy 2005 2011 m1o", "gbpusd 2005 2011 m1o", "audusd 2005 2011 m1o", "usdcad 2005 2011 m1o", "usdchf 2005 2011 m1o", "nzdusd 2005 2011 m1o", "eurjpy 2005 2011 m1o", "gbpjpy 2005 2011 m1o", "eurgbp 2005 2011 m1o", "audjpy 2005 2011 m1o", "euraud 2005 2011 m1o", "eurchf 2005 2011 m1o", "xauusd 2005 2011 m1o", "cadjpy 2012 2026 m1p", "chfjpy 2012 2026 m1p", "nzdjpy 2012 2026 m1p", "gbpaud 2012 2026 m1p", "gbpcad 2012 2026 m1p", "gbpchf 2012 2026 m1p", "audcad 2012 2026 m1p", "audnzd 2012 2026 m1p", "eurcad 2012 2026 m1p", "eurnzd 2012 2026 m1p", "audchf 2012 2026 m1p", "gbpnzd 2012 2026 m1p"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "Y1=$2" >> $GITHUB_ENV; echo "Y2=$3" >> $GITHUB_ENV; echo "DIR=$4" >> $GITHUB_ENV; mkdir -p /tmp/$4
+      - id: c
+        uses: actions/cache@v4
+        with: {path: "/tmp/${{ env.DIR }}", key: "${{ env.DIR }}-v1-${{ env.SYM }}"}
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: One-minute bars, bid and ask (kept in /tmp and the actions cache)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; d=/tmp/dk; [ "$3" = ask ] && d=/tmp/dka; mkdir -p $d; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -p $3 -f csv -v true -dir $d -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2 $3"; }
+          export -f dl; for y in $(seq $Y1 $Y2); do echo "$SYM $y bid"; echo "$SYM $y ask"; done > /tmp/jobs; xargs -P 8 -L 1 bash -c 'dl $0 $1 $2' < /tmp/jobs; ls /tmp/dk | wc -l; ls /tmp/dka | wc -l
+          [ "$DIR" = m1o ] && export T0=2005-01-03 || true; NPZ=/tmp/$DIR/$SYM.npz python analysis/look37.py pack $SYM
