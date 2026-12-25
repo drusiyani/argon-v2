@@ -86,9 +86,9 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
-SIZE_ALL = 1.0                                          # batch 225 (25 Dec), an OPTION: everything - core, tickets, Tokyo leg, exposure caps - at this share of its size. 1.0 earns most if a lost
-                                                        # account is simply bought again ($45). 0.7: this one account gets funded more often (69-92 against 62-82%), more slowly (3-4 against 2-3
-                                                        # months), and lasts: alive after two years 24-81 against 5-37%. Dru's and his parents' choice
+SIZE_ALL = 1.0                                          # batches 225 to 227 (25 Dec), an OPTION: everything - core, tickets, Tokyo leg, exposure caps - at this share of its size. 1.0 is best if a
+                                                        # lost account is simply bought again ($45). If this one has to last: 0.7 gets it funded 70-91% of the time (61-81), in 3 to 4 months
+                                                        # (2 to 3), alive after two years 24-79% (5-35), middle outcome $370-4,600 (130-3,300). 0.85 is in between. Dru's and his parents' choice
 def size_mult(st, eq, brake=True):
     """Batch 86-88 sizing on top of SIZES: throttle (smaller near the 10% floor), lock-in (x0.3 once 75% of the step's
     target is made), Step 2 x0.6. All relative to this account's start balance."""
