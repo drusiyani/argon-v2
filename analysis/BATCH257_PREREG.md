@@ -1,0 +1,12 @@
+# Batch 257: the core goes home for the weekend
+
+Written 25 Dec 2026, 20:46 UK, before any number of it. Dru (20:43): "dont do bigger we need look for smt else analyse everything".
+
+**Why now.** Two flaws came out of the days since November (batch 256): once funded the loaded version is paid late because few days *book* +0.5% (the core's open profit does not count until it is closed), and in Step 1 it sat at +20% for four sessions waiting for the third such day. And the core carries every weekend gap.
+**What is known.** Batch 150 (23 Dec, old bot, old day): out of the Nasdaq over weekends and holidays (sold 16:50 New York, bought 18:15 when it reopens) misses nothing: the market's own move there was -4.6 bp (2015-20) and -0.6 bp (2021-26), worst -4.0 / -4.5%. It was better on every line but one and took no credit for the booking. That is what is new here, next to the currency tickets and the cushion. Not a bigger size of anything.
+**The firm's rules.** The5ers forbid closing and reopening one trade idea across days *to log profitable days*. A core that is always flat over a weekend, win or lose, is a risk rule, but it does book. So a pass here is a question for The5ers' support first, never a silent change. Out every night (batch 150's other arm) looks far more like what they forbid and is not asked.
+
+**Arms** (all else = the final mix): **W** = no core over breaks of 20 hours or more, 1.0 bp per extra round trip (0.75 measured + a wider reopening), no saving on financing counted; the result of the core is booked on its last day. For information: W without the booking.
+**It passes if**, against the final mix, on 2015-20 and on 2021 to October 2026 (the days that gave the idea are left out): money of one account over two years at least +5% (mean of full and half edge) in both eras, no cell more than 1% behind; funded within three months at most 2 points lower in any cell; a lost account bought again not behind in either era; the ladder's middle ahead in 3 of 4 cells; at most 2 points fewer accounts alive; ahead in both eras at 2.0 bp a round trip, and with the average weekend move set to zero.
+
+**For information, where money is still lost** (upper bounds, no rule): the final mix if payouts needed no profitable days, if steps needed none, if every profitable day counted however small. And the noise trend only with the night's side (batch 214's near miss, no bigger size) in the final mix, with the same lines; it is judged by batch 258 on markets never looked at, not here.
