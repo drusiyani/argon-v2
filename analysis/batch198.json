@@ -1,0 +1,756 @@
+{
+ "prereg": "analysis/BATCH198_PREREG.md",
+ "sizes": {
+  "A": [
+   1.3,
+   1.1,
+   1
+  ],
+  "B": [
+   1.5,
+   1.3,
+   1
+  ],
+  "C": [
+   1.3,
+   1.1,
+   0.5
+  ],
+  "D": [
+   1.5,
+   1.3,
+   0.5
+  ],
+  "E": [
+   1.1,
+   0.9,
+   0.5
+  ],
+  "F": [
+   1.5,
+   1.5,
+   0.5
+  ],
+  "G": [
+   1.5,
+   1.3,
+   0
+  ]
+ },
+ "arms": {
+  "lockbox2010": {
+   "R": {
+    "full": {
+     "net_per_year": 5170.8,
+     "net_p10": 4257.0,
+     "net_median": 11299.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 63.5,
+     "funded_days_pct": 71.5,
+     "accounts_bought": 6.2,
+     "end_account": 20700.0,
+     "median_months_to_funded": 2.3,
+     "day_stop": {
+      "per_100_account_days": 1.659,
+      "lost_to_daily_5_per_100_stops": 0.29,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.387,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1863.9,
+     "net_p10": 1208.0,
+     "net_median": 4141.0,
+     "losing_pct": 0.9,
+     "funded_3m_pct": 51.5,
+     "funded_days_pct": 56.7,
+     "accounts_bought": 9.4,
+     "end_account": 11094.0,
+     "median_months_to_funded": 3.0,
+     "day_stop": {
+      "per_100_account_days": 2.223,
+      "lost_to_daily_5_per_100_stops": 0.58,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.412,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "D": {
+    "full": {
+     "net_per_year": 5665.2,
+     "net_p10": 4756.0,
+     "net_median": 12377.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 65.1,
+     "funded_days_pct": 71.7,
+     "accounts_bought": 6.3,
+     "end_account": 20886.0,
+     "median_months_to_funded": 2.2,
+     "day_stop": {
+      "per_100_account_days": 1.545,
+      "lost_to_daily_5_per_100_stops": 1.07,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.449,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1790.4,
+     "net_p10": 1193.0,
+     "net_median": 4096.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 53.0,
+     "funded_days_pct": 55.3,
+     "accounts_bought": 10.1,
+     "end_account": 10386.0,
+     "median_months_to_funded": 2.9,
+     "day_stop": {
+      "per_100_account_days": 2.29,
+      "lost_to_daily_5_per_100_stops": 1.14,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.514,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "A": {
+    "full": {
+     "net_per_year": 5255.0,
+     "net_p10": 4430.0,
+     "net_median": 11456.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 65.8,
+     "funded_days_pct": 70.6,
+     "accounts_bought": 6.7,
+     "end_account": 19373.0,
+     "median_months_to_funded": 2.2,
+     "day_stop": {
+      "per_100_account_days": 1.757,
+      "lost_to_daily_5_per_100_stops": 0.36,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.439,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1864.7,
+     "net_p10": 1220.0,
+     "net_median": 4170.0,
+     "losing_pct": 1.0,
+     "funded_3m_pct": 54.6,
+     "funded_days_pct": 55.5,
+     "accounts_bought": 10.3,
+     "end_account": 10692.0,
+     "median_months_to_funded": 2.8,
+     "day_stop": {
+      "per_100_account_days": 2.486,
+      "lost_to_daily_5_per_100_stops": 0.58,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.511,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "E": {
+    "full": {
+     "net_per_year": 5599.4,
+     "net_p10": 4682.0,
+     "net_median": 12192.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 62.1,
+     "funded_days_pct": 74.5,
+     "accounts_bought": 5.3,
+     "end_account": 23820.0,
+     "median_months_to_funded": 2.4,
+     "day_stop": {
+      "per_100_account_days": 1.154,
+      "lost_to_daily_5_per_100_stops": 3.11,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.218,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1761.3,
+     "net_p10": 1135.0,
+     "net_median": 3887.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 47.4,
+     "funded_days_pct": 58.3,
+     "accounts_bought": 8.3,
+     "end_account": 11541.0,
+     "median_months_to_funded": 3.1,
+     "day_stop": {
+      "per_100_account_days": 1.633,
+      "lost_to_daily_5_per_100_stops": 2.65,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.271,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "B": {
+    "full": {
+     "net_per_year": 5300.3,
+     "net_p10": 4503.0,
+     "net_median": 11533.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 66.6,
+     "funded_days_pct": 69.5,
+     "accounts_bought": 7.3,
+     "end_account": 18475.0,
+     "median_months_to_funded": 2.1,
+     "day_stop": {
+      "per_100_account_days": 1.906,
+      "lost_to_daily_5_per_100_stops": 0.94,
+      "of_these_never_seen": 0.01,
+      "avg_result_pct": -3.534,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1867.3,
+     "net_p10": 1231.0,
+     "net_median": 4235.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 55.7,
+     "funded_days_pct": 54.7,
+     "accounts_bought": 11.3,
+     "end_account": 10178.0,
+     "median_months_to_funded": 2.7,
+     "day_stop": {
+      "per_100_account_days": 2.751,
+      "lost_to_daily_5_per_100_stops": 1.48,
+      "of_these_never_seen": 0.3,
+      "avg_result_pct": -3.591,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "F": {
+    "full": {
+     "net_per_year": 5691.0,
+     "net_p10": 4798.0,
+     "net_median": 12420.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 65.1,
+     "funded_days_pct": 70.1,
+     "accounts_bought": 6.7,
+     "end_account": 20028.0,
+     "median_months_to_funded": 2.2,
+     "day_stop": {
+      "per_100_account_days": 1.601,
+      "lost_to_daily_5_per_100_stops": 1.1,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.465,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1781.8,
+     "net_p10": 1218.0,
+     "net_median": 4051.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 53.0,
+     "funded_days_pct": 53.1,
+     "accounts_bought": 10.5,
+     "end_account": 10048.0,
+     "median_months_to_funded": 2.9,
+     "day_stop": {
+      "per_100_account_days": 2.362,
+      "lost_to_daily_5_per_100_stops": 1.2,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.523,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "net_per_year": 5672.9,
+     "net_p10": 4686.0,
+     "net_median": 12471.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 64.5,
+     "funded_days_pct": 72.9,
+     "accounts_bought": 5.7,
+     "end_account": 22321.0,
+     "median_months_to_funded": 2.3,
+     "day_stop": {
+      "per_100_account_days": 1.361,
+      "lost_to_daily_5_per_100_stops": 0.75,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.337,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1810.7,
+     "net_p10": 1164.0,
+     "net_median": 4076.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 51.0,
+     "funded_days_pct": 56.6,
+     "accounts_bought": 9.2,
+     "end_account": 11117.0,
+     "median_months_to_funded": 3.0,
+     "day_stop": {
+      "per_100_account_days": 1.979,
+      "lost_to_daily_5_per_100_stops": 0.74,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.398,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "G": {
+    "full": {
+     "net_per_year": 6349.7,
+     "net_p10": 5675.0,
+     "net_median": 14039.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 67.0,
+     "funded_days_pct": 75.1,
+     "accounts_bought": 5.6,
+     "end_account": 23434.0,
+     "median_months_to_funded": 2.2,
+     "day_stop": {
+      "per_100_account_days": 1.322,
+      "lost_to_daily_5_per_100_stops": 3.64,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.357,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1709.5,
+     "net_p10": 1221.0,
+     "net_median": 3947.0,
+     "losing_pct": 0.9,
+     "funded_3m_pct": 51.0,
+     "funded_days_pct": 56.3,
+     "accounts_bought": 9.3,
+     "end_account": 10379.0,
+     "median_months_to_funded": 3.0,
+     "day_stop": {
+      "per_100_account_days": 2.142,
+      "lost_to_daily_5_per_100_stops": 3.43,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.373,
+      "lost_at_midnight": 0.0
+     }
+    }
+   }
+  },
+  "databento": {
+   "R": {
+    "full": {
+     "net_per_year": 6654.1,
+     "net_p10": 6018.0,
+     "net_median": 15032.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 70.5,
+     "funded_days_pct": 77.0,
+     "accounts_bought": 5.2,
+     "end_account": 24234.0,
+     "median_months_to_funded": 2.1,
+     "day_stop": {
+      "per_100_account_days": 1.793,
+      "lost_to_daily_5_per_100_stops": 0.0,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.01,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1775.2,
+     "net_p10": 1247.0,
+     "net_median": 4030.0,
+     "losing_pct": 0.7,
+     "funded_3m_pct": 54.3,
+     "funded_days_pct": 58.4,
+     "accounts_bought": 9.5,
+     "end_account": 10305.0,
+     "median_months_to_funded": 2.8,
+     "day_stop": {
+      "per_100_account_days": 2.877,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.027,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "D": {
+    "full": {
+     "net_per_year": 6321.9,
+     "net_p10": 5725.0,
+     "net_median": 14252.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.3,
+     "funded_days_pct": 72.9,
+     "accounts_bought": 6.4,
+     "end_account": 20184.0,
+     "median_months_to_funded": 2.1,
+     "day_stop": {
+      "per_100_account_days": 1.858,
+      "lost_to_daily_5_per_100_stops": 0.01,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.07,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1825.0,
+     "net_p10": 1116.0,
+     "net_median": 4167.0,
+     "losing_pct": 1.3,
+     "funded_3m_pct": 54.4,
+     "funded_days_pct": 53.7,
+     "accounts_bought": 11.5,
+     "end_account": 9922.0,
+     "median_months_to_funded": 2.8,
+     "day_stop": {
+      "per_100_account_days": 3.114,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.078,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "A": {
+    "full": {
+     "net_per_year": 6579.3,
+     "net_p10": 6073.0,
+     "net_median": 14816.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 72.1,
+     "funded_days_pct": 75.1,
+     "accounts_bought": 6.0,
+     "end_account": 21472.0,
+     "median_months_to_funded": 2.0,
+     "day_stop": {
+      "per_100_account_days": 1.96,
+      "lost_to_daily_5_per_100_stops": 0.0,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.067,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1840.9,
+     "net_p10": 1248.0,
+     "net_median": 4268.0,
+     "losing_pct": 0.8,
+     "funded_3m_pct": 56.1,
+     "funded_days_pct": 56.5,
+     "accounts_bought": 10.6,
+     "end_account": 9999.0,
+     "median_months_to_funded": 2.7,
+     "day_stop": {
+      "per_100_account_days": 3.152,
+      "lost_to_daily_5_per_100_stops": 0.01,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.105,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "E": {
+    "full": {
+     "net_per_year": 6378.9,
+     "net_p10": 5749.0,
+     "net_median": 14499.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 68.5,
+     "funded_days_pct": 77.6,
+     "accounts_bought": 4.8,
+     "end_account": 24403.0,
+     "median_months_to_funded": 2.2,
+     "day_stop": {
+      "per_100_account_days": 1.561,
+      "lost_to_daily_5_per_100_stops": 0.0,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -2.979,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1741.4,
+     "net_p10": 1109.0,
+     "net_median": 3909.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 50.6,
+     "funded_days_pct": 58.5,
+     "accounts_bought": 9.1,
+     "end_account": 10837.0,
+     "median_months_to_funded": 3.0,
+     "day_stop": {
+      "per_100_account_days": 2.522,
+      "lost_to_daily_5_per_100_stops": 0.01,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -2.941,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "B": {
+    "full": {
+     "net_per_year": 6515.4,
+     "net_p10": 5950.0,
+     "net_median": 14723.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 73.3,
+     "funded_days_pct": 73.2,
+     "accounts_bought": 6.9,
+     "end_account": 20005.0,
+     "median_months_to_funded": 2.0,
+     "day_stop": {
+      "per_100_account_days": 2.144,
+      "lost_to_daily_5_per_100_stops": 0.01,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.135,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1956.5,
+     "net_p10": 1349.0,
+     "net_median": 4534.0,
+     "losing_pct": 0.7,
+     "funded_3m_pct": 57.3,
+     "funded_days_pct": 55.3,
+     "accounts_bought": 11.8,
+     "end_account": 9967.0,
+     "median_months_to_funded": 2.6,
+     "day_stop": {
+      "per_100_account_days": 3.414,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.185,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "F": {
+    "full": {
+     "net_per_year": 6079.4,
+     "net_p10": 5544.0,
+     "net_median": 13688.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.3,
+     "funded_days_pct": 70.2,
+     "accounts_bought": 7.1,
+     "end_account": 18453.0,
+     "median_months_to_funded": 2.1,
+     "day_stop": {
+      "per_100_account_days": 1.982,
+      "lost_to_daily_5_per_100_stops": 0.01,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.072,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1845.0,
+     "net_p10": 1088.0,
+     "net_median": 4264.0,
+     "losing_pct": 1.4,
+     "funded_3m_pct": 54.4,
+     "funded_days_pct": 51.2,
+     "accounts_bought": 12.2,
+     "end_account": 9423.0,
+     "median_months_to_funded": 2.8,
+     "day_stop": {
+      "per_100_account_days": 3.265,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.088,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "C": {
+    "full": {
+     "net_per_year": 6626.8,
+     "net_p10": 5968.0,
+     "net_median": 14859.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 69.3,
+     "funded_days_pct": 75.9,
+     "accounts_bought": 5.5,
+     "end_account": 23022.0,
+     "median_months_to_funded": 2.1,
+     "day_stop": {
+      "per_100_account_days": 1.691,
+      "lost_to_daily_5_per_100_stops": 0.0,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.024,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1784.1,
+     "net_p10": 1119.0,
+     "net_median": 4056.0,
+     "losing_pct": 1.1,
+     "funded_3m_pct": 52.5,
+     "funded_days_pct": 55.7,
+     "accounts_bought": 10.2,
+     "end_account": 10333.0,
+     "median_months_to_funded": 2.9,
+     "day_stop": {
+      "per_100_account_days": 2.787,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -2.996,
+      "lost_at_midnight": 0.0
+     }
+    }
+   },
+   "G": {
+    "full": {
+     "net_per_year": 5393.6,
+     "net_p10": 4664.0,
+     "net_median": 11837.0,
+     "losing_pct": 0.0,
+     "funded_3m_pct": 65.0,
+     "funded_days_pct": 69.3,
+     "accounts_bought": 7.1,
+     "end_account": 18520.0,
+     "median_months_to_funded": 2.3,
+     "day_stop": {
+      "per_100_account_days": 2.221,
+      "lost_to_daily_5_per_100_stops": 0.0,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.052,
+      "lost_at_midnight": 0.0
+     }
+    },
+    "half": {
+     "net_per_year": 1836.8,
+     "net_p10": 1063.0,
+     "net_median": 4085.0,
+     "losing_pct": 1.2,
+     "funded_3m_pct": 52.4,
+     "funded_days_pct": 53.5,
+     "accounts_bought": 11.2,
+     "end_account": 10110.0,
+     "median_months_to_funded": 2.9,
+     "day_stop": {
+      "per_100_account_days": 3.215,
+      "lost_to_daily_5_per_100_stops": 0.02,
+      "of_these_never_seen": 0.0,
+      "avg_result_pct": -3.058,
+      "lost_at_midnight": 0.0
+     }
+    }
+   }
+  }
+ },
+ "decision": {
+  "A": {
+   "score": false,
+   "era2": false,
+   "accounts": false,
+   "speed": true,
+   "bad_luck": true,
+   "neighbour": true,
+   "ok": false
+  },
+  "B": {
+   "score": false,
+   "era2": false,
+   "accounts": false,
+   "speed": true,
+   "bad_luck": true,
+   "neighbour": false,
+   "ok": false
+  },
+  "C": {
+   "score": true,
+   "era2": false,
+   "accounts": false,
+   "speed": true,
+   "bad_luck": true,
+   "neighbour": false,
+   "ok": false
+  },
+  "D": {
+   "score": true,
+   "era2": false,
+   "accounts": false,
+   "speed": true,
+   "bad_luck": true,
+   "neighbour": false,
+   "ok": false
+  },
+  "E": {
+   "score": false,
+   "era2": false,
+   "accounts": true,
+   "speed": false,
+   "bad_luck": true,
+   "neighbour": false,
+   "ok": false
+  },
+  "F": {
+   "score": true,
+   "era2": false,
+   "accounts": false,
+   "speed": true,
+   "bad_luck": false,
+   "neighbour": false,
+   "ok": false
+  },
+  "G": {
+   "score": true,
+   "era2": false,
+   "accounts": false,
+   "speed": false,
+   "bad_luck": false,
+   "neighbour": false,
+   "ok": false
+  }
+ },
+ "pick": null,
+ "score": {
+  "R": {
+   "lockbox2010": 0.0,
+   "databento": 0.0
+  },
+  "A": {
+   "lockbox2010": 0.0121,
+   "databento": -0.0011
+  },
+  "B": {
+   "lockbox2010": 0.0189,
+   "databento": 0.0051
+  },
+  "C": {
+   "lockbox2010": 0.0638,
+   "databento": -0.0022
+  },
+  "D": {
+   "lockbox2010": 0.0598,
+   "databento": -0.0335
+  },
+  "E": {
+   "lockbox2010": 0.0463,
+   "databento": -0.0367
+  },
+  "F": {
+   "lockbox2010": 0.0623,
+   "databento": -0.0599
+  },
+  "G": {
+   "lockbox2010": 0.1456,
+   "databento": -0.1422
+  }
+ },
+ "stress": {},
+ "passed": false
+}

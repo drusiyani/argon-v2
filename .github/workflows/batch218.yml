@@ -1,0 +1,37 @@
+name: One-off analysis - batch 218 (dealer gamma and our trend trades)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays
+      - name: Free daily series (SqueezeMetrics' S&P 500 gamma, Cboe's index history; kept in /tmp only)
+        run: |
+          mkdir -p /tmp/gex; UA="Mozilla/5.0 (X11; Linux x86_64) argon-research"
+          curl -sSfL -A "$UA" --max-time 90 -o /tmp/gex/gex.csv https://squeezemetrics.com/monitor/static/DIX.csv || echo "gamma series not reachable"
+          for n in VVIX SKEW VIX9D VIX COR1M; do curl -sSfL -A "$UA" --max-time 60 -o /tmp/gex/$n.csv "https://cdn.cboe.com/api/global/us_indices/daily_prices/${n}_History.csv" || echo "$n not reachable"; done
+          for f in /tmp/gex/*.csv; do echo "$f $(wc -l < $f) lines, header: $(head -c 60 $f | head -1)"; done
+      - name: The trades and the split
+        run: |
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/batch218.py step1 2>&1 | tail -n 3) & (ARGON_FULL=1 python analysis/batch218.py step1 2>&1 | tail -n 3) & wait
+          python analysis/batch218.py holds | cut -c1-420
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/batch218.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 218 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1

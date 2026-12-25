@@ -1,7 +1,7 @@
 """Prop challenge simulator (FTMO 2-Step $50K) for Argon's book. Rules: analysis/CHALLENGE_PREREG.md.
 Run in GitHub Actions:  challenge.py build  (once per private era, ARGON_DATA set)  ->  challenge.py sim
 The per-day records built from the private data stay in /tmp; only summary numbers are saved."""
-import os, sys, csv, json, math, bisect, collections, datetime as dt
+import os, sys, csv, json, math, bisect, random, collections, datetime as dt
 import numpy as np
 
 A = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(A)
@@ -131,9 +131,9 @@ def build():
                     diagr=flt.get('diagr') == '1',                                 # batch 141: per-rule net R of the trades taken
                     xlag=float(flt['xlag']) if 'xlag' in flt else None, srvtrail=flt.get('srvtrail') == '1',   # batch 142: exit latency
                     tickfill=flt.get('tickfill'),                                  # batch 156: entries at the measured tick price of this arm
-                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
+                    expoall=float(flt['expoall']) if 'expoall' in flt else None, qlmax=float(flt['qlmax']) if 'qlmax' in flt else None, dumptr=flt.get('dumptr') == '1', qlstrong=float(flt['qlstrong']) if 'qlstrong' in flt else None, qlnight=float(flt['qlnight']) if 'qlnight' in flt else None, qlnightk=flt.get('qlnightk', ''), qlnightinv=flt.get('qlnightinv') == '1', **{k_: (float(flt[k_]) if k_ in flt else None) for k_ in ('ntbrk', 'ntinn', 'abbrk', 'abinn', 'esbrk', 'nthalf', 'abhalf')}, brkm=float(flt.get('brkm', 0)), brkk=flt.get('brkk', ''), midm=float(flt.get('midm', .5)), qlin=float(flt['qlin']) if 'qlin' in flt else None, qladd=float(flt['qladd']) if 'qladd' in flt else None, ntsub=float(flt['ntsub']) if 'ntsub' in flt else None, corex=float(flt.get('corex', 1.0)), tkmax=float(flt['tkmax']) if 'tkmax' in flt else None,   # batches 165, 169
                     path=flt.get('path') == '1', ntfirst=int(flt.get('ntfirst', 0)), nwin=flt.get('nwin'), late=int(flt['late']) if 'late' in flt else None, ocx=tuple(float(x) for x in flt['ocx'].split('/')) if 'ocx' in flt else None,   # batch 157
-                    nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
+                    cdown=float(flt['cdown']) if 'cdown' in flt else None, cdowna=int(flt.get('cdowna', 585)), cdownb=int(flt.get('cdownb', 955)), cdownr=float(flt['cdownr']) if 'cdownr' in flt else None, nrstrats=flt.get('nrstrats'), atrx=float(flt['atrx']) if 'atrx' in flt else None, ntx=float(flt['ntx']) if 'ntx' in flt else None)                                 # batch 142: NR4 tilt on these rules only ('a+b')   # batch 135   # batch 127   # batch 118: the order goes in this far into the entry minute
         tr_v = tr if not flt.get('nb') else [t for t in tr if t['strat'] != 'noiseband'] + nb_trades(flt['nb'])
         if flt.get('nt'):                                                      # batch 144: + the published noise-trend rule ('plain' or 'trail')
             import noisetrend as NTR
@@ -186,6 +186,29 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if new is None: XK['no next bar'] += 1; return t
         new -= side * TKs; XK[k_] += 1
         return dict(t, exit=new, gross=t['gross'] + side * (new - t['exit']) / t['risk_pts'])
+    STRONG = {}                                                                # batch 201: distance of the opening candle's close from its 12-bar average in day's ranges; missing when the candle points the other way
+    if live and live.get('qlstrong') is not None:
+        mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]; b5_, EM_, _, dr_ = c.bars5('NQ', 12)
+        for j_, b_ in enumerate(b5_):
+            if mi_[b_[1]] == 570 and dr_.get(dy_[b_[1]]) and (b_[6] - b_[3]) * (1 if b_[6] > EM_[j_] else -1) > 0: STRONG[dy_[b_[1]]] = abs(b_[6] - EM_[j_]) / dr_[dy_[b_[1]]]
+    NIGHT = {}                                                                 # batch 205: how far the opening candle closes beyond the overnight high (long) / low (short), in average day's ranges
+    if live and live.get('qlnight') is not None:
+        import ql_look; Z_ = ql_look.night('NQ'); mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]; b5_, EM_, _, dr_ = c.bars5('NQ', 12); k_ = live['qlnightk']
+        for j_, b_ in enumerate(b5_):
+            if mi_[b_[1]] == 570 and dr_.get(dy_[b_[1]]) and dy_[b_[1]] in Z_: z_ = Z_[dy_[b_[1]]]; NIGHT[dy_[b_[1]]] = ((b_[6] - z_[k_ + 'hi']) if b_[6] > EM_[j_] else (z_[k_ + 'lo'] - b_[6])) / dr_[dy_[b_[1]]]
+    BRK = {}                                                                   # batch 208: did the opening candle close beyond the overnight high (+1) / low (-1)? For the other rules' ticket sizes
+    if live and any(live.get(k_) is not None for k_ in ('ntbrk', 'ntinn', 'abbrk', 'abinn', 'esbrk')):
+        import ql_look; k_ = live['brkk']
+        for s_ in ('NQ', 'ES') if live.get('esbrk') is not None else ('NQ',):
+            Z_ = ql_look.night(s_); mi_, dy_ = c.prep(s_)[6], c.prep(s_)[7]; b5_, _, _, dr_ = c.bars5(s_, 12); BRK[s_] = {}
+            for b_ in b5_:
+                d0_ = dy_[b_[1]]
+                if mi_[b_[1]] == 570 and dr_.get(d0_) and d0_ in Z_: z_ = Z_[d0_]; BRK[s_][d0_] = 1 if (b_[6] - z_[k_ + 'hi']) / dr_[d0_] > live['brkm'] else -1 if (z_[k_ + 'lo'] - b_[6]) / dr_[d0_] > live['brkm'] else 0
+    POS = {}                                                                   # batch 210: where in the overnight range the opening candle closed (0 = at its low, 1 = at its high)
+    if live and any(live.get(k_) is not None for k_ in ('nthalf', 'abhalf', 'cdown')):
+        import ql_look; k_ = live['brkk']; Z_ = ql_look.night('NQ'); mi_, dy_ = c.prep('NQ')[6], c.prep('NQ')[7]
+        for b_ in c.bars5('NQ', 12)[0]:
+            if mi_[b_[1]] == 570 and dy_[b_[1]] in Z_: z_ = Z_[dy_[b_[1]]]; w_ = z_[k_ + 'hi'] - z_[k_ + 'lo']; POS[dy_[b_[1]]] = (b_[6] - z_[k_ + 'lo']) / w_ if w_ > 0 else .5
     RVOL = {}
     if live and live.get('qlrvol'):                                            # batch 135 (Gemini): QuantLab size x clip(opening 5-min
         D_, _ = c.nb_load('NQ'); ov = {}                                       # NQ volume / its 14-day mean, 0.5, 1.5); 09:30-09:34 bars,
@@ -272,6 +295,13 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
         if live and live.get('cutoff') and t['strat'] in ('noiseband', 'atrband') and t['entry_min'] > live['cutoff']: continue   # batch 130: no new
                                                                                 # noise/ATR-band entries after the cutoff (minutes of day)
         if MULT and id(t) in MULT: t = dict(t, scale=t.get('scale', 1.0) * MULT[id(t)])   # batch 140
+        if live and live.get('qlstrong') is not None and t['strat'] == 'quantlab' and not STRONG.get(t['date'], -1.0) >= live['qlstrong']: continue   # batch 201: only on strong mornings
+        if live and live.get('qlnight') is not None and t['strat'] == 'quantlab':   # batch 205: only when the open breaks out of the night (qlnightinv: only when it does not)
+            out_ = NIGHT.get(t['date'], -9.0) > live['qlnight']
+            if out_ and live.get('qlnightinv'): continue
+            if not out_ and not live.get('qlnightinv'):
+                if live.get('qlin') is None: continue
+                t = dict(t, qlin=1)
         if live and live.get('qladd') and t['strat'] == 'quantlab': t = dict(t, gross=t['gross'] + live['qladd'])   # batch 182: what if QuantLab's edge is better than history says
         if live and live.get('ntsub') and t['strat'] == 'noisetrend': t = dict(t, gross=t['gross'] - live['ntsub'])   # batch 183: ... or the noise trend's worse
         if OCS and t['strat'] == 'noisetrend' and t['date'] in OCS:            # batch 157
@@ -279,6 +309,17 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
             if live['ocx'][k_] <= 0: continue
             t = dict(t, scale=t.get('scale', 1.0) * live['ocx'][k_])
         if live and live.get('atrx') is not None and t['strat'] == 'atrband': t = dict(t, scale=t.get('scale', 1.0) * live['atrx'])   # batch 147
+        if live and live.get('ntx') is not None and t['strat'] == 'noisetrend': t = dict(t, scale=t.get('scale', 1.0) * live['ntx'])   # batch 198
+        if BRK and t['strat'] in ('noisetrend', 'atrband'):                    # batch 208
+            y_ = BRK.get(t['sym'], {}).get(t['date'], 0) == t['side']; x_ = (live.get('esbrk') if y_ else 0.0) if t['sym'] == 'ES' else live.get(('nt' if t['strat'] == 'noisetrend' else 'ab') + ('brk' if y_ else 'inn'))
+            if x_ is not None:
+                if x_ <= 0: continue
+                t = dict(t, scale=t.get('scale', 1.0) * x_)
+        if POS and t['strat'] in ('noisetrend', 'atrband') and t['sym'] == 'NQ' and t['date'] in POS:   # batch 210: a ticket against the side of the night the open stood on
+            p_ = POS[t['date']] if t['side'] == 1 else 1 - POS[t['date']]; x_ = live.get('nthalf' if t['strat'] == 'noisetrend' else 'abhalf')
+            if x_ is not None and p_ < live['midm']:
+                if x_ <= 0: continue
+                t = dict(t, scale=t.get('scale', 1.0) * x_)
         if nofomc and t['date'] in c.FOMC: continue                          # batch 91: no rule trades on Fed decision days
         if cfdcap is not None and t['cost'] + SPREAD * t['entry'] / t['risk_pts'] > cfdcap: continue   # batch 102: Argon's cost cap on the CFD's costs
         lfr = (live or {}).get('lagfrac', 0.0); mv_ = TF.get(f"{t['strat']}|{t['date']}|{t['entry_min']}") if TF else None
@@ -398,6 +439,7 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                         k_ = next((z for z, u in enumerate(keep) if u['strat'] == 'quantlab' and u['entry_min'] <= t['entry_min'] < u['exit_min']), None); cu_ = handover(keep[k_], t['entry_min']) if k_ is not None else None
                         if cu_ is not None: keep[k_] = cu_; room += op_[k_][3]; op_[k_] = (op_[k_][0], t['entry_min']) + tuple(op_[k_][2:])
                     if live.get('qlmax') and t['strat'] == 'quantlab': room = min(room, live['qlmax'])
+                    if t.get('qlin'): room = min(room, live['qlin'])          # batch 205: inside the night, a smaller ticket
                     if live.get('tkmax'): room = min(room, live['tkmax'])           # batch 169: any rule's ticket
                     if nl > room:
                         if room <= 0 or room / nl < 0.1: ex['skipped ' + t['strat']] += 1; WHY[t.get('id0')] = 'cap'; continue
@@ -489,6 +531,8 @@ def _build_rows(c, D, dl, T, O, H, L, C, mins, days, H_, L_, HE, LE, minsE, days
                 return out_
             sh = [(t['entry_min'], t['exit_min'], t['strat']) for t in byday.get(d, []) if t['sym'] == 'NQ' and t['side'] == -1]
             if live and live.get('ghost'): sh += [(a_, b_, 'ghost') for a_, b_ in live['ghost'].get(d, [])]   # batch 121 arm A
+            if live and live.get('cdown') is not None and POS.get(d, 1.0) < live['cdown']: sh.append((live['cdowna'], live['cdownb'], 'down'))   # batch 222: the core steps out of the day when the open stands low in the night's range
+            if live and live.get('cdownr') and random.Random(d).random() < live['cdownr']: sh.append((live['cdowna'], live['cdownb'], 'down'))   # batch 222's placebo: as many mornings, drawn by lot
             if live and live.get('esout'):                                     # batch 117: the core also steps aside during S&P shorts
                 sh += [(t['entry_min'], t['exit_min'], 'es_' + t['strat']) for t in byday.get(d, []) if t['sym'] == 'ES' and t['side'] == -1]
             if AFTER: sh = [(a_, min(b_, 959), s_) for a_, b_, s_ in sh]          # batch 157: the core counts as back at the cash close

@@ -1,0 +1,36 @@
+name: One-off analysis - batch 219 (does one market tell where another goes next)
+on:
+  workflow_dispatch:
+    inputs:
+      grids: {description: "run id of batch 217, whose cached grids are used", required: true}
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas holidays
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-a-${{ inputs.grids }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-b-${{ inputs.grids }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-c-${{ inputs.grids }}"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/map24, key: "map24-d-${{ inputs.grids }}"}
+      - name: Discovery on 2010-2020, then one look at 2021-26
+        run: |
+          ls /tmp/map24 | wc -l
+          python -W ignore analysis/map24x.py scan 2>&1 | tail -n 40 | cut -c1-260
+          python -W ignore analysis/map24x.py confirm 2>&1 | tail -n 30 | cut -c1-420
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/map24x.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 219 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1

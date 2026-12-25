@@ -1,0 +1,48 @@
+name: One-off analysis - look 32 (flow minutes in other markets, free one-minute bars)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ["eurusd 0.9|gbpusd 1.0", "usdjpy 0.9|audusd 1.1", "usdcad 1.0|usdchf 1.1", "eurjpy 1.2|gbpjpy 1.4", "eurgbp 1.2|nzdusd 1.3", "xauusd 1.8|xagusd 4.0", "lightcmdusd 4.0|brentcmdusd 4.0", "deuidxeur 1.3|eusidxeur 1.8", "gbridxgbp 1.6|jpnidxjpy 2.4", "hkgidxhkd 3.0|ausidxaud 2.1", "usa500idxusd 1.3|usatechidxusd 1.3", "usa30idxusd 1.3|ussc2000idxusd 2.0", "audjpy 1.4|euraud 1.6"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: One-minute bars, then the minutes
+        env:
+          M: ${{ matrix.m }}
+        run: |
+          npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -v true -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; mkdir -p /tmp/dk /tmp/fm; echo "$M" | tr '|' '\n' > /tmp/ms
+          while read s c; do for y in $(seq 2012 2026); do echo "$s $y"; done; done < /tmp/ms > /tmp/jobs; xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          while read s c; do python analysis/look32.py $s $c | cut -c1-1500; done < /tmp/ms
+          echo "KEY=$(echo "$M" | tr -c 'a-z0-9\n' '_')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with: {name: "fm-${{ env.KEY }}", path: /tmp/fm}
+  combine:
+    needs: market
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/fm}
+      - run: python analysis/look32.py combine | cut -c1-1500
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/look32.json; git commit -qm "analysis: look 32 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1

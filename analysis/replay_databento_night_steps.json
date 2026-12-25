@@ -1,0 +1,218 @@
+{
+ "days": 1372,
+ "official": 3019,
+ "QuantLab day: did the open break the night?": {
+  "None": 78,
+  "False": 1028,
+  "True": 266
+ },
+ "day_correlation": 0.9937,
+ "day_R_sim": 288.4,
+ "day_R_live": 288.3,
+ "days_off_by_more_than_0_5R": 66,
+ "reasons": {
+  "bot: the opening candle did not break the overnight range": 1028,
+  "bot: 2 Nasdaq rule trades already open": 58,
+  "short day: the bot does not run": 44,
+  "bot: an opposite Nasdaq/S&P rule trade is open": 5,
+  "bot: price already 0.69R past the entry": 2,
+  "bot: exposure cap": 2,
+  "bot: price already 0.71R past the entry": 1,
+  "bot: price already 0.66R past the entry": 1,
+  "bot: price already 0.64R past the entry": 1,
+  "bot: price already 0.65R past the entry": 1,
+  "bot: price already 0.62R past the entry": 1,
+  "bot: price already 0.88R past the entry": 1,
+  "bot: price already 0.54R past the entry": 1,
+  "bot: price already 0.67R past the entry": 1,
+  "bot: price already 0.78R past the entry": 1,
+  "bot: price already 0.93R past the entry": 1,
+  "bot: price already 0.74R past the entry": 1,
+  "bot: price already 0.72R past the entry": 1
+ },
+ "rules": {
+  "atrband": {
+   "official": 838,
+   "both": 787,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 51,
+   "simR": 40.2,
+   "liveR": 38.8,
+   "mean_diff": -0.0018,
+   "median_abs_diff": 0.0581,
+   "over_0_25R": 16,
+   "size_diff_mean": 0.0012,
+   "size_off_5pct": 2,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 686,
+     "mean": -0.0021,
+     "big": 16
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 93,
+     "mean": -0.0005,
+     "big": 0
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 7,
+     "mean": 0.0053,
+     "big": 0
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 1,
+     "mean": -0.0045,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 687,
+    "('stop', 'same')": 100
+   }
+  },
+  "expiry": {
+   "official": 136,
+   "both": 136,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 0,
+   "simR": 25.5,
+   "liveR": 25.7,
+   "mean_diff": 0.0017,
+   "median_abs_diff": 0.0086,
+   "over_0_25R": 0,
+   "size_diff_mean": 0.005,
+   "size_off_5pct": 0,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 100,
+     "mean": 0.0032,
+     "big": 0
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 36,
+     "mean": -0.0025,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 100,
+    "('stop', 'same')": 36
+   }
+  },
+  "noisetrend": {
+   "official": 751,
+   "both": 727,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 24,
+   "simR": 168.0,
+   "liveR": 166.3,
+   "mean_diff": -0.0023,
+   "median_abs_diff": 0.0089,
+   "over_0_25R": 120,
+   "size_diff_mean": 0.001,
+   "size_off_5pct": 2,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot stop, same minute, simulator stop": {
+     "n": 386,
+     "mean": -0.0007,
+     "big": 0
+    },
+    "bot market, next minute, simulator rule": {
+     "n": 324,
+     "mean": -0.0042,
+     "big": 120
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 14,
+     "mean": -0.0116,
+     "big": 0
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 3,
+     "mean": 0.0366,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('stop', 'same')": 400,
+    "('market', 'next')": 327
+   }
+  },
+  "quantlab": {
+   "official": 1294,
+   "both": 262,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 1032,
+   "simR": 54.7,
+   "liveR": 57.5,
+   "mean_diff": 0.0106,
+   "median_abs_diff": 0.0158,
+   "over_0_25R": 24,
+   "size_diff_mean": 0.0002,
+   "size_off_5pct": 0,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot stop, same minute, simulator stop": {
+     "n": 106,
+     "mean": 0.0054,
+     "big": 0
+    },
+    "bot market, next minute, simulator rule": {
+     "n": 111,
+     "mean": 0.005,
+     "big": 9
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 20,
+     "mean": -0.0763,
+     "big": 2
+    },
+    "bot market, later, simulator rule": {
+     "n": 22,
+     "mean": 0.203,
+     "big": 10
+    },
+    "bot stop, later, simulator rule": {
+     "n": 2,
+     "mean": -0.4622,
+     "big": 2
+    },
+    "bot stop, next minute, simulator rule": {
+     "n": 1,
+     "mean": -0.3792,
+     "big": 1
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('stop', 'same')": 126,
+    "('market', 'next')": 111,
+    "('market', 'other')": 22,
+    "('stop', 'other')": 2,
+    "('stop', 'next')": 1
+   }
+  }
+ }
+}

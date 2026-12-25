@@ -1,0 +1,32 @@
+name: One-off analysis - batch 203 (QuantLab only when the opening move is bigger than normal)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays
+      - name: Both markets, both eras
+        env:
+          ARGON_FULL: '1'
+        run: |
+          for e in lockbox2010 databento; do for s in NQ ES; do (ARGON_DATA=$e python analysis/batch203.py run $s > /tmp/log_$e$s.txt 2>&1 || { echo FAILED $e $s; tail -n 30 /tmp/log_$e$s.txt; }) & done; done; wait
+          python analysis/batch203.py combine | tail -n 2 | cut -c1-1500
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/batch203.json; git commit -qm "analysis: batch 203 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1

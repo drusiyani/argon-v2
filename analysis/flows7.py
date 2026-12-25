@@ -55,4 +55,7 @@ def main():
     for i, j in (('au', 'eu'), ('au', 'nq'), ('eu', 'nq')): c = [(v[i], v[j]) for v in res.values() if i in v and j in v]; S[f'corr {i}/{j}'] = round(stt.correlation([x[0] for x in c], [x[1] for x in c]), 3) if len(c) > 50 else None
     json.dump(S, open(f'{A}/flows7_summary.json', 'w'), indent=1); [print(k, v) for k, v in S.items()]
 if __name__ == '__main__':
-    import sys; nq() if sys.argv[1:] == ['nq'] else main()
+    import sys
+    if sys.argv[1:] == ['nq']: nq()
+    elif sys.argv[1:] == ['eu']: run('eurusd', 'eu', (2, 0), (8, 0), -1, lambda p: 0.7e-4, False); json.dump(res, open('/tmp/flows7.json', 'w')); print(len(res), 'days, the first program')   # batch 199: only the leg that passed
+    else: main()

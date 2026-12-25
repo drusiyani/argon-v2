@@ -1,0 +1,7 @@
+# Batch 219 pre-registration (main session, 24 Dec 2026 ~23:20 UTC) - does one market tell where another goes next?
+
+The second half of b217's search, on the same 15-minute grids of the same 27 markets at the same real costs; written before b217's result is known. Asia trades first, then Europe, then New York: if news reaches markets one after the other, the move of one should show up later in another.
+CELLS: at every full hour from 19:30 to 15:30 New York time, for every ordered pair of different markets: the leader's move over the last hour, the last four hours or since 18:30 (always, or only if larger than its usual size); follow it or fade it in the other market for one hour, four hours or until 16:00. Entry one minute after the hour, nothing held past 16:45. After cost, each trade in units of the
+window's usual size over the 60 days before.
+DISCOVERY 2010-2020 only. CANDIDATE: after cost t of at least 4.0 (a quarter of a million cells are looked at, so the bar is higher than b217's 3.0), at least 1.5 in each half, at least 300 trades; per target market and direction only the best of cells whose holding times overlap, at most two per target; at most 20 in all.
+CONFIRMED: in 2021-26 after cost t of at least 2.0 and positive at 1.5x cost. THE BASKET of all candidates: Sharpe after cost at least 0.7 and t at least 1.65 in 2021-26. What is confirmed goes through the same further tests as in b217 before anybody talks about the account.

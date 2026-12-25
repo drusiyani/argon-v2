@@ -1,0 +1,9 @@
+# Batch 202 pre-registration (main session, 24 Dec 2026 ~12:00 UTC) - a QuantLab that can choose a looser exit
+
+Written after a third look at the Nasdaq 2010-2020 (analysis/ql_look3_lockbox2010_NQ.json) and before any of this was run on 2021-26 or the S&P 500. In b200 the loose exit (stop at half a day's range, trail 4 x what the same five minutes normally move) was far better than today's in 2010-20 and level with it in 2021-26: neither is right for good, and QuantLab already
+re-picks its exit every month. The look: judging that monthly pick at a constant size (bp) instead of in R changes nothing by itself, a first stop on a one-minute close instead of a touch changes nothing, no stop in the first five minutes is worse; putting two loose exits into the pool helps in both halves.
+P = today's entry; pool of eight exits: today's six plus stop at 0.5 of the average day's range with a trail of 3 x and of 4 x the same clock slot's average range; every month the one with the best six months at a constant size; only strong mornings (b200's C: the opening candle points the trade's way and closes at least 0.05 of a day's range from its average).
+Unit as in b200: net bp at a constant size, 1.3 bp a round trip, annual Sharpe ratio.
+P GOES ON (to its own account test, b203) only if ALL hold: above today's rule on the Nasdaq 2021-26 and on the S&P 500 2010-26; above C (today's exits, strong mornings) on the Nasdaq 2010-26 and on the S&P 500 2010-26, otherwise the extra parts are not worth having; mean above zero on the Nasdaq in 2021-23 and 2024-26 and on the S&P 500 in at least two of
+2010-15 / 2015-20 / 2021-26; and at least four of six neighbours above today's rule on the Nasdaq 2021-26 (one loose exit only; trails of 2.5 and 3.5; trails of 3.5 and 5; looking back 4 months; 9 months; strong at 0.08).
+Known weakness, said now: the loose exits and C have been seen on 2021-26 one by one (b200); only their combination by the monthly pick has not.

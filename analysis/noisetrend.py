@@ -57,6 +57,25 @@ def one(c, s, d, side, e, atr5, exit='plain', flat=955, stopk=2.0):
 def trades(c, s='NQ', exit='plain'):
     return [t for t in (one(c, s, *x, exit=exit) for x in signals(c, s)) if t]
 
+def waited(c, s='NQ', k=.5, stp=1.0, last=930, scale=None):
+    """Batch 223: the same signals, but no ticket until a minute has closed k x R past the first entry (R = its 2 ATR) with that trade still open.
+    In at the next minute's open, stop stp x R behind, out 15:55."""
+    P = c.prep(s); T, O, H, L, C, n, mins, days, wd = P; TK = c.SL[s]; out = []
+    for d, side, e, a in signals(c, s):
+        t = one(c, s, d, side, e, a)
+        if not t: continue
+        r, en, x, j = t['risk_pts'], t['entry'], e, None
+        while x < n and days[x] == d and mins[x] <= t['exit_min'] and mins[x] < last:
+            if (C[x] - en) * side >= k * r: j = x; break
+            x += 1
+        if j is None or j + 1 >= n or days[j + 1] != d: continue
+        i0 = j + 1; entry = O[i0] + side * TK; risk = stp * r; sess = []; x = i0
+        while x < n and days[x] == d and mins[x] < 956: sess.append(x); x += 1
+        if not sess: continue
+        pnl, x = c.walkx(P, s, sess, side, entry, entry - side * risk, risk); u = c.trade('noisetrend', s, d, 0, side, mins[i0], mins[x], risk, pnl, entry)
+        if u: u['first_min'] = t['entry_min']; out.append(dict(u, scale=scale) if scale else u)
+    return out
+
 def report(c, first='2015-09-01', runs=1000):
     """Own-R checks for the decision: by year and side, +1 point of cost, coin flips (raw outcomes saved for both sides), ES."""
     import random

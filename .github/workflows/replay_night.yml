@@ -1,0 +1,49 @@
+name: Software check - a branch of the order code (not live) replayed over both eras
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {description: "branch whose prop/ is replayed", default: "ql-night"}
+      opts: {description: "extra simulator options, both stages (start with a comma)", default: ""}
+      tag: {description: "file tag", default: "night"}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy yfinance lxml holidays pandas ctrader-open-api
+      - name: Per-day records, both private eras (kept in /tmp) - the steps and the funded stage of batch 206's pick
+        env:
+          OPTS: ${{ inputs.opts }}
+        run: |
+          export DIAG_TAG=replaynight; export CHAL_VARIANTS="rp:expoall=8,expor=0.009,corex=1,dumptr=1,lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,nwin=3,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,nt=plain,qlmax=2.5,drop=noiseband,qlnight=0${OPTS};rf:expoall=8,expor=0.007,corex=0.75,dumptr=1,lagfrac=0.1,slipcap=0.5,slipql=1,nofomc=1,news=1,nwin=3,fit=1,lagfix=1,qcap=1,noopp=1,esout=1,maxopen=2,diagr=1,nt=plain,drop=noiseband+quantlab${OPTS}"
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
+          (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
+          wait; grep -h "trades kept" /tmp/bL.txt /tmp/bD.txt
+      - name: The branch's order code (NOT live), minute by minute against the simulator
+        env:
+          BRANCH: ${{ inputs.branch }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          git fetch -q origin "$BRANCH"; git checkout -q FETCH_HEAD -- prop; grep -n "^QL_\|^NT_NIGHT\|^SIZES\|^GUARD_TOTAL" prop/rules.py prop/bot.py | cut -c1-140; export ARGON_FULL=1 RP_NIGHT=1
+          for e in lockbox2010 databento; do
+            (ARGON_DATA=$e RP_VAR=rp RP_K=.009 RP_CORE=1.0 RP_PHASE=step1 RP_TAG=_${TAG}_steps python analysis/replay.py > /tmp/log_s$e.txt 2>&1 || { echo FAILED s $e; tail -n 40 /tmp/log_s$e.txt; }) &
+            (ARGON_DATA=$e RP_VAR=rf RP_K=.007 RP_CORE=0.75 RP_PHASE=funded RP_TAG=_${TAG}_funded python analysis/replay.py > /tmp/log_f$e.txt 2>&1 || { echo FAILED f $e; tail -n 40 /tmp/log_f$e.txt; }) &
+          done; wait; grep -h SHORT /tmp/log_*.txt | cut -c1-900; git reset -q --hard HEAD   # the branch code never reaches main from here
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/replay_*.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: the branch's order code replayed against the simulator" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1

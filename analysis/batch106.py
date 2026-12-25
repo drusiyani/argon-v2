@@ -32,6 +32,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     wp = opt.get('wp'); wpd = np.zeros(N, np.int64); wsum = np.zeros(N); wmax = np.zeros(N); wref = np.ones(N)   # batch 166: the Winter Plan's payouts
     rec = opt.get('rec'); RL = []                                                 # leaks.py: every account-day as it was (changes no number)
     if rec is not None: rec.append(RL)
+    if opt.get('start'): eq[:] = opt['start']['eq']; prof[:] = opt['start']['prof']; cu[:] = opt['start'].get('cu', 0.0)   # now_look.py: the first account as it stands today (balance = eq - cu)
     dg = opt.get('dg'); DG = np.zeros(6)                                              # batch 188: (how the day stop fires, level, slippage); account-days, stops, accounts lost by the day's 5%, of these no stop seen, sum of the stops' results, lost at the server's midnight
     two = opt.get('two')                                                          # batch 165: the funded stage has its own day records (R2, HA_fa2, ...)
     rn = opt.get('renew'); T_END = TT if rn else b1.T_CAMP; nref = np.zeros(N); fday_all = 0; npay_all = 0   # batch 160: a lost funded account is replaced too, to the horizon
@@ -43,6 +44,9 @@ def campaign(day, cfg, idx, opt, retry=True):
         m = np.ones(N)
         if opt.get('throttle'): m *= np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0)
         if opt.get('ft'): m *= np.where(f3, np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0), 1.0)   # batch 108: funded-only throttle
+        cu_ = opt.get('cush')                                                          # batch 211: everything sized with the cushion: (slope below the start, slope above it, least, most, 'all' | 's' steps | 'f' funded)
+        if cu_: cm_ = np.clip(1.0 + np.where(eq < 1, cu_[0], cu_[1]) * (eq - 1.0) / b.MAXLOSS, cu_[2], cu_[3]); m *= cm_ if cu_[4] == 'all' else np.where(f3 if cu_[4] == 'f' else ~f3, cm_, 1.0)
+        if opt.get('sz'): m *= np.where(f3, opt['sz'][1], opt['sz'][0])                  # batch 225: everything at a fixed share of its size (steps, funded)
         la = opt.get('lock_at', 0.75)
         lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
@@ -60,11 +64,20 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('brake_funded_only') and opt.get('dd98'):                           # batch 135 (Gemini): Steps brake only while under 98%
             m *= np.where(f3 | (eq < 0.98), br_, 1.0)
         else: m *= np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+        po = opt.get('pol')                                                             # batch 221: core and ticket multipliers from a table (stage, three good days in or not, equity)
+        if po:                                                                          # in place of lock-in, step 2 and cushion; the vol brake stays on top
+            st_ = np.clip(ph, 1, 3) - 1; g3_ = prof >= b.MIN_PROF; mcp = np.ones(N); m_nb = np.ones(N); bb_ = np.where(f3, br_, 1.0) if opt.get('brake_funded_only') else br_
+            for a_ in range(3):
+                for n_ in (0, 1):
+                    z_ = (st_ == a_) & (g3_ == bool(n_)); mcp[z_] = np.interp(eq[z_], po['x'], po['mc'][a_][n_]); m_nb[z_] = np.interp(eq[z_], po['x'], po['mr'][a_][n_])
+            m = m_nb * bb_
         kx = np.where(ph == 1, opt.get('kx1', 1.0), np.where(ph == 2, opt.get('kx2', 1.0), 1.0))
-        e = m * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
+        e = (mcp * bb_ if po else m) * pick('c') * day[opt.get('wc', 'w')][j]                              # batch 110: optional other core weight
+        if opt.get('corelow'): e = e * np.where(day[opt['corelow'][0]][j] > 0, 1.0, opt['corelow'][1])   # batch 224: the core at x times its size while yesterday's close is below its own average
         rv = np.clip(1.0 / np.maximum(day[opt.get('rvw', 'w')][j], 1e-6), *opt['rules_vxn'])   # batch 131: rvw = weight from another VXN print
         if opt.get('rvabs'): rv = np.clip(day['vxn'][j] / opt['rvabs'][0], *opt['rvabs'][1:])   # batch 119: absolute VXN level, not vs its median
         kk = m * kx * rv * pick('k') / 100
+        if opt.get('kdiv'): kk = kk * np.where(f3, opt['kdiv'][1], opt['kdiv'][0])     # batch 211: day records built for bigger tickets than the ones sized here
         x2 = opt.get('x2')                                                             # batch 122: a second, non-Nasdaq sleeve (key, risk % step1/
         kg = (m_nb if opt.get('got_free') else m) * np.where(f3, x2[3], np.where(ph == 2, x2[2], x2[1])) / 100 if x2 else 0.0   # step2/funded): own size, no VXN
         if opt.get('taper'):                                                           # batch 134 (Dru): once funded, slide from Step 1's
@@ -227,6 +240,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if rn: npay_all += int(npay.sum())
+    if opt.get('ends') and not rn: al_ = ((ph == 3) | (ph == 5)) & ~lost; out.update(alive_end_pct=round(100 * float(al_.mean()), 1), end_account_alive=round(float(macc[al_].mean()) * b.SIZE, 0) if al_.any() else None, net_median=round(float(np.median(net)), 0), net_p10=round(float(np.percentile(net, 10)), 0))   # batch 225
     if dg: out['day_stop'] = dict(per_100_account_days=round(100 * DG[1] / DG[0], 3), lost_to_daily_5_per_100_stops=round(100 * DG[2] / max(1, DG[1]), 2), of_these_never_seen=round(100 * DG[3] / max(1, DG[1]), 2), avg_result_pct=round(100 * DG[4] / max(1, DG[1]), 3), lost_at_midnight=round(100 * DG[5] / max(1, DG[1]), 2))
     if opt.get('rebook'): out['rebooked_per_year'] = round(252 * float(RB[0]) / max(1, RB[1]), 1)
     if opt.get('cl'): out['carried'] = dict(over_1pct=round(CL[0] / CL[4], 4), over_2pct=round(CL[1] / CL[4], 4), day_stops_with=round(CL[2] / CL[4], 5), day_stops=round(CL[3] / CL[4], 5))

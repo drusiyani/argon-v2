@@ -9,154 +9,98 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-23",
-  "made_at": "08:47",
+  "date": "2026-12-24",
+  "made_at": "08:50",
   "late": false,
   "ai": {
    "size": 0.5,
-   "trend_probability": 41.0,
+   "trend_probability": 25.0,
    "veto": null,
-   "reason": "The strong 5-day rally (RSI5 86.6, +8%), mid VIX and a quiet overnight range point toward fading, long-gamma chop, but headlines suggest November inflation data came out this morning, which favors momentum. With mixed signals and my weak track record (34% hit rate, Brier worse than a coin flip), I'm staying at normal size."
+   "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
   },
   "dumb_size": 1.0,
   "ai_size_used": 0.5,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 39.2,
+   "trend_probability": 25.2,
    "size": 0.5,
    "members": {
     "claude": {
-     "trend_probability": 40.0,
-     "size": 0.5,
-     "reason": "The extreme 5-day rally (+8%, RSI5 86.6) points to long-gamma, fading conditions, and with mid-range VIX, near-average ranges and a quiet overnight session, chop looks more likely. Headlines suggest CPI came out at 8:30, which gives some macro-day support, but it is mostly priced in, and my weak calibration argues for half size rather than skipping."
+     "trend_probability": 20.0,
+     "size": 0.0,
+     "reason": "Nearly every anti-momentum condition is present: RSI5 at 85.7 after a 7.2% five-day rally, VIX at the 19th percentile, below-average ranges, a tiny overnight range, no catalyst, and a thin, likely shortened Christmas Eve session. My recent 0.5x chop calls still lost money, so sitting out is the better choice today."
     },
     "gemini": {
-     "trend_probability": 38.0,
+     "trend_probability": 26.0,
      "size": 0.5,
-     "reason": "An extended five-day rally (+8.02%, RSI5 at 86.6) puts dealers in a long-gamma regime where intraday moves tend to fade, reinforced by a moderate VIX (17.03) and a quiet overnight session despite morning inflation headlines. Given these headwinds for momentum and a noisy forecasting track record, scaling down to 0.5x is appropriate rather than skipping entirely."
+     "reason": "Every checklist indicator favors mean-reverting chop: VIX is in its 19th percentile, recent and overnight ranges are compressed, RSI5 is severely extended at 85.7 after a 7.2% five-day rally, and there are no scheduled catalysts in thin holiday trading. Given my weak historical hit rate (36%) and the high payoff skew of unexpected trend days, reducing size to 0.5x is preferable to a full skip."
     },
     "gpt": {
-     "trend_probability": 40.0,
+     "trend_probability": 30.0,
      "size": 0.5,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while moderate VIX and near-average ranges provide little support for unusually strong momentum. Inflation headlines suggest an unconfirmed catalyst; given weak forecast calibration and the cost of missing trend winners, reduce size rather than skip."
+     "reason": "Low VIX, subdued recent and overnight ranges, and a steep five-day rally with RSI5 at 85.7 favor chop, with no tracked scheduled catalyst for sustained movement. My weak forecasting calibration and the cost of missing strong trend days favor half-size rather than a full skip."
     },
     "kimi": {
-     "trend_probability": 39.0,
+     "trend_probability": 25.0,
      "size": 0.5,
-     "reason": "The +8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while VIX 17 and a quiet overnight session offer limited momentum support. Inflation headlines leave some catalyst risk, so half size is preferable to skipping."
+     "reason": "The extended five-day rally (RSI5 85.7), low VIX, subdued ranges, flat overnight trade, and lack of catalysts strongly favor chop. Reduced size is preferable to skipping entirely given the possibility of missing occasional large trend days."
     }
    }
   },
   "random_size": 1.5,
   "headlines": [
-   "[Yahoo Finance, Wed 08:30] Why Did Coherent Stock Move On Tuesday?",
-   "[MarketWatch, Wed 08:36] Cheaper gas took the edge off inflation in November, but price pressures still bedevil the economy",
-   "[Reuters (Finnhub), Wed 07:50] Gold holds steady ahead of key US inflation data - Reuters",
-   "[CNBC (Finnhub), Wed 07:00] A new class of drugs could reshape treatment for a common blood cancer. J&J is leading the race",
-   "[Yahoo Finance, Wed 08:30] Why Did Teradyne Stock Fall?",
-   "[MarketWatch, Wed 08:30] Retailers are patenting tech that could use your data to set in-store prices \u2014 and takes it further online"
+   "[Yahoo Finance, Thu 08:26] Exchange-Traded Funds, Equity Futures Edge Higher Pre-Bell Thursday Amid Holiday-Shortened Week",
+   "[MarketWatch, Thu 08:15] Is it fair to ask a family member for a loan right before Christmas?",
+   "[CNBC (Finnhub), Thu 08:00] Business is booming in the year-round Christmas town",
+   "[Reuters (Finnhub), Thu 07:11] Oil steadies as Trump eases Iran fears amid tanker attacks - Reuters",
+   "[Yahoo Finance, Thu 08:20] Is HPE Stock Paying You Enough For Its Swings?",
+   "[MarketWatch, Thu 08:15] The stock market hasn\u2019t bottomed yet. Here\u2019s why I\u2019m buying anyway."
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 41.0,
+     "trend_probability": 25.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The strong 5-day rally (RSI5 86.6, +8%), mid VIX and a quiet overnight range point toward fading, long-gamma chop, but headlines suggest November inflation data came out this morning, which favors momentum. With mixed signals and my weak track record (34% hit rate, Brier worse than a coin flip), I'm staying at normal size."
+     "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
     },
     "gemini": {
-     "trend_probability": 35.0,
-     "size": 0.5,
+     "trend_probability": 18.0,
+     "size": 0.0,
      "veto": null,
-     "reason": "An extreme five-day rally (+8.02%, RSI5 at 86.6) leaves dealers long gamma, while a quiet overnight session (-0.09%, 0.47x average range) and below-median VIX (17.03) favor mean-reverting chop over trend continuation. Given our modest forecasting track record and the positive skew of trend days, we scale down to 0.5x rather than skipping entirely."
+     "reason": "Every anti-momentum condition is present today: an extreme 5-day rally (+7.21%, RSI5 at 85.7) puts dealers deeply in long-gamma territory where moves fade, while VIX sits at the 19th percentile (15.47) with a tiny overnight range (0.27x average). Combined with no scheduled catalysts and thin pre-Christmas holiday trading, chop and losing momentum trades are clearly much more likely than on a normal day."
     },
     "gpt": {
-     "trend_probability": 42.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while VIX 17 and a 0.93 range ratio provide limited volatility support for momentum. With no confirmed tracked catalyst and weak past forecasting calibration, lean toward chop at half size rather than skip entirely."
+     "reason": "Low-percentile VIX, below-average ranges, and an extended five-day rally favor chop, with no tracked scheduled catalyst for sustained movement. Weak historical calibration and the cost of missing occasional strong trends favor reduced exposure rather than a full-day skip."
     },
     "kimi": {
-     "trend_probability": 35.0,
+     "trend_probability": 27.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while moderate VIX, near-average ranges, and a flat overnight session provide little continuation catalyst. No tracked event or veto condition is present."
+     "reason": "Low VIX, subdued recent and overnight ranges, and an overbought 7.2% five-day rally favor mean reversion rather than follow-through. With no scheduled catalyst and only priced-in holiday-thin news, chop is substantially more likely, though not enough to skip entirely."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 38.2,
+   "trend_probability": 25.5,
    "size": 0.5
   },
   "inputs": {
-   "vix": 17.03,
-   "vix_1y_percentile": 43,
-   "range_ratio": 0.93,
-   "rsi5": 86.6,
-   "overnight_change_pct": -0.09,
+   "vix": 15.47,
+   "vix_1y_percentile": 19,
+   "range_ratio": 0.85,
+   "rsi5": 85.7,
+   "overnight_change_pct": 0.03,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
   }
  },
  "daytype_history": [
-  {
-   "date": "2026-11-10",
-   "made_at": "08:47",
-   "late": false,
-   "ai": {
-    "size": 1.5,
-    "trend_probability": 70.0,
-    "veto": null,
-    "reason": "Several trend signals line up: a hot CPI print (a macro-release day the calendar missed) that headlines say seals a Fed hike, elevated VIX (83rd percentile), yesterday's range at 1.72x average, and a neutral RSI5 with no rally to fade. I'm holding at 1.5x rather than 2x because the overnight range w"
-   },
-   "dumb_size": 2.0,
-   "ai_size_used": 1.5,
-   "shadow": true,
-   "council_r2": {
-    "counted": false,
-    "trend_probability": null,
-    "size": null,
-    "members": {}
-   },
-   "random_size": 1.5,
-   "headlines": [
-    "[Yahoo Finance, Tue 08:28] Stock Futures Mostly Up Ahead of Key Consumer Inflation Report",
-    "[Yahoo Finance, Tue 08:10] US Stock Market Today: S&P 500 Futures Edge Higher On Key CPI Focus",
-    "[Yahoo Finance, Tue 08:09] Bill Ackman and Warren Buffett Both Have the Same Warning About the Stock Market",
-    "[Yahoo Finance, Tue 08:08] Canadian Stock Market Today: TSX Futures Nudge Higher On Crucial US Inflation Test",
-    "[Yahoo Finance, Tue 08:04] Premarket movers: Sanmina, AAON surge; Hims & Hers, Rocket Lab fall",
-    "[Yahoo Finance, Tue 08:38] CPI Inflation Stays Hot, Sealing Fed Rate Hike After Hawkish Waller; S&P 500 Falls (Live Coverage)"
-   ],
-   "council": {
-    "members": {
-     "claude": {
-      "trend_probability": 70.0,
-      "size": 1.5,
-      "veto": null,
-      "reason": "Several trend signals line up: a hot CPI print (a macro-release day the calendar missed) that headlines say seals a Fed hike, elevated VIX (83rd percentile), yesterday's range at 1.72x average, and a neutral RSI5 with no rally to fade."
-     },
-     "gemini": null,
-     "gpt": null,
-     "deepseek": null
-    },
-    "answered": 1,
-    "counted": false,
-    "trend_probability": null,
-    "size": null
-   },
-   "inputs": {
-    "vix": 20.62,
-    "vix_1y_percentile": 83,
-    "range_ratio": 1.72,
-    "rsi5": 48.4,
-    "overnight_change_pct": -0.9,
-    "calendar": [
-     "nothing scheduled that Argon tracks"
-    ]
-   }
-  },
   {
    "date": "2026-11-11",
    "made_at": "08:47",
@@ -2552,6 +2496,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-24",
+   "made_at": "08:50",
+   "late": false,
+   "ai": {
+    "size": 0.5,
+    "trend_probability": 25.0,
+    "veto": null,
+    "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
+   },
+   "dumb_size": 1.0,
+   "ai_size_used": 0.5,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 25.2,
+    "size": 0.5,
+    "members": {
+     "claude": {
+      "trend_probability": 20.0,
+      "size": 0.0,
+      "reason": "Nearly every anti-momentum condition is present: RSI5 at 85.7 after a 7.2% five-day rally, VIX at the 19th percentile, below-average ranges, a tiny overnight range, no catalyst, and a thin, likely shortened Christmas Eve session. My recent 0.5x chop calls still lost money, so sitting out is the better choice today."
+     },
+     "gemini": {
+      "trend_probability": 26.0,
+      "size": 0.5,
+      "reason": "Every checklist indicator favors mean-reverting chop: VIX is in its 19th percentile, recent and overnight ranges are compressed, RSI5 is severely extended at 85.7 after a 7.2% five-day rally, and there are no scheduled catalysts in thin holiday trading. Given my weak historical hit rate (36%) and the high payoff skew of unexpected trend days, reducing size to 0.5x is preferable to a full skip."
+     },
+     "gpt": {
+      "trend_probability": 30.0,
+      "size": 0.5,
+      "reason": "Low VIX, subdued recent and overnight ranges, and a steep five-day rally with RSI5 at 85.7 favor chop, with no tracked scheduled catalyst for sustained movement. My weak forecasting calibration and the cost of missing strong trend days favor half-size rather than a full skip."
+     },
+     "kimi": {
+      "trend_probability": 25.0,
+      "size": 0.5,
+      "reason": "The extended five-day rally (RSI5 85.7), low VIX, subdued ranges, flat overnight trade, and lack of catalysts strongly favor chop. Reduced size is preferable to skipping entirely given the possibility of missing occasional large trend days."
+     }
+    }
+   },
+   "random_size": 1.5,
+   "headlines": [
+    "[Yahoo Finance, Thu 08:26] Exchange-Traded Funds, Equity Futures Edge Higher Pre-Bell Thursday Amid Holiday-Shortened Week",
+    "[MarketWatch, Thu 08:15] Is it fair to ask a family member for a loan right before Christmas?",
+    "[CNBC (Finnhub), Thu 08:00] Business is booming in the year-round Christmas town",
+    "[Reuters (Finnhub), Thu 07:11] Oil steadies as Trump eases Iran fears amid tanker attacks - Reuters",
+    "[Yahoo Finance, Thu 08:20] Is HPE Stock Paying You Enough For Its Swings?",
+    "[MarketWatch, Thu 08:15] The stock market hasn\u2019t bottomed yet. Here\u2019s why I\u2019m buying anyway."
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 25.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
+     },
+     "gemini": {
+      "trend_probability": 18.0,
+      "size": 0.0,
+      "veto": null,
+      "reason": "Every anti-momentum condition is present today: an extreme 5-day rally (+7.21%, RSI5 at 85.7) puts dealers deeply in long-gamma territory where moves fade, while VIX sits at the 19th percentile (15.47) with a tiny overnight range (0.27x average). Combined with no scheduled catalysts and thin pre-Christmas holiday trading, chop and losing momentum trades are clearly much more likely than on a normal day."
+     },
+     "gpt": {
+      "trend_probability": 32.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Low-percentile VIX, below-average ranges, and an extended five-day rally favor chop, with no tracked scheduled catalyst for sustained movement. Weak historical calibration and the cost of missing occasional strong trends favor reduced exposure rather than a full-day skip."
+     },
+     "kimi": {
+      "trend_probability": 27.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Low VIX, subdued recent and overnight ranges, and an overbought 7.2% five-day rally favor mean reversion rather than follow-through. With no scheduled catalyst and only priced-in holiday-thin news, chop is substantially more likely, though not enough to skip entirely."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 25.5,
+    "size": 0.5
+   },
+   "inputs": {
+    "vix": 15.47,
+    "vix_1y_percentile": 19,
+    "range_ratio": 0.85,
+    "rsi5": 85.7,
+    "overnight_change_pct": 0.03,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2604,9 +2640,9 @@
   "brier": null
  },
  "book": {
-  "final": 1563972,
-  "a_year": 64.9,
-  "sharpe": 1.25,
+  "final": 1602656,
+  "a_year": 65.6,
+  "sharpe": 1.26,
   "worst_drop": -32.2,
   "risk_pct": 1.0,
   "window": [
@@ -2626,29 +2662,29 @@
  "kronos": {
   "NQ": {
    "direction": "down",
-   "confidence": 1.0,
+   "confidence": 0.6,
    "horizon": "1h",
-   "updated": "2026-12-23T18:39Z"
+   "updated": "2026-12-25T05:12Z"
   },
   "ES": {
    "direction": "down",
    "confidence": 1.0,
    "horizon": "1h",
-   "updated": "2026-12-23T18:39Z"
+   "updated": "2026-12-25T05:12Z"
   },
   "YM": {
    "direction": "down",
    "confidence": 1.0,
    "horizon": "1h",
-   "updated": "2026-12-23T18:39Z"
+   "updated": "2026-12-25T05:12Z"
   },
   "RTY": {
-   "direction": "up",
-   "confidence": 0.8,
+   "direction": "down",
+   "confidence": 1.0,
    "horizon": "1h",
-   "updated": "2026-12-23T18:39Z"
+   "updated": "2026-12-25T05:13Z"
   }
  },
- "checked": "2026-12-23 18:30 UTC",
- "updated": "2026-12-23 18:40 UTC"
+ "checked": "2026-12-25 05:00 UTC",
+ "updated": "2026-12-25 05:13 UTC"
 }

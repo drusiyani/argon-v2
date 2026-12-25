@@ -1,0 +1,181 @@
+{
+ "days": 1372,
+ "official": 3019,
+ "QuantLab day: did the open break the night?": {
+  "None": 78,
+  "False": 1028,
+  "True": 266
+ },
+ "day_correlation": 0.993,
+ "day_R_sim": 279.2,
+ "day_R_live": 274.6,
+ "days_off_by_more_than_0_5R": 52,
+ "reasons": {
+  "bot: the opening candle did not break the overnight range": 1028,
+  "bot: QuantLab is off in this stage": 266,
+  "bot: against the night's side: the opening candle closed in the o": 204,
+  "short day: the bot does not run": 44,
+  "bot: 2 Nasdaq rule trades already open": 10,
+  "bot: price already 0.69R past the entry": 2,
+  "bot: price already 0.71R past the entry": 1,
+  "bot: price already 0.66R past the entry": 1,
+  "bot: price already 0.64R past the entry": 1,
+  "bot: price already 0.65R past the entry": 1,
+  "bot: price already 0.62R past the entry": 1,
+  "bot: price already 0.88R past the entry": 1,
+  "bot: an opposite Nasdaq/S&P rule trade is open": 1,
+  "bot: price already 0.54R past the entry": 1,
+  "bot: price already 0.78R past the entry": 1,
+  "bot: price already 0.93R past the entry": 1,
+  "bot: price already 0.74R past the entry": 1,
+  "bot: price already 0.72R past the entry": 1
+ },
+ "rules": {
+  "atrband": {
+   "official": 838,
+   "both": 830,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 8,
+   "simR": 51.1,
+   "liveR": 49.9,
+   "mean_diff": -0.0015,
+   "median_abs_diff": 0.0578,
+   "over_0_25R": 17,
+   "size_diff_mean": 0.0006,
+   "size_off_5pct": 1,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 721,
+     "mean": -0.0017,
+     "big": 17
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 100,
+     "mean": -0.0004,
+     "big": 0
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 8,
+     "mean": 0.0067,
+     "big": 0
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 1,
+     "mean": 0.002,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 722,
+    "('stop', 'same')": 108
+   }
+  },
+  "expiry": {
+   "official": 136,
+   "both": 136,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 0,
+   "simR": 25.5,
+   "liveR": 25.6,
+   "mean_diff": 0.0009,
+   "median_abs_diff": 0.0087,
+   "over_0_25R": 0,
+   "size_diff_mean": 0.0034,
+   "size_off_5pct": 0,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot market, next minute, simulator rule": {
+     "n": 100,
+     "mean": 0.0024,
+     "big": 0
+    },
+    "bot stop, same minute, simulator stop": {
+     "n": 36,
+     "mean": -0.0032,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('market', 'next')": 100,
+    "('stop', 'same')": 36
+   }
+  },
+  "noisetrend": {
+   "official": 751,
+   "both": 531,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 220,
+   "simR": 202.7,
+   "liveR": 199.1,
+   "mean_diff": -0.0066,
+   "median_abs_diff": 0.0113,
+   "over_0_25R": 103,
+   "size_diff_mean": 0.0012,
+   "size_off_5pct": 2,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {
+    "bot stop, same minute, simulator stop": {
+     "n": 273,
+     "mean": -0.0011,
+     "big": 0
+    },
+    "bot market, next minute, simulator rule": {
+     "n": 245,
+     "mean": -0.0127,
+     "big": 103
+    },
+    "bot stop, same minute, simulator rule": {
+     "n": 11,
+     "mean": -0.014,
+     "big": 0
+    },
+    "bot market, next minute, simulator stop": {
+     "n": 2,
+     "mean": 0.0335,
+     "big": 0
+    }
+   },
+   "other_minute": 0,
+   "exits": {
+    "('stop', 'same')": 284,
+    "('market', 'next')": 247
+   }
+  },
+  "quantlab": {
+   "official": 1294,
+   "both": 0,
+   "only_sim": 0,
+   "only_live": 0,
+   "neither": 1294,
+   "simR": 0,
+   "liveR": 0,
+   "mean_diff": null,
+   "median_abs_diff": null,
+   "over_0_25R": 0,
+   "size_diff_mean": null,
+   "size_off_5pct": 0,
+   "only_simR": 0,
+   "only_liveR": 0,
+   "only_live_why": {},
+   "only_sim_why": {},
+   "diff_by_exit": {},
+   "other_minute": 0,
+   "exits": {}
+  }
+ }
+}

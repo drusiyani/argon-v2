@@ -1,0 +1,113 @@
+name: One-off analysis - look 46 (the machine's tickets on another broker's ticks)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tickets:
+    runs-on: ubuntu-latest
+    env: {M1P: /tmp/m1p, M1O: /tmp/m1o}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-audusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-nzdusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurgbp"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-audjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-euraud"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-xauusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-gbpusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-audusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-nzdusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-gbpjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurgbp"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-audjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-euraud"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-xauusd"}
+      - run: python analysis/batch242.py save
+      - uses: actions/upload-artifact@v4
+        with: {name: "l46tickets", path: /tmp/b242}
+  ticks:
+    needs: tickets
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        m: ["eurusd 2026", "gbpusd 2026", "usdjpy 2026", "usdcad 2026", "eurjpy 2026", "xauusd 2026", "eurusd 2025", "gbpusd 2025", "usdjpy 2025", "usdcad 2025", "eurjpy 2025", "xauusd 2025", "eurusd 2024", "gbpusd 2024", "usdjpy 2024", "usdcad 2024", "eurjpy 2024", "xauusd 2024", "eurusd 2023", "gbpusd 2023", "usdjpy 2023", "usdcad 2023", "eurjpy 2023", "xauusd 2023", "eurusd 2022", "gbpusd 2022", "usdjpy 2022", "usdcad 2022", "eurjpy 2022", "xauusd 2022", "eurusd 2021", "gbpusd 2021", "usdjpy 2021", "usdcad 2021", "eurjpy 2021", "xauusd 2021", "eurusd 2020", "gbpusd 2020", "usdjpy 2020", "usdcad 2020", "eurjpy 2020", "xauusd 2020", "eurusd 2019", "gbpusd 2019", "usdjpy 2019", "usdcad 2019", "eurjpy 2019", "xauusd 2019", "eurusd 2018", "gbpusd 2018", "usdjpy 2018", "usdcad 2018", "eurjpy 2018", "xauusd 2018", "eurusd 2017", "gbpusd 2017", "usdjpy 2017", "usdcad 2017", "eurjpy 2017", "xauusd 2017", "eurusd 2016", "gbpusd 2016", "usdjpy 2016", "usdcad 2016", "eurjpy 2016", "xauusd 2016", "eurusd 2015", "gbpusd 2015", "usdjpy 2015", "usdcad 2015", "eurjpy 2015", "xauusd 2015", "eurusd 2014", "gbpusd 2014", "usdjpy 2014", "usdcad 2014", "eurjpy 2014", "xauusd 2014", "eurusd 2013", "gbpusd 2013", "usdjpy 2013", "usdcad 2013", "eurjpy 2013", "xauusd 2013", "eurusd 2012", "gbpusd 2012", "usdjpy 2012", "usdcad 2012", "eurjpy 2012", "xauusd 2012"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "Y1=$2" >> $GITHUB_ENV; mkdir -p /tmp/m1p /tmp/l46 /tmp/b242
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-${{ env.SYM }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: "l46tickets", path: /tmp/b242}
+      - run: python analysis/look46.py ticks $SYM $Y1
+      - uses: actions/upload-artifact@v4
+        with: {name: "l46-${{ env.SYM }}-${{ env.Y1 }}", path: /tmp/l46}
+  read:
+    needs: ticks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/l46, pattern: "l46-*"}
+      - run: python analysis/look46.py read | cut -c1-1800
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/look46.json; git commit -qm "analysis: look 46 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1

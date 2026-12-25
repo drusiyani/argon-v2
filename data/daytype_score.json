@@ -88,163 +88,163 @@
  },
  "label": "trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00",
  "latest_call": {
-  "date": "2026-12-23",
-  "made_at": "08:47",
+  "date": "2026-12-24",
+  "made_at": "08:50",
   "late": false,
   "inputs": {
-   "yesterday_range_pts": 700.2,
-   "avg20_range_pts": 750.9,
-   "range_ratio": 0.93,
-   "rsi5": 86.6,
-   "last_5_closes_change_pct": 8.02,
-   "overnight_change_pct": -0.09,
-   "overnight_range_vs_avg20": 0.47,
-   "vix": 17.03,
-   "vix_1y_percentile": 43,
+   "yesterday_range_pts": 620.0,
+   "avg20_range_pts": 730.0,
+   "range_ratio": 0.85,
+   "rsi5": 85.7,
+   "last_5_closes_change_pct": 7.21,
+   "overnight_change_pct": 0.03,
+   "overnight_range_vs_avg20": 0.27,
+   "vix": 15.47,
+   "vix_1y_percentile": 19,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ],
    "headlines": [
-    "[Yahoo Finance, Wed 08:30] Why Did Coherent Stock Move On Tuesday?",
-    "[MarketWatch, Wed 08:36] Cheaper gas took the edge off inflation in November, but price pressures still bedevil the economy",
-    "[Reuters (Finnhub), Wed 07:50] Gold holds steady ahead of key US inflation data - Reuters",
-    "[CNBC (Finnhub), Wed 07:00] A new class of drugs could reshape treatment for a common blood cancer. J&J is leading the race",
-    "[Yahoo Finance, Wed 08:30] Why Did Teradyne Stock Fall?",
-    "[MarketWatch, Wed 08:30] Retailers are patenting tech that could use your data to set in-store prices \u2014 and takes it further online",
-    "[Reuters (Finnhub), Wed 07:43] Hezbollah steps up anti-government protests in Lebanon - Reuters",
-    "[CNBC (Finnhub), Wed 07:00] AI enters its voice era as OpenAI, Anthropic and Meta vie to win users",
-    "[Yahoo Finance, Wed 08:26] Meta Just Gained 11% in a Week as AI Stocks Bounced: Take Profits, or Buy More?",
-    "[MarketWatch, Wed 08:15] Is it fair to ask a family member for a loan right before Christmas?",
-    "[Reuters (Finnhub), Wed 07:40] Global shares rise ahead of US inflation data as AI doubts linger - Reuters",
-    "[CNBC (Finnhub), Tue 18:12] Jim Cramer identifies 5 stock market \u2018no-fly zones\u2019 for investors to avoid"
+    "[Yahoo Finance, Thu 08:26] Exchange-Traded Funds, Equity Futures Edge Higher Pre-Bell Thursday Amid Holiday-Shortened Week",
+    "[MarketWatch, Thu 08:15] Is it fair to ask a family member for a loan right before Christmas?",
+    "[CNBC (Finnhub), Thu 08:00] Business is booming in the year-round Christmas town",
+    "[Reuters (Finnhub), Thu 07:11] Oil steadies as Trump eases Iran fears amid tanker attacks - Reuters",
+    "[Yahoo Finance, Thu 08:20] Is HPE Stock Paying You Enough For Its Swings?",
+    "[MarketWatch, Thu 08:15] The stock market hasn\u2019t bottomed yet. Here\u2019s why I\u2019m buying anyway.",
+    "[CNBC (Finnhub), Thu 06:12] 12 anonymous executives predict the events that will shake up sports and media in 2027",
+    "[Reuters (Finnhub), Thu 03:45] Hezbollah suspends Lebanon protests for Christmas holiday - Reuters",
+    "[Yahoo Finance, Thu 08:16] US Equity Futures Higher Following US-China Trade Truce",
+    "[MarketWatch, Thu 08:15] I\u2019m the Secret Santa for an unpopular coworker. Do I buy him a $25 copy of \u2018How to Win Friends and Influence People?\u2019",
+    "[Reuters (Finnhub), Thu 02:16] South African rand inches up in thin holiday trade - Reuters",
+    "[Yahoo Finance, Thu 08:10] Is FTAI Aviation Stock Increasing Your Market Risk?"
    ],
    "headline_flags": []
   },
   "ai": {
    "size": 0.5,
-   "trend_probability": 41.0,
+   "trend_probability": 25.0,
    "veto": null,
-   "reason": "The strong 5-day rally (RSI5 86.6, +8%), mid VIX and a quiet overnight range point toward fading, long-gamma chop, but headlines suggest November inflation data came out this morning, which favors momentum. With mixed signals and my weak track record (34% hit rate, Brier worse than a coin flip), I'm staying at normal size."
+   "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
   },
   "ai_runs": [
    {
-    "trend_probability": 35.0,
+    "trend_probability": 25.0,
     "size": 0.5,
     "veto": null,
-    "reason": "After an 8% five-day rally (RSI5 86.6), dealers are likely long gamma, so moves tend to fade; the quiet overnight session (0.47x range), middling VIX and no tracked events also point to chop, and the inflation data looks priced in. My weak calibration argues for trimming size rather than skipping."
+    "reason": "Every checklist item points to chop: a likely shortened Christmas Eve session in thin holiday trade, an extended rally (RSI5 85.7, +7.2% in 5 days, so dealers are likely long gamma), low VIX (19th percentile), a tiny overnight range and no scheduled catalysts. I'm sizing at 0.5 rather than skipping because my track record is weak and low-conviction calls have still produced trend days."
    },
    {
-    "trend_probability": 42.0,
-    "size": 1.0,
-    "veto": null,
-    "reason": "The strong 5-day rally (RSI5 86.6, +8%), mid VIX and a quiet overnight range point toward fading, long-gamma chop, but headlines suggest November inflation data came out this morning, which favors momentum. With mixed signals and my weak track record (34% hit rate, Brier worse than a coin flip), I'm staying at normal size."
-   },
-   {
-    "trend_probability": 41.0,
+    "trend_probability": 25.0,
     "size": 0.5,
     "veto": null,
-    "reason": "Five-day RSI is 86.6 after an 8% five-day rally, VIX is middling and the overnight range is small, all of which point to dealers being long gamma and moves fading. The 8:30 inflation release looks largely absorbed (overnight -0.09%), and my weak track record argues against a stronger call either way."
+    "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
+   },
+   {
+    "trend_probability": 22.0,
+    "size": 0.5,
+    "veto": null,
+    "reason": "Every checklist item points to chop: an overbought 5-day rally (RSI5 85.7, +7.2%) suggests dealers are long gamma, VIX is low (19th percentile), ranges are compressed, the overnight session was flat, and it is a thin pre-Christmas, likely shortened session with nothing scheduled. My low-probability calls have been unreliable, so I am cutting to half size rather than skipping the day."
    }
   ],
   "council": {
    "members": {
     "claude": {
      "size": 0.5,
-     "trend_probability": 41.0,
+     "trend_probability": 25.0,
      "veto": null,
-     "reason": "The strong 5-day rally (RSI5 86.6, +8%), mid VIX and a quiet overnight range point toward fading, long-gamma chop, but headlines suggest November inflation data came out this morning, which favors momentum. With mixed signals and my weak track record (34% hit rate, Brier worse than a coin flip), I'm staying at normal size.",
+     "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed.",
      "model_reported": "claude-opus-5-5"
     },
     "gemini": {
-     "trend_probability": 35.0,
-     "size": 0.5,
+     "trend_probability": 18.0,
+     "size": 0.0,
      "veto": null,
-     "reason": "An extreme five-day rally (+8.02%, RSI5 at 86.6) leaves dealers long gamma, while a quiet overnight session (-0.09%, 0.47x average range) and below-median VIX (17.03) favor mean-reverting chop over trend continuation. Given our modest forecasting track record and the positive skew of trend days, we scale down to 0.5x rather than skipping entirely.",
-     "raw": "{\"trend_probability\": 35, \"size\": 0.5, \"veto\": null, \"reason\": \"An extreme five-day rally (+8.02%, RSI5 at 86.6) leaves dealers long gamma, while a quiet overnight session (-0.09%, 0.47x average range) and below-median VIX (17.03) favor mean-reverting chop over trend continuation. Given our modest forecasting track record and the positive skew of trend days, we scale down to 0.5x rather than skipping entirely.\"}",
+     "reason": "Every anti-momentum condition is present today: an extreme 5-day rally (+7.21%, RSI5 at 85.7) puts dealers deeply in long-gamma territory where moves fade, while VIX sits at the 19th percentile (15.47) with a tiny overnight range (0.27x average). Combined with no scheduled catalysts and thin pre-Christmas holiday trading, chop and losing momentum trades are clearly much more likely than on a normal day.",
+     "raw": "{\"trend_probability\": 18, \"size\": 0, \"veto\": null, \"reason\": \"Every anti-momentum condition is present today: an extreme 5-day rally (+7.21%, RSI5 at 85.7) puts dealers deeply in long-gamma territory where moves fade, while VIX sits at the 19th percentile (15.47) with a tiny overnight range (0.27x average). Combined with no scheduled catalysts and thin pre-Christmas holiday trading, chop and losing momentum trades are clearly much more likely than on a normal day.\"}",
      "model_reported": "google/gemini-4-argon",
      "provider": "Google"
     },
     "gpt": {
-     "trend_probability": 42.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while VIX 17 and a 0.93 range ratio provide limited volatility support for momentum. With no confirmed tracked catalyst and weak past forecasting calibration, lean toward chop at half size rather than skip entirely.",
-     "raw": "{\"trend_probability\":42,\"size\":0.5,\"veto\":null,\"reason\":\"The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while VIX 17 and a 0.93 range ratio provide limited volatility support for momentum. With no confirmed tracked catalyst and weak past forecasting calibration, lean toward chop at half size rather than skip entirely.\"}",
+     "reason": "Low-percentile VIX, below-average ranges, and an extended five-day rally favor chop, with no tracked scheduled catalyst for sustained movement. Weak historical calibration and the cost of missing occasional strong trends favor reduced exposure rather than a full-day skip.",
+     "raw": "{\"trend_probability\":32,\"size\":0.5,\"veto\":null,\"reason\":\"Low-percentile VIX, below-average ranges, and an extended five-day rally favor chop, with no tracked scheduled catalyst for sustained movement. Weak historical calibration and the cost of missing occasional strong trends favor reduced exposure rather than a full-day skip.\"}",
      "model_reported": "openai/gpt-6-astra",
      "provider": "OpenAI"
     },
     "kimi": {
-     "trend_probability": 35.0,
+     "trend_probability": 27.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while moderate VIX, near-average ranges, and a flat overnight session provide little continuation catalyst. No tracked event or veto condition is present.",
-     "raw": "{\"trend_probability\":35,\"size\":0.5,\"veto\":null,\"reason\":\"The 8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while moderate VIX, near-average ranges, and a flat overnight session provide little continuation catalyst. No tracked event or veto condition is present.\"}",
+     "reason": "Low VIX, subdued recent and overnight ranges, and an overbought 7.2% five-day rally favor mean reversion rather than follow-through. With no scheduled catalyst and only priced-in holiday-thin news, chop is substantially more likely, though not enough to skip entirely.",
+     "raw": "{\"trend_probability\":27,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, subdued recent and overnight ranges, and an overbought 7.2% five-day rally favor mean reversion rather than follow-through. With no scheduled catalyst and only priced-in holiday-thin news, chop is substantially more likely, though not enough to skip entirely.\"}",
      "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "Modal"
+     "provider": "Particle AI"
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 38.2,
+   "trend_probability": 25.5,
    "size": 0.5
   },
-  "asked_at_utc": "2026-12-23T13:47:57+00:00",
+  "asked_at_utc": "2026-12-24T13:50:03+00:00",
   "dumb_size": 1.0,
   "council_r2": {
    "members": {
     "claude": {
-     "trend_probability": 40.0,
-     "size": 0.5,
+     "trend_probability": 20.0,
+     "size": 0.0,
      "veto": null,
-     "reason": "The extreme 5-day rally (+8%, RSI5 86.6) points to long-gamma, fading conditions, and with mid-range VIX, near-average ranges and a quiet overnight session, chop looks more likely. Headlines suggest CPI came out at 8:30, which gives some macro-day support, but it is mostly priced in, and my weak calibration argues for half size rather than skipping."
+     "reason": "Nearly every anti-momentum condition is present: RSI5 at 85.7 after a 7.2% five-day rally, VIX at the 19th percentile, below-average ranges, a tiny overnight range, no catalyst, and a thin, likely shortened Christmas Eve session. My recent 0.5x chop calls still lost money, so sitting out is the better choice today."
     },
     "gemini": {
-     "trend_probability": 38.0,
+     "trend_probability": 26.0,
      "size": 0.5,
      "veto": null,
-     "reason": "An extended five-day rally (+8.02%, RSI5 at 86.6) puts dealers in a long-gamma regime where intraday moves tend to fade, reinforced by a moderate VIX (17.03) and a quiet overnight session despite morning inflation headlines. Given these headwinds for momentum and a noisy forecasting track record, scaling down to 0.5x is appropriate rather than skipping entirely.",
-     "raw": "{\"trend_probability\": 38, \"size\": 0.5, \"veto\": null, \"reason\": \"An extended five-day rally (+8.02%, RSI5 at 86.6) puts dealers in a long-gamma regime where intraday moves tend to fade, reinforced by a moderate VIX (17.03) and a quiet overnight session despite morning inflation headlines. Given these headwinds for momentum and a noisy forecasting track record, scaling down to 0.5x is appropriate rather than skipping entirely.\"}",
+     "reason": "Every checklist indicator favors mean-reverting chop: VIX is in its 19th percentile, recent and overnight ranges are compressed, RSI5 is severely extended at 85.7 after a 7.2% five-day rally, and there are no scheduled catalysts in thin holiday trading. Given my weak historical hit rate (36%) and the high payoff skew of unexpected trend days, reducing size to 0.5x is preferable to a full skip.",
+     "raw": "{\"trend_probability\": 26, \"size\": 0.5, \"veto\": null, \"reason\": \"Every checklist indicator favors mean-reverting chop: VIX is in its 19th percentile, recent and overnight ranges are compressed, RSI5 is severely extended at 85.7 after a 7.2% five-day rally, and there are no scheduled catalysts in thin holiday trading. Given my weak historical hit rate (36%) and the high payoff skew of unexpected trend days, reducing size to 0.5x is preferable to a full skip.\"}",
      "model_reported": "google/gemini-4-argon",
      "provider": "Google"
     },
     "gpt": {
-     "trend_probability": 40.0,
+     "trend_probability": 30.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while moderate VIX and near-average ranges provide little support for unusually strong momentum. Inflation headlines suggest an unconfirmed catalyst; given weak forecast calibration and the cost of missing trend winners, reduce size rather than skip.",
-     "raw": "{\"trend_probability\":40,\"size\":0.5,\"veto\":null,\"reason\":\"The 8% five-day rally and RSI5 of 86.6 favor mean reversion, while moderate VIX and near-average ranges provide little support for unusually strong momentum. Inflation headlines suggest an unconfirmed catalyst; given weak forecast calibration and the cost of missing trend winners, reduce size rather than skip.\"}",
+     "reason": "Low VIX, subdued recent and overnight ranges, and a steep five-day rally with RSI5 at 85.7 favor chop, with no tracked scheduled catalyst for sustained movement. My weak forecasting calibration and the cost of missing strong trend days favor half-size rather than a full skip.",
+     "raw": "{\"trend_probability\":30,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, subdued recent and overnight ranges, and a steep five-day rally with RSI5 at 85.7 favor chop, with no tracked scheduled catalyst for sustained movement. My weak forecasting calibration and the cost of missing strong trend days favor half-size rather than a full skip.\"}",
      "model_reported": "openai/gpt-6-astra",
      "provider": "OpenAI"
     },
     "kimi": {
-     "trend_probability": 39.0,
+     "trend_probability": 25.0,
      "size": 0.5,
      "veto": null,
-     "reason": "The +8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while VIX 17 and a quiet overnight session offer limited momentum support. Inflation headlines leave some catalyst risk, so half size is preferable to skipping.",
-     "raw": "{\"trend_probability\":39,\"size\":0.5,\"veto\":null,\"reason\":\"The +8% five-day rally and RSI5 of 86.6 favor long-gamma mean reversion, while VIX 17 and a quiet overnight session offer limited momentum support. Inflation headlines leave some catalyst risk, so half size is preferable to skipping.\"}",
+     "reason": "The extended five-day rally (RSI5 85.7), low VIX, subdued ranges, flat overnight trade, and lack of catalysts strongly favor chop. Reduced size is preferable to skipping entirely given the possibility of missing occasional large trend days.",
+     "raw": "{\"trend_probability\":25,\"size\":0.5,\"veto\":null,\"reason\":\"The extended five-day rally (RSI5 85.7), low VIX, subdued ranges, flat overnight trade, and lack of catalysts strongly favor chop. Reduced size is preferable to skipping entirely given the possibility of missing occasional large trend days.\"}",
      "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "Ornn"
+     "provider": "InferenceNet"
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 39.2,
+   "trend_probability": 25.2,
    "size": 0.5
   },
   "random_size": 1.5,
   "market": {
-   "trend_probability": 38.4,
+   "trend_probability": 37.7,
    "size": 1.0
   },
-  "cost_usd": 0.2566,
+  "cost_usd": 0.2666,
   "usage": [
    {
     "who": "claude",
-    "usd": 0.01956,
+    "usd": 0.01949,
     "tokens": {
-     "prompt_tokens": 2325,
-     "completion_tokens": 513,
-     "total_tokens": 2838,
+     "prompt_tokens": 2343,
+     "completion_tokens": 506,
+     "total_tokens": 2849,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -253,12 +253,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.01956,
-      "upstream_inference_prompt_cost": 0.0093,
-      "upstream_inference_completions_cost": 0.01026
+      "upstream_inference_cost": 0.019492,
+      "upstream_inference_prompt_cost": 0.009372,
+      "upstream_inference_completions_cost": 0.01012
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 376,
+      "reasoning_tokens": 330,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -266,11 +266,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.02262,
+    "usd": 0.02535,
     "tokens": {
-     "prompt_tokens": 2325,
-     "completion_tokens": 666,
-     "total_tokens": 2991,
+     "prompt_tokens": 2343,
+     "completion_tokens": 799,
+     "total_tokens": 3142,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -279,12 +279,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.02262,
-      "upstream_inference_prompt_cost": 0.0093,
-      "upstream_inference_completions_cost": 0.01332
+      "upstream_inference_cost": 0.025352,
+      "upstream_inference_prompt_cost": 0.009372,
+      "upstream_inference_completions_cost": 0.01598
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 530,
+      "reasoning_tokens": 640,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -292,11 +292,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.0231,
+    "usd": 0.02637,
     "tokens": {
-     "prompt_tokens": 2325,
-     "completion_tokens": 690,
-     "total_tokens": 3015,
+     "prompt_tokens": 2343,
+     "completion_tokens": 850,
+     "total_tokens": 3193,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -305,42 +305,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0231,
-      "upstream_inference_prompt_cost": 0.0093,
-      "upstream_inference_completions_cost": 0.0138
+      "upstream_inference_cost": 0.026372,
+      "upstream_inference_prompt_cost": 0.009372,
+      "upstream_inference_completions_cost": 0.017
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 541,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "gpt",
-    "usd": 0.04144,
-    "tokens": {
-     "prompt_tokens": 1584,
-     "completion_tokens": 433,
-     "total_tokens": 2017,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 1581,
-      "audio_tokens": 0,
-      "video_tokens": 0,
-      "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 1581
-      }
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.0414425,
-      "upstream_inference_prompt_cost": 0.0197925,
-      "upstream_inference_completions_cost": 0.02165
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 345,
+      "reasoning_tokens": 678,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -348,11 +318,11 @@
    },
    {
     "who": "kimi",
-    "usd": 0.01868,
+    "usd": 0.00899,
     "tokens": {
-     "prompt_tokens": 1688,
-     "completion_tokens": 1530,
-     "total_tokens": 3218,
+     "prompt_tokens": 1718,
+     "completion_tokens": 402,
+     "total_tokens": 2120,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -361,90 +331,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.018676,
-      "upstream_inference_prompt_cost": 0.003376,
-      "upstream_inference_completions_cost": 0.0153
+      "upstream_inference_cost": 0.008987806,
+      "upstream_inference_prompt_cost": 0.004142098,
+      "upstream_inference_completions_cost": 0.004845708
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 1448,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "gemini",
-    "usd": 0.04173,
-    "tokens": {
-     "prompt_tokens": 1848,
-     "completion_tokens": 1717,
-     "total_tokens": 3565,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 0,
-      "audio_tokens": 0,
-      "video_tokens": 0
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.041732,
-      "upstream_inference_prompt_cost": 0.007392,
-      "upstream_inference_completions_cost": 0.03434
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 1592,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "kimi",
-    "usd": 0.00436,
-    "tokens": {
-     "prompt_tokens": 1992,
-     "completion_tokens": 493,
-     "total_tokens": 2485,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 0,
-      "audio_tokens": 0,
-      "video_tokens": 0
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.0043574,
-      "upstream_inference_prompt_cost": 0.0018924,
-      "upstream_inference_completions_cost": 0.002465
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 405,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "claude",
-    "usd": 0.02309,
-    "tokens": {
-     "prompt_tokens": 2747,
-     "completion_tokens": 605,
-     "total_tokens": 3352,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 0,
-      "audio_tokens": 0,
-      "video_tokens": 0
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.023088,
-      "upstream_inference_prompt_cost": 0.010988,
-      "upstream_inference_completions_cost": 0.0121
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 443,
+      "reasoning_tokens": 313,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -452,29 +344,29 @@
    },
    {
     "who": "gpt",
-    "usd": 0.03792,
+    "usd": 0.03936,
     "tokens": {
-     "prompt_tokens": 1874,
-     "completion_tokens": 290,
-     "total_tokens": 2164,
+     "prompt_tokens": 1609,
+     "completion_tokens": 385,
+     "total_tokens": 1994,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 1871,
+      "cache_write_tokens": 1606,
       "audio_tokens": 0,
       "video_tokens": 0,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 1871
+       "ttl_30m_tokens": 1606
       }
      },
      "cost_details": {
-      "upstream_inference_cost": 0.0379175,
-      "upstream_inference_prompt_cost": 0.0234175,
-      "upstream_inference_completions_cost": 0.0145
+      "upstream_inference_cost": 0.039355,
+      "upstream_inference_prompt_cost": 0.020105,
+      "upstream_inference_completions_cost": 0.01925
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 202,
+      "reasoning_tokens": 310,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -482,11 +374,11 @@
    },
    {
     "who": "gemini",
-    "usd": 0.02414,
+    "usd": 0.0438,
     "tokens": {
-     "prompt_tokens": 2136,
-     "completion_tokens": 780,
-     "total_tokens": 2916,
+     "prompt_tokens": 1891,
+     "completion_tokens": 1812,
+     "total_tokens": 3703,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -495,12 +387,120 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.024144,
-      "upstream_inference_prompt_cost": 0.008544,
-      "upstream_inference_completions_cost": 0.0156
+      "upstream_inference_cost": 0.043804,
+      "upstream_inference_prompt_cost": 0.007564,
+      "upstream_inference_completions_cost": 0.03624
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 665,
+      "reasoning_tokens": 1683,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "kimi",
+    "usd": 0.00642,
+    "tokens": {
+     "prompt_tokens": 2013,
+     "completion_tokens": 274,
+     "total_tokens": 2287,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.0064193,
+      "upstream_inference_prompt_cost": 0.0042273,
+      "upstream_inference_completions_cost": 0.002192
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 189,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "claude",
+    "usd": 0.01951,
+    "tokens": {
+     "prompt_tokens": 2772,
+     "completion_tokens": 421,
+     "total_tokens": 3193,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.019508,
+      "upstream_inference_prompt_cost": 0.011088,
+      "upstream_inference_completions_cost": 0.00842
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 268,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "gpt",
+    "usd": 0.0414,
+    "tokens": {
+     "prompt_tokens": 1909,
+     "completion_tokens": 351,
+     "total_tokens": 2260,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1906,
+      "audio_tokens": 0,
+      "video_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1906
+      }
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.041405,
+      "upstream_inference_prompt_cost": 0.023855,
+      "upstream_inference_completions_cost": 0.01755
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 268,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "gemini",
+    "usd": 0.03586,
+    "tokens": {
+     "prompt_tokens": 2175,
+     "completion_tokens": 1358,
+     "total_tokens": 3533,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.03586,
+      "upstream_inference_prompt_cost": 0.0087,
+      "upstream_inference_completions_cost": 0.02716
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1233,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -514,5 +514,5 @@
   "prompt_hash": "a0e10beb88cb9953",
   "shadow": true
  },
- "updated": "2026-12-23 18:39 UTC"
+ "updated": "2026-12-25 05:13 UTC"
 }
