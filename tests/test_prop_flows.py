@@ -228,3 +228,4 @@ for i, s in name.items():
 P.rehearse(M, name, {i: dg(n) for i, n in name.items()}, first, last, {e: (s, -1 if p > 0 else 1, 0.) for e, (s, p) in mins.items()})
 '''
 def test_gold_is_off_for_real(monkeypatch): monkeypatch.setattr(F, 'GOLD', GOLD0); assert GOLD0 == 0 and [q[4] for q in F.plan(dt.datetime(2026, 12, 28, 12, tzinfo=U), dt.datetime(2026, 12, 28, 22, tzinfo=U)) if q[4] == ('XAUUSD',)] == []
+def test_a_push_that_cannot_be_true_is_left_alone(): Q = dict(EURUSD=dict(push=680.0, usual=1.1, spread=.1), GBPUSD=dict(push=-9.0, usual=2.0, spread=.1)); assert F.choose(Q, .2)[0] == 'GBPUSD' and F.choose(dict(EURUSD=Q['EURUSD']), .2)[0] is None

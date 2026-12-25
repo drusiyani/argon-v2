@@ -25,6 +25,7 @@ LOG = os.path.join(HERE, 'flows_log.jsonl'); TABLE = os.path.join(HERE, 'flow_mi
 COMM = dict(EURUSD=.36, GBPUSD=.31, USDJPY=.40, USDCAD=.40, EURJPY=.38, AUDUSD=.60, USDCHF=.40, EURGBP=.37, NZDUSD=.68, EURCHF=.37, EURAUD=.37, GBPJPY=.31, CADJPY=.56, CHFJPY=.33, GBPAUD=.31, GBPCAD=.31, EURCAD=.37, XAUUSD=.20)      # bp, both ways
 COST = dict(EURUSD=.54, GBPUSD=.48, USDJPY=.62, USDCAD=.75, EURJPY=1.02, AUDUSD=1.04, USDCHF=1.00, EURGBP=1.06, NZDUSD=1.54, EURCHF=1.50, EURAUD=1.50, GBPJPY=1.55, CADJPY=.92, CHFJPY=1.17, GBPAUD=1.31, GBPCAD=1.23, EURCAD=1.46, XAUUSD=1.85)   # all in, as tested
 SAMPLES = (0.3, 1.0, 2.0, 5.0, 60.0, 600.0)
+MAX_PUSH = 120.0                                        # bp in five minutes: more is a broken price or a crash, not an order that comes back
 BRAKE_BP = 200.0; BRAKE_FROM = '2026-12-28'              # real tickets since that day, bp at 1x: this far under their best point = no more orders (a new date here lets it start again, only with Dru's OK)
 MAX_LAG = 1.0                                            # seconds between the server's time on a quote and ours; more = the line is slow, no order
 _NAMES = {}                                              # symbol id -> name, for the log of a ticket closed later
@@ -85,7 +86,7 @@ def choose(R, share):
     best = (None, -9.0)
     for s, q in R.items():
         if q.get('push') is None or not q.get('usual') or q.get('spread') is None or q['spread'] > MAX_SPREAD: continue
-        if abs(q['push']) < MIN_PUSH or abs(q['push']) < TIMES * q['usual']: continue
+        if abs(q['push']) < MIN_PUSH or abs(q['push']) < TIMES * q['usual'] or abs(q['push']) > MAX_PUSH: continue
         e = share * abs(q['push']) - max(COST[s], COMM[s] + q['spread'] + SLIP); q['expected'] = round(e, 2)
         if e > best[1]: best = (s, e)
     return best if best[1] > MIN_EDGE else (None, best[1])
