@@ -1919,3 +1919,16 @@ Branch nt-night has one number for it now (prop/bot.py SIZE_ALL, 1.0 = off; the 
 **b227 FAILED, closed for good (25 Dec; BATCH227_PREREG.md, batch227.json): bigger still, if lost accounts are always bought again?** In the full simulator with the cap at the bigger tickets: everything x1.25 +9 / +3% a year over three years and +1 / -9% over five (2015-20 / 2021-26), x1.5 +17 / +5% and +6 / -12%, b226's table +14 / +2% and +2 / -17%, using 1.5 to 2.5 times as many accounts. The waiting sizes are the right ones for that game: over three years an average of $5,359 / $1,609 and $7,249 / $1,503 a year,
 the middle outcome $11,792 / $3,521 and $17,001 / $3,273 in all, the unlucky tenth still +$4,240 / +$932 and +$5,662 / +$762, with 3.8 / 6.2 and 2.8 / 6.2 accounts of $45. Against one account that is not replaced (middle $1,756 / $143 and $3,973 / $130): buying the next account is worth more than any size rule. That is his parents' decision.
 Numbers 228-239 are the main session's; the 3-hourly lab keeps 170-179.
+
+**Gemini ideas (25 Dec, 03:45 UTC):** no new "ARGON LAB IDEAS" email since 00:14 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (25 Dec, 03:45 UTC; ref = b206's pick, plus b213's funded cushion; no batch running, both slots free; the lab keeps 170-179; read first: the plans of the main session's b228-b230):**
+- A small dollar/yen short held next to the core overnight, as a cushion for days when shares fall (the yen often rises then): the leak finder does say an edgeless leg that moves against the rules costs about nothing, but this one starts below zero
+  (US interest rates have been above Japan's, so a short pays the difference every night), and the yen as a safe haven was already turned down in the nightly lab (LOG, 6 Dec); not run.
+- Core in whichever of the Nasdaq and the S&P 500 did better over the past 12 months: it can only differ from today's core while the S&P leads, and holding the S&P there is the S&P blend that made less money everywhere (b110, refused again 24 Dec);
+  a trend signal on the core is closed as well (b38); not run.
+- When a noise-trend ticket is stopped out within minutes, one ticket the other way (a failed breakout traps the late buyers): it is a fade, and every fade of a failed move here made about nothing or lost (b8, b41, b55); a second noise-trend trade
+  a day also added nothing (b147); not run.
+- With several funded accounts, payout days set a week apart, so that one bad week does not hit every account just after its cushion was taken out: a payout habit, not a bot rule; the accounts hold the same trades, so it only moves withdrawals by days,
+  and buying and payout plans for several accounts are what the main session is working on now (b229, b230); not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b228-b230 have finished and are the main session's to judge and log.
