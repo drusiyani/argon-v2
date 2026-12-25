@@ -46,6 +46,7 @@ def campaign(day, cfg, idx, opt, retry=True):
         if opt.get('ft'): m *= np.where(f3, np.clip(0.25 + 0.75 * (eq - (1 - b.MAXLOSS)) / b.MAXLOSS, 0.25, 1.0), 1.0)   # batch 108: funded-only throttle
         cu_ = opt.get('cush')                                                          # batch 211: everything sized with the cushion: (slope below the start, slope above it, least, most, 'all' | 's' steps | 'f' funded)
         if cu_: cm_ = np.clip(1.0 + np.where(eq < 1, cu_[0], cu_[1]) * (eq - 1.0) / b.MAXLOSS, cu_[2], cu_[3]); m *= cm_ if cu_[4] == 'all' else np.where(f3 if cu_[4] == 'f' else ~f3, cm_, 1.0)
+        if opt.get('sz'): m *= np.where(f3, opt['sz'][1], opt['sz'][0])                  # batch 225: everything at a fixed share of its size (steps, funded)
         la = opt.get('lock_at', 0.75)
         lc = ((ph == 1) & (eq >= 1 + la * T1)) | ((ph == 2) & (eq >= 1 + la * T2))
         if opt.get('lq'): lc &= prof >= b.MIN_PROF
@@ -239,6 +240,7 @@ def campaign(day, cfg, idx, opt, retry=True):
     out['realized'] = dict(core_steps=round(sc_, 3), core_funded=round(fc_, 3), rule_risk_steps_pct=round(100 * sr_, 3), rule_risk_funded_pct=round(100 * fr_, 3),
                            core_ratio=round(sc_ / fc_, 2) if fc_ > 0 else None, rule_ratio=round(sr_ / fr_, 2) if fr_ > 0 else None)
     if rn: npay_all += int(npay.sum())
+    if opt.get('ends') and not rn: al_ = ((ph == 3) | (ph == 5)) & ~lost; out.update(alive_end_pct=round(100 * float(al_.mean()), 1), end_account_alive=round(float(macc[al_].mean()) * b.SIZE, 0) if al_.any() else None, net_median=round(float(np.median(net)), 0), net_p10=round(float(np.percentile(net, 10)), 0))   # batch 225
     if dg: out['day_stop'] = dict(per_100_account_days=round(100 * DG[1] / DG[0], 3), lost_to_daily_5_per_100_stops=round(100 * DG[2] / max(1, DG[1]), 2), of_these_never_seen=round(100 * DG[3] / max(1, DG[1]), 2), avg_result_pct=round(100 * DG[4] / max(1, DG[1]), 3), lost_at_midnight=round(100 * DG[5] / max(1, DG[1]), 2))
     if opt.get('rebook'): out['rebooked_per_year'] = round(252 * float(RB[0]) / max(1, RB[1]), 1)
     if opt.get('cl'): out['carried'] = dict(over_1pct=round(CL[0] / CL[4], 4), over_2pct=round(CL[1] / CL[4], 4), day_stops_with=round(CL[2] / CL[4], 5), day_stops=round(CL[3] / CL[4], 5))
