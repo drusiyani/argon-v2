@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for d in ('prop', 'engine', 'tests'): sys.path.insert(0, os.path.join(ROOT, d))
 import pytest
 import bot as B, rules as R, flows as F
-U = dt.timezone.utc; MODE0 = F.MODE; LEV0 = dict(F.LEV)
+U = dt.timezone.utc; MODE0 = F.MODE; LEV0 = dict(F.LEV); GOLD0 = F.GOLD
 SID = {s: i + 1 for i, s in enumerate(F.COST)}; NAME = {v: k for k, v in SID.items()}
 BASE = dict(EURUSD=1.17, GBPUSD=1.32, USDJPY=156.0, USDCAD=1.38, EURJPY=182.0, AUDUSD=.66, USDCHF=.80, EURGBP=.88, NZDUSD=.58, EURCHF=.94, EURAUD=1.77, GBPJPY=206.0, CADJPY=113.0, CHFJPY=195.0, GBPAUD=2.0, GBPCAD=1.82, EURCAD=1.61, XAUUSD=4300.0)
 T = dt.datetime(2026, 12, 28, 15, 58, tzinfo=U)                                                # a Monday; 10:58 New York
@@ -54,7 +54,7 @@ class Feed(F.Feed):
 
 @pytest.fixture(autouse=True)
 def quiet(monkeypatch, tmp_path):
-    monkeypatch.setattr(F, 'Feed', Feed); monkeypatch.setattr(F, 'LOG', str(tmp_path / 'f.jsonl')); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json')); monkeypatch.setattr(F, 'RULES', str(tmp_path / 'r.json')); monkeypatch.setattr(F.time, 'sleep', lambda s: None); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'safety', lambda *a: None); monkeypatch.setattr(F, 'LEV', dict(step1=3.0, step2=3.0, funded=3.0))
+    monkeypatch.setattr(F, 'Feed', Feed); monkeypatch.setattr(F, 'LOG', str(tmp_path / 'f.jsonl')); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'rl.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'rs.json')); monkeypatch.setattr(F, 'RULES', str(tmp_path / 'r.json')); monkeypatch.setattr(F.time, 'sleep', lambda s: None); monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); monkeypatch.setattr(B, 'STATE', str(tmp_path / 's.json')); monkeypatch.setattr(B, 'safety', lambda *a: None); monkeypatch.setattr(F, 'LEV', dict(step1=3.0, step2=3.0, funded=3.0)); monkeypatch.setattr(F, 'GOLD', .5)
     monkeypatch.setattr(F, 'table', lambda: {'2026': dict(fx=[['NY', '10:58', .2], ['London', '20:00', .2]], gold=[['NY', '15:59', .3]])})
 def go(c, mode='trade', until=None, start=None):
     c.k.t = (start or (c.T - dt.timedelta(minutes=8))).timestamp(); return F.run(until or c.T + dt.timedelta(minutes=12), mode, connect=lambda: c, now=c.k.now, sleep=c.k.sleep, clock_=c.k.time)
@@ -106,7 +106,8 @@ def test_and_what_is_left_over_is_swept():
 def test_stopped_out_on_the_server():
     c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real = c.close_position
     def gone(i, v): c.pos.pop(i, None); raise RuntimeError('POSITION_NOT_FOUND')
-    c.close_position = gone; r = go(c)[0]; assert r['gone'] and not c.pos
+    c.close_position = gone; r = go(c)[0]; assert r['gone'] and not c.pos and r['made_bp'] == -30.36 and r['assumed']                # the biggest losses must not be missing from the count
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); c.close_position = lambda i, v: (c.pos.pop(i, None), 1 / 0); c.closings = lambda a, b: [dict(position=1, exit=BASE['EURUSD'] * math.exp(12e-4) * 1.0021, volume=100), dict(position=9, exit=1.0, volume=5)]; r = go(c)[0]; assert r['made_bp'] == pytest.approx(-21 - .36, abs=.2) and 'assumed' not in r
 def test_the_line_drops_while_a_ticket_is_open(monkeypatch):
     """The connection dies two minutes in: a new one, the ticket is held to the end of its ten minutes and closed."""
     c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real = Feed.pump; n = []
@@ -156,6 +157,7 @@ def test_its_own_brake(tmp_path):
     w = lambda L: open(F.LOG, 'w').write('\n'.join(json.dumps(q) if isinstance(q, dict) else q for q in L) + '\n'); r = lambda d, b: dict(t=d + ' 00:00', made_bp=b)
     assert F.brake() is None; w([r('2027-01-05', 60.0), 'half a li', dict(error='x'), r('2027-01-06', -150.0), r('2027-01-07', 20.0)]); assert F.brake() is None; w([r('2027-01-05', 60.0), r('2027-01-06', -150.0), r('2027-01-07', -51.0)]); assert 'brake' in F.brake()
     w([r('2026-11-05', -900.0)]); assert F.brake() is None
+    w([dict(t=f'2027-01-{k:02d} 00:00', answer='opened') for k in range(4, 10)] + [r('2027-01-05', 12.0)]); assert F.brake() is None; w([dict(t=f'2027-01-{k:02d} 00:00', answer='opened') for k in range(4, 11)]); assert 'brake' in F.brake()          # seven whose end nobody saw count as stopped
     w([r('2027-01-05', -201.0)]); c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); q = go(c)[0]; assert not c.orders and 'brake' in q['answer'] and q['paper_bp']
 def test_the_loss_reference_is_read_again_before_every_ticket():
     c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); day = dt.datetime.now(B.SERVER).date().isoformat(); real = c.positions
@@ -225,3 +227,4 @@ for i, s in name.items():
     M[i] = v
 P.rehearse(M, name, {i: dg(n) for i, n in name.items()}, first, last, {e: (s, -1 if p > 0 else 1, 0.) for e, (s, p) in mins.items()})
 '''
+def test_gold_is_off_for_real(monkeypatch): monkeypatch.setattr(F, 'GOLD', GOLD0); assert GOLD0 == 0 and [q[4] for q in F.plan(dt.datetime(2026, 12, 28, 12, tzinfo=U), dt.datetime(2026, 12, 28, 22, tzinfo=U)) if q[4] == ('XAUUSD',)] == []

@@ -42,7 +42,7 @@ def flow_minutes(day):
     for k in (-1, 0, 1):
         d = day + dt.timedelta(days=k)
         if d.weekday() >= 5: continue
-        for q in T.get(str(d.year), {}).values():
+        for q in [T.get(str(d.year), {}).get('fx', [])]:                                  # gold is off (flows.GOLD)
             for clock, hm, _ in q:
                 t = dt.datetime.combine(d, dt.time.fromisoformat(hm), Z[clock]).astimezone(UTC); n = t.astimezone(NY); session = trading(n.date()) and not half_day(n.date()) and dt.time(8, 15) <= n.time() <= dt.time(16, 3)
                 thin = (t.month, t.day) in ((12, 25), (12, 26), (1, 1)) or ((t.month, t.day) in ((12, 24), (12, 31)) and t.hour >= 17)      # as in flows.thin

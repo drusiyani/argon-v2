@@ -46,7 +46,7 @@ class Quotes(F.Feed):
     def pump(self, until, now=None): s = self.c.s; s.to(until); self.q = {k: (*q, s.t) for k, i in self.ids.items() for q in [s.ba(i)] if q}
 def rehearse(M, name, digits, first, last, T, table=None):
     from run_days import trading, half_day
-    s = Past(M, name, digits); tmp = tempfile.mkdtemp(); F.Feed = Quotes; F.LOG = f'{tmp}/log.jsonl'; F.RULES = f'{tmp}/none.json'; F.time = types.SimpleNamespace(sleep=s.sleep, time=s.time); F.BRAKE_FROM = '2000-01-01'; B.STATE = f'{tmp}/state.json'; B.STOP = f'{tmp}/STOP'; B.safety = lambda *a: None; B.save_state(dict(phase='step1', start_balance=5000.0, day={})); jobs = []; R = []; bad = []
+    s = Past(M, name, digits); tmp = tempfile.mkdtemp(); F.Feed = Quotes; F.LOG = f'{tmp}/log.jsonl'; F.RULES = f'{tmp}/none.json'; F.time = types.SimpleNamespace(sleep=s.sleep, time=s.time); F.BRAKE_FROM = '2000-01-01'; F.GOLD = .5; B.STATE = f'{tmp}/state.json'; B.STOP = f'{tmp}/STOP'; B.safety = lambda *a: None; B.save_state(dict(phase='step1', start_balance=5000.0, day={})); jobs = []; R = []; bad = []
     d = first
     while d <= last:
         jobs += [(t, w.split('until=')[1]) for t, f, w in AP.jobs_on(d) if f == 'prop-flows.yml']
@@ -56,7 +56,7 @@ def rehearse(M, name, digits, first, last, T, table=None):
         s.to(max(s.t, t.timestamp() + 35)); u = F.until_of(until, s.now()); r = F.run(u, 'trade', connect=lambda: Line(s), now=s.now, sleep=s.sleep, clock_=s.time); R += r
         if s.pos: bad.append(('left open', until))
         if s.t > u.timestamp() + 60: bad.append(('ran on after its end', until))
-    err = [json.loads(q) for q in open(F.LOG) if '"error' in q] if os.path.exists(F.LOG) else []; O = [o for o in s.orders if o[0] == 'open']; S = sum(o[0] == 'stop' for o in s.orders); bot = {int(round(o[1] / 60) * 60): (o[2], 1 if o[3] == 'BUY' else -1) for o in O}; made = [(r['t'], r['made_bp']) for r in R if r.get('made_bp') is not None]; lev = sorted(r['lev'] for r in R if r.get('answer') == 'opened')
+    err = [json.loads(q) for q in open(F.LOG) if '"error' in q] if os.path.exists(F.LOG) else []; O = [o for o in s.orders if o[0] == 'open']; S = [(dt.datetime.fromtimestamp(o[1], UTC).strftime('%Y-%m-%d'), o[2]) for o in s.orders if o[0] == 'stop']; bot = {int(round(o[1] / 60) * 60): (o[2], 1 if o[3] == 'BUY' else -1) for o in O}; made = [(r['t'], r['made_bp']) for r in R if r.get('made_bp') is not None]; lev = sorted(r['lev'] for r in R if r.get('answer') == 'opened')
     T = {e: q for e, q in T.items() if first <= dt.datetime.fromtimestamp(e, UTC).date() <= last}; same = [e for e in T if bot.get(e) == T[e][:2]]; off = sorted(round(o[1] - round(o[1] / 60) * 60, 2) for o in O); hold = sorted(round(x[1] - o[1], 1) for o, x in zip(O, [o for o in s.orders if o[0] != 'open']))
     out = dict(jobs=len(jobs), minutes_decided=len(R), tickets=len(O), stopped_on_the_server=S, errors=len(err), first_error=err[:1], wrong=bad[:5], test=len(T), same=len(same), other_pair=sum(e in bot and bot[e] != T[e][:2] for e in T), only_test=sum(e not in bot for e in T), only_bot=sum(e not in T for e in bot), order_after_the_minute_s=(off[0], off[-1]) if off else None, held_s=(hold[0], hold[-1]) if hold else None, size_x=(lev[0], lev[-1]) if lev else None, made=FP.tt([b for _, b in made]), brake=F.brake(), history_calls=s.calls)
     [print('   ', k, v) for k, v in out.items()]; mo = {}; [mo.setdefault(a[:7], []).append(b) for a, b in made]; print('    by month, bp at 1x', {k: (len(v), round(sum(v), 1)) for k, v in sorted(mo.items())}); return out, s

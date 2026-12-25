@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from bot import is_flow, FLOW_LABEL as LABEL
 MODE = 'watch'                                           # 'trade' (real orders, a third of the tested size) from Tuesday 29 Dec if Monday's log is right
 LEV = {'step1': 1.0, 'step2': 1.0, 'funded': 1.0}        # times the account a ticket; the test is on 3.0 (batch 243). 1.0 = the first weeks, to see real fills
-GOLD = 0.5; MAX_LEV = 4.5; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
+GOLD = 0.0; MAX_LEV = 4.5; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
+# GOLD: the share of a currency ticket a gold ticket gets; tested at 0.5, off here: worth 1% a year at most, nothing on this account's own quotes (40 tickets, -0.1 bp each), and the machine picks no gold minute for 2027
 UTC = dt.timezone.utc; NY = ZoneInfo('America/New_York'); ZONE = {'NY': NY, 'London': ZoneInfo('Europe/London'), 'Tokyo': ZoneInfo('Asia/Tokyo')}
 LOG = os.path.join(HERE, 'flows_log.jsonl'); TABLE = os.path.join(HERE, 'flow_minutes.json'); RULES = os.path.join(HERE, 'rules_state.json')
 COMM = dict(EURUSD=.36, GBPUSD=.31, USDJPY=.40, USDCAD=.40, EURJPY=.38, AUDUSD=.60, USDCHF=.40, EURGBP=.37, NZDUSD=.68, EURCHF=.37, EURAUD=.37, GBPJPY=.31, CADJPY=.56, CHFJPY=.33, GBPAUD=.31, GBPCAD=.31, EURCAD=.37, XAUUSD=.20)      # bp, both ways
@@ -55,7 +56,7 @@ def plan(now, until, T=None):
     T = T or table(); out = []
     for k in range(-1, 3):
         for y, q in T.items():
-            for kind in ('fx', 'gold'):
+            for kind in ('fx', 'gold') if GOLD else ('fx',):
                 for clock, hm, share in q.get(kind, []):
                     d = (now.astimezone(ZONE[clock]) + dt.timedelta(days=k)).date()
                     if d.weekday() >= 5 or str(d.year) != str(y): continue
@@ -140,15 +141,19 @@ def usd_per_unit(sym, feed):
     q = feed.get('USD' + b); return 2 / sum(q) if q else None
 
 def brake():
-    """The real tickets since BRAKE_FROM (bp at 1x): further under their best point than BRAKE_BP? -> the reason, or None"""
-    cum = top = 0.0; n = 0
+    """The real tickets since BRAKE_FROM (bp at 1x): further under their best point than BRAKE_BP? -> the reason, or None. A ticket whose end nobody saw counts as stopped."""
+    R = {}
     try: L = open(LOG).read().splitlines()
     except OSError: return None
     for q in L:
-        try: r = json.loads(q); v = r.get('made_bp')
+        try: r = json.loads(q); t = str(r.get('t') or '')[:16]
         except Exception: continue
-        if v is None or str(r.get('t', ''))[:10] < BRAKE_FROM: continue
-        cum += float(v); top = max(top, cum); n += 1
+        if t[:10] < BRAKE_FROM: continue
+        if r.get('made_bp') is not None: R[t] = float(r['made_bp'])
+        elif r.get('answer') == 'opened': R.setdefault(t, -STOP_BP - .5)
+    cum = top = 0.0
+    for n, t in enumerate(sorted(R), 1):
+        cum += R[t]; top = max(top, cum)
         if top - cum >= BRAKE_BP: return f'its own brake: {top - cum:.0f} bp under the best point after {n} real tickets (never more than 159 in 17 tested years) - only watching'
     return None
 def fresh(bst):
@@ -246,7 +251,9 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
                         except Exception: pass
                         c = conn(); feed.c = c
                     time.sleep(.3 * (i + 1))
+            if rec.get('gone'): rec['exit_fill'] = shut_at(c, pos, T)
             if rec.get('fill') and rec.get('exit_fill'): rec['made_bp'] = round(side * 1e4 * math.log(rec['exit_fill'] / rec['fill']) - COMM[sym], 2)
+            elif rec.get('gone'): rec.update(made_bp=round(-STOP_BP - COMM[sym], 2), assumed='stopped at 30 bp')
         say(rec); return c, rec
     finally: feed.stop()
 
@@ -258,6 +265,10 @@ def link(conn, sleep, tries=6):
             log(dict(error=f'connect, try {k + 1}: {type(e).__name__}: {e}'[:160]))
             if k == tries - 1: raise
             sleep(min(30, 3 * (k + 1)))
+def shut_at(c, pos, T):
+    """At what price a ticket was closed that we did not close ourselves (its stop, or a closing whose answer got lost): from the account's own deals; None = not known."""
+    try: q = [x for x in c.closings((T - 120) * 1000, (time.time() + 60) * 1000) if x['position'] == pos and x['exit'] and x['volume']]; return sum(x['exit'] * x['volume'] for x in q) / sum(x['volume'] for x in q) if q else None
+    except Exception: return None
 def finish(c, conn, now, sleep, tries=36):
     """Whatever happened above: a currency ticket that is still open is held to the end of its ten minutes and closed, over a new connection if need be (it keeps trying for about ten minutes). -> (client, how many)"""
     n = 0
@@ -351,12 +362,18 @@ def until_of(a, now=None):
 def finish_job(connect=None, now=lambda: dt.datetime.now(UTC), sleep=time.sleep):
     """The last step of a job: a ticket still open (this program crashed or was killed) is held to its ten minutes and closed. Any mode: nothing open, nothing done."""
     import ctrader as CT, bot as B
-    conn = connect or CT.connect_from_env; c = link(conn, sleep, 10)
-    try:
-        bst = fresh(None); t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset'])); _NAMES.update({i: B.norm(n) for n, i in c.symbols().items()}); c, n = finish(c, conn, now, sleep); print('left open and closed now:', n); return n
-    finally:
-        try: c.close()
-        except Exception: pass
+    conn = connect or CT.connect_from_env; c = None
+    for k in range(8):                                                                       # the line may break in here too: again, over a new one
+        try:
+            c = link(conn, sleep, 10); bst = fresh(None); t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset'])); _NAMES.update({i: B.norm(n) for n, i in c.symbols().items()}); c, n = finish(c, conn, now, sleep)
+            if not [p for p in c.positions() if is_flow(p)]: print('left open and closed now:', n); return n
+        except B.Refuse: raise
+        except Exception as e: log(dict(error=f'last step, try {k + 1}: {type(e).__name__}: {e}'[:200]))
+        finally:
+            try: c.close()
+            except Exception: pass
+        sleep(5)
+    raise RuntimeError('a currency ticket may still be open: the next job closes it')
 if __name__ == '__main__':
     try: finish_job() if sys.argv[1] == 'finish' else run(until_of(sys.argv[1]))
     except Exception as e_: traceback.print_exc(); log(dict(error=f'{type(e_).__name__}: {e_}'[:300]))

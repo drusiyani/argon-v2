@@ -128,4 +128,4 @@ def test_the_server_is_away_for_a_while(tmp_path, monkeypatch):
     """Two to twenty-five minutes without a server, anywhere: what is open then has its stop there; it is closed by this job if the server comes back in time, else by the next net."""
     for i in range(int(os.environ.get('CHAOS', 25))):
         a = DAY.timestamp() + random.Random(i).uniform(1500, 4500); s, *q = night(3000 + i, tmp_path, monkeypatch, down=((a, a + random.Random(i + 1).uniform(120, 1500)),)); check(s, *q, away=True)
-        if s.pos: s.down = (); s.sleep(3600); assert F.sweep(s.connect(), s.now()) == 1 and not s.pos
+        if s.pos: s.down = (); s.sleep(3600); n = len(s.pos); assert F.sweep(s.connect(), s.now()) == n and not s.pos          # (an hour later its stop may have been hit)
