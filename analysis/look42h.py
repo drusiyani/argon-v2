@@ -24,12 +24,21 @@ def ticks(sym, y):
     T, ak, bd = (np.concatenate([P[m][i] for m in sorted(P)]) for i in range(3)); print(sym, y, 'months', len(P), 'ticks', len(T), 'seconds', round(time.time() - t0), flush=True)
     for name, (ck, e0) in L.FL.items():
         if sym == 'xauusd' and (ck, e0) != ('NY', 960): continue
-        d, I = M.clock(K.CL[ck], len(o)); ie = I[:, e0]; x = cf[ie - 1] - o[ie - 5]; x[~np.isfinite(o[ie])] = np.nan; ax = np.abs(x); u = K.lag_mean(ax[:, None])[:, 0]; J = np.flatnonzero((ax >= 2 * u) & (ax >= 1.5) & (d.year == y)); R, keep, same = [], [], 0
+        d, I = M.clock(K.CL[ck], len(o)); ie = I[:, e0]; x = cf[ie - 1] - o[ie - 5]; x[~np.isfinite(o[ie])] = np.nan; ax = np.abs(x); u = K.lag_mean(ax[:, None])[:, 0]; J = np.flatnonzero((ax >= 2 * u) & (ax >= 1.5) & (d.year == y)); R, keep, same, bad, shifts = [], [], 0, 0, {}
         for i in J:
-            ms = int(K.T0.timestamp() * 1000) + int(ie[i]) * 60000; t = np.array([ms + int(z * 1000) for z in L.OFF]); j = np.searchsorted(T, t, 'right') - 1; b0 = np.searchsorted(T, ms - 300000, 'right') - 1
+            ms0 = int(K.T0.timestamp() * 1000) + int(ie[i]) * 60000; grid = np.arange(-60, 16); ref = np.diff(cf[ie[i] + grid - 1]); best = None                             # which hour this feed's clock means that day (it is said to keep winter time; it does not always)
+            for sh in (0, -3600000, 3600000):
+                jj = np.searchsorted(T, ms0 + sh + grid * 60000, 'right') - 1
+                if jj[0] < 0: continue
+                own_ = np.diff(np.log((ak[jj] + bd[jj]) / 2) * 1e4); g_ = np.isfinite(ref) & np.isfinite(own_)
+                if g_.sum() < 40 or own_[g_].std() == 0: continue
+                cc = float(np.corrcoef(own_[g_], ref[g_])[0, 1])
+                if best is None or cc > best[0]: best = (cc, sh)
+            if best is None or best[0] < .7: bad += 1; continue
+            shifts[best[1] // 3600000] = shifts.get(best[1] // 3600000, 0) + 1; ms = ms0 + best[1]; t = np.array([ms + int(z * 1000) for z in L.OFF]); j = np.searchsorted(T, t, 'right') - 1; b0 = np.searchsorted(T, ms - 300000, 'right') - 1
             if j[0] < 0 or b0 < 0 or (t - T[j]).max() > 60000: continue
             m = (ak[j] + bd[j]) / 2; k = L.OFF.index(0); side = -np.sign(x[i]); own = np.log(m[k] / ((ak[b0] + bd[b0]) / 2)); same += np.sign(own) == -side; R.append(np.r_[side * np.log(m / m[k]) * 1e4, (ak[j] / bd[j] - 1) * 1e4, (t[k] - T[j[k]]) / 1000]); keep.append(i)
-        np.savez_compressed(f'{L.OUT}/{sym}_{name.replace(" ", "_").replace(":", "")}_{y}.npz', day=np.array([d[i].strftime('%Y-%m-%d') for i in keep]), x=ax[keep], r=np.array(R).reshape(len(R), 2 * len(L.OFF) + 1)); print('  ', name, 'signals', len(J), 'read', len(R), 'push the same way on this feed', same, flush=True)
+        np.savez_compressed(f'{L.OUT}/{sym}_{name.replace(" ", "_").replace(":", "")}_{y}.npz', day=np.array([d[i].strftime('%Y-%m-%d') for i in keep]), x=ax[keep], r=np.array(R).reshape(len(R), 2 * len(L.OFF) + 1)); print('  ', name, 'signals', len(J), 'read', len(R), 'push the same way on this feed', same, '| no match', bad, 'clock shifted by hours', shifts, flush=True)
 if __name__ == '__main__':
     if sys.argv[1] == 'read': L.read()
     else: ticks(sys.argv[2], int(sys.argv[3]))
