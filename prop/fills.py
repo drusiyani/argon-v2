@@ -1,7 +1,7 @@
 """What the rule tickets really paid (23 Dec 2026): entry and exit price, slippage and swap of every closed ticket, from cTrader's own deal list.
 Read-only - it never sends an order. Runs after the daily legs (prop.yml) and appends new rows to prop/fills.jsonl. The point: after a few dozen
 tickets the simulator's costs can be checked against real ones. Usage: python prop/fills.py [days back, default 7]"""
-import os, sys, json, time, datetime as dt
+import os, sys, re, json, time, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 NY = ZoneInfo('America/New_York'); OUT = os.path.join(HERE, 'fills.jsonl'); RLOG = os.path.join(HERE, 'rules_log.jsonl')
@@ -18,9 +18,11 @@ def rows(closings, log, have=()):
         if c['position'] in op and c['position'] not in have: by.setdefault(c['position'], []).append(c)
     out = []
     for pid, cs in by.items():
-        t = op[pid]; vol = sum(c['volume'] for c in cs); units = vol / 100; sd = t['side']; ex = sum(c['exit'] * c['volume'] for c in cs) / vol; en = cs[0]['entry'] or t.get('fill')
+        t = dict(op[pid]); t.setdefault('stop_cash', t.get('stop')); t.setdefault('entry_cash', t.get('price_at_signal'))      # the closing and the opening ticket are in CFD prices already
+        if t['stop_cash'] is None or t['entry_cash'] is None: continue
+        d_ = re.search(r'\d{4}-\d\d-\d\d', t['id']); vol = sum(c['volume'] for c in cs); units = vol / 100; sd = t['side']; ex = sum(c['exit'] * c['volume'] for c in cs) / vol; en = cs[0]['entry'] or t.get('fill')
         gross = sum(c['gross'] for c in cs); risk = abs(en - t['stop_cash']) * units; stopped = t['id'] in gone
-        out.append(dict(id=t['id'], position=pid, day=t['id'].split('|')[2], side=sd, units=units, argon_entry=t.get('entry_cash'), entry=round(en, 2), entry_slip_pts=round(sd * (en - t['entry_cash']), 2),
+        out.append(dict(id=t['id'], position=pid, day=d_.group() if d_ else None, side=sd, units=units, argon_entry=t.get('entry_cash'), entry=round(en, 2), entry_slip_pts=round(sd * (en - t['entry_cash']), 2),
                         stop=t['stop_cash'], exit=round(ex, 2), exit_kind='stop' if stopped else 'rule', exit_why=None if stopped else why.get(t['id']),
                         stop_slip_pts=round(sd * (t['stop_cash'] - ex), 2) if stopped else None, closed_ny=dt.datetime.fromtimestamp(cs[-1]['at'], NY).strftime('%Y-%m-%d %H:%M:%S'),
                         gross=round(gross, 2), swap=round(sum(c['swap'] for c in cs), 2), commission=round(sum(c['commission'] for c in cs), 2), R=round(gross / risk, 3) if risk else None))

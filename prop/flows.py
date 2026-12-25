@@ -8,30 +8,42 @@ A machine picks those minutes every 1 January from the five years before (analys
 Never two at once (The5ers: no several trades opened at the same time), never on a Gotobi day at the Tokyo fix (that leg trades then), none when the day is over for the account.
 
 MODE: 'off' | 'watch' (no orders: writes down the real bid and ask and what the ticket would have made) | 'trade'.
-python prop/flows.py <until: UTC HH:MM, or NYHH:MM>   - its own connection; runs beside the rules loop (their minutes) or alone (the night's). Log: prop/flows_log.jsonl. Never raises."""
+python prop/flows.py <until: UTC HH:MM, or NYHH:MM>   - its own connection; runs beside the rules loop (their minutes) or alone (the night's). Log: prop/flows_log.jsonl. Never raises.
+python prop/flows.py finish                           - after it, in the same job: holds and closes a ticket that a crash left open.
+Nets, one under the other: the 30 bp stop sits on the server from the first moment; this program closes at ten minutes and tries again over new connections; `finish` in the same job; the rules loop, every minute;
+the daily and midnight jobs. It stops itself (watching only) once its real tickets are 200 bp under their best point: the deepest hole of 17 tested years was 159."""
 import os, sys, json, math, time, select, traceback, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
 from bot import is_flow, FLOW_LABEL as LABEL
 MODE = 'watch'                                           # 'trade' (real orders, a third of the tested size) from Tuesday 29 Dec if Monday's log is right
 LEV = {'step1': 1.0, 'step2': 1.0, 'funded': 1.0}        # times the account a ticket; the test is on 3.0 (batch 243). 1.0 = the first weeks, to see real fills
-GOLD = 0.5; MAX_LEV = 3.0; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
+GOLD = 0.5; MAX_LEV = 4.5; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
 UTC = dt.timezone.utc; NY = ZoneInfo('America/New_York'); ZONE = {'NY': NY, 'London': ZoneInfo('Europe/London'), 'Tokyo': ZoneInfo('Asia/Tokyo')}
 LOG = os.path.join(HERE, 'flows_log.jsonl'); TABLE = os.path.join(HERE, 'flow_minutes.json'); RULES = os.path.join(HERE, 'rules_state.json')
 COMM = dict(EURUSD=.36, GBPUSD=.31, USDJPY=.40, USDCAD=.40, EURJPY=.38, AUDUSD=.60, USDCHF=.40, EURGBP=.37, NZDUSD=.68, EURCHF=.37, EURAUD=.37, GBPJPY=.31, CADJPY=.56, CHFJPY=.33, GBPAUD=.31, GBPCAD=.31, EURCAD=.37, XAUUSD=.20)      # bp, both ways
 COST = dict(EURUSD=.54, GBPUSD=.48, USDJPY=.62, USDCAD=.75, EURJPY=1.02, AUDUSD=1.04, USDCHF=1.00, EURGBP=1.06, NZDUSD=1.54, EURCHF=1.50, EURAUD=1.50, GBPJPY=1.55, CADJPY=.92, CHFJPY=1.17, GBPAUD=1.31, GBPCAD=1.23, EURCAD=1.46, XAUUSD=1.85)   # all in, as tested
 SAMPLES = (0.3, 1.0, 2.0, 5.0, 60.0, 600.0)
+BRAKE_BP = 200.0; BRAKE_FROM = '2026-12-28'              # real tickets since that day, bp at 1x: this far under their best point = no more orders (a new date here lets it start again, only with Dru's OK)
+MAX_LAG = 1.0                                            # seconds between the server's time on a quote and ours; more = the line is slow, no order
+_NAMES = {}                                              # symbol id -> name, for the log of a ticket closed later
 
 NEWS = {'GBP': (('Europe/London', '07:00'), ('Europe/London', '12:00')), 'USD': (('America/New_York', '08:30'), ('America/New_York', '10:00'), ('America/New_York', '14:00')), 'EUR': (('Europe/Berlin', '11:00'), ('Europe/Berlin', '14:15')),
-        'JPY': (('Asia/Tokyo', '08:30'), ('Asia/Tokyo', '08:50')), 'AUD': (('Australia/Sydney', '11:30'),), 'NZD': (('Pacific/Auckland', '10:45'),), 'CAD': (('America/New_York', '08:30'),), 'CHF': (('Europe/Zurich', '08:30'),)}
+        'JPY': (('Asia/Tokyo', '08:30'), ('Asia/Tokyo', '08:50')), 'AUD': (('Australia/Sydney', '11:30'), ('Australia/Sydney', '14:30')), 'NZD': (('Pacific/Auckland', '10:45'),),
+        'CAD': (('America/New_York', '08:30'), ('America/New_York', '09:45')), 'CHF': (('Europe/Zurich', '08:30'), ('Europe/Zurich', '09:30'))}
+RBNZ = ('2027-02-10', '2027-03-17', '2027-05-05', '2027-06-16', '2027-08-04', '2027-09-15', '2027-10-27', '2027-12-08')               # its rate decisions, 14:00 in Wellington = five minutes into a ticket of the Tokyo fix in their summer (rbnz.govt.nz, read 25 Dec 2026)
 def near_news(sym, t):
-    """Would the order in or the order out fall within two minutes of the time this currency's big numbers come out? (The5ers: no orders then; the day's calendar is not read, the time alone counts)"""
+    """Do this currency's big numbers come out while the ticket would be open, or within two minutes of its orders? (The5ers: no orders then; the day's calendar is not read, the time alone counts)"""
+    a, b = t - dt.timedelta(seconds=125), t + dt.timedelta(seconds=HOLD_S + 125)
+    if 'NZD' in sym and any(a <= dt.datetime.combine(dt.date.fromisoformat(d), dt.time(14), ZoneInfo('Pacific/Auckland')).astimezone(UTC) <= b for d in RBNZ): return True
     for k in (sym[:3], sym[3:]):
         for z, hm in NEWS.get(k, ()):
-            for e in (t, t + dt.timedelta(seconds=HOLD_S)):
-                q = e.astimezone(ZoneInfo(z)); n = dt.datetime.combine(q.date(), dt.time.fromisoformat(hm), ZoneInfo(z))
-                if abs((e - n).total_seconds()) <= 125: return True
+            for d in {a.astimezone(ZoneInfo(z)).date(), b.astimezone(ZoneInfo(z)).date()}:
+                if a <= dt.datetime.combine(d, dt.time.fromisoformat(hm), ZoneInfo(z)).astimezone(UTC) <= b: return True
     return False
+def thin(t):
+    """Christmas and New Year: banks closed, the market may shut early with the ticket still open."""
+    k = (t.month, t.day); return k in ((12, 25), (12, 26), (1, 1)) or (k in ((12, 24), (12, 31)) and t.hour >= 17)
 
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
@@ -49,6 +61,7 @@ def plan(now, until, T=None):
                     if d.weekday() >= 5 or str(d.year) != str(y): continue
                     t = when(d, clock, hm)
                     if dt.time(16, 45) <= t.astimezone(NY).time() < dt.time(19, 0): continue                    # wide spreads around the daily break; not in the test either
+                    if thin(t): continue
                     if now + dt.timedelta(seconds=120) <= t and t + dt.timedelta(seconds=HOLD_S + 40) <= until: out.append((t, clock, hm, float(share), ('XAUUSD',) if kind == 'gold' else tuple(s for s in COST if s != 'XAUUSD'), d))
     return sorted(set(out), key=lambda x: (x[0], x[4] == ('XAUUSD',)))
 def push_of(bars, t):
@@ -56,7 +69,8 @@ def push_of(bars, t):
     v = {int(b[0]): b for b in bars}; e = int(t.timestamp()); a = v.get(e - 300); z = next((v[e - 60 * k] for k in (1, 2, 3) if e - 60 * k in v), None)
     return 1e4 * math.log(z[4] / a[1]) if a and z else None
 def minutes_before(c, sid, t): return c.trendbars(sid, (t.timestamp() - 300) * 1000, t.timestamp() * 1000)
-def usual(c, sid, clock, hm, day, pause=0.26):
+PACE = 0.24
+def usual(c, sid, clock, hm, day, pause=0.3):
     """Mean size of the same five minutes over the last 20 weekdays (at least 10 of them with prices)."""
     v = []; d = day
     for _ in range(DAYS):
@@ -77,10 +91,18 @@ def choose(R, share):
 
 class Feed:
     """Live quotes of several symbols on one connection, read without ever waiting past a moment."""
-    def __init__(self, c, ids): self.c, self.ids, self.q, self.beat = c, dict(ids), {}, 0.0; self.by = {v: k for k, v in self.ids.items()}
+    def __init__(self, c, ids): self.c, self.ids, self.q, self.beat, self.lags = c, dict(ids), {}, 0.0, []; self.by = {v: k for k, v in self.ids.items()}
     def start(self):
         import ctrader as CT
-        self.c.call(CT.M.ProtoOASubscribeSpotsReq(ctidTraderAccountId=self.c.acc, symbolId=list(self.ids.values()))); self.old()
+        ask = lambda: self.c.call(CT.M.ProtoOASubscribeSpotsReq(ctidTraderAccountId=self.c.acc, symbolId=list(self.ids.values()), subscribeToSpotTimestamp=True))
+        try: ask()
+        except CT.CTraderError as e:
+            if 'ALREADY' not in str(e): raise
+            self.stop()                                                                    # an earlier minute's goodbye got lost: once more, all of them
+            try: ask()
+            except CT.CTraderError as e2:
+                if 'ALREADY' not in str(e2): raise
+        self.old()
     def stop(self):
         import ctrader as CT
         try: self.c.call(CT.M.ProtoOAUnsubscribeSpotsReq(ctidTraderAccountId=self.c.acc, symbolId=list(self.ids.values())))
@@ -92,6 +114,10 @@ class Feed:
         s = CT.M.ProtoOASpotEvent(); s.ParseFromString(env.payload); k = self.by.get(s.symbolId)
         if k is None: return
         b, a, _ = self.q.get(k, (None, None, 0)); b = s.bid / 1e5 if s.HasField('bid') and s.bid > 0 else b; a = s.ask / 1e5 if s.HasField('ask') and s.ask > 0 else a; self.q[k] = (b, a, time.time())
+        if s.HasField('timestamp') and s.timestamp > 0: self.lags = self.lags[-60:] + [time.time() - s.timestamp / 1000]
+    def lag(self):
+        """seconds between the server's time on the newest quotes and ours, the middle one; None = not known"""
+        v = sorted(self.lags[-15:]); return round(v[len(v) // 2], 3) if len(v) >= 5 else None
     def old(self):
         import ctrader as CT
         E = [e for e in self.c.events if e.payloadType == CT.SPOT_EVENT]; self.c.events = [e for e in self.c.events if e.payloadType != CT.SPOT_EVENT]; [self.take(e) for e in E]
@@ -113,6 +139,25 @@ def usd_per_unit(sym, feed):
     if q: return sum(q) / 2
     q = feed.get('USD' + b); return 2 / sum(q) if q else None
 
+def brake():
+    """The real tickets since BRAKE_FROM (bp at 1x): further under their best point than BRAKE_BP? -> the reason, or None"""
+    cum = top = 0.0; n = 0
+    try: L = open(LOG).read().splitlines()
+    except OSError: return None
+    for q in L:
+        try: r = json.loads(q); v = r.get('made_bp')
+        except Exception: continue
+        if v is None or str(r.get('t', ''))[:10] < BRAKE_FROM: continue
+        cum += float(v); top = max(top, cum); n += 1
+        if top - cum >= BRAKE_BP: return f'its own brake: {top - cum:.0f} bp under the best point after {n} real tickets (never more than 159 in 17 tested years) - only watching'
+    return None
+def fresh(bst):
+    """The account's state file as it is now (the rules loop writes it every minute; a half-written one is read again), else the one we have."""
+    import bot as B
+    for k in range(4):
+        try: return B.load_state()
+        except Exception: time.sleep(.15)
+    return bst
 def account(c, bst):
     """-> (equity, why not) - reads only; the guard itself stays with the rules loop and the night jobs"""
     import bot as B
@@ -144,19 +189,24 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
     """One flow minute: from about 40 seconds before it to just after its exit. -> (client, record)"""
     import bot as B, rules as R
     t, clock, hm, share, syms, day = item; syms = tuple(q for q in syms if not near_news(q, t)); T = t.timestamp(); ids = {s: sid for s, sid in need['ids'].items()}; rec = dict(t=t.strftime('%Y-%m-%d %H:%M'), minute=f'{clock} {hm}', mode=mode); feed = Feed(c, ids); tid = f"flow {rec['t']}"
-    why = rules_say(t); eq = None
+    why = rules_say(t) or (brake() if mode == 'trade' else None); eq = None; bst = fresh(bst)                                             # the day's loss reference and the guard's word as they are now, not as they were when this program started
     if why is None:
         try: eq, why = account(c, bst)
         except Exception as e: why = f'account not read: {type(e).__name__}'
     if why is None and any(is_flow(p) for p in c.positions()): why = 'another currency ticket is still open'
     feed.start()
     try:
-        feed.pump(T - 20, clock_); P0 = {}
+        feed.pump(T - 20, clock_); P0 = {}; miss = [s for s in syms if s in ids and not need['usual'].get((clock, hm, s))]
+        if miss: rec['no_usual'] = miss
         for s in syms:
-            if s in ids and need['usual'].get((clock, hm, s)):
+            if s in ids and s not in miss and clock_() < T - 3:
+                nx = clock_() + PACE                                                       # five history requests a second is the server's limit
                 try: b = {int(x[0]): x for x in c.trendbars(ids[s], (T - 300) * 1000, (T - 230) * 1000)}.get(int(T) - 300); P0[s] = b[1] if b else None                  # the open of the first of the five minutes
                 except Exception as e: rec.setdefault('errors', []).append(f'{s}: {type(e).__name__}')
-        feed.pump(T - LEAD_S, clock_); Q = {}
+                feed.pump(nx, clock_)
+        feed.pump(T - LEAD_S, clock_); Q = {}; late = clock_() - T; lag = feed.lag(); rec['lag_s'] = lag
+        if why is None and late > 1.5: why = f'{late:.1f} s late'
+        if why is None and lag is not None and abs(lag) > MAX_LAG: why = f'quotes {lag:.1f} s old'
         for s, o in P0.items():
             q = feed.get(s)
             if q and o: Q[s] = dict(push=round(1e4 * math.log(q[0] / o), 2), usual=round(need['usual'][clock, hm, s], 2), spread=round(spread_bp(q), 3))
@@ -164,7 +214,8 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
         if sym is None: rec['answer'] = 'nothing worth it'; say(rec); return c, rec
         side = -1 if Q[sym]['push'] > 0 else 1; b, a = feed.get(sym); px = (b + a) / 2; dist = STOP_BP / 1e4 * px; inf = sinfo[ids[sym]]; rec.update(side=side, at_decision=(b, a))
         if why: rec['answer'] = why; mode = 'watch'
-        ph = B.phase_of(bst); lev = min(MAX_LEV, LEV[ph]) * (GOLD if sym == 'XAUUSD' else 1.0) * B.SIZE_ALL; usd = usd_per_unit(sym, feed) if sym != 'XAUUSD' else px; vol, note = B.to_volume(lev * eq / usd, inf) if eq and usd else (0, 'no price for the size'); rec.update(lev=round(lev, 2), volume=vol, note=note); pos = None
+        mlt, notes = B.size_mult(bst, eq) if eq else (0.0, []); lev = min(MAX_LEV, LEV[B.phase_of(bst)] * mlt) * (GOLD if sym == 'XAUUSD' else 1.0); rec['size_notes'] = notes       # the same multipliers as every ticket, as in the simulator (step 2, close to the target, the cushion once funded, SIZE_ALL)
+        usd = usd_per_unit(sym, feed) if sym != 'XAUUSD' else px; vol, note = B.to_volume(lev * eq / usd, inf) if eq and usd else (0, 'no price for the size'); rec.update(lev=round(lev, 2), volume=vol, note=note); pos = None
         if mode == 'trade' and vol > 0:
             t0 = clock_()
             try: r = c.market(ids[sym], 'BUY' if side == 1 else 'SELL', vol, label=LABEL, comment=tid, rel_stop=R.rel_stop(dist, inf['digits']))
@@ -187,18 +238,28 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
                 except Exception as x:
                     rec.setdefault('close_errors', []).append(f'{type(x).__name__}: {x}'[:120])
                     try:
-                        if not any(p['id'] == pos for p in c.positions()): rec['gone'] = 'stopped out on the server, or closed elsewhere'; break
+                        q = next((p for p in c.positions() if p['id'] == pos), None)
+                        if q is None: rec['gone'] = 'stopped out on the server, or closed elsewhere'; break
+                        vol = q['volume']                                                    # filled in part only: what is there, not what was asked for
                     except Exception:
                         try: c.close()
                         except Exception: pass
                         c = conn(); feed.c = c
-                    time.sleep(1)
+                    time.sleep(.3 * (i + 1))
             if rec.get('fill') and rec.get('exit_fill'): rec['made_bp'] = round(side * 1e4 * math.log(rec['exit_fill'] / rec['fill']) - COMM[sym], 2)
         say(rec); return c, rec
     finally: feed.stop()
 
-def finish(c, conn, now, sleep, tries=8):
-    """Whatever happened above: a currency ticket that is still open is held to the end of its ten minutes and closed, over a new connection if need be. -> (client, how many)"""
+def link(conn, sleep, tries=6):
+    """A connection; the server may refuse for a moment."""
+    for k in range(tries):
+        try: return conn()
+        except Exception as e:
+            log(dict(error=f'connect, try {k + 1}: {type(e).__name__}: {e}'[:160]))
+            if k == tries - 1: raise
+            sleep(min(30, 3 * (k + 1)))
+def finish(c, conn, now, sleep, tries=36):
+    """Whatever happened above: a currency ticket that is still open is held to the end of its ten minutes and closed, over a new connection if need be (it keeps trying for about ten minutes). -> (client, how many)"""
     n = 0
     for k in range(tries):
         try:
@@ -206,7 +267,9 @@ def finish(c, conn, now, sleep, tries=8):
             if not left: return c, n
             end = max([born(p) + dt.timedelta(seconds=HOLD_S) for p in left if born(p)], default=now()); end = min(end, now() + dt.timedelta(seconds=HOLD_S))
             while now() < end: sleep(min(5, max(0.2, (end - now()).total_seconds()))); _ping(c)
-            for p in left: c.close_position(p['id'], p['volume']); n += 1
+            for p in left:
+                c.close_position(p['id'], p['volume']); n += 1; s = _NAMES.get(p['symbol']); f, x = p.get('price'), getattr(c, 'last_fill', None)
+                log(dict(t=born(p).strftime('%Y-%m-%d %H:%M') if born(p) else None, pick=s, answer='held to the end and closed', fill=f, exit_fill=x, made_bp=round((1 if p['side'] == 'BUY' else -1) * 1e4 * math.log(x / f) - COMM.get(s, .4), 2) if f and x else None))
         except Exception as e:
             log(dict(error=f'closing what is left, try {k + 1}: {type(e).__name__}: {e}'[:200])); sleep(min(20, 2 * (k + 1)))
             try: c.close()
@@ -219,39 +282,58 @@ def run(until, mode=None, connect=None, now=lambda: dt.datetime.now(UTC), sleep=
     import ctrader as CT, bot as B
     mode = mode or MODE
     if mode not in ('watch', 'trade'): print('currency tickets are switched off'); return []
+    if not {str(now().year), str((now() + dt.timedelta(days=3)).year)} <= set(table()): log(dict(error=f'no minutes chosen for {(now() + dt.timedelta(days=3)).year}: python analysis/walkmin.py makes prop/flow_minutes.json every January'))
     todo = plan(now(), until); done = []
-    if not todo: print('no flow minute before', until.isoformat()); return []
-    conn = connect or CT.connect_from_env; c = conn(); bst = B.load_state()
+    if not todo: print('no flow minute between', now().isoformat(), 'and', until.isoformat()); return []
+    conn = connect or CT.connect_from_env; bst = fresh(None); c = None
     try:
-        t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
-        if t.get('account_type') != 'HEDGED': raise B.Refuse('hedging accounts only')
-        by = {B.norm(n): i for n, i in c.symbols().items()}; ids = {s: by[s] for s in COST if s in by}; sinfo = c.symbol_info(list(ids.values())); U = {}
+        if bst is None: raise B.Refuse('prop/state.json cannot be read')
+        for k in range(5):
+            try:
+                c = link(conn, sleep); t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
+                if t.get('account_type') != 'HEDGED': raise B.Refuse('hedging accounts only')
+                by = {B.norm(n): i for n, i in c.symbols().items()}; ids = {s: by[s] for s in COST if s in by}; sinfo = c.symbol_info(list(ids.values())); break
+            except B.Refuse: raise
+            except Exception as e:
+                log(dict(error=f'start, try {k + 1}: {type(e).__name__}: {e}'[:200])); c is not None and c.close()
+                if k == 4: raise
+                sleep(5)
+        U = {}; _NAMES.update({i: s for s, i in ids.items()}); pace = .3 if len(todo) == 1 else .4                # (the limit of five a second counts for each connection alone: measured 25 Dec)
         if mode == 'trade': c, n0 = finish(c, conn, now, sleep); n0 and log(dict(answer=f'{n0} ticket(s) of an earlier run closed'))
         for item in todo:                                                            # the usual sizes, all minutes, before the first one if there is time
             _, clock, hm, _, syms, day = item
             for s in syms:
                 if s in ids and now() < item[0] - dt.timedelta(seconds=75):
-                    try: U[clock, hm, s] = usual(c, ids[s], clock, hm, day)
-                    except Exception as e: print('usual size', s, type(e).__name__)
+                    for k in range(2):
+                        try: U[clock, hm, s] = usual(c, ids[s], clock, hm, day, pace); break
+                        except Exception as e:
+                            print('usual size', s, type(e).__name__, str(e)[:80]); sleep(2)
+                            if isinstance(e, OSError) or 'closed' in str(e) or 'no answer' in str(e):          # the line is gone: a new one
+                                try: c.close()
+                                except Exception: pass
+                                try: c = conn()
+                                except Exception as e2: log(dict(error=f'reconnect: {type(e2).__name__}'))
         last = None
         for item in todo:
             if last and item[0] < last + dt.timedelta(seconds=HOLD_S + 20): continue                 # never two at once
             if item[1] == 'Tokyo' and item[2] == '09:55' and _gotobi(item[5]): log(dict(t=item[0].isoformat(), minute='Tokyo 09:55', answer='Gotobi day: the USDJPY leg trades now')); continue
             while (item[0] - now()).total_seconds() > 40: sleep(min(20, (item[0] - now()).total_seconds() - 40)); _ping(c)
-            try: c, r = one(c, conn, item, dict(ids=ids, usual=U), sinfo, bst, mode, clock_); done.append(r)
-            except Exception as e:
-                traceback.print_exc(); log(dict(t=item[0].isoformat(), minute=f'{item[1]} {item[2]}', error=f'{type(e).__name__}: {e}'[:300])); r = dict(pick='unknown')
-                try: c.close()
-                except Exception: pass
-                for k in range(5):
-                    try: c = conn(); break
-                    except Exception as e2: log(dict(error=f'reconnect: {type(e2).__name__}')); sleep(5 * (k + 1))
+            for turn in range(3):                                                    # the line was gone before anything was sent: again while there is time
+                try: c, r = one(c, conn, item, dict(ids=ids, usual=U), sinfo, bst, mode, clock_); done.append(r); break
+                except Exception as e:
+                    traceback.print_exc(); log(dict(t=item[0].isoformat(), minute=f'{item[1]} {item[2]}', error=f'{type(e).__name__}: {e}'[:300])); r = dict(pick='unknown'); early = now() < item[0] - dt.timedelta(seconds=22)
+                    try: c.close()
+                    except Exception: pass
+                    try: c = link(conn, sleep, 1 if early else 5)
+                    except Exception: pass
+                    if not early or now() > item[0] - dt.timedelta(seconds=22): break
             if r.get('pick'): last = item[0]
             if mode == 'trade':
                 c, n = finish(c, conn, now, sleep)
                 if n: log(dict(t=item[0].isoformat(), answer=f'{n} ticket(s) were still open: held to the end and closed'))
         return done
     except B.Refuse as e: log(dict(error=f'refused: {e}'[:300])); return done
+    except Exception as e: log(dict(error=f'given up: {type(e).__name__}: {e}'[:300])); return done
     finally:
         try: c.close()
         except Exception: pass
@@ -262,10 +344,19 @@ def _gotobi(day):
     try: import gotobi as G; return G.is_gotobi(day)
     except Exception: return False
 def until_of(a, now=None):
-    """'01:10' = the next 01:10 UTC; 'NY16:13' = 16:13 New York today"""
+    """'01:10' = the nearest 01:10 UTC (a job that starts hours late finds it in the past and does nothing); 'NY16:13' = 16:13 New York today"""
     now = now or dt.datetime.now(UTC)
     if a.startswith('NY'): return dt.datetime.combine(now.astimezone(NY).date(), dt.time.fromisoformat(a[2:]), NY).astimezone(UTC)
-    u = dt.datetime.combine(now.date(), dt.time.fromisoformat(a), UTC); return u + dt.timedelta(days=1) if u <= now else u
+    u = dt.datetime.combine(now.date(), dt.time.fromisoformat(a), UTC); return min((u + dt.timedelta(days=k) for k in (-1, 0, 1)), key=lambda x: abs((x - now).total_seconds()))
+def finish_job(connect=None, now=lambda: dt.datetime.now(UTC), sleep=time.sleep):
+    """The last step of a job: a ticket still open (this program crashed or was killed) is held to its ten minutes and closed. Any mode: nothing open, nothing done."""
+    import ctrader as CT, bot as B
+    conn = connect or CT.connect_from_env; c = link(conn, sleep, 10)
+    try:
+        bst = fresh(None); t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset'])); _NAMES.update({i: B.norm(n) for n, i in c.symbols().items()}); c, n = finish(c, conn, now, sleep); print('left open and closed now:', n); return n
+    finally:
+        try: c.close()
+        except Exception: pass
 if __name__ == '__main__':
-    try: run(until_of(sys.argv[1]))
+    try: finish_job() if sys.argv[1] == 'finish' else run(until_of(sys.argv[1]))
     except Exception as e_: traceback.print_exc(); log(dict(error=f'{type(e_).__name__}: {e_}'[:300]))

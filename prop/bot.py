@@ -159,7 +159,11 @@ def find_symbols(syms):
 def load_state():
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
     s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); return s
-def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
+def save_state(s):
+    """In one stroke: the currency program reads this file while the rules loop writes it every minute (25 Dec)."""
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f: json.dump(s, f, indent=1)
+    os.replace(tmp, STATE)
 
 def live_day(day=None):
     """Is `day` (default today) a real-money day per prop/alarm_plan.LIVE_FROM? Loaded by path: engine/ has its own alarm_plan.py."""

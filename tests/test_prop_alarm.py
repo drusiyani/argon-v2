@@ -72,3 +72,22 @@ def test_currency_minutes_only_when_switched_on(monkeypatch, tmp_path):
     assert f(2027, 1, 16) == [] and f(2027, 1, 18) == ['18 00:00', '18 00:55', '18 05:59', '18 15:58', '18 20:00', '18 21:02']                       # a Saturday; a US holiday: no rules session, so its minutes get jobs of their own
     assert f(2027, 3, 24) == ['24 00:00', '24 00:55', '24 05:59']                                                                                    # New York already on summer time, London not: 21:02 London is 17:02 there, in the break
     s = seq(dt.datetime(2027, 1, 12, 22, 10, tzinfo=UTC), 6); assert s[:4] == [('Tue 12 23:50', 'prop-flows.yml', '-f until=00:12'), ('Wed 13 00:40', 'prop-gotobi.yml', ''), ('Wed 13 00:45', 'prop-flows.yml', '-f until=01:07'), ('Wed 13 05:49', 'prop-flows.yml', '-f until=06:11')] and s[4][1] == 'prop-rules.yml'
+
+def test_a_late_link_starts_what_fell_into_the_gap(monkeypatch):
+    """25 Dec: a link that GitHub starts some minutes late used to skip every job in between."""
+    A = dt.datetime(2027, 1, 13, 13, 0, tzinfo=UTC); at = lambda h, m, s=0: dt.datetime(2027, 1, 13, h, m, s, tzinfo=UTC); K = lambda now, after=None: P.key(P.next_job(now, after))
+    assert K(at(12, 59)) == '2027-01-13T13:00|prop-rules.yml' and K(at(13, 0, 30)) == '2027-01-13T19:00|prop.yml'                          # as ever without a key
+    assert K(at(13, 4), '2027-01-13T00:40|prop-gotobi.yml') == '2027-01-13T13:00|prop-rules.yml'                                             # the last one started was the night's: 13:00 is still due
+    assert K(at(13, 0, 30), '2027-01-13T13:00|prop-rules.yml') == '2027-01-13T19:00|prop.yml'                                                # never twice
+    assert K(at(13, 30), '2027-01-13T00:40|prop-gotobi.yml') == '2027-01-13T19:00|prop.yml'                                                  # half an hour late: left alone
+    for junk in ('', 'x', '2027|', None, '2027-13-40T00:00|a'): assert K(at(12, 59), junk) == '2027-01-13T13:00|prop-rules.yml'
+    monkeypatch.setattr(P, 'jobs_on', lambda d: [(at(13, 0), 'a.yml', ''), (at(13, 0), 'b.yml', '')] if d == A.date() else []); assert K(at(13, 0, 25), '2027-01-13T13:00|a.yml') == '2027-01-13T13:00|b.yml'          # two at the same minute
+def test_the_chains_own_shell_lines(tmp_path):
+    """The step of prop-alarm.yml itself, with a GitHub that refuses twice: the job is started once, with its arguments, and the baton carries the key."""
+    import subprocess, yaml, stat
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); step = yaml.safe_load(open(os.path.join(root, '.github', 'workflows', 'prop-alarm.yml')))['jobs']['alarm']['steps'][-1]; bin_ = tmp_path / 'bin'; bin_.mkdir(); log = tmp_path / 'log'
+    for nm, body in (('gh', f'n=$(cat {tmp_path}/n 2>/dev/null || echo 0); echo $((n+1)) > {tmp_path}/n; if [ "$n" -lt 2 ]; then exit 1; fi; echo "$@" >> {log}'), ('sleep', 'exit 0'), ('python3', 'echo "5 2027-01-13T13:00|prop-rules.yml prop-rules.yml -f dry=no"')):
+        f = bin_ / nm; f.write_text('#!/bin/bash\n' + body + '\n'); f.chmod(f.stat().st_mode | stat.S_IEXEC)
+    r = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', step['run']], env=dict(PATH=f'{bin_}:/usr/bin:/bin', GITHUB_REPOSITORY='x/y', AFTER='', GH_TOKEN='t'), capture_output=True, text=True, cwd=root); assert r.returncode == 0, r.stderr
+    assert log.read_text().splitlines() == ['workflow run prop-rules.yml -f dry=no --repo x/y --ref main', 'workflow run prop-alarm.yml -f after=2027-01-13T13:00|prop-rules.yml --repo x/y --ref main']
+def test_no_jobs_for_the_currencies_at_christmas(monkeypatch): monkeypatch.setattr(P, 'flow_minutes', REAL_MINUTES); assert all(P.flow_minutes(dt.date(*d)) == [] for d in ((2026, 12, 25), (2026, 12, 26), (2027, 1, 1))) and all(t.hour < 17 for t in P.flow_minutes(dt.date(2026, 12, 31)))

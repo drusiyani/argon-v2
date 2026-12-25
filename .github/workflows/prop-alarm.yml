@@ -4,6 +4,11 @@ name: Prop alarm clock (starts the prop account's dry jobs on time)
 # alarm run. Only one alarm runs at a time; at most one more waits. The schedule below only restarts a broken chain.
 on:
   workflow_dispatch:
+    inputs:
+      after:
+        description: the last job started (time|file), set by the chain itself; empty = from now on
+        required: false
+        default: ''
   schedule:
     - cron: "47 */6 * * *"
 permissions:
@@ -24,8 +29,10 @@ jobs:
       - name: Sleep until the next prop job, start it, pass the baton
         env:
           GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ inputs.after }}
         run: |
-          read WAIT WF ARGS < <(python3 prop/alarm_plan.py)
+          start() { for i in 1 2 3 4 5 6; do gh workflow run "$@" --repo "$GITHUB_REPOSITORY" --ref main && return 0; echo "not accepted, try $i"; sleep $((i*5)); done; return 1; }   # 25 Dec: GitHub's API fails now and then; one failed call was a missed job
+          read WAIT KEY WF ARGS < <(python3 prop/alarm_plan.py "$AFTER")
           echo "next: $WF $ARGS in $WAIT s"; sleep "$WAIT"
-          if [ "$WF" != "-" ]; then gh workflow run "$WF" --repo "$GITHUB_REPOSITORY" --ref main $ARGS && echo "started $WF $ARGS"; sleep 20; fi
-          gh workflow run prop-alarm.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "baton passed"
+          if [ "$WF" != "-" ]; then start "$WF" $ARGS && echo "started $WF $ARGS"; sleep 20; fi
+          start prop-alarm.yml -f after="$KEY" && echo "baton passed"

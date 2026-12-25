@@ -83,7 +83,10 @@ def load_state(day):
     if s.get('date') != day.isoformat():
         s = dict(date=day.isoformat(), done=False, trades={}, carried=[v for v in s.get('trades', {}).values() if v.get('status') == 'open'])
     return s
-def save_state(s): json.dump(s, open(STATE, 'w'), indent=1)
+def save_state(s):
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f: json.dump(s, f, indent=1)
+    os.replace(tmp, STATE)
 def event(rec):
     rec = {'at': dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **{k: v for k, v in rec.items() if k != 'at'}}
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
@@ -199,7 +202,7 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
         return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
     return r, f'{msg} | placed with no attached stop, stop then set at {px}'
 
-def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None, share=1.0):
+def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None, share=1.0, ql_wait=False):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
     if ql_max is None: ql_max = QL_EXPO_MAX['step1']
@@ -250,6 +253,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
+        if t.get('strategy') == 'quantlab' and ql_wait and now_min <= t['entry_min']: continue      # the overnight range is not there yet: one more minute (b105: a minute late is as good), then the answer stands
         if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', ql_why); changed += 1; continue
         share = (nt_x or {}).get(t['side'], 1) if t.get('strategy') == 'noisetrend' else 1
         if not share: done('skipped', "against the night's side: the opening candle closed in the other half of the overnight range (b214)"); changed += 1; continue
@@ -406,7 +410,7 @@ def close_one(c, tid, v, live, now_min, why):
 def close_rules(c, state, now_min, why, but=()):
     """Close every rule position on the account (by label, so nothing is left even if the state file lost one). but: ids that stay (the closing ticket at 15:56)."""
     import bot as B
-    for p in [p for p in c.positions() if B.is_rule(p)]:
+    for p in [p for p in c.positions() if B.is_rule(p) and not B.is_flow(p)]:       # a currency ticket has its own ten minutes and its own program (prop/flows.py); only the guard and the target close it early
         tid = next((k for k, v in state['trades'].items() if v.get('position') == p['id']), f"position {p['id']}")
         if tid in but: continue
         v = state['trades'].setdefault(tid, dict(id=tid, position=p['id'], status='open'))
@@ -459,7 +463,7 @@ def ql_limit(state, trades, day, phase):
     if QL_NIGHT_MAX is None: return dict(ql_max=rest, ql_why=why, **nt)
     out = night_break(state, trades, day)
     if out: return dict(ql_max=QL_NIGHT_MAX.get(phase, 0), ql_why=why, **nt)
-    return dict(ql_max=rest, ql_why='the opening candle did not break the overnight range (b205)' if out is False else 'the overnight range is not known (b205)', **nt)
+    return dict(ql_max=rest, ql_why='the opening candle did not break the overnight range (b205)' if out is False else 'the overnight range is not known (b205)', ql_wait=out is None and QL_NIGHT_MAX.get(phase, 0) > 0, **nt)
 
 _CACHE = {}
 def cycle(connect, state, bst, now_min, today, ids, place):

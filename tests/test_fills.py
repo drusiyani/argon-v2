@@ -24,3 +24,7 @@ def test_main_appends_only_new_rows(tmp_path, monkeypatch, capsys):
         def close(self): pass
     monkeypatch.setattr(CT, 'connect_from_env', lambda: Fk()); F.main(7); F.main(7)
     assert Fk.n == 4 and len(F.read(F.OUT)) == 1 and 'average slip 1.50' in capsys.readouterr().out
+def test_the_closing_ticket_has_a_row_too():
+    """25 Dec: its id has no market in it and its prices are the account's own already; the report used to stop there."""
+    L = LOG + [dict(kind='open', id='closing-2027-02-01', side=1, stop=27950.0, price_at_signal=28000.0, position=13), dict(kind='close', id='closing-2027-02-01', reason='the close (16:00)'), dict(kind='open', id='broken', side=1, position=14)]
+    r = {x['position']: x for x in F.rows([c(13, 28010.0, 28000.5, 100, 9.5), c(14, 1.0, 2.0, 5, 1.0), c(12, 27354.0, 27290.32, 17, -10.83)], L)}; assert set(r) == {12, 13} and r[13]['day'] == '2027-02-01' and r[13]['entry_slip_pts'] == .5 and r[13]['R'] == round(9.5 / 50.5, 3) and r[13]['exit_why'] == 'the close (16:00)'

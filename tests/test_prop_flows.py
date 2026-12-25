@@ -46,6 +46,7 @@ class C:
         if self.closefail: self.closefail -= 1; raise RuntimeError('busy')
         p = self.pos.pop(i); b, a = self.ba(NAME[p['symbol']]); self.last_fill = b if p['side'] == 'BUY' else a; self.orders.append(('close', NAME[p['symbol']], p['side'], vol, round(self.k.t - self.T.timestamp(), 2), None)); return 'ORDER_FILLED'
     def set_stop(self, *a): pass
+REAL = F.Feed
 class Feed(F.Feed):
     def start(self): pass
     def stop(self): pass
@@ -136,3 +137,91 @@ def test_an_error_at_one_minute_does_not_stop_the_next(monkeypatch):
     monkeypatch.setattr(F, 'choose', bad); c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); go(c, until=T + dt.timedelta(minutes=40)); assert len(n) == 2 and 'ZeroDivisionError' in open(F.LOG).read()
 def test_the_nasdaq_side_does_not_count_them():
     p = dict(id=1, symbol=9, side='SELL', volume=1000, label=B.FLOW_LABEL, comment='flow 2026-12-28 15:58', price=1.3); assert B.is_mine(p) and B.is_rule(p) and B.is_flow(p) and not B.is_core(p)
+
+# ---- 25 Dec, the line-by-line review
+def test_a_job_that_comes_hours_late_does_nothing():
+    n = dt.datetime(2026, 12, 28, 3, 0, tzinfo=U); assert F.until_of('00:12', n) == dt.datetime(2026, 12, 28, 0, 12, tzinfo=U) and F.plan(n, F.until_of('00:12', n), {'2026': dict(fx=[['London', '00:00', .2]], gold=[])}) == []
+    assert F.until_of('00:12', dt.datetime(2026, 12, 28, 0, 5, tzinfo=U)) == dt.datetime(2026, 12, 28, 0, 12, tzinfo=U)
+def test_christmas_and_new_year_are_left_out():
+    TB = {str(y): dict(fx=[['London', '20:00', .2], ['Tokyo', '09:55', .2]], gold=[]) for y in (2026, 2027)}; a = lambda *x: dt.datetime(*x, tzinfo=U); f = lambda x, y: [q[0] for q in F.plan(x, y, TB)]
+    assert f(a(2026, 12, 23, 12), a(2026, 12, 28, 0)) == [a(2026, 12, 23, 20), a(2026, 12, 24, 0, 55)] and f(a(2026, 12, 30, 23), a(2027, 1, 2, 12)) == [a(2026, 12, 31, 0, 55)] and f(a(2027, 1, 3, 12), a(2027, 1, 4, 12)) == [a(2027, 1, 4, 0, 55)]
+def test_new_zealands_rate_days():
+    a = lambda *x: dt.datetime(*x, tzinfo=U); assert F.near_news('NZDUSD', a(2027, 2, 10, 0, 55)) and not F.near_news('AUDUSD', a(2027, 2, 10, 0, 55)) and not F.near_news('NZDUSD', a(2027, 2, 11, 0, 55)) and not F.near_news('NZDUSD', a(2027, 6, 16, 0, 55))
+def test_no_minute_of_the_two_lists_is_near_any_news_all_year():
+    """The filter must not quietly take tickets away that the test had: only the pound and franc at 14:59 Tokyo in summer, and the rate days above."""
+    TB = json.load(open(os.path.join(ROOT, 'prop', 'flow_minutes.json'))); hit = set()
+    for k in range(0, 370): a = dt.datetime(2026, 12, 26, tzinfo=U) + dt.timedelta(days=k); hit |= {(ck, hm, q if 'GBP' not in q else 'GBP') for t, ck, hm, sh, syms, d in F.plan(a, a + dt.timedelta(days=1), TB) for q in syms if F.near_news(q, t)}
+    assert hit == {('Tokyo', '14:59', 'GBP'), ('Tokyo', '09:55', 'NZDUSD')}
+def test_its_own_brake(tmp_path):
+    w = lambda L: open(F.LOG, 'w').write('\n'.join(json.dumps(q) if isinstance(q, dict) else q for q in L) + '\n'); r = lambda d, b: dict(t=d + ' 00:00', made_bp=b)
+    assert F.brake() is None; w([r('2027-01-05', 60.0), 'half a li', dict(error='x'), r('2027-01-06', -150.0), r('2027-01-07', 20.0)]); assert F.brake() is None; w([r('2027-01-05', 60.0), r('2027-01-06', -150.0), r('2027-01-07', -51.0)]); assert 'brake' in F.brake()
+    w([r('2026-11-05', -900.0)]); assert F.brake() is None
+    w([r('2027-01-05', -201.0)]); c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); q = go(c)[0]; assert not c.orders and 'brake' in q['answer'] and q['paper_bp']
+def test_the_loss_reference_is_read_again_before_every_ticket():
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); day = dt.datetime.now(B.SERVER).date().isoformat(); real = c.positions
+    def later():                                                                       # the guard has shut the day since this program started
+        st = B.load_state(); st.setdefault('day', {})[day] = dict(ref=5000.0, bal0=5000.0, halted=True); B.save_state(st); return real()
+    eq = c.equity; st0 = B.load_state(); st0['day'][day] = dict(ref=5000.0, bal0=5000.0); B.save_state(st0); n = []
+    def trader(): n.append(1); later(); return dict(balance=c.eq, deposit_asset=1, account_type='HEDGED', broker='5ers')
+    c.trader = trader; r = go(c)[0]; assert not c.orders and 'guard' in r['answer']
+def test_a_half_written_state_file_is_read_again(monkeypatch):
+    n = []; real = B.load_state
+    def flaky(): n.append(1); return real() if len(n) > 2 else json.loads('{"day": ')
+    monkeypatch.setattr(B, 'load_state', flaky); assert F.fresh(None) and len(n) == 3; monkeypatch.setattr(B, 'load_state', lambda: 1 / 0); assert F.fresh({'a': 1}) == {'a': 1}
+def test_filled_in_part_only():
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real, shut = c.market, c.close_position
+    def part(*a, **k): r = real(*a, **k); c.pos[r['position']]['volume'] //= 2; return r
+    def close(i, vol):
+        if vol != c.pos[i]['volume']: raise RuntimeError('TRADING_BAD_VOLUME')
+        return shut(i, vol)
+    c.market, c.close_position = part, close; r = go(c)[0]; assert not c.pos and len(r['close_errors']) == 1 and r['made_bp']
+def test_what_is_closed_later_is_written_down_too():
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); c.closefail = 4; go(c); L = [json.loads(q) for q in open(F.LOG)]; q = [x for x in L if x.get('answer') == 'held to the end and closed']; assert len(q) == 1 and q[0]['pick'] == 'EURUSD' and q[0]['t'] == '2026-12-28 15:58' and q[0]['made_bp'] == pytest.approx(5.5, abs=.3)
+def test_slow_quotes_send_no_order(monkeypatch): monkeypatch.setattr(Feed, 'lag', lambda self: 2.4, raising=False); c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); r = go(c)[0]; assert not c.orders and '2.4 s old' in r['answer'] and r['lag_s'] == 2.4
+def test_the_real_feed_subscribes_twice_without_an_error():
+    import ctrader as CT; sent = []
+    class K:
+        acc = 1; events = []
+        def call(self, m):
+            n = type(m).__name__; sent.append(n)
+            if n == 'ProtoOASubscribeSpotsReq' and sent.count(n) == 1: raise CT.CTraderError('ProtoOASubscribeSpotsReq: ALREADY_SUBSCRIBED An attempt to subscribe twice')
+    f = REAL(K(), dict(EURUSD=1)); f.start(); assert sent == ['ProtoOASubscribeSpotsReq', 'ProtoOAUnsubscribeSpotsReq', 'ProtoOASubscribeSpotsReq']
+    e = CT.CMSG.ProtoMessage(payloadType=CT.SPOT_EVENT, payload=CT.M.ProtoOASpotEvent(ctidTraderAccountId=1, symbolId=1, bid=117000, ask=117001, timestamp=int(F.time.time() * 1000) - 40).SerializeToString()); [f.take(e) for _ in range(6)]; assert f.get('EURUSD') == (1.17, 1.17001) and .03 <= f.lag() < .5
+def test_history_is_asked_for_at_the_servers_pace():
+    """five requests a second at most: the seventeen opens before a minute are 0.24 s apart, and all there well before it"""
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real, at = c.trendbars, []
+    def bars(sid, a, b, period='M1'): at.append(c.k.t); return real(sid, a, b, period)
+    c.trendbars = bars; go(c); q = [t - T.timestamp() for t in at if t > T.timestamp() - 21]; assert len(q) == 17 and all(b - a >= .239 for a, b in zip(q, q[1:])) and -20.1 <= q[0] and q[-1] < -15
+def test_the_year_without_a_list_is_reported(): c = C(Clock(T)); F.table, old = (lambda: {'2025': dict(fx=[], gold=[])}), F.table; go(c); F.table = old; assert 'no minutes chosen for 2026' in open(F.LOG).read()
+def test_the_rules_loop_leaves_a_running_ticket_alone_at_the_close():
+    """15:56 New York, in the weeks when London's 20:00 is New York's 16:00: the rules go out, the currency ticket keeps its ten minutes."""
+    c = C(Clock(T)); c.pos = {1: dict(id=1, symbol=1, side='BUY', volume=1000, label=B.FLOW_LABEL, comment='flow 2027-03-17 19:55', price=1.17), 2: dict(id=2, symbol=1, side='BUY', volume=1000, label=B.RULE_LABEL, comment='x', price=1.17)}; R.close_rules(c, dict(trades={}), 956, 'end of day (15:56)'); assert list(c.pos) == [1]
+@pytest.mark.parametrize('what,mult', [('step1', 1.0), ('step2', .85), ('near the target', .3), ('funded', 1.0), ('funded +8%', 1.4), ('funded -5%', .75)])
+def test_the_size_follows_the_same_multipliers_as_the_simulator(what, mult):
+    """25 Dec: the tests sized these tickets like every other one (step 2, close to a target, the cushion once funded); the program had a fixed size."""
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); st = B.load_state(); st['phase'] = what.split()[0] if what[:4] in ('step', 'fund') else 'step1'
+    if what == 'near the target': c.eq = 5400.0; st.update(prof_days=['a', 'b', 'c'], prof_phase='step1')
+    if '%' in what: c.eq = 5000 * (1 + float(what.split()[1][:-1]) / 100)
+    B.save_state(st); r = go(c)[0]; assert r['lev'] == pytest.approx(3.0 * mult, abs=.01) and c.orders[0][3] / 100 * BASE['EURUSD'] / c.eq == pytest.approx(3.0 * mult, rel=.06)
+def test_the_dress_rehearsal_runs_the_real_program():
+    """prop/flow_replay.py on two made-up days: every job of the timetable, planted pushes found, nothing left open."""
+    import subprocess; r = subprocess.run([sys.executable, '-c', REH], capture_output=True, text=True, timeout=120, cwd=ROOT); assert r.returncode == 0, r.stderr[-800:]; assert 'errors 0' in r.stdout and 'wrong []' in r.stdout and 'same 4' in r.stdout and 'other_pair 0' in r.stdout, r.stdout[-1500:]
+REH = '''
+import sys, math, random, datetime as dt
+sys.path[:0] = ['prop', 'engine', 'tests']
+import flow_replay as P, flows as F
+from test_prop_flows import BASE
+U = dt.timezone.utc; name = {i + 1: s for i, s in enumerate(F.COST)}; first, last = dt.date(2026, 11, 17), dt.date(2026, 11, 18); dg = lambda n: 3 if n.endswith('JPY') else 2 if n == 'XAUUSD' else 5; r = random.Random(5); M = {}
+mins = {int(F.when(first, 'London', '20:00').timestamp()): ('EURUSD', 12.), int(F.when(last, 'Tokyo', '09:55').timestamp()): ('CADJPY', -20.), int(F.when(last, 'London', '00:00').timestamp()): ('NZDUSD', 25.), int(F.when(last, 'NY', '10:58').timestamp()): ('GBPUSD', -14.)}
+for i, s in name.items():
+    v = {}; x = 0.
+    for e in range(int(dt.datetime(2026, 10, 14, tzinfo=U).timestamp()), int(dt.datetime(2026, 11, 19, tzinfo=U).timestamp()), 60):
+        w = dt.datetime.fromtimestamp(e, U); o = x; x += r.gauss(0, .5)
+        if w.weekday() == 5: continue
+        for t, (q, p) in mins.items():
+            if q == s and t - 300 <= e < t: x += p / 5
+            if q == s and t <= e < t + 600: x -= p * .05
+        f = lambda z: round(BASE[s] * math.exp(z / 1e4), dg(s)); O, C = f(o), f(x); v[e] = (e, O, max(O, C), min(O, C), C)
+    M[i] = v
+P.rehearse(M, name, {i: dg(n) for i, n in name.items()}, first, last, {e: (s, -1 if p > 0 else 1, 0.) for e, (s, p) in mins.items()})
+'''

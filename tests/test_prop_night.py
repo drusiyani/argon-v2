@@ -69,6 +69,16 @@ def test_a_whole_minute_with_the_ticket(loopenv, monkeypatch, close, held):
     assert (s['trades']['ql']['status'] == 'open') is held and s['trades']['nt']['status'] == 'open'
     if not held: assert 'did not break the overnight range' in s['trades']['ql']['reason']
 
+@pytest.mark.parametrize('comes', [True, False])
+def test_a_range_that_is_not_there_yet_gets_one_more_minute(loopenv, monkeypatch, comes):
+    """25 Dec: at 09:35 the broker's 09:34 bar was missing and the day's one breakout ticket was thrown away for good. Now: decided at 09:36, whatever is known then."""
+    fc, _ = loopenv; bars = tape(DAY, close=25150.0); cut = [bars[:-1]]; monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in cut[0] if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=0, step2=0, funded=0)); monkeypatch.setattr(R, 'QL_NIGHT_MAX', dict(step1=8.0, step2=8.0, funded=8.0))
+    q = trade(id='ql', entry_min=575, stop=25000.0); now = [575]
+    def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0): R.ct_bars(lambda: fc, IDS, 'US100', day, at(day, 9, 35) + 60 * (now[0] - 575)); return [q], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=now[0] - 1)
+    monkeypatch.setattr(R.MI, 'compute', compute); s = R.load_state(DAY); b = B.load_state(); R.cycle(lambda: fc, s, b, 575, DAY, IDS, True); assert 'ql' not in s['trades']
+    if comes: cut[0] = bars
+    now[0] = 576; R.cycle(lambda: fc, s, b, 576, DAY, IDS, True); v = s['trades']['ql']; assert (v['status'] == 'open') is comes and (comes or 'not known' in v['reason'])
+
 def test_an_unknown_night_is_logged_once_not_every_minute(monkeypatch):
     seen = []; monkeypatch.setattr(R, 'event', lambda r: seen.append(r)); s = st(); q = [trade(id='q', side=1)]
     for _ in range(5): assert R.night_break(s, q, DAY) is None
