@@ -54,3 +54,16 @@ def add_bot(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0, keep=True):
     F['fR'][j] += dR; F['fg'] = G; H['fR'][j] += dR - half; H['fsr'][j] -= half
     np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H)
     return dict(signals=len(j), other_way=int(opp.sum()), same_way=int(same.sum()), none_open=int((~opp & ~same).sum()), new_tickets=n_new, shorts=int((sd < 0).sum()), path_misfit_R=round(float(np.nanpercentile(fit, 95)), 4), open_size=round(float(np.abs(lev[lev != 0]).mean()), 2) if (lev != 0).any() else None, pct=round(float((dR * kk).sum() * 100), 2), simple_pct=round(float((T_ * tot).sum() * 100), 2))
+def add_open(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0):
+    """The opening ticket once funded, as the bot can do it: in at 09:28, out at 09:40; no rule of the funded stage opens before 09:40. For a short the long core steps out for those twelve minutes and comes back (one more spread)."""
+    T = PL.TMP; pos = {d: i for i, d in enumerate(X['days'])}; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); rows = np.array([pos.get(str(d), -1) for d in F['d']]); inv = np.full(len(X['days']), -1); inv[rows[rows >= 0]] = np.flatnonzero(rows >= 0)
+    r, lo, op, tot, st = path(X, L, cost); j = inv[r]; ok = j >= 0; r, lo, op, tot, st, j = r[ok], lo[ok], op[ok], tot[ok], st[ok], j[ok]; sd = L['side'][r]; e0 = X['O'][r, L['i0']]; b = L['i1'] - k(570)
+    if edge != 1.0: d_ = tot.mean() * (1 - edge); tot = tot - d_; lo = lo - d_; op = op - d_
+    kk, core = F['fk'][j], F['fe'][j]; lev = np.minimum(cap, rf / 100 * kk / KK['f'] / st); u = lev / kk; drift = tot.mean() / 2; O, C = X['O'][r][:, k(570):k(570) + 390], X['C'][r][:, k(570):k(570) + 390]; G = F['fg']; dR = np.zeros(len(j))
+    for i in range(len(j)):
+        g = G[j[i]]; q = u[i] * tot[i]; g[:, 2] += (u[i] * lo[i]).astype(np.float32); g[:, 3] += (u[i] * op[i]).astype(np.float32)
+        if sd[i] < 0 and core[i] > 0: c_ = (C[i, b] / e0[i] - 1 + SPR) * core[i] / kk[i]; q -= c_; y = (O[i, :b + 1] / e0[i] - 1) * core[i] / kk[i]; g[:b + 1, 2] -= y.astype(np.float32); g[:b + 1, 3] -= y.astype(np.float32); g[b + 1:, 2:4] -= np.float32(c_)
+        dR[i] = q; G[j[i]] = g
+    F['fR'][j] += dR; F['fg'] = G; H['fR'][j] += dR - u * drift; H['fsr'][j] -= u * drift
+    np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H)
+    return dict(tickets=len(j), shorts=int((sd < 0).sum()), pct=round(float((dR * kk).sum() * 100), 2), ticket_only_pct=round(float((lev * tot).sum() * 100), 2), lev=round(float(lev.mean()), 2))
