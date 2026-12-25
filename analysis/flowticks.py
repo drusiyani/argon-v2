@@ -3,7 +3,7 @@ does this feed show the same push, how wide is the spread at the minute, and wha
 Prints and saves sums and returns only. Runs on the UK server (the account is never read from GitHub's machines). python analysis/flowticks.py [max tickets]"""
 import os, sys, json, time, math, datetime as dt
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(A), 'prop'))
-OFF = (0, .3, 1, 2, 5, 60, 600); COMM = dict(eurusd=.36, gbpusd=.31, usdjpy=.40, usdcad=.40, eurjpy=.38, xauusd=.20); LON = {'London': 'Europe/London', 'NY': 'America/New_York', 'Tokyo': 'Asia/Tokyo'}
+OFF = (0, .3, 1, 2, 5, 60, 600); COMM = dict(eurusd=.36, gbpusd=.31, usdjpy=.40, usdcad=.40, eurjpy=.38, xauusd=.20, audusd=.60, usdchf=.40, eurgbp=.37, nzdusd=.68, eurchf=.37, euraud=.37, gbpjpy=.31, cadjpy=.56, chfjpy=.33, gbpaud=.31, gbpcad=.31, eurcad=.37); LIST = os.environ.get('FT_LIST', 'batch242'); LON = {'London': 'Europe/London', 'NY': 'America/New_York', 'Tokyo': 'Asia/Tokyo'}
 def unpack(t):
     """newest first; the first tick absolute, the others as differences (time always; price when it is too small to be a price)"""
     out = []; T = P = 0
@@ -42,7 +42,7 @@ def med(v): v = sorted(v); return round(v[len(v) // 2], 3) if v else None
 def main(most=900, conn=None):
     from zoneinfo import ZoneInfo
     import ctrader as CT, bot as B
-    J = json.load(open(f'{A}/batch242_tickets.json')); c = (conn or CT.connect_from_env)(); s = Src(c); ids = {B.norm(n).lower(): i for n, i in c.symbols().items()}; T = sorted(J['tickets'], reverse=True)[:most]; R = []; miss = 0; t0 = time.time()
+    J = json.load(open(f'{A}/{LIST}_tickets.json')); c = (conn or CT.connect_from_env)(); s = Src(c); ids = {B.norm(n).lower(): i for n, i in c.symbols().items()}; T = sorted(J['tickets'], reverse=True)[:most]; R = []; miss = 0; t0 = time.time()
     for ms, flow, sym, side, ex, bar in T:
         if sym not in ids or time.time() - t0 > 1500: continue
         try: q = one(s, ids[sym], ms, side)
@@ -56,7 +56,7 @@ def main(most=900, conn=None):
     out['by symbol'] = {k: dict(net_at_1s=tt([r['paid'][1] - COMM[k] for r in G if r['sym'] == k]), spread=(med([r['spread'][0] for r in G if r['sym'] == k]), mean([r['spread'][0] for r in G if r['sym'] == k])), bars=tt([r['bar'] for r in G if r['sym'] == k])) for k in COMM}; out['by minute'] = {f: dict(net_at_1s=tt([r['paid'][1] - COMM[r['sym']] for r in G if r['flow'] == f]), spread=(med([r['spread'][0] for r in G if r['flow'] == f]), mean([r['spread'][0] for r in G if r['flow'] == f]))) for f in sorted({r['flow'] for r in G})}
     [print(k, v) for k, v in out.items()]
     pairs = [k for k in ids if len(k) == 6 and k[:3] in FX3 and k[3:] in FX3] + [k for k in ('xauusd', 'xagusd') if k in ids]; day = dt.datetime.now(dt.timezone.utc).date(); W = {}; n = 0
-    for back in range(1, 40):
+    for back in (range(1, 40) if LIST == 'batch242' else ()):
         d = day - dt.timedelta(days=back)
         if d.weekday() >= 5 or n >= 8 or (d.month, d.day) in ((12, 24), (12, 25)) or time.time() - t0 > 2700: continue
         n += 1
@@ -66,6 +66,6 @@ def main(most=900, conn=None):
                 try: b, a = s.both(ids[k], ms - 20_000, ms + 6_000); x = [1e4 * (at(a, ms + o) / at(b, ms + o) - 1) for o in (0, 1000, 5000) if at(a, ms + o) and at(b, ms + o)]
                 except Exception: x = []
                 if x: W.setdefault(k, {}).setdefault(f'{ck} {hm}', []).append(sum(x) / len(x))
-    out['spread of every pair at the 2027 minutes, median bp'] = {k: {f: med(v) for f, v in q.items()} for k, q in sorted(W.items())}; [print('  ', k, v) for k, v in out['spread of every pair at the 2027 minutes, median bp'].items()]; out['calls'] = s.n; out['list'] = [(r['ms'], r['flow'], r['sym'], r['side'], round(r['bar'], 2), round(r['mid'], 2), round(r['paid'][1], 2), round(r['spread'][0], 3)) for r in G]; json.dump(out, open(f'{A}/flowticks.json', 'w'), indent=0); c.close(); print('calls', s.n, 'minutes', round((time.time() - t0) / 60, 1))
+    out['spread of every pair at the 2027 minutes, median bp'] = {k: {f: med(v) for f, v in q.items()} for k, q in sorted(W.items())}; [print('  ', k, v) for k, v in out['spread of every pair at the 2027 minutes, median bp'].items()]; out['calls'] = s.n; out['list'] = [(r['ms'], r['flow'], r['sym'], r['side'], round(r['bar'], 2), round(r['mid'], 2), round(r['paid'][1], 2), round(r['spread'][0], 3)) for r in G]; json.dump(out, open(f"{A}/flowticks{'' if LIST == 'batch242' else '_' + LIST}.json", 'w'), indent=0); c.close(); print('calls', s.n, 'minutes', round((time.time() - t0) / 60, 1))
 FX3 = ('eur', 'usd', 'gbp', 'jpy', 'aud', 'cad', 'chf', 'nzd')
 if __name__ == '__main__': main(int(sys.argv[1]) if len(sys.argv) > 1 else 900)

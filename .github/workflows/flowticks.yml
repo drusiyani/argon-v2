@@ -1,6 +1,8 @@
 name: The account's own past quotes at the flow minutes (read-only)
 on:
   workflow_dispatch:
+    inputs:
+      list: {description: "analysis/<list>_tickets.json", required: false, default: "batch243"}
 permissions:
   contents: write
 jobs:
@@ -21,10 +23,11 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          FT_LIST: ${{ inputs.list }}
         run: python analysis/flowticks.py 900
       - name: Save
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          git add analysis/flowticks.json; git diff --cached --quiet && exit 0
+          git add analysis/flowticks*.json; git diff --cached --quiet && exit 0
           git commit -qm "analysis: the account's own past quotes at the flow minutes"
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1
