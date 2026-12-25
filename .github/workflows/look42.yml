@@ -1,0 +1,42 @@
+name: One-off analysis - look 42 (the first seconds after the flow minutes, free ticks around the signals only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ticks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ["eurusd 2012 2015", "eurusd 2016 2018", "eurusd 2019 2021", "eurusd 2022 2024", "eurusd 2025 2026", "gbpusd 2012 2015", "gbpusd 2016 2018", "gbpusd 2019 2021", "gbpusd 2022 2024", "gbpusd 2025 2026", "usdjpy 2012 2015", "usdjpy 2016 2018", "usdjpy 2019 2021", "usdjpy 2022 2024", "usdjpy 2025 2026", "xauusd 2012 2016", "xauusd 2017 2021", "xauusd 2022 2026"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "Y1=$2" >> $GITHUB_ENV; echo "Y2=$3" >> $GITHUB_ENV; mkdir -p /tmp/m1p /tmp/l42
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-${{ env.SYM }}"}
+      - run: python analysis/look42.py ticks $SYM $Y1 $Y2
+      - uses: actions/upload-artifact@v4
+        with: {name: "l42-${{ env.SYM }}-${{ env.Y1 }}", path: /tmp/l42}
+  read:
+    needs: ticks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/l42}
+      - run: python analysis/look42.py read | cut -c1-1800
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/look42.json; git commit -qm "analysis: look 42 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
