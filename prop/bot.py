@@ -443,6 +443,9 @@ def main(mode, force, crypto_refresh=False):
             save_state(st)
             rec.update(reset=f'start balance {old} -> {st["start_balance"]} (balance {round(bal, 2)}), profitable days cleared, paid out on this level so far {lp}'); return log(rec)
         safety(c, st, t, ccy)
+        if mode in ('trade', 'guard') and any(is_flow(p) for p in c.positions()):   # the net under prop/flows.py
+            try: import flows; rec['currency_tickets_left_over'] = flows.sweep(c)
+            except Exception as e: rec['currency_ticket_error'] = str(e)[:200]
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:
             if not stop_now: place_stops(c, st, ref, eq, rec, mode)

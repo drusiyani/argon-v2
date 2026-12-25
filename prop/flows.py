@@ -22,6 +22,17 @@ COMM = dict(EURUSD=.36, GBPUSD=.31, USDJPY=.40, USDCAD=.40, EURJPY=.38, AUDUSD=.
 COST = dict(EURUSD=.54, GBPUSD=.48, USDJPY=.62, USDCAD=.75, EURJPY=1.02, AUDUSD=1.04, USDCHF=1.00, EURGBP=1.06, NZDUSD=1.54, EURCHF=1.50, EURAUD=1.50, GBPJPY=1.55, CADJPY=.92, CHFJPY=1.17, GBPAUD=1.31, GBPCAD=1.23, EURCAD=1.46, XAUUSD=1.85)   # all in, as tested
 SAMPLES = (0.3, 1.0, 2.0, 5.0, 60.0, 600.0)
 
+NEWS = {'GBP': (('Europe/London', '07:00'), ('Europe/London', '12:00')), 'USD': (('America/New_York', '08:30'), ('America/New_York', '10:00'), ('America/New_York', '14:00')), 'EUR': (('Europe/Berlin', '11:00'), ('Europe/Berlin', '14:15')),
+        'JPY': (('Asia/Tokyo', '08:30'), ('Asia/Tokyo', '08:50')), 'AUD': (('Australia/Sydney', '11:30'),), 'NZD': (('Pacific/Auckland', '10:45'),), 'CAD': (('America/New_York', '08:30'),), 'CHF': (('Europe/Zurich', '08:30'),)}
+def near_news(sym, t):
+    """Would the order in or the order out fall within two minutes of the time this currency's big numbers come out? (The5ers: no orders then; the day's calendar is not read, the time alone counts)"""
+    for k in (sym[:3], sym[3:]):
+        for z, hm in NEWS.get(k, ()):
+            for e in (t, t + dt.timedelta(seconds=HOLD_S)):
+                q = e.astimezone(ZoneInfo(z)); n = dt.datetime.combine(q.date(), dt.time.fromisoformat(hm), ZoneInfo(z))
+                if abs((e - n).total_seconds()) <= 125: return True
+    return False
+
 def log(rec):
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
     print('FLOW', json.dumps(rec, default=str)[:900], flush=True)
@@ -132,7 +143,7 @@ def sweep(c, now=None, pos=None, late=100):
 def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
     """One flow minute: from about 40 seconds before it to just after its exit. -> (client, record)"""
     import bot as B, rules as R
-    t, clock, hm, share, syms, day = item; T = t.timestamp(); ids = {s: sid for s, sid in need['ids'].items()}; rec = dict(t=t.strftime('%Y-%m-%d %H:%M'), minute=f'{clock} {hm}', mode=mode); feed = Feed(c, ids); tid = f"flow {rec['t']}"
+    t, clock, hm, share, syms, day = item; syms = tuple(q for q in syms if not near_news(q, t)); T = t.timestamp(); ids = {s: sid for s, sid in need['ids'].items()}; rec = dict(t=t.strftime('%Y-%m-%d %H:%M'), minute=f'{clock} {hm}', mode=mode); feed = Feed(c, ids); tid = f"flow {rec['t']}"
     why = rules_say(t); eq = None
     if why is None:
         try: eq, why = account(c, bst)
@@ -186,6 +197,24 @@ def one(c, conn, item, need, sinfo, bst, mode, clock_=time.time, say=log):
         say(rec); return c, rec
     finally: feed.stop()
 
+def finish(c, conn, now, sleep, tries=8):
+    """Whatever happened above: a currency ticket that is still open is held to the end of its ten minutes and closed, over a new connection if need be. -> (client, how many)"""
+    n = 0
+    for k in range(tries):
+        try:
+            left = [p for p in c.positions() if is_flow(p)]
+            if not left: return c, n
+            end = max([born(p) + dt.timedelta(seconds=HOLD_S) for p in left if born(p)], default=now()); end = min(end, now() + dt.timedelta(seconds=HOLD_S))
+            while now() < end: sleep(min(5, max(0.2, (end - now()).total_seconds()))); _ping(c)
+            for p in left: c.close_position(p['id'], p['volume']); n += 1
+        except Exception as e:
+            log(dict(error=f'closing what is left, try {k + 1}: {type(e).__name__}: {e}'[:200])); sleep(min(20, 2 * (k + 1)))
+            try: c.close()
+            except Exception: pass
+            try: c = conn()
+            except Exception as e2: log(dict(error=f'reconnect: {type(e2).__name__}'))
+    return c, n
+
 def run(until, mode=None, connect=None, now=lambda: dt.datetime.now(UTC), sleep=time.sleep, clock_=time.time):
     import ctrader as CT, bot as B
     mode = mode or MODE
@@ -197,6 +226,7 @@ def run(until, mode=None, connect=None, now=lambda: dt.datetime.now(UTC), sleep=
         t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
         if t.get('account_type') != 'HEDGED': raise B.Refuse('hedging accounts only')
         by = {B.norm(n): i for n, i in c.symbols().items()}; ids = {s: by[s] for s in COST if s in by}; sinfo = c.symbol_info(list(ids.values())); U = {}
+        if mode == 'trade': c, n0 = finish(c, conn, now, sleep); n0 and log(dict(answer=f'{n0} ticket(s) of an earlier run closed'))
         for item in todo:                                                            # the usual sizes, all minutes, before the first one if there is time
             _, clock, hm, _, syms, day = item
             for s in syms:
@@ -210,14 +240,16 @@ def run(until, mode=None, connect=None, now=lambda: dt.datetime.now(UTC), sleep=
             while (item[0] - now()).total_seconds() > 40: sleep(min(20, (item[0] - now()).total_seconds() - 40)); _ping(c)
             try: c, r = one(c, conn, item, dict(ids=ids, usual=U), sinfo, bst, mode, clock_); done.append(r)
             except Exception as e:
-                traceback.print_exc(); log(dict(t=item[0].isoformat(), minute=f'{item[1]} {item[2]}', error=f'{type(e).__name__}: {e}'[:300]))
+                traceback.print_exc(); log(dict(t=item[0].isoformat(), minute=f'{item[1]} {item[2]}', error=f'{type(e).__name__}: {e}'[:300])); r = dict(pick='unknown')
                 try: c.close()
                 except Exception: pass
-                c = conn(); r = {}
+                for k in range(5):
+                    try: c = conn(); break
+                    except Exception as e2: log(dict(error=f'reconnect: {type(e2).__name__}')); sleep(5 * (k + 1))
             if r.get('pick'): last = item[0]
             if mode == 'trade':
-                try: n = sweep(c, now(), late=-30); n and log(dict(t=item[0].isoformat(), answer=f'{n} left over, closed'))
-                except Exception as e: log(dict(t=item[0].isoformat(), error=f'sweep: {type(e).__name__}: {e}'[:200]))
+                c, n = finish(c, conn, now, sleep)
+                if n: log(dict(t=item[0].isoformat(), answer=f'{n} ticket(s) were still open: held to the end and closed'))
         return done
     except B.Refuse as e: log(dict(error=f'refused: {e}'[:300])); return done
     finally:

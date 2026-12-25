@@ -94,7 +94,7 @@ def test_no_ticket_when_the_day_is_over_or_the_limit_is_near(what):
     if what == 'day': st['day'][day] = dict(ref=5130.0, bal0=5130.0); B.save_state(st)
     if what == 'guard': st['day'][day] = dict(ref=5000.0, bal0=5000.0, halted=True); B.save_state(st)
     if what == 'total': c.eq = 4560.0
-    if what == 'open': c.pos[99] = dict(id=99, symbol=1, side='BUY', volume=1000, label=B.FLOW_LABEL, comment='flow 2026-12-28 15:50', price=1.17)
+    if what == 'open': real = c.positions; c.positions = lambda: real() + ([dict(id=99, symbol=1, side='BUY', volume=1000, label=B.FLOW_LABEL, comment='flow 2026-12-28 15:50', price=1.17)] if T.timestamp() - 60 < c.k.t < T.timestamp() else [])
     r = go(c)[0]; assert not [o for o in c.orders if o[0] == 'open'] and r['pick'] == 'EURUSD' and r['answer'] not in ('opened', 'watched') and r['paper_bp']
 def test_yesterdays_halt_does_not_count(): c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); json.dump(dict(date='2026-12-24', halted=dict(x=1)), open(F.RULES, 'w')); go(c); assert len(c.orders) == 2
 def test_a_rejected_order_is_tried_once_more_without_the_stop(): c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); c.fail = 1; r = go(c)[0]; assert len(c.orders) == 2 and r['order_note']; c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); c.fail = 2; r = go(c)[0]; assert not c.orders and r['answer'] == 'order refused'
@@ -106,6 +106,24 @@ def test_stopped_out_on_the_server():
     c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real = c.close_position
     def gone(i, v): c.pos.pop(i, None); raise RuntimeError('POSITION_NOT_FOUND')
     c.close_position = gone; r = go(c)[0]; assert r['gone'] and not c.pos
+def test_the_line_drops_while_a_ticket_is_open(monkeypatch):
+    """The connection dies two minutes in: a new one, the ticket is held to the end of its ten minutes and closed."""
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real = Feed.pump; n = []
+    def bad(self, until, now=None):
+        if until > T.timestamp() + 30 and not n: n.append(1); self.c.k.t = T.timestamp() + 120; raise ConnectionError('gone')
+        real(self, until, now)
+    monkeypatch.setattr(Feed, 'pump', bad); go(c); assert n and not c.pos and c.orders[-1][0] == 'close' and 599 <= c.orders[-1][4] <= 606
+def test_an_order_whose_answer_was_lost_is_found_and_closed(monkeypatch):
+    c = C(Clock(T), push=dict(EURUSD=12.0), usual=2.0); real = c.market
+    def lost(*a, **k): real(*a, **k); c.late = c.pos.popitem()[1]; raise TimeoutError('no answer')
+    c.market = lost; pos = c.positions; c.positions = lambda: (c.pos.__setitem__(1, c.late) or pos()) if getattr(c, 'late', None) and c.k.t > T.timestamp() + 20 and not any(o[0] == 'close' for o in c.orders) else pos()
+    monkeypatch.setattr(F, 'finish', (lambda f: lambda c_, conn, now, sleep, tries=8: (sleep(30), f(c_, conn, now, sleep, tries))[1])(F.finish)); r = go(c)[0]; assert r['answer'] == 'order refused' and not c.pos and c.orders[-1][0] == 'close' and c.orders[-1][4] >= 599
+def test_a_ticket_left_by_an_earlier_run_goes_first(): c = C(Clock(T), usual=2.0); c.pos[5] = dict(id=5, symbol=1, side='BUY', volume=1000, label=B.FLOW_LABEL, comment='flow 2026-12-28 00:55', price=1.17); go(c); assert not c.pos and c.orders[0][0] == 'close'
+def test_no_order_next_to_a_currencys_own_news():
+    a = lambda *x: dt.datetime(*x, tzinfo=U); assert F.near_news('GBPUSD', a(2027, 7, 14, 5, 59)) and not F.near_news('EURUSD', a(2027, 7, 14, 5, 59)) and not F.near_news('GBPUSD', a(2027, 1, 13, 5, 59))           # 07:00 London is 06:00 UTC in summer
+    assert not any(F.near_news(s, t) for s in F.COST for t in (a(2027, 1, 13, 15, 58), a(2027, 1, 13, 20, 0), a(2027, 1, 13, 21, 2), a(2027, 1, 14, 0, 0), a(2027, 1, 14, 0, 55), a(2027, 7, 14, 14, 58), a(2027, 7, 14, 23, 0))) and F.near_news('USDCAD', a(2027, 1, 13, 13, 21))   # out at 08:31 New York
+    c = C(Clock(a(2026, 7, 14, 5, 59)), push=dict(GBPUSD=20.0, EURUSD=9.0), usual=2.0, t=a(2026, 7, 14, 5, 59)); F_T = {'2026': dict(fx=[['Tokyo', '14:59', .2]], gold=[])}; F.table, old = (lambda: F_T), F.table; r = go(c)[0]; F.table = old; assert r['pick'] == 'EURUSD'
+def test_the_daily_jobs_net(): c = C(Clock(T)); c.pos[5] = dict(id=5, symbol=1, side='BUY', volume=1000, label=B.FLOW_LABEL, comment='flow 2026-01-05 00:55', price=1.17); src = open(os.path.join(ROOT, 'prop', 'bot.py')).read(); assert 'flows.sweep(c)' in src and F.sweep(c) == 1
 def test_never_two_at_once_and_gold_takes_half(monkeypatch):
     monkeypatch.setattr(F, 'table', lambda: {'2026': dict(fx=[['NY', '10:58', .2], ['NY', '11:05', .2]], gold=[['NY', '10:58', .3]])}); c = C(Clock(T), push=dict(EURUSD=12.0, XAUUSD=30.0), usual=2.0); r = go(c, until=T + dt.timedelta(minutes=30)); assert len([o for o in c.orders if o[0] == 'open']) == 1
     monkeypatch.setattr(F, 'table', lambda: {'2026': dict(fx=[], gold=[['NY', '10:58', .3]])}); c = C(Clock(T), push=dict(XAUUSD=30.0), usual=2.0); go(c); assert c.orders[0][1] == 'XAUUSD' and c.orders[0][3] / 100 * BASE['XAUUSD'] / 5000 == pytest.approx(1.5, abs=.5)
