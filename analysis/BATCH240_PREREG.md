@@ -1,0 +1,8 @@
+# Batch 240: tonight's parts together, as the bot can trade them
+
+Written 25 Dec 2026, 07:49 UK, before any of these combinations was run. Parts: the closing ticket (batches 235, 237: passed), the opening overshoot (batch 238: missed one line, half edge in 2015-20), the night side of the noise trend (batch 214: missed one check). If the currency flows pass batch 239 they are added in a second run with the size batch 239 picks.
+
+Each part as the bot can do it: closing ticket and opening ticket once funded only, 0.7% at risk, at most 2.5x, one direction at a time (rule tickets the other way out at 15:51, same-way tickets out at 15:55 as today; the core steps out for a short and comes back, one more spread); night side = no noise-trend ticket against the half of the night's range in which the market opened, at every stage.
+Reference: the version that waits. plan.c, 20,000 histories, both eras, full and half edge: one account over two years, funded share, accounts replaced over three years, the ladder 5K > 10K > 25K > 50K, and the real days since 2 November 2026.
+
+What it decides: which set is put to Dru as the best one. The set must keep batch 233's six lines against the version that waits (at least +5% in both eras, no cell below -1%, funded share -0.5 points at most, within three months -2 at most, replaced accounts not lower, ladder middle not lower in three of four cells). Among the sets that do, the one with the most money (one account, mean of the four cells relative to the reference); a part that adds less than 3% to a smaller set is left out. A set with a part that did not pass its own batch is named as such to him, with what it missed.
