@@ -30,3 +30,23 @@ def add(era, tag, X, legs, cost=1.3, cap=2.5, ref='', edge=1.0):
             H[s + 'R'][j] += u * (tot - d); H[s + 'sr'][j] -= u * d; p_ = lev * tot; info.append(dict(leg=n_, stage=s, n=len(j), pct=round(float(p_.sum() * 100), 2), lev=round(float(lev.mean()), 2), sd=round(float(p_.std() * 100), 3), worst=round(float(p_.min() * 100), 2)))
     np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H); return info
 KK = dict(s=.9 / 100, f=.7 / 100)                                                              # the reference's ticket risk by stage (batch 206): k = KK x the VXN factor
+SPR = 0.73 / 1e4                                                                               # the CFD's spread, one round trip, as a share of the price
+def add_bot(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0, keep=True):
+    """The closing ticket once funded, exactly as the bot can do it (one direction at a time, The5ers): at its entry an open rule ticket the other way is closed; one the same way is held to 16:00 and counts towards the size, only the rest is bought or sold anew;
+    for a short the long core steps out for those minutes and comes back at 16:00 (one more spread). The open tickets' size is read off the minute path: how the rules' R moves with the price between 15:51 and 15:54."""
+    T = PL.TMP; pos = {d: i for i, d in enumerate(X['days'])}; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); rows = np.array([pos.get(str(d), -1) for d in F['d']]); inv = np.full(len(X['days']), -1); inv[rows[rows >= 0]] = np.flatnonzero(rows >= 0)
+    r, lo, op, tot, st = path(X, L, cost); j = inv[r]; ok = j >= 0; r, lo, op, tot, st, j = r[ok], lo[ok], op[ok], tot[ok], st[ok], j[ok]; s = 'f'; a, b = L['i0'] - k(570), L['i1'] - k(570); G = F['fg']; O, C = X['O'][r][:, k(570):k(570) + 390], X['C'][r][:, k(570):k(570) + 390]; sd = L['side'][r]
+    if edge != 1.0: d_ = tot.mean() * (1 - edge); tot = tot - d_; lo[:, a:] -= d_; op[:, a:] -= d_
+    kk = F['fk'][j]; T_ = np.minimum(cap, rf / 100 * kk / KK['f'] / st); w = slice(a, a + 4); v = G[j][:, w, 3].astype(float); P = O[:, w]; P0, v0 = P - P.mean(1, keepdims=True), v - v.mean(1, keepdims=True); E = np.where((P0 ** 2).sum(1) > 1e-6, (P0 * v0).sum(1) / np.maximum((P0 ** 2).sum(1), 1e-9), 0.0); fit = np.abs(v0 - E[:, None] * P0).max(1)
+    lev = kk * E * O[:, a]; lev = np.where(np.isfinite(lev) & (np.abs(lev) > .05), lev, 0.0); e_core = F['fe'][j]; opp, same = lev * sd < 0, lev * sd > 0; dR = np.zeros(len(j)); drift = tot.mean() / 2; n_new = 0; half = np.zeros(len(j))
+    for i in range(len(j)):
+        g = G[j[i]]; q = 0.0
+        if opp[i]: end = g[a, 3] - abs(lev[i]) * SPR / kk[i]; q += end - (F['fR'][j[i]] - F['fsr'][j[i]]); g[a:, 2] = end; g[a:, 3] = end                      # the other way: out at 15:51 instead of 15:55
+        new = T_[i] - (abs(lev[i]) if same[i] else 0.0)
+        if same[i] and keep: x = sd[i] * (C[i, b] / O[i, 385] - 1) * abs(lev[i]) / kk[i]; q += x; m_ = np.arange(385, b + 1); y = sd[i] * (O[i, m_] / O[i, 385] - 1) * abs(lev[i]) / kk[i]; g[m_, 2] += y.astype(np.float32); g[m_, 3] += y.astype(np.float32); half[i] += 0.0   # the same way: held on from 15:55 to 16:00
+        if new >= .1 * T_[i]: u = new / kk[i]; n_new += 1; q += u * tot[i]; g[a:, 2] += (u * lo[i, a:]).astype(np.float32); g[a:, 3] += (u * op[i, a:]).astype(np.float32); half[i] += u * drift
+        if sd[i] < 0 and e_core[i] > 0: c_ = (C[i, b] / O[i, a] - 1 + SPR) * e_core[i] / kk[i]; q -= c_; y = (O[i, a:b + 1] / O[i, a] - 1) * e_core[i] / kk[i]; g[a:b + 1, 2] -= y.astype(np.float32); g[a:b + 1, 3] -= y.astype(np.float32); g[b + 1:, 2:4] -= np.float32(c_)
+        dR[i] = q; G[j[i]] = g
+    F['fR'][j] += dR; F['fg'] = G; H['fR'][j] += dR - half; H['fsr'][j] -= half
+    np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H)
+    return dict(signals=len(j), other_way=int(opp.sum()), same_way=int(same.sum()), none_open=int((~opp & ~same).sum()), new_tickets=n_new, shorts=int((sd < 0).sum()), path_misfit_R=round(float(np.nanpercentile(fit, 95)), 4), open_size=round(float(np.abs(lev[lev != 0]).mean()), 2) if (lev != 0).any() else None, pct=round(float((dR * kk).sum() * 100), 2), simple_pct=round(float((T_ * tot).sum() * 100), 2))
