@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-25T20:26:53Z",
+ "updated": "2026-12-25T21:08:54Z",
  "state": "found",
- "headline": "Bigger account",
+ "headline": "b259 running",
  "found": [
   {
    "batch": 253,
@@ -13,8 +13,23 @@
   }
  ],
  "queue": 0,
- "tested": 256,
+ "tested": 259,
  "recent": [
+  {
+   "batch": 259,
+   "name": "Quiet mornings",
+   "result": "running"
+  },
+  {
+   "batch": 258,
+   "name": "Night rule elsewhere",
+   "result": "failed"
+  },
+  {
+   "batch": 257,
+   "name": "Core off at weekends",
+   "result": "failed"
+  },
   {
    "batch": 256,
    "name": "QuantLab once funded",
@@ -99,21 +114,6 @@
    "batch": 240,
    "name": "Nasdaq parts together",
    "result": "failed"
-  },
-  {
-   "batch": 239,
-   "name": "Currency baskets",
-   "result": "failed"
-  },
-  {
-   "batch": 238,
-   "name": "Opening overshoot",
-   "result": "failed"
-  },
-  {
-   "batch": 237,
-   "name": "Closing ticket, as bot",
-   "result": "adopted"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
