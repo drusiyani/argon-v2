@@ -13,7 +13,7 @@ taken: 0
 | all examples | 8 | 13% | -3.30R | -0.41R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 2 (-2.00R), S&P 500 3 (+0.48R), the Dow 2 (-0.78R), the Russell 2000 1 (-1.00R).
+By market: Nasdaq 2 (-2.00R), S&P 500 3 (+0.47R), the Dow 2 (-0.77R), the Russell 2000 1 (-1.00R).
 
 ## Trades taken
 
