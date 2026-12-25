@@ -1,0 +1,43 @@
+name: One-off analysis - look 42 on a second source (HistData ticks)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ticks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        m: ["eurusd 2026 2026", "gbpusd 2026 2026", "usdjpy 2026 2026", "xauusd 2026 2026", "eurusd 2025 2025", "gbpusd 2025 2025", "usdjpy 2025 2025", "xauusd 2025 2025", "eurusd 2024 2024", "gbpusd 2024 2024", "usdjpy 2024 2024", "xauusd 2024 2024", "eurusd 2023 2023", "gbpusd 2023 2023", "usdjpy 2023 2023", "xauusd 2023 2023", "eurusd 2022 2022", "gbpusd 2022 2022", "usdjpy 2022 2022", "xauusd 2022 2022", "eurusd 2021 2021", "gbpusd 2021 2021", "usdjpy 2021 2021", "xauusd 2021 2021", "eurusd 2020 2020", "gbpusd 2020 2020", "usdjpy 2020 2020", "xauusd 2020 2020", "eurusd 2019 2019", "gbpusd 2019 2019", "usdjpy 2019 2019", "xauusd 2019 2019", "eurusd 2018 2018", "gbpusd 2018 2018", "usdjpy 2018 2018", "xauusd 2018 2018", "eurusd 2017 2017", "gbpusd 2017 2017", "usdjpy 2017 2017", "xauusd 2017 2017", "eurusd 2016 2016", "gbpusd 2016 2016", "usdjpy 2016 2016", "xauusd 2016 2016", "eurusd 2015 2015", "gbpusd 2015 2015", "usdjpy 2015 2015", "xauusd 2015 2015", "eurusd 2014 2014", "gbpusd 2014 2014", "usdjpy 2014 2014", "xauusd 2014 2014", "eurusd 2013 2013", "gbpusd 2013 2013", "usdjpy 2013 2013", "xauusd 2013 2013", "eurusd 2012 2012", "gbpusd 2012 2012", "usdjpy 2012 2012", "xauusd 2012 2012"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "Y1=$2" >> $GITHUB_ENV; echo "Y2=$3" >> $GITHUB_ENV; mkdir -p /tmp/m1p /tmp/l42
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-${{ env.SYM }}"}
+      - run: python analysis/look42h.py ticks $SYM $Y1
+      - uses: actions/upload-artifact@v4
+        with: {name: "l42h-${{ env.SYM }}-${{ env.Y1 }}", path: /tmp/l42}
+  read:
+    needs: ticks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/l42}
+      - run: python analysis/look42h.py read | cut -c1-1800
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          mv analysis/look42.json analysis/look42h.json; git checkout -- analysis/look42.json 2>/dev/null || true; git add analysis/look42h.json; git commit -qm "analysis: look 42h results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
