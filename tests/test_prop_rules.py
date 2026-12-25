@@ -694,3 +694,12 @@ def test_five_failed_checks_do_not_end_the_day_with_a_ticket_open(loopenv, monke
     fc, calls = loopenv; bst = B.load_state(); d = dt.date(2026, 12, 10); s = R.load_state(d); R.cycle(CT.connect_from_env, s, bst, 631, d, {'US100': 1}, True); monkeypatch.setattr(R, 'cycle', lambda *a: 1 / 0); real = fc.close_position; fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('busy')); e = 0
     for m in range(632, 638): over, e = R.minute(R.Session(CT.connect_from_env), s, bst, m, d, {'US100': 1}, True, e); assert not over
     fc.close_position = real; assert R.minute(R.Session(CT.connect_from_env), s, bst, 638, d, {'US100': 1}, True, e)[0] and s['halted'] and not fc.pos
+def test_no_order_the_other_way_while_an_answer_is_out(f):
+    """found on one of 700 very bad days: a short's answer was lost, a long went out in the same minute, then the short filled after all"""
+    s = st(); f.px[1] = 25000.0; real = f.market; n = []
+    def lost_short(sid, side, vol, **k):
+        if side == 'SELL': n.append(1); raise CT.CTraderError('no answer in 20s')
+        return real(sid, side, vol, **k)
+    f.market = lost_short; two = [trade(id='s', side=-1, entry=25100.0, stop=25130.0, entry_min=615), trade(id='l', side=1, entry=25100.0, stop=25070.0, entry_min=616)]
+    R.reconcile(f, two, s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert n and s['trades']['s']['status'] == 'rejected' and 'l' not in s['trades'] and not f.pos
+    real(1, 'SELL', 80, label=B.RULE_LABEL); f.pos[max(f.pos)].update(comment='s', sl=25030.0); R.reconcile(f, two, s, 617, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert s['trades']['s']['status'] == 'open' and s['trades']['l']['status'] == 'skipped' and [p['side'] for p in f.pos.values()] == ['SELL']

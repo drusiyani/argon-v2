@@ -296,6 +296,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             if stale: pos = c.positions(); stale = False                        # 23 Dec: a ticket closed a moment ago must not eat the new one's room
             act = ('open',) if place else ('open', 'would_open')
             mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
+            if any(v.get('status') == 'rejected' and v.get('lost_min') == now_min and v.get('sym') in ('NQ', 'ES') and v['side'] != t['side'] for v in state['trades'].values()): continue      # 25 Dec: an order the other way whose answer got lost this minute may still fill
             if any(v['side'] != t['side'] for v in mine): why = 'an opposite Nasdaq/S&P rule trade is open (The5ers: no opposing positions)'   # b117
             elif any(B.is_rule(p) and not B.is_flow(p) and p['symbol'] in {syms[k]['id'] for k in FLAT_CORE_SYMS if syms.get(k)} and (p['side'] == 'BUY') != (t['side'] == 1) for p in pos):
                 if late < LATE_MAX_MIN: continue                              # 25 Dec: on its way out (its closing failed a moment ago): look again next minute
