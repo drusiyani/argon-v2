@@ -2053,3 +2053,17 @@ without the Nasdaq tickets 3,383 / 648 / 3,679 / 631. Drawn from the calm years 
 **b254 NO MIX KEEPS EVERY LINE, one misses by a hair (BATCH254_PREREG.md, batch254.json): how much always-on Nasdaq is right next to the currency tickets?** 24 mixes on today's 5K against the final mix (two years, 2015-20 full / half edge | 2021-26). **The core as now in the steps, a third of it once funded, currencies at 4.5x:** money +20 / +10 | +13 / +40%, funded and speed the same,
 lost accounts bought again +11 / +1 | +22 / +27%, ladder +6 / +2 | +29 / +25%, alive after two years 32 / 8 | 58 / 19% against 17 / 4 | 42 / 8%; its one miss: 0.9% behind in 2015-20 with half a basis point more cost (+2.0% in 2021-26). A third of the core with currencies left at 3x: +6 / +6 | -3 / +24%, alive 38 / 10 | 63 / 22%.
 Every mix with a smaller funded core keeps more accounts alive; 6x makes more and falls 9 to 18% behind when tickets are dearer. Safest at the same money by the second question: core x0.5 in the steps, x1/3 funded, currencies 3x (+7 / +8 | 0 / +33%, alive 39 / 11 | 67 / 25%, but 4 points slower to the funded stage). -> b255 attacks the first one.
+
+
+**Gemini ideas not run (25 Dec, 18:46 UTC; 18:36 UTC email, "none this pass"):** no ideas offered - a recap of b245-b249 and the 15:45 UTC lab run.
+
+**Lab ideas considered (25 Dec, 18:46 UTC; ref = b244's final mix, live from 28 Dec, currency tickets watching first; the main session's b255 (attacking b254's nearest mix) holds one slot, one free; the lab keeps 170-179; read first: the plans of b243, b254 and b255):**
+- No currency ticket at the 16:00 London fix on the last business day of a month (funds then adjust their currency hedges in large size, so the push may carry on instead of coming back): a clear reason, but at most 12 days a year among about 300 tickets,
+  too few to show the 10% more a year b245-b247 asked for; the same lack of power as the holiday idea of 12:46 UTC; not run.
+- Always-on Nasdaq at a third only until the first payout, then back to full (spend the calm where a new funded account is most fragile): a slice of b254's mixes on years that are used up for this question, while b255 is attacking the parent rule right now;
+  "core joins later" was refused before too; not run.
+- No more currency tickets that day once two have lost (a day on which pushes keep going is a news day): stopping after losses, the family refused again on 25 Dec for half years, and b247's two stand-ins for a news day (many pairs pushed, the S&P 500 moving too)
+  gave the same share back either way; not run.
+- Within half a percent of a Step's target only currency tickets, the Nasdaq side off (finish with the steadier half): so close to the target the loss floor is far away, so there is little left to protect, while one Nasdaq winner ends the Step at once;
+  b226 wants the biggest size nearly everywhere and b254's smaller cores in the steps were slower to the funded stage; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b250-b254 are already judged and logged by the main session, b255 is the main session's to judge.

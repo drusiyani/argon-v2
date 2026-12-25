@@ -1,8 +1,12 @@
 {
- "updated": "2026-12-25T15:45:50Z",
+ "updated": "2026-12-25T18:46:26Z",
  "state": "found",
- "headline": "4 ideas weighed",
+ "headline": "b255 running",
  "found": [
+  {
+   "batch": 253,
+   "name": "Bigger account"
+  },
   {
    "batch": 243,
    "name": "Currency tickets"
@@ -41,8 +45,38 @@
   }
  ],
  "queue": 0,
- "tested": 249,
+ "tested": 255,
  "recent": [
+  {
+   "batch": 255,
+   "name": "Less Nasdaq once funded",
+   "result": "running"
+  },
+  {
+   "batch": 254,
+   "name": "How much Nasdaq",
+   "result": "failed"
+  },
+  {
+   "batch": 253,
+   "name": "Bigger account, attacked",
+   "result": "passed"
+  },
+  {
+   "batch": 252,
+   "name": "Same risk per ticket",
+   "result": "failed"
+  },
+  {
+   "batch": 251,
+   "name": "More currency tickets",
+   "result": "failed"
+  },
+  {
+   "batch": 250,
+   "name": "Which account suits",
+   "result": "passed"
+  },
   {
    "batch": 249,
    "name": "Nasdaq or currencies",
@@ -71,12 +105,12 @@
   {
    "batch": 244,
    "name": "The final mix",
-   "result": "passed"
+   "result": "adopted"
   },
   {
    "batch": 243,
    "name": "Currency tickets",
-   "result": "passed"
+   "result": "adopted"
   },
   {
    "batch": 242,
@@ -106,69 +140,14 @@
   {
    "batch": 237,
    "name": "Closing ticket, as bot",
-   "result": "passed"
+   "result": "adopted"
   },
   {
    "batch": 236,
    "name": "Midday false start",
    "result": "failed"
-  },
-  {
-   "batch": 235,
-   "name": "Closing ticket, funded",
-   "result": "passed"
-  },
-  {
-   "batch": 234,
-   "name": "Night after the close",
-   "result": "failed"
-  },
-  {
-   "batch": 233,
-   "name": "Clock tickets, all stages",
-   "result": "failed"
-  },
-  {
-   "batch": 232,
-   "name": "Five more clock habits",
-   "result": "failed"
-  },
-  {
-   "batch": 231,
-   "name": "Clock habits: 2 of 8",
-   "result": "passed"
-  },
-  {
-   "batch": 230,
-   "name": "50K sizes and order",
-   "result": "passed"
-  },
-  {
-   "batch": 229,
-   "name": "Payouts buy the next",
-   "result": "passed"
-  },
-  {
-   "batch": 228,
-   "name": "50K with no change",
-   "result": "failed"
-  },
-  {
-   "batch": 227,
-   "name": "Bigger, if re-bought",
-   "result": "failed"
-  },
-  {
-   "batch": 226,
-   "name": "Best size, no last day",
-   "result": "passed"
-  },
-  {
-   "batch": 225,
-   "name": "Full size or 70%?",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
- "gmail_after": "2026-12-25T15:28:45Z"
+ "gmail_after": "2026-12-25T18:36:11Z"
 }
