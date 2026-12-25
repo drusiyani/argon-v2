@@ -154,7 +154,7 @@ jobs:
           case "$SCRIPT" in *[!a-zA-Z0-9_]*) echo "bad script name"; exit 1;; esac
           for e in $ERAS; do (ARGON_DATA=$e python analysis/$SCRIPT.py $ARGS > /tmp/out_$e.txt 2>&1 || { echo "FAILED $e"; tail -n 60 /tmp/out_$e.txt; }) & done; wait
           for e in $ERAS; do echo "##### $e"; cut -c1-400 /tmp/out_$e.txt | tail -n 700; done
-          if [ "${{ inputs.combine }}" = "1" ]; then python analysis/$SCRIPT.py combine | cut -c1-600; fi
+          if [ "${{ inputs.combine }}" = "1" ]; then python analysis/$SCRIPT.py combine | cut -c1-1200; fi
       - name: Save results
         run: |
           git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
