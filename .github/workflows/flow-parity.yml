@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: {ref: load-monday, path: branch}
+        with: {ref: main, path: branch}
       - uses: actions/checkout@v4
         with: {ref: main, path: main}
       - uses: actions/setup-python@v5
