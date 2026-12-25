@@ -1,6 +1,6 @@
 # Batch 231: does the clock pay when we know how far the market has already moved?
 
-Written 25 Dec 2026, 04:29 UK, before any of it was looked at after 2020.
+Written 25 Dec 2026, 04:27 UK, before any of it was looked at after 2020.
 
 **Where it comes from.** Dru (04:04): make the strategy better than it has been since November and over all time. Since 2 November three days made all the money and the days between bled. What is
 missing is something that earns on other days. Batch 217 asked every quarter hour of the day "does the last move go on or come back?" and found one survivor (Nasdaq, 06:15 to 07:15). Looks 17, 19 and 20 asked again on
