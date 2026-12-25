@@ -3,7 +3,7 @@ import os, sys, json, warnings
 import numpy as np, pandas as pd
 warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import flowlegs as FX, look37 as K, look39 as M
 NEW = ('cadjpy', 'chfjpy', 'nzdjpy', 'gbpaud', 'gbpcad', 'gbpchf', 'audcad', 'audnzd', 'eurcad', 'eurnzd', 'audchf', 'gbpnzd'); T05 = pd.Timestamp('2005-01-03', tz='UTC'); FOUR = ('Tokyo fix', 'London fix', 'CME settlement', 'New York close')
-LATE = float(os.environ.get('B239_EXTRA', '0'))                                             # bp a trade lost in the first seconds (look 42), fixed in the plan
+LATE = float(os.environ.get('B239_EXTRA', '0.1'))                                             # bp a trade lost in the first seconds (look 42), fixed in the plan
 def st(v): v = np.asarray(v, float); v = v[np.isfinite(v)]; return (round(float(v.mean()), 2), round(float(v.mean() / v.std() * len(v) ** .5), 2), len(v)) if len(v) > 14 else (None, None, len(v))
 def basket(D, r): """a day's trades of one flow count as one, divided by the root of their number"""; g = pd.Series(np.asarray(r)).groupby([D.day.to_numpy(), D.flow.to_numpy()]); return (g.sum() / np.sqrt(g.size()))
 def unseen():
