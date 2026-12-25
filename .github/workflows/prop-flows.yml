@@ -1,0 +1,40 @@
+name: Prop account - currency tickets outside the rules session (prop/flows.py), started by prop-alarm.yml; ends at once while MODE is 'off'
+on:
+  workflow_dispatch:
+    inputs:
+      until:
+        description: run until this UTC time (HH:MM)
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-flows          # its own group: a waiting job here must never push a waiting prop job out (there is one runner anyway)
+  cancel-in-progress: false
+jobs:
+  flows:
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP)
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet ctrader-open-api holidays
+      - name: Run
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
+        run: python -u prop/flows.py "${{ inputs.until }}"
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/flows_log.jsonl; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: flows log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1

@@ -65,6 +65,8 @@ def test_the_minutes_follow_each_clock():
     assert [(q[0], q[1]) for q in F.plan(a(2026, 12, 27, 20), a(2026, 12, 29), TB)] == [(a(2026, 12, 28, 0), 'London'), (a(2026, 12, 28, 0, 55), 'Tokyo'), (a(2026, 12, 28, 21, 2), 'NY')]
     assert [(q[0], q[1]) for q in F.plan(a(2026, 7, 5, 20), a(2026, 7, 7), TB)] == [(a(2026, 7, 5, 23), 'London'), (a(2026, 7, 6, 0, 55), 'Tokyo'), (a(2026, 7, 6, 20, 2), 'NY'), (a(2026, 7, 6, 23), 'London')]       # summer time
     assert F.plan(a(2026, 12, 31, 20), a(2026, 12, 31, 21, 5), TB) == [] and [q[1] for q in F.plan(a(2027, 1, 4, 20), a(2027, 1, 4, 23), TB)] == ['London'] and F.plan(a(2027, 1, 2, 0), a(2027, 1, 2, 23), TB) == []   # too short; the new year's table; a Saturday
+def test_until(): n = dt.datetime(2026, 12, 28, 23, 50, tzinfo=U); assert F.until_of('00:12', n) == dt.datetime(2026, 12, 29, 0, 12, tzinfo=U) and F.until_of('NY16:13', n) == dt.datetime(2026, 12, 28, 21, 13, tzinfo=U)
+def test_not_in_the_daily_break(): a = dt.datetime(2027, 3, 24, 20, tzinfo=U); assert F.plan(a, a + dt.timedelta(hours=2), {'2027': dict(fx=[['London', '21:02', .2]], gold=[])}) == []                # 17:02 New York in the weeks between the two clock changes
 def test_push_and_usual_size():
     e = int(T.timestamp()); bars = [(e - 300 + 60 * i, 100.0 + i, 0, 0, 101.0 + i) for i in range(5)]; assert F.push_of(bars, T) == pytest.approx(1e4 * math.log(1.05)) and F.push_of(bars[1:], T) is None and F.push_of(bars[:3], T) == pytest.approx(1e4 * math.log(1.03)) and F.push_of(bars[:2], T) is None      # the last close may be three minutes old
     c = C(Clock(T), usual=4.0); assert F.usual(c, SID['EURUSD'], 'NY', '10:58', T.date()) == pytest.approx(4.0, abs=.01)

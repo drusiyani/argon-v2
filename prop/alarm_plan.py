@@ -27,7 +27,24 @@ def jobs_on(day):
         out.append((at('12:20' if half_day(day) else '14:00', NY), 'prop.yml', f'-f mode={"trade" if L else "dry"} -f timed=yes'))   # waits for its window
     if day.weekday() in (6, 0, 1, 2, 3):                                                   # just after server (Athens) midnight:
         out.append((at('22:05', UTC), 'prop.yml', '-f mode=guard'))                       # stamp the day's loss reference
+    for t in flow_minutes(day):                                                            # ten minutes before each currency minute outside the session
+        out.append((t - dt.timedelta(minutes=10), 'prop-flows.yml', f'-f until={(t + dt.timedelta(minutes=12)):%H:%M}'))
     return out
+
+def flow_minutes(day):
+    """Currency tickets (prop/flows.py): the flow minutes outside the rules session, as [UTC time]. Nothing while they are switched off."""
+    import json, re
+    try: on = re.search(r"^MODE = '(\w+)'", open(os.path.join(HERE, 'flows.py')).read(), re.M).group(1) in ('watch', 'trade'); T = json.load(open(os.path.join(HERE, 'flow_minutes.json'))) if on else {}
+    except Exception: return []
+    Z = {'NY': NY, 'London': ZoneInfo('Europe/London'), 'Tokyo': ZoneInfo('Asia/Tokyo')}; out = set()
+    for k in (-1, 0, 1):
+        d = day + dt.timedelta(days=k)
+        if d.weekday() >= 5: continue
+        for q in T.get(str(d.year), {}).values():
+            for clock, hm, _ in q:
+                t = dt.datetime.combine(d, dt.time.fromisoformat(hm), Z[clock]).astimezone(UTC); n = t.astimezone(NY); session = trading(n.date()) and not half_day(n.date()) and dt.time(8, 15) <= n.time() <= dt.time(16, 3)
+                if t.date() == day and not session and not dt.time(16, 45) <= n.time() < dt.time(19, 0): out.add(t)
+    return sorted(out)
 
 def next_job(now):
     c = [j for k in range(-1, 8) for j in jobs_on((now + dt.timedelta(days=k)).date()) if j[0] > now]

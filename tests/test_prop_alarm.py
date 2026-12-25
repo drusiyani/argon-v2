@@ -60,3 +60,14 @@ def test_rules_workflow_maps_dry_no_to_orders():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     s = open(os.path.join(root, '.github', 'workflows', 'prop-rules.yml')).read()
     assert s.count("inputs.dry == 'no' && 'live' || 'dry'") == 2 and s.count('F=--dry; if [ "$DRY" = "live" ]; then F=""; fi') == 2
+
+def test_currency_minutes_only_when_switched_on(monkeypatch, tmp_path):
+    """prop/flows.py off: the timetable is the old one. On: a job ten minutes before every currency minute outside the rules session, never one inside it."""
+    assert P.flow_minutes(dt.date(2027, 1, 13)) == []
+    import shutil
+    here = tmp_path / 'prop'; here.mkdir(); src = open(os.path.join(P.HERE, 'flows.py')).read(); assert "MODE = 'off'" in src; (here / 'flows.py').write_text(src.replace("MODE = 'off'", "MODE = 'watch'")); shutil.copy(os.path.join(P.HERE, 'flow_minutes.json'), here); monkeypatch.setattr(P, 'HERE', str(here))
+    f = lambda *d: [t.strftime('%d %H:%M') for t in P.flow_minutes(dt.date(*d))]
+    assert f(2027, 1, 13) == ['13 00:00', '13 00:55', '13 05:59'] and f(2027, 7, 14) == ['14 00:55', '14 05:59', '14 23:00']                        # winter, summer (London midnight = 23:00 UTC)
+    assert f(2027, 1, 16) == [] and f(2027, 1, 18) == ['18 00:00', '18 00:55', '18 05:59', '18 15:58', '18 20:00', '18 21:02']                       # a Saturday; a US holiday: no rules session, so its minutes get jobs of their own
+    assert f(2027, 3, 24) == ['24 00:00', '24 00:55', '24 05:59']                                                                                    # New York already on summer time, London not: 21:02 London is 17:02 there, in the break
+    s = seq(dt.datetime(2027, 1, 12, 22, 10, tzinfo=UTC), 6); assert s[:4] == [('Tue 12 23:50', 'prop-flows.yml', '-f until=00:12'), ('Wed 13 00:40', 'prop-gotobi.yml', ''), ('Wed 13 00:45', 'prop-flows.yml', '-f until=01:07'), ('Wed 13 05:49', 'prop-flows.yml', '-f until=06:11')] and s[4][1] == 'prop-rules.yml'

@@ -8,7 +8,7 @@ A machine picks those minutes every 1 January from the five years before (analys
 Never two at once (The5ers: no several trades opened at the same time), never on a Gotobi day at the Tokyo fix (that leg trades then), none when the day is over for the account.
 
 MODE: 'off' | 'watch' (no orders: writes down the real bid and ask and what the ticket would have made) | 'trade'.
-python prop/flows.py <until, UTC HH:MM>   - its own connection; runs beside the rules loop (their minutes) or alone (the night's). Log: prop/flows_log.jsonl. Never raises."""
+python prop/flows.py <until: UTC HH:MM, or NYHH:MM>   - its own connection; runs beside the rules loop (their minutes) or alone (the night's). Log: prop/flows_log.jsonl. Never raises."""
 import os, sys, json, math, time, select, traceback, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
@@ -37,6 +37,7 @@ def plan(now, until, T=None):
                     d = (now.astimezone(ZONE[clock]) + dt.timedelta(days=k)).date()
                     if d.weekday() >= 5 or str(d.year) != str(y): continue
                     t = when(d, clock, hm)
+                    if dt.time(16, 45) <= t.astimezone(NY).time() < dt.time(19, 0): continue                    # wide spreads around the daily break; not in the test either
                     if now + dt.timedelta(seconds=120) <= t and t + dt.timedelta(seconds=HOLD_S + 40) <= until: out.append((t, clock, hm, float(share), ('XAUUSD',) if kind == 'gold' else tuple(s for s in COST if s != 'XAUUSD'), d))
     return sorted(set(out), key=lambda x: (x[0], x[4] == ('XAUUSD',)))
 def push_of(bars, t):
@@ -228,7 +229,11 @@ def _ping(c):
 def _gotobi(day):
     try: import gotobi as G; return G.is_gotobi(day)
     except Exception: return False
+def until_of(a, now=None):
+    """'01:10' = the next 01:10 UTC; 'NY16:13' = 16:13 New York today"""
+    now = now or dt.datetime.now(UTC)
+    if a.startswith('NY'): return dt.datetime.combine(now.astimezone(NY).date(), dt.time.fromisoformat(a[2:]), NY).astimezone(UTC)
+    u = dt.datetime.combine(now.date(), dt.time.fromisoformat(a), UTC); return u + dt.timedelta(days=1) if u <= now else u
 if __name__ == '__main__':
-    n_ = dt.datetime.now(UTC); h_ = dt.time.fromisoformat(sys.argv[1]); u_ = dt.datetime.combine(n_.date(), h_, UTC); u_ += dt.timedelta(days=1) if u_ <= n_ else dt.timedelta(0)
-    try: run(u_)
+    try: run(until_of(sys.argv[1]))
     except Exception as e_: traceback.print_exc(); log(dict(error=f'{type(e_).__name__}: {e_}'[:300]))
