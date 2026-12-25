@@ -35,5 +35,5 @@ built in (batch 249's way) and as a stream, average money and funded share withi
 
 **What this cannot tell**: no currency ticket has had a real fill yet. Everything hangs on the real cost, so whatever comes out is "after about ten real tickets have shown the cost", not before. Winter and Summer are offers for a limited time.
 
-**Note, 17:24 UK, before any result:** the first run stopped at its own check, as written above: with the whole edge both simulators agree to the cent, with half of it one cell was 0.7% apart (3,475 against 3,451). Cause: the old one takes the missing half off the whole day's path from
+**Note, 17:19 UK, before any result:** the first run stopped at its own check, as written above: with the whole edge both simulators agree to the cent, with half of it one cell was 0.7% apart (3,475 against 3,451). Cause: the old one takes the missing half off the whole day's path from
 its first minute, the new one took it off at the ticket. The new one now does it the old way. Nothing else changed; no account had been looked at.
