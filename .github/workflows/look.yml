@@ -1,0 +1,95 @@
+name: One-off analysis - a look (script given at the start)
+run-name: "look: ${{ inputs.script }} ${{ inputs.args }} [${{ inputs.eras }}]"
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "analysis/<script>.py", required: true}
+      args: {description: "arguments", required: false, default: ""}
+      eras: {description: "one process per era, then (if both) combine", required: false, default: "lockbox2010"}
+      pip: {description: "more packages", required: false, default: ""}
+      dk5: {description: "1 = restore the free five-minute bars", required: false, default: "0"}
+      private: {description: "1 = the futures data", required: false, default: "1"}
+      combine: {description: "1 = run '<script> combine' at the end", required: false, default: "0"}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      SCRIPT: ${{ inputs.script }}
+      ARGS: ${{ inputs.args }}
+      ERAS: ${{ inputs.eras }}
+      MORE: ${{ inputs.pip }}
+      DK5_DIR: /tmp/dk5
+      ARGON_FULL: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        if: inputs.private == '1'
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance lxml holidays $MORE
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-eurusd_gbpusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-usdjpy_audusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-usdcad_usdchf"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-nzdusd_eurgbp"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-eurjpy_eurchf"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-gbpjpy_audjpy"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-euraud_gbpaud"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-xauusd_xagusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-lightcmdusd_brentcmdusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-usatechidxusd_usa500idxusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-usa30idxusd_deuidxeur"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-gbridxgbp_ausidxaud"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-eusidxeur_jpnidxjpy"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-hkgidxhkd_ussc2000idxusd"}
+      - if: inputs.dk5 == '1'
+        uses: actions/cache/restore@v4
+        with: {path: /tmp/dk5, key: "dk5-v1-btcusd_ethusd"}
+      - name: The look
+        run: |
+          case "$SCRIPT" in *[!a-zA-Z0-9_]*) echo "bad script name"; exit 1;; esac
+          for e in $ERAS; do (ARGON_DATA=$e python analysis/$SCRIPT.py $ARGS > /tmp/out_$e.txt 2>&1 || { echo "FAILED $e"; tail -n 60 /tmp/out_$e.txt; }) & done; wait
+          for e in $ERAS; do echo "##### $e"; cut -c1-400 /tmp/out_$e.txt | tail -n 700; done
+          if [ "${{ inputs.combine }}" = "1" ]; then python analysis/$SCRIPT.py combine | cut -c1-600; fi
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/$SCRIPT*.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: $SCRIPT results" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((RANDOM % 20 + 5)); done; exit 1
