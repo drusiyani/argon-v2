@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York')
+import closing as CLO                                   # the closing ticket once funded (batches 231 / 235 / 237), OFF until Dru says so
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
 MI.KEEP_DAYS = 300                                      # 12 Dec (mirror/speedtest.json): 270 days of history gave identical trades on
@@ -214,6 +215,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
                 v['close_tries'] = v.get('close_tries', 0) + 1; close_one(c, tid, v, live, now_min, 'retry of a failed close'); changed += 1; stale = True
     seen = {t['id'] for t in trades}
     for tid, v in state['trades'].items():                                       # vanished from the official book (data revision)
+        if v.get('closing'): continue                                            # the closing ticket is not in the book (prop/closing.py): out at 16:00
         if v.get('status') == 'open' and tid not in seen:
             v['vanished'] = v.get('vanished', 0) + 1
             if v['vanished'] >= 2 and place and not news: close_one(c, tid, v, live, now_min, 'signal vanished from the book'); changed += 1; stale = True
@@ -396,11 +398,12 @@ def close_one(c, tid, v, live, now_min, why):
         except Exception as e: v.update(status='close_failed', close_reason=f'{why}; {e}'[:300])
     event(dict(kind='close', id=tid, status=v['status'], reason=v.get('close_reason')))
 
-def close_rules(c, state, now_min, why):
-    """Close every rule position on the account (by label, so nothing is left even if the state file lost one)."""
+def close_rules(c, state, now_min, why, but=()):
+    """Close every rule position on the account (by label, so nothing is left even if the state file lost one). but: ids that stay (the closing ticket at 15:56)."""
     import bot as B
     for p in [p for p in c.positions() if B.is_rule(p)]:
         tid = next((k for k, v in state['trades'].items() if v.get('position') == p['id']), f"position {p['id']}")
+        if tid in but: continue
         v = state['trades'].setdefault(tid, dict(id=tid, position=p['id'], status='open'))
         close_one(c, tid, v, {p['id']: p}, now_min, why)
 
@@ -465,6 +468,16 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); event(dict(kind='guard', **state['halted'])); return True
         if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
         if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
+        if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (off until Dru says so): 15:51, before the book, seconds count
+            if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
+            CLO.enter(c, state, bst, now_min, today, _CACHE['syms'], _CACHE['sinfo'], place)
+            if now_min >= EOD_MIN and CLO.is_open(state) and now_min < CLO.EXIT_MIN and not state.get('watch'):   # everything else out at 15:56, this one at 16:00
+                if place and not in_news(now_min): close_rules(c, state, now_min, 'end of day (15:56)', but=CLO.is_open(state))
+                return False
+            if now_min >= CLO.EXIT_MIN: CLO.finish(c, state, now_min, place)
+            if state.get('watch'):
+                CLO.prepare(c, state, bst, now_min, today, _CACHE['syms'], event)
+                if CLO.is_open(state) and now_min < CLO.EXIT_MIN: return False
         if state.get('watch'):                                            # Fed day: no rule trades, just the pre-FOMC trim and the checks
             if now_min >= FOMC_TRIM_MIN and not state.get('fomc_trimmed'): trim_extra(c, state, bst, 'fomc_extra', 'fomc', now_min, place)
             if now_min >= EOD_MIN: state['done'] = True; return True
@@ -492,6 +505,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         changed = reconcile(c, trades, state, now_min, info, eq, risk, syms, sinfo, place, share=B.limits(bst)['share'], **ql_limit(state, trades, today, B.phase_of(bst)))
         if state.pop('need_stops', False) and place:                    # the core came back: stops from the room left now
             srec = {}; eq2, _ = c.equity(); B.place_stops(c, bst, ref, eq2, srec, 'trade'); event(dict(kind='stops', **srec))
+        CLO.prepare(c, state, bst, now_min, today, syms, event)
     finally: _done(connect, c)
     state['last'] = dict(at=dt.datetime.now(NY).strftime('%H:%M:%S'), last_min=hm(info['last_min']) if info['last_min'] >= 0 else None,
                          trades=len(trades), open=sum(v.get('status') == 'open' for v in state['trades'].values()), changed=changed,
