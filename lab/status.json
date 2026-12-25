@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T19:03:02Z",
+ "updated": "2026-12-25T20:26:53Z",
  "state": "found",
  "headline": "Bigger account",
  "found": [
@@ -13,8 +13,13 @@
   }
  ],
  "queue": 0,
- "tested": 255,
+ "tested": 256,
  "recent": [
+  {
+   "batch": 256,
+   "name": "QuantLab once funded",
+   "result": "failed"
+  },
   {
    "batch": 255,
    "name": "Less Nasdaq once funded",
@@ -109,11 +114,6 @@
    "batch": 237,
    "name": "Closing ticket, as bot",
    "result": "adopted"
-  },
-  {
-   "batch": 236,
-   "name": "Midday false start",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
