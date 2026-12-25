@@ -1,0 +1,54 @@
+name: One-off analysis - look 37 (every push and clock habit of the other markets, free one-minute bars, bid and ask)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 14
+      matrix:
+        m: ["xauusd 1.8", "eurusd 0.7", "usdjpy 0.7", "gbpusd 0.7", "deuidxeur 1.3", "audusd 0.9", "usdcad 0.8", "usdchf 0.9", "nzdusd 1.0", "eurjpy 1.0", "gbpjpy 1.2", "eurgbp 1.0", "audjpy 1.2", "euraud 1.3", "xagusd 4.0", "usa30idxusd 1.3", "gbridxgbp 1.6", "jpnidxjpy 2.4", "btcusd 7.0", "eurchf 1.2", "ussc2000idxusd 2.0", "usatechidxusd 1.3", "usa500idxusd 1.3", "eusidxeur 1.8", "hkgidxhkd 3.0", "ausidxaud 2.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "COST=$2" >> $GITHUB_ENV; mkdir -p /tmp/m1p /tmp/l37
+      - id: c
+        uses: actions/cache@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-${{ env.SYM }}"}
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: One-minute bars, bid and ask (kept in /tmp and the actions cache)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; d=/tmp/dk; [ "$3" = ask ] && d=/tmp/dka; mkdir -p $d; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -p $3 -f csv -v true -dir $d -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2 $3"; }
+          export -f dl; for y in $(seq 2012 2026); do echo "$SYM $y bid"; echo "$SYM $y ask"; done > /tmp/jobs; xargs -P 8 -L 1 bash -c 'dl $0 $1 $2' < /tmp/jobs; ls /tmp/dk | wc -l; ls /tmp/dka | wc -l
+      - name: The screen
+        run: NPZ=/tmp/m1p/$SYM.npz python analysis/look37.py $SYM $COST | cut -c1-900
+      - uses: actions/upload-artifact@v4
+        with: {name: "l37-${{ env.SYM }}", path: /tmp/l37}
+  combine:
+    needs: market
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/l37}
+      - run: python analysis/look37.py combine | cut -c1-900
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/look37.json; git commit -qm "analysis: look 37 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
