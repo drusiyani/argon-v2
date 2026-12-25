@@ -1884,3 +1884,16 @@ One path since 2 November (nov_look4.json, a look): the version that waits passe
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No finished batch was waiting to be judged (b210-b216 are already logged by the main session).
 **b218 FAILED (main session, 24 Dec; analysis/BATCH218_PREREG.md, batch218.json): dealer gamma and our trend trades.** SqueezeMetrics' free S&P 500 gamma series covers 2011-26, so the question b18 could only ask since 2021 was asked in every era: gamma of the evening before in the lower or upper half of its year. Noise trend +0.07 / +0.13R, +0.29 / +0.27R, +0.27 / +0.21R (2012-15, 2015-20, 2021-26; pooled t 0.15);
 days with gamma below zero +0.11R (170) against +0.25R; ATR band +0.04 / +0.01R, QuantLab's breakouts +0.42 / +0.71R; S&P 500 +0.08 / -0.05R (t 1.5). Read only, the same split by dark-pool buying (DIX), VVIX, SKEW, VIX9D / VIX and Cboe's implied correlation: nothing either. Closed: option-market data as a filter or a size for our rules.
+
+**Gemini ideas not run (25 Dec, 00:45 UTC; 00:14 UTC email "none this pass"):** no ideas offered - a recap of the 21:45 UTC lab run and of the live account.
+
+**Lab ideas considered (25 Dec, 00:45 UTC; ref = b206's pick, plus b213's funded cushion; no batch running, both slots free; the lab keeps 170-179; read first: the plans of the main session's b217 and b219-b225):**
+- Fade the weekend gap on Sunday evening (thin first minutes may overreact to weekend news; b217's search starts at 18:30 New York, so the gap itself was never asked): the edge, if any, sits in the first minutes after the reopening, exactly when
+  spreads are widest, and we have no spread history for them, so the cost would be a guess; after a gap up it would also be a short against the bot's own long core; not run.
+- Buy dollars late in the New York day since US shares settle one day faster (foreign buyers have had less time to find their dollars since May 2024): the change came in May 2024, so the ranking years cannot show it at all; not testable by our
+  method, not run.
+- Core a quarter bigger the day after the Nasdaq fell more than 2% (whoever buys into a forced sell-off is paid for it; Nagel 2012): it presses right after losses, close to the account's floor, and core size by market state is what b222 and b224 have
+  just asked from other sides; the paper is about single shares, not the index; not run.
+- Noise-trend ticket on whichever of the Nasdaq and the S&P 500 has broken its band by more: a slice of b147's S&P ticket and of the half-and-half split refused before; the two trade the same side on most days, so it mostly swaps one bet for its
+  twin; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. The main session's b220-b225 have finished and are its own to judge and log, as are b217 and b219.
