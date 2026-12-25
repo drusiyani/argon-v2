@@ -338,13 +338,18 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
         try: digits = {k: v['digits'] for k, v in c.symbol_info(sorted({p['symbol'] for p in pos})).items()}
         except Exception: digits = {}
     for p in pos:
-        if not px[p['symbol']]: continue
+        if not px[p['symbol']]:                                     # 25 Dec (random evenings): the line went at this quote, and the new core had no stop with nobody noticing
+            if not p.get('sl') and mode in ('trade', 'guard'): rec['stops'].append([p['id'], None, 'NO STOP, error: no quote'])
+            continue
         b, a = px[p['symbol']]; nd = digits.get(p['symbol'], 2)
         stop = math.floor(b * (1 - f) * 10 ** nd) / 10 ** nd if p['side'] == 'BUY' else math.ceil(a * (1 + f) * 10 ** nd) / 10 ** nd
         if p.get('sl') and abs(p['sl'] / stop - 1) < 0.001: continue
         if mode in ('trade', 'guard'):
-            try: rec['stops'].append([p['id'], stop, c.set_stop(p['id'], stop)])
-            except Exception as e: rec['stops'].append([p['id'], stop, f'error: {e}'])
+            for k in range(2):
+                try: rec['stops'].append([p['id'], stop, c.set_stop(p['id'], stop)]); break
+                except Exception as e:
+                    if k: rec['stops'].append([p['id'], stop, f'error: {e}' if p.get('sl') else f'NO STOP, error: {e}'])
+                    else: time.sleep(1)
         else: rec['stops'].append([p['id'], stop, 'would set'])
 
 def guard(c, st, rec, mode):
@@ -360,7 +365,8 @@ def guard(c, st, rec, mode):
     write_widget(st, eq, bal, d, day, len(pos), mode)
     if eq < start * lim['floor']:
         if mode in ('trade', 'guard'):
-            close_all(c, pos, f'equity {eq:.2f} < {lim["floor"]:.1%} of {start}', rec); open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')
+            close_all(c, pos, f'equity {eq:.2f} < {lim["floor"]:.1%} of {start}', rec)
+            if not rec.get('left'): open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')      # 25 Dec: stopped for good only once everything is out
         else: rec['would'] = 'close everything and STOP (total guard)'
         return True, eq, d['ref']
     if d['ref'] - eq >= lim['guard'] * start or d.get('halted'):
@@ -394,6 +400,23 @@ def safety(c, st, t, ccy):
     if abs(t['balance'] / st['start_balance'] - 1) > 0.20:
         raise Refuse(f'balance {t["balance"]} is more than 20% from start_balance {st["start_balance"]}: wrong account or state')
 
+def done_today(today):
+    """Did a daily run finish today? One that broke halfway does not count: the next one puts right what is missing (25 Dec: it used to say 'already done', with the core perhaps in without a stop)."""
+    if not os.path.exists(LOG): return False
+    return any(r.get('mode') == 'trade' and r.get('legs') and not r.get('error') and r['ts_ny'][:10] == today.isoformat() for r in map(json.loads, open(LOG)))
+def run(mode, force, crypto_refresh=False, tries=3):
+    """main(), once more over a new line if it broke halfway (25 Dec). It looks at the account before every step, so the next try only does what is still missing. Never for reset-cycle: that one counts a payout."""
+    for k in range(tries):
+        try: return main(mode, force, crypto_refresh)
+        except Exception as e:
+            if k == tries - 1 or mode not in ('trade', 'guard'): raise
+            print(f'try {k + 1} broke: {type(e).__name__}: {e}'[:200]); time.sleep(30 * (k + 1))
+def need_all(rec, mode):
+    """Something that has to be out is still in, or a position has no stop at all: that is a failed run (run() tries again)."""
+    if mode not in ('trade', 'guard'): return
+    if rec.get('left'): raise RuntimeError(f"{len(rec['left'])} position(s) would not close")
+    bad = [x[2] for x in rec.get('stops', []) if str(x[2]).startswith('NO STOP')] + [x[1] for x in rec.get('rule_tickets_left_over', []) if str(x[1]).startswith('error')] + [x for x in (rec.get('currency_ticket_error'),) if x]
+    if bad: raise RuntimeError(f'not done: {bad[0]}'[:200])
 def main(mode, force, crypto_refresh=False):
     import ctrader
     now = dt.datetime.now(NY); today = now.date(); rec = dict(ts_ny=now.strftime('%Y-%m-%d %H:%M'), mode=mode)
@@ -407,8 +430,7 @@ def main(mode, force, crypto_refresh=False):
             from run_days import half_day
             lo, hi = (12 * 60 + 35, 12 * 60 + 55) if half_day(now.date()) else (15 * 60 + 35, 16 * 60 + 30)   # half days close 13:00
             if not (lo <= now.hour * 60 + now.minute <= hi): return print(f'outside {lo // 60}:{lo % 60:02d}-{hi // 60}:{hi % 60:02d} New York')
-            if os.path.exists(LOG) and any(json.loads(l).get('mode') == 'trade' and json.loads(l).get('legs') and json.loads(l)['ts_ny'][:10] == today.isoformat() for l in open(LOG)):
-                return print('already done today')
+            if done_today(today): return print('already done today')
         import core                                              # all slow network reads BEFORE the cTrader session opens
         inp = core.inputs(next_session(today).isoformat(), today.isoformat()); w = min(WMAX, max(0.0, float(inp['w'])))
         # crypto: the trend signal is refreshed once a week (as tested: every 5 days); the SIZE follows today's multiplier
@@ -473,7 +495,7 @@ def main(mode, force, crypto_refresh=False):
         stop_now, eq, ref = guard(c, st, rec, mode)
         if mode == 'guard' or stop_now:
             if not stop_now: place_stops(c, st, ref, eq, rec, mode)
-            save_state(st); return log(rec)
+            need_all(rec, mode); save_state(st); return log(rec)
         legs = ('core',) if no_crypto and not any(p['symbol'] in [syms[k]['id'] for k in ('BTC', 'ETH') if k in syms] for p in own_positions(c)) else ('core', 'BTC', 'ETH')
         missing = [k for k in legs if k not in syms]                      # crypto off (batch 98): BTC / ETH not needed
         if missing: raise Refuse(f'symbols not found: {missing}')
@@ -519,7 +541,7 @@ def main(mode, force, crypto_refresh=False):
             rec['target'] = (f'{ph} target booked ({bal_now:.2f}); profitable days so far {len(st.get("prof_days", []))} of {MIN_PROF_DAYS}'
                              ' - The5ers should move the account on once both are met')
         if mode == 'trade' and fresh: st['crypto_week'] = week; st['crypto_w'] = wts
-        eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode)
+        eq2, _ = c.equity(); place_stops(c, st, ref, eq2, rec, mode); need_all(rec, mode)
         save_state(st); log(rec)
     except Refuse as e:
         rec['refused'] = str(e); save_state(st); log(rec)
@@ -529,4 +551,4 @@ def main(mode, force, crypto_refresh=False):
 
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('check', 'dry', 'trade', 'guard', 'spreads', 'reset-cycle') else 'check'
-    main(mode, '--force' in sys.argv, '--crypto' in sys.argv)
+    run(mode, '--force' in sys.argv, '--crypto' in sys.argv)

@@ -692,7 +692,7 @@ def loop(until, place=True):
     if _FB.get('fb') is not None and state.get('fastbook'): state['fastbook'].update(ok=_FB['fb'].ok, why=_FB['fb'].why)   # for the afternoon job
     sess.drop(); save_state(state); _LIVE.clear(); B.WIDGET_DEFER = False; B.flush_widget()
     if state.get('done') and place:                                                # rules flat: re-set the daily legs now
-        try: B.main('trade', True)
+        try: B.run('trade', True)
         except Exception as e: event(dict(kind='error', error=f'daily legs after the close failed: {e}'[:400]))
     if state.get('done'): audit_fast(today)
     if _FB.get('fb') is not None: _FB['fb'].close()

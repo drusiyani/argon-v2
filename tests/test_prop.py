@@ -208,6 +208,26 @@ def test_only_a_broken_line_is_tried_again_not_a_refused_login(monkeypatch):
     with pytest.raises(TimeoutError): CT.connect_from_env()                       # it hung for 20 s: the caller decides
     assert len(n) == 1
 
+def test_a_daily_run_that_broke_halfway_is_put_right(env, monkeypatch):
+    """25 Dec: the core's order filled but its answer got lost: the run ended there, without a stop, and the next one said 'already done today' - over a weekend nothing would have set it"""
+    f, tmp = env; w = []; monkeypatch.setattr(P.time, 'sleep', w.append); real = f.market; n = []
+    def market(*a, **k): r = real(*a, **k); n.append(1); return r if len(n) > 1 else (_ for _ in ()).throw(TimeoutError('timed out'))
+    f.market = market; P.run('trade', True); core = [p for p in f.pos.values() if p['label'] == 'argon-core']; assert len(core) == 1 and core[0]['sl'] and len(n) == 1 and w == [30]                                        # no second core, and its stop is there
+    L = [json.loads(l) for l in open(P.LOG)]; assert [bool(r.get('error')) for r in L] == [True, False]; d = dt.date.fromisoformat(L[-1]['ts_ny'][:10]); assert P.done_today(d)
+    open(P.LOG, 'w').write(json.dumps(L[0]) + '\n'); assert not P.done_today(d)
+def test_a_core_without_a_stop_is_a_failed_run(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P.time, 'sleep', lambda s: None); real = f.set_stop; n = []
+    def set_stop(i, px): n.append(1); return real(i, px) if len(n) > 5 else (_ for _ in ()).throw(CT.CTraderError('order error: MARKET_CLOSED'))
+    f.set_stop = set_stop; P.run('trade', True); L = [json.loads(l) for l in open(P.LOG)]; assert [('NO STOP' in str(r.get('error'))) for r in L] == [True, True, False] and all(p['sl'] for p in f.pos.values())
+    n.clear(); f.px[1] = 25500.0; P.run('guard', False); assert not last_log(tmp).get('error')                                                              # it has one already: the old stop stays, nothing to alarm about
+def test_the_bot_stops_for_good_only_once_everything_is_out(env, monkeypatch):
+    f, tmp = env; monkeypatch.setattr(P.time, 'sleep', lambda s: None); P.main('trade', True); put_state(tmp, day={}); f.extra_upl = -0.101 * 5000; real = f.close_position; n = []
+    def close(i, v): n.append(1); return real(i, v) if len(n) > 4 else (_ for _ in ()).throw(CT.CTraderError('order error: busy'))
+    f.close_position = close; seen = []; orig = P.save_state; monkeypatch.setattr(P, 'save_state', lambda s: (seen.append((bool(f.pos), os.path.exists(P.STOP))), orig(s))[1]); P.run('guard', False); assert not f.pos and os.path.exists(P.STOP) and (True, True) not in seen and (True, False) in seen
+def test_a_payout_is_never_counted_twice(env, monkeypatch):
+    f, tmp = env; n = []; monkeypatch.setattr(P, 'main', lambda *a: (n.append(1), 1 / 0)); monkeypatch.setattr(P.time, 'sleep', lambda s: None)
+    with pytest.raises(ZeroDivisionError): P.run('reset-cycle', True)
+    assert len(n) == 1
 def test_the_daily_job_waits_for_the_server(env, monkeypatch):
     f, _ = env; n = []; w = []; monkeypatch.setattr(P.time, 'sleep', w.append)
     monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), f)[1] if len(n) == 2 else (n.append(1), (_ for _ in ()).throw(ConnectionError('refused')))[1]); P.main('trade', True); assert len(n) == 3 and w[:2] == [10, 20] and any(p['label'] == 'argon-core' for p in f.pos.values())

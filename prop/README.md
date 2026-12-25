@@ -157,6 +157,7 @@ multipliers as every other ticket; no tickets at Christmas and New Year (from 17
 watching by itself once its real tickets are 200 bp under their best point (the deepest hole in 17 tested years: 159), or when the server's quotes come more than a second late. In the rules loop: a breakout ticket whose overnight range is not there at 09:35
 gets one more minute; the 15:56 clear-out leaves a running currency ticket alone.
 Starting and starting again: every program tries for minutes to reach the server before it gives up (one refused connection used to end a whole session); the job starts a rules loop that crashed again, up to six times (exit 3 = refused on purpose, stays off);
-the state file is written right after every order, and a ticket found on the account that the file does not know is taken over, never sent twice (`tests/test_prop_rules_chaos.py` kills the session at random moments). The alarm chain tries again when GitHub refuses a start and catches up on what fell into a gap of up to eight minutes.
+the state file is written right after every order, and a ticket found on the account that the file does not know is taken over, never sent twice (`tests/test_prop_rules_chaos.py` kills the session at random moments).
+The daily job repairs itself: a run that broke halfway no longer counts as "already done today", it goes again over a new line, and a core without a stop is a failed run (`tests/test_prop_daily_chaos.py`). The alarm chain tries again when GitHub refuses a start and catches up on what fell into a gap of up to eight minutes.
 Off: the opening ticket (`opening.py`, missed one line of batch 238 and its cousins lost in 2024-26) and the noise trend's night side (`NT_NIGHT`, missed one check of batch 214).
 
