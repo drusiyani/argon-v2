@@ -50,7 +50,7 @@ static Out day_of(Acc *a, const Type *t, const Level *L, const Days *D, const Ru
             if (x * (1 + be) >= lvl && (a->n >= need || (a->n == need - 1 && cflat >= t->good))) { fl = 1; val = lvl - .5 * D->spread * e * x - x; } }
     }
     double r = val / x; a->ewv = .94 * a->ewv + .06 * r * r;
-    double rl = D->flat[j] != 0 ? a->cu : a->cu * cut, closed; a->cu += -rl + x * e * cr; closed = x * (k * R + tk - ca + l * D->fx[j]) + rl; if (hit) { closed = val; a->cu = 0; }
+    double rl = D->flat[j] != 0 ? a->cu : a->cu * cut, closed; a->cu += -rl + x * e * cr; closed = x * (k * R + tk - ca + l * D->fx[j]) + rl; if (hit) { closed = val; a->cu = 0; } if (D->flat[j] == 2) { closed += a->cu; a->cu = 0; }      /* 2 (batch 257): the core is sold at the end of this day, its result is booked */
     double dp = a->cu < 0 ? closed + a->cu : closed; int g = fl ? cflat >= t->good : dp >= t->good; if (fl) { a->cu = 0; dp = cflat; }
     a->x = x + val; if (g) { a->n++; a->np++; }
     if (a->ph < 3) {
