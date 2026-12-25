@@ -1,0 +1,132 @@
+name: One-off analysis - batch 244 (a machine picks the flow minutes, in the account)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      B215_NT: N0
+      M1P: /tmp/m1p
+      M1O: /tmp/m1o
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010 extra commod; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance lxml holidays
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-audusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-usdchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-nzdusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurgbp"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-audjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-euraud"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-xauusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-cadjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-chfjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpaud"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-gbpcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1p, key: "m1p-v1-eurcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-gbpusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-audusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdcad"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-usdchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-nzdusd"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-gbpjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurgbp"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-audjpy"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-euraud"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-eurchf"}
+      - uses: actions/cache/restore@v4
+        with: {path: /tmp/m1o, key: "m1o-v1-xauusd"}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: FX 1-minute bars (Dukascopy, free; kept in /tmp only)
+        continue-on-error: true
+        timeout-minutes: 150
+        run: |
+          mkdir -p /tmp/dk
+          for ins in usdjpy; do for y in $(seq 2010 2026); do echo "$ins $y"; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-19"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -f csv -dir /tmp/dk -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2"; }
+          export -f dl; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          xargs -P 8 -L 1 bash -c 'dl $0 $1' < /tmp/jobs
+          ls /tmp/dk | wc -l
+          ls -la /tmp/dk | head -30
+      - name: Every year's tickets
+        run: |
+          python analysis/batch244.py size; python analysis/batch244.py save
+      - name: Flow legs
+        run: |
+          python analysis/flows5.py
+      - name: Per-day and per-minute records, both private eras (kept in /tmp)
+        run: |
+          export DIAG_TAG=batch244; export CHAL_VARIANTS="$(python analysis/batch244.py variants)"
+          (ARGON_FULL=1 ARGON_DATA=lockbox2010 python analysis/challenge.py build > /tmp/bL.txt 2>&1 || { echo FAILED L; tail -n 20 /tmp/bL.txt; }) &
+          (ARGON_FULL=1 python analysis/challenge.py build > /tmp/bD.txt 2>&1 || { echo FAILED D; tail -n 20 /tmp/bD.txt; }) &
+          wait; grep -h "trades kept" /tmp/bL.txt /tmp/bD.txt | wc -l
+      - name: The days (kept in /tmp)
+        run: |
+          for e in lockbox2010 databento; do (ARGON_FULL=1 ARGON_DATA=$e python analysis/batch244.py dump > /tmp/dump_$e.txt 2>&1 || { echo FAILED $e; tail -n 40 /tmp/dump_$e.txt; }) & done; wait
+          grep -h " days " /tmp/dump_*.txt | cut -c1-200
+          for e in lockbox2010 databento; do (ARGON_FULL=1 ARGON_DATA=$e python analysis/batch244.py legs > /tmp/legs_$e.txt 2>&1 || { echo FAILED $e; tail -n 40 /tmp/legs_$e.txt; }) & done; wait
+          grep -h "leg" /tmp/legs_*.txt | cut -c1-420
+      - name: batch 244
+        run: |
+          python analysis/batch244.py main | cut -c1-1500
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/batch244*.json; do [ -e "$f" ] && git add "$f"; done
+          git commit -qm "analysis: batch 244 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1

@@ -21,7 +21,7 @@ def add(era, tag, D, lev, levf, gold=.5, cost_k=1.0, extra=0.0, edge=1.0, ref=''
     T = PL.TMP; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); pos = {str(d): i for i, d in enumerate(F['d'])}; info = []
     D = D[D.day.isin(pos)].copy()
     if not len(D): np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H); return [dict(trades=0)]
-    j = D.day.map(pos).to_numpy(); c = D.sym.map(cost or COST).to_numpy() * cost_k + extra; g = np.where(D.sym == 'xauusd', gold, 1.0); r = D.r.to_numpy() - c; mean = pd.Series(r).groupby(D.flow.to_numpy()).transform('mean').to_numpy(); r = r - mean * (1 - edge); half = mean * edge / 2; path = np.stack(D.path.to_numpy()) - c[:, None] - (mean * (1 - edge))[:, None]; st = D.start.to_numpy()
+    j = D.day.map(pos).to_numpy(); c = D.sym.map(cost or COST).to_numpy() * cost_k + extra; g = np.where(D.sym == 'xauusd', gold, 1.0) * (D.w.to_numpy() if 'w' in D else 1.0); r = D.r.to_numpy() - c; mean = pd.Series(r).groupby(D.flow.to_numpy()).transform('mean').to_numpy(); r = r - mean * (1 - edge); half = mean * edge / 2; path = np.stack(D.path.to_numpy()) - c[:, None] - (mean * (1 - edge))[:, None]; st = D.start.to_numpy()
     for s, L in (('s', lev), ('f', levf)):
         if L <= 0: continue
         kk = F[s + 'k'][j]; u = L * g * 1e-4 / kk; np.add.at(F[s + 'R'], j, u * r); np.add.at(H[s + 'R'], j, u * (r - half)); np.add.at(H[s + 'sr'], j, -u * half); G = F[s + 'g']
