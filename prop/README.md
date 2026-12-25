@@ -145,7 +145,7 @@ label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves
 prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20
 $659 -> $798, funded within 3 months 16.9% -> 19.7%. Live gate: The5ers all-in cost <= ~1.3 pips at 00:55 UTC.
 
-**The load of 28 December 2026 (batches 200 to 244):** QuantLab only on opens that break out of the overnight range, at most 2.5x, off once funded; sizes follow the cushion once funded; limits by account size;
+**The load of 25 December 2026, first session 28 December (batches 200 to 244; Dru's OK 25 Dec 16:22, "load it"; the currency tickets watch on the 28th and trade at a third of the tested size from the 29th if that log is right):** QuantLab only on opens that break out of the overnight range, at most 2.5x, off once funded; sizes follow the cushion once funded; limits by account size;
 **the closing ticket** (`closing.py`, batches 231, 235, 237): once funded, when the minute 15:50 New York is at least its usual size, with it from 15:51 to 16:00, stop 0.2 of a daily range, 0.7% at risk, at most 2.5x;
 **the currency tickets** (`flows.py`, batches 239 to 244): at a few set minutes of the day (`flow_minutes.json`, chosen every 1 January from the five years before by `analysis/walkmin.py`) the one pair that was pushed at least twice as far
 as usual in the last five minutes, against the push, out after ten minutes, stop 30 bp. One at a time (The5ers: no several trades opened at once), none on a Gotobi day at the Tokyo fix, none within two minutes of that currency's own news times.
@@ -155,6 +155,8 @@ Reviewed line by line on 25 Dec, then broken on purpose (`tests/test_prop_flows_
 minutes (`flow_replay.py`, read-only). What came out of it: a job that starts late does nothing instead of waiting for the next day; the account's state is read again before every ticket; history is asked for at the server's pace; the size follows the same
 multipliers as every other ticket; no tickets at Christmas and New Year (from 17:00 UTC on the eves) nor over a New Zealand rate decision; the job ends with a step of its own that closes what a crash left open (`flows.py finish`); the program goes back to
 watching by itself once its real tickets are 200 bp under their best point (the deepest hole in 17 tested years: 159), or when the server's quotes come more than a second late. In the rules loop: a breakout ticket whose overnight range is not there at 09:35
-gets one more minute; the 15:56 clear-out leaves a running currency ticket alone. The alarm chain tries again when GitHub refuses a start and catches up on what fell into a gap of up to eight minutes.
+gets one more minute; the 15:56 clear-out leaves a running currency ticket alone.
+Starting and starting again: every program tries for minutes to reach the server before it gives up (one refused connection used to end a whole session); the job starts a rules loop that crashed again, up to six times (exit 3 = refused on purpose, stays off);
+the state file is written right after every order, and a ticket found on the account that the file does not know is taken over, never sent twice (`tests/test_prop_rules_chaos.py` kills the session at random moments). The alarm chain tries again when GitHub refuses a start and catches up on what fell into a gap of up to eight minutes.
 Off: the opening ticket (`opening.py`, missed one line of batch 238 and its cousins lost in 2024-26) and the noise trend's night side (`NT_NIGHT`, missed one check of batch 214).
 

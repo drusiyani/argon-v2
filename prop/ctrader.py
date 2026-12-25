@@ -245,7 +245,16 @@ for _n in dir(M):
         try: _CLASSES[_c().payloadType] = _c
         except Exception: pass
 
-def connect_from_env():
+def connect_from_env(tries=3):
+    """_connect, tried again at once when the line (not the login) fails: one refused connection used to cost a minute, at a job's start the whole job (25 Dec)."""
+    for k in range(tries):
+        t0 = time.time()
+        try: return _connect()
+        except (OSError, CTraderError) as e:
+            line = isinstance(e, OSError) or any(w in str(e) for w in ('connection closed', 'no answer', 'bad frame'))
+            if not line or k == tries - 1 or time.time() - t0 > 8: raise
+            time.sleep(1 + 2 * k)
+def _connect():
     """App auth + account auth from the environment, with the safety checks: exactly one account, broker name contains
     EXPECTED_BROKER (so a real-money broker account on the same cTrader ID is never touched)."""
     cid, sec = os.environ['CTRADER_CLIENT_ID'], os.environ['CTRADER_CLIENT_SECRET']

@@ -8,9 +8,10 @@ for d in ('prop', 'engine', 'tests'): sys.path.insert(0, os.path.join(ROOT, d))
 import pytest
 import rules as R, bot as B, ctrader as CT
 DAY = dt.date(2026, 12, 29); IDS = {'US100': 1, 'US500': 5}; INF = dict(digits=2, min_vol=1, step=1, max_vol=10 ** 9, lot=100)
+class Died(BaseException): pass
 class Server:
-    def __init__(self, seed, p_drop=0., p_lost=0., p_refuse=0., vol=9.0, eq=5000.0, drift=0.0):
-        self.r = random.Random(seed); self.p_drop, self.p_lost, self.p_refuse = p_drop, p_lost, p_refuse; self.bal = eq; self.pos = {}; self.n = 0; self.log = []; self.late = []; self.bad = []; self.m = 570; q = random.Random(seed + 7); x = 25000.0; self.path = {}
+    def __init__(self, seed, p_drop=0., p_lost=0., p_refuse=0., p_die=0., vol=9.0, eq=5000.0, drift=0.0):
+        self.r = random.Random(seed); self.p_drop, self.p_lost, self.p_refuse, self.p_die, self.deaths = p_drop, p_lost, p_refuse, p_die, 0; self.bal = eq; self.pos = {}; self.n = 0; self.log = []; self.late = []; self.bad = []; self.m = 570; q = random.Random(seed + 7); x = 25000.0; self.path = {}
         for m in range(560, 975): x += q.gauss(drift, vol); self.path[m] = x
         self.core0 = 24; self.open_(1, 'BUY', 24, 'argon-core', '', None)
     def px(self): return self.path[self.m]
@@ -40,6 +41,9 @@ class Conn:
     def _(self):
         if self.dead: raise CT.CTraderError('connection closed by server')
         if self.s.r.random() < self.s.p_drop: self.dead = True; raise ConnectionError('reset by peer')
+        self.die()
+    def die(self, x=1.0):                                    # the program itself is gone: killed, no memory, the machine started again
+        if self.s.p_die and self.s.r.random() < self.s.p_die * x: self.s.deaths += 1; raise Died()
     def ping(self): pass
     def close(self): self.dead = True
     def symbols(self): self._(); return dict(NAS100=1, SP500=5)
@@ -59,7 +63,7 @@ class Conn:
             if k <= 1: self.s.open_(sid, side, vol, label, comment, rel_stop)            # it went through all the same
             if k == 2: self.s.late.append((sid, side, vol, label, comment, rel_stop))         # it goes through before the next minute
             self.lost()
-        i = self.s.open_(sid, side, vol, label, comment, rel_stop); self.last_fill = self.s.pos[i]['price']; return dict(type='ORDER_FILLED', position=i, fill=self.last_fill)
+        i = self.s.open_(sid, side, vol, label, comment, rel_stop); self.last_fill = self.s.pos[i]['price']; self.die(30); return dict(type='ORDER_FILLED', position=i, fill=self.last_fill)
     def close_position(self, i, vol):
         self._(); x = self.s.r.random()
         if i not in self.s.pos: raise CT.CTraderError('ProtoOAClosePositionReq: POSITION_NOT_FOUND ')
@@ -67,7 +71,7 @@ class Conn:
         if x < self.s.p_refuse + self.s.p_lost:
             if self.s.r.random() < .5: self.s.shut(i, vol)
             self.lost()
-        self.last_fill = self.s.shut(i, vol); return 'ORDER_FILLED'
+        self.last_fill = self.s.shut(i, vol); self.die(30); return 'ORDER_FILLED'
 def book(s, seed):
     """a made-up book: four to eight tickets a day, both sides, some overlapping, stops of 0.2 to 0.8%"""
     q = random.Random(seed + 99); T = []
@@ -79,9 +83,15 @@ def day(seed, tmp, monkeypatch, bst=None, **kw):
     s = Server(seed, **kw); T = book(s, seed); monkeypatch.setattr(R, 'LOG', f'{tmp}/rl'); monkeypatch.setattr(R, 'STATE', f'{tmp}/rs{seed}'); monkeypatch.setattr(B, 'LOG', f'{tmp}/l'); monkeypatch.setattr(B, 'STATE', f'{tmp}/s{seed}'); monkeypatch.setattr(B, 'STOP', f'{tmp}/STOP{seed}'); monkeypatch.setattr(B, 'PRE_FOMC', False); monkeypatch.setattr(R, 'QL_NIGHT_MAX', None); monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=2.5, step2=2.5, funded=2.5)); monkeypatch.setattr(CT, 'connect_from_env', s.connect)
     monkeypatch.setattr(R.time, 'sleep', lambda x: None); R._FB.clear(); R._CACHE.clear(); R._BARS.clear()
     def compute(d, now_ep, c, eq, replay=False, fast=None, ahead=0): return [dict(t, state='open' if t['out'] > s.m else 'closed', exit_min=None if t['out'] > s.m else t['out'], exit=None if t['out'] > s.m else s.path[t['out']] + 100) for t in T if t['entry_min'] <= s.m], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=s.m - 1)
-    monkeypatch.setattr(R.MI, 'compute', compute); st = R.load_state(DAY); b = dict(B.load_state(), **(bst or {})); sess = R.Session(s.connect); e = 0; over = False
+    monkeypatch.setattr(R.MI, 'compute', compute); st = R.load_state(DAY); b = dict(B.load_state(), **(bst or {})); sess = R.Session(s.connect); e = 0; over = False; away = 0; monkeypatch.setitem(R._LIVE, 'on', bool(s.p_die))
     for m in range(571, 966):
-        s.tick(m); over, e = R.minute(sess, st, b, m, DAY, IDS, True, e)
+        s.tick(m)
+        if m < away: continue
+        try:
+            over, e = R.minute(sess, st, b, m, DAY, IDS, True, e)
+            if s.p_die: R.save_state(st)
+        except Died:                                         # prop-rules.yml starts it again: what it knows is what the file says, and a minute or two are gone
+            st = R.load_state(DAY); b = dict(B.load_state(), **(bst or {})); sess = R.Session(s.connect); e = 0; away = m + 1 + s.r.randrange(3); R._CACHE.clear(); R._BARS.clear(); continue
         if over: break
     s.tick(min(970, s.m + 1)); return s, st, b, over
 def check(s, st, hard=True):
@@ -100,6 +110,13 @@ def test_good_days(tmp_path, monkeypatch):
 @pytest.mark.parametrize('kw', [dict(p_drop=.004), dict(p_drop=.02), dict(p_lost=.3), dict(p_refuse=.3), dict(p_drop=.008, p_lost=.15, p_refuse=.15)], ids=str)
 def test_bad_days(tmp_path, monkeypatch, kw):
     for i in range(N): s, st, b, over = day(500 + i, tmp_path, monkeypatch, **kw); check(s, st, hard=kw.get('p_refuse', 0) < .3 and kw.get('p_drop', 0) < .01)
+@pytest.mark.parametrize('kw', [dict(p_die=.002), dict(p_die=.008), dict(p_die=.003, p_drop=.004, p_lost=.1, p_refuse=.1)], ids=str)
+def test_days_on_which_the_program_dies(tmp_path, monkeypatch, kw):
+    """killed in the middle of a minute, often right after an order, and started again by the job: no ticket twice, no long next to a short, nothing left after the close, and the core comes back unless it died between closing it and writing that down"""
+    dead = back = n = 0
+    for i in range(N):
+        s, st, b, over = day(6000 + i, tmp_path, monkeypatch, **kw); core = check(s, st); dead += s.deaths; n += 1; back += core == s.core0 or any(q[0] >= 956 and q[1] == 'close' and q[2] == 'SELL' for q in s.log)
+    assert dead > N // 2 and back >= .8 * n, (dead, back, n)
 @pytest.mark.parametrize('kw', [dict(), dict(p_lost=.3), dict(p_refuse=.5), dict(p_drop=.01, p_refuse=.2, p_lost=.2)], ids=str)
 def test_the_day_stop_closes_everything(tmp_path, monkeypatch, kw):
     """a crash of the market: 4% under the day's start -> out of everything, whatever the server does"""

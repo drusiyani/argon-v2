@@ -29,7 +29,7 @@ class Tape(FakeC):
 
 @pytest.fixture(autouse=True)
 def on(monkeypatch, tmp_path):
-    monkeypatch.setattr(K, 'ON', True); monkeypatch.setattr(K.time, 'sleep', lambda s: None); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'c.jsonl')); R._CACHE.clear()
+    monkeypatch.setattr(K, 'ON', True); monkeypatch.setattr(K.time, 'sleep', lambda s: None); monkeypatch.setattr(R, 'LOG', str(tmp_path / 'c.jsonl')); monkeypatch.setattr(R, 'STATE', str(tmp_path / 'cs.json')); R._CACHE.clear()
 def start(c, stage='funded', **k): b = dict(B.load_state(), phase=stage, start_balance=5000.0); s = dict(date=DAY.isoformat(), trades={}, carried=[], **k); return s, b
 def info(c): return c.symbol_info([1, 5])
 def go(c, s, b, m=951, place=True): K.prepare(c, s, b, 930, DAY, SY, R.event); return K.enter(c, s, b, m, DAY, SY, info(c), place)
@@ -82,6 +82,16 @@ def test_a_bar_that_comes_late_is_waited_for(): c = Tape(push=20.0); s, b = star
 def test_no_bar_no_trade(): c = Tape(push=20.0); s, b = start(c); c.late = 99; go(c, s, b); assert not c.pos and 'no 15:50 bar' in s['closing']['answer']
 def test_an_order_that_fails_twice_is_given_up(monkeypatch):
     c = Tape(push=20.0); s, b = start(c); monkeypatch.setattr(c, 'market', lambda *a, **k: (_ for _ in ()).throw(RuntimeError('rejected'))); go(c, s, b); assert not c.pos and s['trades']['closing-2026-12-29']['status'] == 'gave_up'
+def test_killed_right_after_the_order_there_is_no_second_one(monkeypatch):
+    """25 Dec: the file says 'sent' before the order goes out; started again in the same minute, the program takes over what is on the account"""
+    import json
+    class Gone(BaseException): pass
+    c = Tape(push=20.0); s, b = start(c); monkeypatch.setitem(R._LIVE, 'on', True); real = c.market
+    def market(sid, side, vol, label='', comment='', rel_stop=None): r = real(sid, side, vol, label=label, comment=comment, rel_stop=rel_stop); c.pos[r['position']]['comment'] = comment; raise Gone()
+    c.market = market
+    with pytest.raises(Gone): go(c, s, b)
+    c.market = real; s = json.load(open(R.STATE)); K.enter(c, s, b, 951, DAY, SY, info(c), True); K.adopt(c, s, 951); v = s['trades']['closing-2026-12-29']; assert len(c.pos) == 1 and v['status'] == 'open' and v['position'] in c.pos
+    K.finish(c, s, 960, True); assert not c.pos and v['status'] == 'closed'
 def test_dry_runs_send_nothing():
     c = Tape(push=-20.0); s, b = start(c); go(c, s, b, place=False); assert not c.pos and s['trades']['closing-2026-12-29']['status'] == 'would_open'; K.finish(c, s, 960, False); assert s['trades']['closing-2026-12-29']['status'] == 'would_closed'
 

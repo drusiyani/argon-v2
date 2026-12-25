@@ -190,6 +190,28 @@ def test_two_accounts_without_pin_refused(monkeypatch):
     for k in ('CTRADER_CLIENT_ID', 'CTRADER_CLIENT_SECRET', 'CTRADER_ACCESS_TOKEN'): monkeypatch.setenv(k, 'x')
     with pytest.raises(CT.CTraderError, match='expected one account'): CT.connect_from_env()
 
+def test_only_a_broken_line_is_tried_again_not_a_refused_login(monkeypatch):
+    """25 Dec: connect_from_env tries three times when the line fails, once when the server says no, and never for long"""
+    n = []; w = []; monkeypatch.setattr(CT.time, 'sleep', w.append)
+    def conn(*errs):
+        n.clear(); w.clear(); left = list(errs)
+        def f(): n.append(1); x = left.pop(0) if left else 'ok'; return x if x == 'ok' else (_ for _ in ()).throw(x)
+        monkeypatch.setattr(CT, '_connect', f)
+    conn(ConnectionError('reset'), CT.CTraderError('connection closed by server')); assert CT.connect_from_env() == 'ok' and len(n) == 3 and w == [1, 3]
+    conn(*[TimeoutError('timed out')] * 5)
+    with pytest.raises(TimeoutError): CT.connect_from_env()
+    assert len(n) == 3
+    conn(CT.CTraderError('ProtoOAAccountAuthReq: CH_ACCESS_TOKEN_INVALID '))
+    with pytest.raises(CT.CTraderError): CT.connect_from_env()
+    assert len(n) == 1 and not w
+    clock = [0.0]; monkeypatch.setattr(CT.time, 'time', lambda: (clock.__setitem__(0, clock[0] + 20), clock[0])[1]); conn(TimeoutError('timed out'))
+    with pytest.raises(TimeoutError): CT.connect_from_env()                       # it hung for 20 s: the caller decides
+    assert len(n) == 1
+
+def test_the_daily_job_waits_for_the_server(env, monkeypatch):
+    f, _ = env; n = []; w = []; monkeypatch.setattr(P.time, 'sleep', w.append)
+    monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), f)[1] if len(n) == 2 else (n.append(1), (_ for _ in ()).throw(ConnectionError('refused')))[1]); P.main('trade', True); assert len(n) == 3 and w[:2] == [10, 20] and any(p['label'] == 'argon-core' for p in f.pos.values())
+
 # ---------------------------------------------------------------- the wire client against a fake server
 def frame(msg, mid=''):
     env = CMSG.ProtoMessage(payloadType=msg.payloadType, payload=msg.SerializeToString(), clientMsgId=mid)

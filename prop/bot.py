@@ -87,7 +87,7 @@ def update_swing(st, eq):
     st['last_close_equity'] = eq; st['last_close_day'] = dt.datetime.now(NY).date().isoformat()
 
 def phase_of(st): return {'challenge': 'step1'}.get(st['phase'], st['phase'])
-# 25 Dec (batches 228 to 230; branch big-accounts, NOT live): a bigger account has other limits. High Stakes: 5% a day / 10% in all up to 40K and again from 250K, but 4% / 8% from
+# 25 Dec (batches 228 to 230; loaded 25 Dec 2026): a bigger account has other limits. High Stakes: 5% a day / 10% in all up to 40K and again from 250K, but 4% / 8% from
 # 50K to 200K, bought or grown into. With nothing changed our own 4% day stop IS the firm's limit there, and only 13 to 26% of such accounts got funded in the simulator.
 TIGHT = (45000.0, 240000.0)                             # start balances of the levels 50K to 200K. A balance of 45K to 50K is no level we know (40K grows at 44K): the tighter limits then
 TIGHT_DAY = 0.04; TIGHT_TOTAL = 0.08                    # own day stop then 3.2%, server stop 0.4 points inside the firm's limit
@@ -417,7 +417,12 @@ def main(mode, force, crypto_refresh=False):
         no_crypto = all(v['S'] == 0 for v in SIZES.values())
         wts = {'BTC': 0.0, 'ETH': 0.0} if no_crypto else ({leg: crypto_weight(yahoo_closes(YAHOO[leg])) for leg in ('BTC', 'ETH')} if fresh else dict(st['crypto_w']))
         rec.update(w=w, vxn=inp.get('vxn'), crypto_weights={k: round(v, 4) for k, v in wts.items()}, crypto_signal='refreshed' if fresh else 'this week\'s')
-    c = ctrader.connect_from_env()
+    for k in range(6):                                          # 25 Dec: the server may be away for a moment; no job is lost for that
+        try: c = ctrader.connect_from_env(); break
+        except Exception as e:
+            print(f'connect, try {k + 1}: {type(e).__name__}: {e}'[:200])
+            if k == 5: raise
+            time.sleep(10 * (k + 1))
     try:
         t = c.trader(); ccy = c.asset_name(t['deposit_asset']); allsyms = c.symbols(); syms = find_symbols(allsyms)
         info = c.symbol_info([s['id'] for s in syms.values()]) if syms else {}

@@ -91,17 +91,18 @@ def test_the_chains_own_shell_lines(tmp_path):
     r = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', lines], env=dict(PATH=f'{bin_}:/usr/bin:/bin', GITHUB_REPOSITORY='x/y', AFTER='', GH_TOKEN='t'), capture_output=True, text=True, cwd=root); assert r.returncode == 0, r.stderr
     assert log.read_text().splitlines() == ['workflow run prop-rules.yml -f dry=no --repo x/y --ref main', 'workflow run prop-alarm.yml -f after=2027-01-13T13:00|prop-rules.yml --repo x/y --ref main']
 def test_no_jobs_for_the_currencies_at_christmas(monkeypatch): monkeypatch.setattr(P, 'flow_minutes', REAL_MINUTES); assert all(P.flow_minutes(dt.date(*d)) == [] for d in ((2026, 12, 25), (2026, 12, 26), (2027, 1, 1))) and all(t.hour < 17 for t in P.flow_minutes(dt.date(2026, 12, 31)))
-@pytest.mark.parametrize('job,mode,rules_rc,hang', [('morning', 'live', 0, False), ('afternoon', 'live', 3, True), ('morning', 'dry', 0, False)])
-def test_the_rules_jobs_own_shell_lines(tmp_path, job, mode, rules_rc, hang):
+@pytest.mark.parametrize('job,mode,rules_rc,hang,crashes', [('morning', 'live', 0, False, 0), ('afternoon', 'live', 3, True, 0), ('morning', 'dry', 0, False, 0), ('morning', 'live', 0, False, 2), ('afternoon', 'live', 0, True, 99)])
+def test_the_rules_jobs_own_shell_lines(tmp_path, job, mode, rules_rc, hang, crashes):
     """The Run step of prop-rules.yml itself: the currency program runs beside the loop with the right end, never holds the job up (it is stopped after a while), its last step runs whatever happened, and the job ends with the loop's own result."""
     import subprocess, textwrap, stat, time
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); y = open(os.path.join(root, '.github', 'workflows', 'prop-rules.yml')).read(); block = y.split('  afternoon:\n')[0 if job == 'morning' else 1].split('      - name: Run\n')[1].split('run: |\n')[1].split('      - name: Save the log')[0]; bin_ = tmp_path / 'bin'; bin_.mkdir(); log = tmp_path / 'log'
     for nm, body in (('python', f'''echo "$@" >> {log}
-case "$*" in *"flows.py finish"*) exit 0;; *flows.py*) {"exec /bin/sleep 60" if hang else "exit 0"};; *rules.py*) exit {rules_rc};; esac'''), ('sleep', '/bin/sleep 0.02'), ('free', 'echo; echo Mem: 1 1 1 1 1 1; echo Swap: 1 1 1')):
+case "$*" in *"flows.py finish"*) exit 0;; *flows.py*) {"exec /bin/sleep 60" if hang else "exit 0"};; *rules.py*) if [ $(grep -c rules.py {log}) -le {crashes} ]; then exit 137; fi; exit {rules_rc};; esac'''), ('sleep', '/bin/sleep 0.02'), ('free', 'echo; echo Mem: 1 1 1 1 1 1; echo Swap: 1 1 1')):
         f = bin_ / nm; f.write_text('#!/bin/bash\n' + body + '\n'); f.chmod(f.stat().st_mode | stat.S_IEXEC)
     import signal; t = time.time(); r = subprocess.Popen(['bash', '-e', '-o', 'pipefail', '-c', textwrap.dedent(block)], env=dict(PATH=f'{bin_}:/usr/bin:/bin', JOB=job, DRY=mode, RUNNER_TEMP=str(tmp_path)), stdout=open(tmp_path / 'out', 'w'), stderr=subprocess.STDOUT, start_new_session=True)
     try: rc = r.wait(40)
     finally: os.killpg(r.pid, signal.SIGKILL)                                      # the memory watch runs on until the job ends
-    L = log.read_text().splitlines(); assert rc == rules_rc, (tmp_path / 'out').read_text()[-600:]
+    L = log.read_text().splitlines(); assert rc == (137 if crashes > 5 else rules_rc), (tmp_path / 'out').read_text()[-600:]
+    k = [x for x in L if 'rules.py' in x]; assert len(k) == min(crashes, 5) + 1 and len(set(k)) == 1; L = [x for i, x in enumerate(L) if 'rules.py' not in x or i == L.index(k[0])]      # 25 Dec: started again after a crash, six times at most
     if mode == 'dry': assert L == [f'-u prop/rules.py loop --until 12:47 --dry']
     else: assert set(L[:2]) == {f'-u prop/flows.py {"NY12:46" if job == "morning" else "NY16:13"}', f'-u prop/rules.py loop --until {"12:47" if job == "morning" else "16:05"}'} and L[2:] == ['-u prop/flows.py finish']

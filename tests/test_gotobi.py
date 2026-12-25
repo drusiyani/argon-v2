@@ -97,6 +97,15 @@ def test_reconnects_and_closes_when_the_socket_drops(env):
     r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: f)
     assert r['kind'] == 'sold' and f.pos == {} and r['close_errors'] and r['left_after_sweep'] == 0
 
+def test_a_refused_connection_does_not_cost_the_night(env):
+    """25 Dec: one refused connection at 00:46 used to be the end of it; now it is tried again until 00:53"""
+    day = dt.date(2026, 12, 15); ck = Clock(dt.datetime(day.year, day.month, day.day, 0, 40, tzinfo=UTC)); f = Fake(ck); n = []
+    def conn(): n.append(ck.t); return f if len(n) > 5 else (_ for _ in ()).throw(ConnectionError('refused'))
+    r = G.main('trade', now=ck.now, sleep=ck.sleep, connect=conn); assert r['kind'] == 'sold' and len(r['connect_errors']) == 5 and f.orders[0][4] == '00:54:59' and not f.pos
+    ck = Clock(dt.datetime(day.year, day.month, day.day, 0, 40, tzinfo=UTC)); n.clear()
+    with pytest.raises(ConnectionError): G.main('trade', now=ck.now, sleep=ck.sleep, connect=lambda: (n.append(1), (_ for _ in ()).throw(ConnectionError('refused')))[0])
+    last = json.loads(open(G.LOG).read().splitlines()[-1]); assert last['kind'] == 'skip' and last['reason'] == 'no connection' and ck.t.strftime('%H:%M') < '00:55' and len(n) > 8
+
 def test_new_year_bank_holidays_shift_gotobi():
     assert dt.date(2027, 12, 31) in G.JP and dt.date(2028, 1, 3) in G.JP
 

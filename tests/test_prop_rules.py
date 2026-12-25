@@ -274,6 +274,38 @@ def test_loop_start_closes_carried_and_exits(loopenv, monkeypatch, tmp_path):
     R.loop('00:00', place=True)
     assert fc.pos == {} and json.load(open(R.STATE))['carried'] == []
 
+def _open_day(monkeypatch):
+    import run_days; monkeypatch.setattr(run_days, 'trading', lambda d: True); monkeypatch.setattr(run_days, 'half_day', lambda d: False); monkeypatch.setattr(R, 'fomc_day', lambda d: False); monkeypatch.setattr(B, 'main', lambda *a, **k: None); w = []; monkeypatch.setattr(R.time, 'sleep', w.append); return w
+def test_a_refused_connection_at_the_start_does_not_end_the_session(loopenv, monkeypatch):
+    """25 Dec: one refused connection at 08:26 New York used to end the whole morning"""
+    fc, calls = loopenv; w = _open_day(monkeypatch); n = []
+    def conn(): n.append(1); return fc if len(n) > 3 else (_ for _ in ()).throw(ConnectionError('refused'))
+    monkeypatch.setattr(CT, 'connect_from_env', conn); R.loop('00:00', place=True); assert len(n) == 4 and w == [5, 10, 15] and json.load(open(R.STATE))['carried'] == []
+    n.clear(); w.clear(); monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), 1 / 0))
+    with pytest.raises(ZeroDivisionError): R.loop('00:00', place=True)
+    assert len(n) == R.START_TRIES and 400 < sum(w) < 600                       # then the job itself starts the program again
+def test_a_refusal_at_the_start_is_not_tried_again(loopenv, monkeypatch):
+    fc, calls = loopenv; w = _open_day(monkeypatch); n = []; monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1]); fc.acct = 'NETTED'
+    with pytest.raises(B.Refuse): R.loop('00:00', place=True)
+    assert len(n) == 1 and not w
+@pytest.mark.parametrize('was', ['open', 'close_failed'])
+def test_a_ticket_from_yesterday_that_will_not_close_is_tried_again_every_minute(loopenv, monkeypatch, was):
+    import datetime as dt
+    fc, calls = loopenv; _open_day(monkeypatch); r = fc.market(1, 'SELL', 50, label=B.RULE_LABEL); real = fc.close_position; fc.close_position = lambda i, v: (_ for _ in ()).throw(CT.CTraderError('order error: MARKET_CLOSED'))
+    json.dump(dict(date='2000-01-01', trades={'old': dict(id='old', sym='NQ', side=-1, status=was, position=r['position'])}), open(R.STATE, 'w')); R.loop('00:00', place=True); s = json.load(open(R.STATE)); assert fc.pos and s['trades']['old']['status'] == 'close_failed' and s['carried'] == []
+    fc.close_position = real; R.minute(R.Session(CT.connect_from_env), s, B.load_state(), 640, dt.date(2026, 12, 10), {'US100': 1}, True, 0); assert s['trades']['old']['status'] == 'closed' and all(p['label'] != B.RULE_LABEL or p.get('comment') == 't1' for p in fc.pos.values())
+def test_the_file_knows_every_order_at_once(f, monkeypatch):
+    """killed right after an order: the file on disk already has it; with orders off nothing is written"""
+    s = st(); s.update(date='2026-12-10'); f.px[1] = 25000.0; f.market(1, 'BUY', 24, label='argon-core'); short = trade(id='nb', side=-1, entry=25100.0, stop=25130.0, strategy='noiseband'); assert not os.path.exists(R.STATE)
+    monkeypatch.setitem(R._LIVE, 'on', True); seen = []; real = f.market
+    def market(*a, **k): seen.append(json.load(open(R.STATE))); return real(*a, **k)
+    f.market = market; R.reconcile(f, [short], s, 616, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert seen[0]['core_off']['volume'] == 24 and json.load(open(R.STATE))['trades']['nb']['status'] == 'open'
+    monkeypatch.setitem(R._LIVE, 'on', False); os.remove(R.STATE); R.reconcile(f, [dict(short, state='closed', exit_min=640, exit=25050.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert not os.path.exists(R.STATE)
+def test_a_ticket_the_file_lost_is_found_on_the_account(f):
+    """the order went out, then the program was gone before it could write: started again, it takes the ticket as its own (with a stop), no second one, and closes it on time"""
+    s = st(); f.px[1] = 25000.0; t = trade(id='x', entry_min=615, side=1, entry=25100.0, stop=25070.0); i = f.market(1, 'BUY', 80, label=B.RULE_LABEL)['position']; f.pos[i].update(comment='x', sl=None)
+    R.reconcile(f, [t], s, 618, INFO_FEEDS, 5000.0, 0.005, SY, SI); v = s['trades']['x']; assert v['status'] == 'open' and v['position'] == i and len(f.pos) == 1 and f.pos[i]['sl'] == v['stop_cash'] == 24970.0
+    R.reconcile(f, [dict(t, state='closed', exit_min=640, exit=25150.0)], s, 641, INFO_FEEDS, 5000.0, 0.005, SY, SI); assert not f.pos and v['status'] == 'closed'
 def test_quantlab_late_entry_taken_after_a_run_up_as_tested(f):
     """Batch 105: quantlab enters one minute late at the price then, with Argon's stop, however far it ran; b117: sized
     off the real stop distance, so the stop-out still costs 1R, not 2.7R."""

@@ -87,7 +87,12 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
         if os.path.exists(B.STOP): rec.update(kind='skip', reason='prop/STOP exists'); log(rec); return rec
     import ctrader
     wait_until(at(today, CONNECT_AT), None, now, sleep)   # (Gemini 12th) no socket open for 45 min of pings before entry
-    c = (connect or ctrader.connect_from_env)()
+    for k in range(12):                                    # 25 Dec: one refused connection at 00:46 used to cost the night; there are eight minutes
+        try: c = (connect or ctrader.connect_from_env)(); break
+        except Exception as e:
+            rec.setdefault('connect_errors', []).append(f'{type(e).__name__}: {e}'[:120])
+            if k == 11 or now() > at(today, (0, 53, 0)): rec.update(kind='skip', reason='no connection'); log(rec); raise
+            sleep(10 + 5 * k)
     def reconnect(c, why):                                 # a failed reconnect is logged and retried, never fatal
         try: c.close()
         except Exception: pass

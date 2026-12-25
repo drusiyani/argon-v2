@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York')
-import closing as CLO                                   # the closing ticket once funded (batches 231 / 235 / 237), OFF until Dru says so
+import closing as CLO                                   # the closing ticket, only once funded (batches 231 / 235 / 237; Dru's OK 25 Dec 16:22)
 import opening as OPN                                   # the opening ticket once funded (batches 238 / 240), OFF until Dru says so
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
 MI = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(MI)          # signal machinery only; its broker code is unused
@@ -81,12 +81,18 @@ def hm(m): return MI.hm(m)
 def load_state(day):
     s = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if s.get('date') != day.isoformat():
-        s = dict(date=day.isoformat(), done=False, trades={}, carried=[v for v in s.get('trades', {}).values() if v.get('status') == 'open'])
+        s = dict(date=day.isoformat(), done=False, trades={}, carried=[v for v in s.get('trades', {}).values() if v.get('status') in ('open', 'close_failed')])
     return s
 def save_state(s):
     tmp = STATE + '.tmp'
     with open(tmp, 'w') as f: json.dump(s, f, indent=1)
     os.replace(tmp, STATE)
+_LIVE = {}                                              # set by loop() when orders are real: keep() then writes the state after every order
+def keep(state):
+    """The state as it is right now, on disk: a program that dies between an order and the end of its minute must find the order again (25 Dec)."""
+    if _LIVE.get('on'):
+        try: save_state(state)
+        except Exception as e: print('state not saved:', str(e)[:120])
 def event(rec):
     rec = {'at': dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **{k: v for k, v in rec.items() if k != 'at'}}
     with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
@@ -267,7 +273,14 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
         rec = dict(id=tid, sym=t['sym'], side=t['side'], entry_time=hm(t['entry_min']), entry=round(t['entry'], 2), stop=round(t['stop'], 2),   # entry is
                    risk_pts=round(t['risk_pts'], 2), first_seen=(v or {}).get('first_seen', hm(now_min)), tries=(v or {}).get('tries', 0) + 1)   # tried again
         def done(status, why=None, kind='skip'):
-            rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; event(dict(kind=kind, **rec))
+            rec.update(status=status, **({'reason': why} if why else {})); state['trades'][tid] = rec; keep(state); event(dict(kind=kind, **rec))
+        there = [p for p in pos if p.get('comment') == tid and sym is not None and p['symbol'] == sym['id']] if v is None and place else []
+        if there:                                                                # 25 Dec: on the account but not in the file (the program died right after its order and was started again): ours, not a new one
+            off = offs.get(t['sym']); sc = None if off is None else round(t['stop'] - off, 2); rec.update(offset=off, stop_cash=sc, volume=there[0]['volume'], position=there[0]['id'], opened_at=hm(now_min), order_note='found on the account after a restart')
+            if t['side'] == -1 and t['sym'] in FLAT_CORE_SYMS and t.get('strategy') in FLAT_CORE_STRATS: rec['flat_core'] = True
+            if with_stop(c, there[0], sc, sinfo[sym['id']].get('digits', 2)): done('open', None, 'open')
+            else: done('gave_up', 'found on the account without a stop, closed'); pos = c.positions()
+            changed += 1; continue
         if t['state'] == 'closed': done('missed', 'entered and exited between two checks', 'missed'); changed += 1; continue
         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
         if t.get('strategy') == 'quantlab' and ql_wait and now_min <= t['entry_min']: continue      # the overnight range is not there yet: one more minute (b105: a minute late is as good), then the answer stands
@@ -334,7 +347,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             rec['order_note'] = note[:300]
         if not r.get('position'):                                                # cancelled / expired: no position to manage
             done('rejected', f"order {r.get('type')} with no position", 'rejected'); changed += 1; continue
-        rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; changed += 1
+        rec.update(status='open', position=r['position'], opened_at=hm(now_min), late_min=late); state['trades'][tid] = rec; keep(state); changed += 1
         if r.get('fill'):                                                        # 16 Dec: slippage log - fill vs Argon's price (CFD terms)
             rec.update(fill=r['fill'], slip_pts=round(t['side'] * (r['fill'] - entry_cash), 2), slip_R=round(t['side'] * (r['fill'] - entry_cash) / t['risk_pts'], 3))
         pos = c.positions(); event(dict(kind='open', **rec))
@@ -401,7 +414,7 @@ def core_out(c, state, syms, now_min, place, by):
     else: gone = vol
     if err and not gone:                                          # nothing closed: no core_off, the short is not sent (caller checks)
         event(dict(kind='error', error=f'core step-out failed, short not sent: {err}')); return 0
-    state['core_off'] = dict(volume=gone, kept=vol - gone, since=hm(now_min), by=by, **({'partial': err} if err else {}))
+    state['core_off'] = dict(volume=gone, kept=vol - gone, since=hm(now_min), by=by, **({'partial': err} if err else {})); keep(state)
     event(dict(kind='core_out' if place else 'would_core_out', volume=gone, by=by, **({'error': err} if err else {}))); return 1
 
 def core_sync(c, state, syms, now_min, place):
@@ -426,7 +439,7 @@ def core_sync(c, state, syms, now_min, place):
             except Exception as e:
                 event(dict(kind='error', error=f'core return failed, will retry next minute: {e}'[:300])); return 0
             state['need_stops'] = True
-        state['core_off'] = None
+        state['core_off'] = None; keep(state)
         event(dict(kind='core_back' if place else 'would_core_back', volume=off.get('volume', 0), **({} if vol == off.get('volume', 0) else dict(sent=vol)))); return 1
     return 0
 
@@ -514,7 +527,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening ticket: out at 09:40, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             OPN.finish(c, state, _CACHE['syms'], now_min, place)
-        if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (off until Dru says so): 15:51, before the book, seconds count
+        if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (once funded): 15:51, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             CLO.enter(c, state, bst, now_min, today, _CACHE['syms'], _CACHE['sinfo'], place)
             if place: CLO.adopt(c, state, now_min)
@@ -596,6 +609,37 @@ def minute(sess, state, bst, mins, today, ids, place, errors):
         if left: event(dict(kind='error', error=f'emergency close: {len(left)} still open')); return False, errors
         state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); return True, errors
 
+START_TRIES = 14
+def start_up(state, bst, place, today):
+    """Connect, check the account, close what an earlier day left open -> {market name: symbol id}. Tried again for up to ten minutes: one refused connection at 08:26 used to end the whole session (25 Dec)."""
+    import ctrader, bot as B
+    for k in range(START_TRIES):
+        c = None
+        try:
+            c = ctrader.connect_from_env(); t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
+            B.WIDGET_EXTRA.update(scope=getattr(c, 'scope', None), access=t.get('access_rights'))   # 17 Dec: can this token trade?
+            event(dict(kind='start', mode='ORDERS' if place else 'dry', scope=getattr(c, 'scope', None), access=t.get('access_rights')))
+            if not place and B.live_day(today):                                       # 17 Dec: a live day ran dry and nobody saw it
+                event(dict(kind='error', error='LIVE DAY BUT RUNNING DRY: no orders will be placed - check the workflow inputs'))
+            if place and (getattr(c, 'scope', None) not in (None, 'SCOPE_TRADE') or t.get('access_rights') not in (None, 'FULL_ACCESS')):
+                event(dict(kind='error', error=f"this token/account cannot trade: scope {getattr(c, 'scope', None)}, access {t.get('access_rights')}"))
+            if t.get('account_type') != 'HEDGED': raise B.Refuse(f"account type is {t.get('account_type')}: rule shorts would net against the core; hedging accounts only")
+            syms = rule_symbols(c.symbols())
+            if 'NQ' not in syms: raise B.Refuse('no Nasdaq symbol on this account')
+            for v in list(state.get('carried', [])):                                  # rules never hold overnight
+                if place:
+                    close_one(c, v['id'], v, {p['id']: p for p in c.positions()}, -1, 'left open from an earlier day')
+                    if v.get('status') == 'close_failed': state['trades'][v['id']] = v       # 25 Dec: not forgotten - tried again every minute
+                state['carried'].remove(v)
+            state['carried'] = []; return {EPIC[f]: s['id'] for f, s in syms.items()}
+        except B.Refuse: raise
+        except Exception as e:
+            traceback.print_exc(); event(dict(kind='error', error=f'start, try {k + 1}: {type(e).__name__}: {e}'[:300]))
+            if k == START_TRIES - 1: raise
+            time.sleep(min(60, 5 * (k + 1)))
+        finally:
+            try: c is not None and c.close()
+            except Exception: pass
 def loop(until, place=True):
     import ctrader, bot as B
     from run_days import trading, half_day
@@ -613,23 +657,7 @@ def loop(until, place=True):
         w = float(core.inputs(today.isoformat(), prev_session(today).isoformat())['w']); state['vxn_mult'] = round(vxn_mult(w), 4); state['core_w'] = w
     except Exception as e:
         state['vxn_mult'] = 1.0; print('VXN multiplier unavailable, using 1:', str(e)[:200])
-    c = ctrader.connect_from_env()
-    try:
-        t = c.trader(); B.safety(c, bst, t, c.asset_name(t['deposit_asset']))
-        B.WIDGET_EXTRA.update(scope=getattr(c, 'scope', None), access=t.get('access_rights'))   # 17 Dec: can this token trade?
-        event(dict(kind='start', mode='ORDERS' if place else 'dry', scope=getattr(c, 'scope', None), access=t.get('access_rights')))
-        if not place and B.live_day(today):                                       # 17 Dec: a live day ran dry and nobody saw it
-            event(dict(kind='error', error='LIVE DAY BUT RUNNING DRY: no orders will be placed - check the workflow inputs'))
-        if place and (getattr(c, 'scope', None) not in (None, 'SCOPE_TRADE') or t.get('access_rights') not in (None, 'FULL_ACCESS')):
-            event(dict(kind='error', error=f"this token/account cannot trade: scope {getattr(c, 'scope', None)}, access {t.get('access_rights')}"))
-        if t.get('account_type') != 'HEDGED': raise B.Refuse(f"account type is {t.get('account_type')}: rule shorts would net against the core; hedging accounts only")
-        syms = rule_symbols(c.symbols())
-        if 'NQ' not in syms: raise B.Refuse('no Nasdaq symbol on this account')
-        ids = {EPIC[f]: s['id'] for f, s in syms.items()}
-        for v in state.get('carried', []):                                        # rules never hold overnight
-            if place: close_one(c, v['id'], v, {p['id']: p for p in c.positions()}, -1, 'left open from an earlier day')
-        state['carried'] = []
-    finally: c.close()
+    ids = start_up(state, bst, place, today); _LIVE['on'] = bool(place)
     save_state(state); errors = 0; sess = Session(ctrader.connect_from_env); _CACHE.clear()
     print(f'rules loop until {until} NY | phase {B.phase_of(bst)} | base risk {B.SIZES[B.phase_of(bst)]["K"]:.2%} | {"ORDERS" if place else "dry"}')
     warmed = False; bars_ = lambda epic, day, upto: ct_bars(sess, ids, epic, day, upto); B.WIDGET_DEFER = True; _FB.clear()
@@ -662,7 +690,7 @@ def loop(until, place=True):
             time.sleep(min(10, max(0.1, wake - time.time() - (0 if pre or fb is None else 13))))
         time.sleep(max(0.0, wake - time.time()))
     if _FB.get('fb') is not None and state.get('fastbook'): state['fastbook'].update(ok=_FB['fb'].ok, why=_FB['fb'].why)   # for the afternoon job
-    sess.drop(); save_state(state); B.WIDGET_DEFER = False; B.flush_widget()
+    sess.drop(); save_state(state); _LIVE.clear(); B.WIDGET_DEFER = False; B.flush_widget()
     if state.get('done') and place:                                                # rules flat: re-set the daily legs now
         try: B.main('trade', True)
         except Exception as e: event(dict(kind='error', error=f'daily legs after the close failed: {e}'[:400]))
@@ -674,5 +702,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['loop']:
         until = a[a.index('--until') + 1] if '--until' in a else '16:05'
-        loop(until, place='--dry' not in a)
+        import bot as B_
+        try: loop(until, place='--dry' not in a)
+        except B_.Refuse as e: traceback.print_exc(); event(dict(kind='error', error=f'refused: {e}'[:300])); sys.exit(3)      # 3 = do not start again (prop-rules.yml starts anything else again)
     else: print(__doc__)

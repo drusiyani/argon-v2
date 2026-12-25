@@ -113,6 +113,7 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
             n += R.core_out(c, state, syms, now_min, place, [tid])
             if R.core_in(c, syms): say('the core could not be stepped out first'); return n
     if not place: rec['status'] = 'would_open'; state['trades'][tid] = rec; R.event(dict(kind='would_open', **rec)); say('would go with it'); return n + 1
+    p['answer'] = 'sent'; state['closing'] = p; state['trades'][tid] = dict(rec, status='gave_up', reason='sent, no answer yet'); R.keep(state)      # 25 Dec: killed right after the order, the next start finds it (adopt) and sends no second one
     try: r = c.market(sym['id'], 'BUY' if s == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=R.rel_stop(dist, inf['digits']))
     except Exception as e:
         r, why = R.recover_order(c, sym, dict(side=s), vol, tid, px - s * dist, inf, e)
@@ -121,7 +122,7 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
     if not r.get('position'): rec.update(status='gave_up', reason=f"order {r.get('type')} with no position"); state['trades'][tid] = rec; R.event(dict(kind='rejected', **rec)); say('order refused'); return n + 1
     rec.update(status='open', position=r['position'], opened_at=R.hm(now_min))
     if r.get('fill'): rec.update(fill=r['fill'], slip_pts=round(s * (r['fill'] - px), 2))
-    state['trades'][tid] = rec; R.event(dict(kind='open', **rec)); say('went with it'); return n + 1
+    state['trades'][tid] = rec; R.keep(state); R.event(dict(kind='open', **rec)); say('went with it'); return n + 1
 
 def adopt(c, state, now_min):
     """An order whose answer got lost may have filled after all: the ticket is ours, with its stop, until 16:00 (25 Dec)."""
