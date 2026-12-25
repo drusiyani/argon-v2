@@ -1,0 +1,485 @@
+{
+"prereg": "analysis/BATCH257_PREREG.md",
+"histories": 20000,
+"reference": {
+"lock full": {
+"avg": 7776.442177989139,
+"mid": 2140.6390428799414,
+"funded": 80.145,
+"in_3m": 69.305,
+"alive": 17.195,
+"first_pay": 2.52,
+"paid": 74.295,
+"replaced_a_year": 7960.853790003726,
+"ladder": 127414.49553598824
+},
+"lock half": {
+"avg": 1500.9548609603678,
+"mid": 197.14702697339965,
+"funded": 64.575,
+"in_3m": 53.555,
+"alive": 4.195,
+"first_pay": 2.81,
+"paid": 53.910000000000004,
+"replaced_a_year": 2041.0931435347059,
+"ladder": 32607.329038545457
+},
+"data full": {
+"avg": 13414.74470474238,
+"mid": 10578.444022506472,
+"funded": 84.795,
+"in_3m": 74.55000000000001,
+"alive": 41.295,
+"first_pay": 2.67,
+"paid": 82.04,
+"replaced_a_year": 11415.133989423775,
+"ladder": 164792.86782256182
+},
+"data half": {
+"avg": 1577.7105117935523,
+"mid": 202.28789999025236,
+"funded": 63.105,
+"in_3m": 52.16499999999999,
+"alive": 6.795,
+"first_pay": 3.0,
+"paid": 53.245,
+"replaced_a_year": 1998.3576230627277,
+"ladder": 28052.445214829488
+}
+},
+"weekend": {
+"lock full": {
+"avg": 8600.175905989185,
+"mid": 2852.1909854729893,
+"funded": 79.16,
+"in_3m": 68.105,
+"alive": 20.330000000000002,
+"first_pay": 2.52,
+"paid": 74.15,
+"replaced_a_year": 8450.588325454579,
+"ladder": 128335.49239436875
+},
+"lock half": {
+"avg": 1558.1155905193623,
+"mid": 185.487022945232,
+"funded": 63.224999999999994,
+"in_3m": 52.225,
+"alive": 4.9,
+"first_pay": 2.81,
+"paid": 52.725,
+"replaced_a_year": 2077.3185533431283,
+"ladder": 31411.873146701066
+},
+"data full": {
+"avg": 13879.36954800794,
+"mid": 10883.901788937044,
+"funded": 84.91499999999999,
+"in_3m": 74.63499999999999,
+"alive": 44.185,
+"first_pay": 2.67,
+"paid": 82.28999999999999,
+"replaced_a_year": 11982.509593508716,
+"ladder": 171927.85843139648
+},
+"data half": {
+"avg": 1616.6822248736003,
+"mid": 199.921203640158,
+"funded": 63.54,
+"in_3m": 52.205,
+"alive": 7.53,
+"first_pay": 2.95,
+"paid": 53.635,
+"replaced_a_year": 2028.374360548776,
+"ladder": 28413.46438033195
+}
+},
+"weekend_2bp": {
+"lock full": {
+"avg": 8471.896191345742,
+"mid": 2803.020556743552,
+"funded": 78.845,
+"in_3m": 67.80000000000001,
+"alive": 20.23,
+"first_pay": 2.52,
+"paid": 73.97,
+"replaced_a_year": 8316.172728804684,
+"ladder": null
+},
+"lock half": {
+"avg": 1518.663984790212,
+"mid": 181.48307320485605,
+"funded": 62.915,
+"in_3m": 52.025,
+"alive": 4.77,
+"first_pay": 2.81,
+"paid": 52.305,
+"replaced_a_year": 2039.2597582897724,
+"ladder": null
+},
+"data full": {
+"avg": 13631.793423350295,
+"mid": 10707.369321086608,
+"funded": 84.83500000000001,
+"in_3m": 74.435,
+"alive": 43.84,
+"first_pay": 2.67,
+"paid": 82.15,
+"replaced_a_year": 11757.430626567171,
+"ladder": null
+},
+"data half": {
+"avg": 1571.780854137381,
+"mid": 196.9329634886165,
+"funded": 63.144999999999996,
+"in_3m": 51.915,
+"alive": 7.3,
+"first_pay": 2.95,
+"paid": 53.245,
+"replaced_a_year": 1975.6668998558196,
+"ladder": null
+}
+},
+"weekend_zero": {
+"lock full": {
+"avg": 7966.499583197692,
+"mid": 2261.4441079929084,
+"funded": 78.35499999999999,
+"in_3m": 66.99000000000001,
+"alive": 19.78,
+"first_pay": 2.57,
+"paid": 73.29,
+"replaced_a_year": 7852.686236516066,
+"ladder": null
+},
+"lock half": {
+"avg": 1391.7706100344576,
+"mid": 173.65242182271317,
+"funded": 61.855000000000004,
+"in_3m": 51.11,
+"alive": 4.295,
+"first_pay": 2.81,
+"paid": 50.8,
+"replaced_a_year": 1895.4537396477526,
+"ladder": null
+},
+"data full": {
+"avg": 13751.989781974566,
+"mid": 10790.237512948232,
+"funded": 84.895,
+"in_3m": 74.55000000000001,
+"alive": 44.135000000000005,
+"first_pay": 2.67,
+"paid": 82.235,
+"replaced_a_year": 11857.542148814448,
+"ladder": null
+},
+"data half": {
+"avg": 1587.0017225931401,
+"mid": 197.69936740263984,
+"funded": 63.324999999999996,
+"in_3m": 52.075,
+"alive": 7.405,
+"first_pay": 2.95,
+"paid": 53.37,
+"replaced_a_year": 1996.6986591250418,
+"ladder": null
+}
+},
+"lines": {
+"money": false,
+"cells": true,
+"speed": true,
+"long_run": true,
+"ladder": true,
+"alive": true,
+"stress": true
+},
+"passed": false,
+"night": {
+"lock full": {
+"avg": 8530.11975098828,
+"mid": 2873.88817945386,
+"funded": 81.83,
+"in_3m": 68.955,
+"alive": 19.42,
+"first_pay": 2.62,
+"paid": 76.36500000000001,
+"replaced_a_year": 8510.028045811898,
+"ladder": 133116.6975083888
+},
+"lock half": {
+"avg": 1778.6579862080798,
+"mid": 289.0715399658643,
+"funded": 68.02,
+"in_3m": 53.13,
+"alive": 6.595,
+"first_pay": 3.05,
+"paid": 57.865,
+"replaced_a_year": 2196.0076862216556,
+"ladder": 34814.99298554574
+},
+"data full": {
+"avg": 17499.585961352834,
+"mid": 15506.272265899055,
+"funded": 89.615,
+"in_3m": 77.96499999999999,
+"alive": 52.07000000000001,
+"first_pay": 2.71,
+"paid": 87.75500000000001,
+"replaced_a_year": 14068.1197808411,
+"ladder": 205597.99775404707
+},
+"data half": {
+"avg": 2048.741383053965,
+"mid": 412.33199144093066,
+"funded": 68.08,
+"in_3m": 53.42,
+"alive": 12.86,
+"first_pay": 3.24,
+"paid": 59.875,
+"replaced_a_year": 2294.674115505441,
+"ladder": 33233.264421001135
+}
+},
+"night_lines": {
+"money": true,
+"cells": true,
+"speed": true,
+"long_run": true,
+"ladder": true,
+"alive": true,
+"stress": true
+},
+"night_and_weekend": {
+"lock full": {
+"avg": 9636.257244081355,
+"mid": 3651.594939707262,
+"funded": 81.855,
+"in_3m": 68.15,
+"alive": 23.49,
+"first_pay": 2.62,
+"paid": 77.115,
+"replaced_a_year": 9087.156483027606,
+"ladder": 136230.01299791364
+},
+"lock half": {
+"avg": 1879.0643884841886,
+"mid": 235.9731523159602,
+"funded": 66.58500000000001,
+"in_3m": 51.695,
+"alive": 7.414999999999999,
+"first_pay": 3.0,
+"paid": 56.964999999999996,
+"replaced_a_year": 2289.3861798889243,
+"ladder": 33821.59586349926
+},
+"data full": {
+"avg": 18570.500649037625,
+"mid": 17229.416420418096,
+"funded": 89.715,
+"in_3m": 78.53999999999999,
+"alive": 56.125,
+"first_pay": 2.62,
+"paid": 87.95500000000001,
+"replaced_a_year": 15076.407675120303,
+"ladder": 214681.42814295075
+},
+"data half": {
+"avg": 2121.0585542696895,
+"mid": 412.3491936643379,
+"funded": 68.45,
+"in_3m": 53.800000000000004,
+"alive": 13.485,
+"first_pay": 3.19,
+"paid": 60.36,
+"replaced_a_year": 2369.196032058843,
+"ladder": 34720.01576488313
+}
+},
+"leaks": {
+"payouts without profitable days": {
+"lock full": {
+"avg": 7775.629183383878,
+"mid": 2154.351245600128,
+"funded": 80.145,
+"in_3m": 69.305,
+"alive": 17.265,
+"first_pay": 2.48,
+"paid": 74.49,
+"replaced_a_year": 7938.44604127925,
+"ladder": null
+},
+"lock half": {
+"avg": 1495.5356367741308,
+"mid": 194.26980750378823,
+"funded": 64.575,
+"in_3m": 53.555,
+"alive": 4.2,
+"first_pay": 2.71,
+"paid": 54.30500000000001,
+"replaced_a_year": 2038.8547202229774,
+"ladder": null
+},
+"data full": {
+"avg": 13355.702414027239,
+"mid": 10467.494855056642,
+"funded": 84.795,
+"in_3m": 74.55000000000001,
+"alive": 41.005,
+"first_pay": 2.57,
+"paid": 82.135,
+"replaced_a_year": 11454.550961860497,
+"ladder": null
+},
+"data half": {
+"avg": 1555.307414103714,
+"mid": 200.3112964968132,
+"funded": 63.105,
+"in_3m": 52.16499999999999,
+"alive": 6.64,
+"first_pay": 2.86,
+"paid": 53.68000000000001,
+"replaced_a_year": 1985.3265551515633,
+"ladder": null
+}
+},
+"steps without profitable days": {
+"lock full": {
+"avg": 7873.434219386162,
+"mid": 2213.7239912630894,
+"funded": 80.975,
+"in_3m": 70.95,
+"alive": 17.03,
+"first_pay": 2.43,
+"paid": 75.045,
+"replaced_a_year": 8099.838374709906,
+"ladder": null
+},
+"lock half": {
+"avg": 1538.7001541367028,
+"mid": 208.7656435703865,
+"funded": 65.42999999999999,
+"in_3m": 55.355,
+"alive": 4.2250000000000005,
+"first_pay": 2.67,
+"paid": 54.80500000000001,
+"replaced_a_year": 2120.789817918359,
+"ladder": null
+},
+"data full": {
+"avg": 13555.855108791178,
+"mid": 10638.568101922989,
+"funded": 85.485,
+"in_3m": 76.51,
+"alive": 40.839999999999996,
+"first_pay": 2.52,
+"paid": 82.62,
+"replaced_a_year": 11536.936156751326,
+"ladder": null
+},
+"data half": {
+"avg": 1621.0656681336297,
+"mid": 224.17825085309522,
+"funded": 64.995,
+"in_3m": 55.435,
+"alive": 6.800000000000001,
+"first_pay": 2.86,
+"paid": 54.65,
+"replaced_a_year": 2113.9968073546006,
+"ladder": null
+}
+},
+"every profitable day counts, however small": {
+"lock full": {
+"avg": 7781.308663279789,
+"mid": 2172.642141461763,
+"funded": 80.405,
+"in_3m": 69.935,
+"alive": 17.115,
+"first_pay": 2.38,
+"paid": 74.875,
+"replaced_a_year": 8012.811353886689,
+"ladder": null
+},
+"lock half": {
+"avg": 1514.786075381082,
+"mid": 199.4003995719958,
+"funded": 65.07,
+"in_3m": 54.675,
+"alive": 4.255,
+"first_pay": 2.67,
+"paid": 54.775,
+"replaced_a_year": 2061.000505790463,
+"ladder": null
+},
+"data full": {
+"avg": 13383.166574265859,
+"mid": 10460.100232547753,
+"funded": 85.19,
+"in_3m": 75.735,
+"alive": 40.495,
+"first_pay": 2.52,
+"paid": 82.42,
+"replaced_a_year": 11454.326275662614,
+"ladder": null
+},
+"data half": {
+"avg": 1561.6001193956013,
+"mid": 204.64882169434307,
+"funded": 63.845,
+"in_3m": 53.415,
+"alive": 6.63,
+"first_pay": 2.86,
+"paid": 54.03,
+"replaced_a_year": 2041.7945891439856,
+"ladder": null
+}
+},
+"payouts every 5 sessions": {
+"lock full": {
+"avg": 7908.526420228491,
+"mid": 2140.7800456919713,
+"funded": 80.145,
+"in_3m": 69.305,
+"alive": 17.25,
+"first_pay": 2.52,
+"paid": 74.33999999999999,
+"replaced_a_year": 8163.476841202431,
+"ladder": null
+},
+"lock half": {
+"avg": 1500.7263638649142,
+"mid": 198.8250141535395,
+"funded": 64.575,
+"in_3m": 53.555,
+"alive": 4.185,
+"first_pay": 2.76,
+"paid": 54.05,
+"replaced_a_year": 2045.1572856693886,
+"ladder": null
+},
+"data full": {
+"avg": 13684.34964369514,
+"mid": 10519.695204654243,
+"funded": 84.795,
+"in_3m": 74.55000000000001,
+"alive": 41.49,
+"first_pay": 2.62,
+"paid": 82.08,
+"replaced_a_year": 11824.922891540666,
+"ladder": null
+},
+"data half": {
+"avg": 1572.2560761201405,
+"mid": 205.0478840030548,
+"funded": 63.105,
+"in_3m": 52.16499999999999,
+"alive": 6.705,
+"first_pay": 2.95,
+"paid": 53.305,
+"replaced_a_year": 2005.8333727474176,
+"ladder": null
+}
+}
+}
+}
