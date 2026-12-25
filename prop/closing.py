@@ -123,6 +123,13 @@ def enter(c, state, bst, now_min, day, syms, sinfo, place):
     if r.get('fill'): rec.update(fill=r['fill'], slip_pts=round(s * (r['fill'] - px), 2))
     state['trades'][tid] = rec; R.event(dict(kind='open', **rec)); say('went with it'); return n + 1
 
+def adopt(c, state, now_min):
+    """An order whose answer got lost may have filled after all: the ticket is ours, with its stop, until 16:00 (25 Dec)."""
+    import rules as R
+    for v in state.get('trades', {}).values():
+        if v.get('closing') and v.get('status') == 'gave_up':
+            p = next((q for q in c.positions() if q.get('comment') == v['id']), None)
+            if p is not None and R.with_stop(c, p, v.get('stop')): v.update(status='open', position=p['id'], opened_at=R.hm(now_min), order_note='adopted a late fill'); R.event(dict(kind='open', **v))
 def finish(c, state, now_min, place):
     """16:00: out, whatever happened."""
     import rules as R

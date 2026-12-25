@@ -276,6 +276,10 @@ def finish(c, conn, now, sleep, tries=36):
         try:
             left = [p for p in c.positions() if is_flow(p)]
             if not left: return c, n
+            for p in left:                                                                # one that came in without its stop (a second try after a refusal, its answer lost)
+                if not p.get('sl') and p.get('price'):
+                    try: c.set_stop(p['id'], round(p['price'] * (1 - (1 if p['side'] == 'BUY' else -1) * STOP_BP / 1e4), 3 if _NAMES.get(p['symbol'], '').endswith('JPY') else 5))
+                    except Exception as e: log(dict(error=f'no stop could be set: {type(e).__name__}: {e}'[:160]))
             end = max([born(p) + dt.timedelta(seconds=HOLD_S) for p in left if born(p)], default=now()); end = min(end, now() + dt.timedelta(seconds=HOLD_S))
             while now() < end: sleep(min(5, max(0.2, (end - now()).total_seconds()))); _ping(c)
             for p in left:

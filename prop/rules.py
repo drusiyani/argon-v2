@@ -197,7 +197,13 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
                                                          # not 'no answer') - the next minute adopts a late fill or tries again
     side = 'BUY' if t['side'] == 1 else 'SELL'
     try: r = c.market(sym['id'], side, vol, label=label, comment=tid, rel_stop=None)
-    except Exception as e2: return None, f'{msg} | retry with no attached stop: {e2}'
+    except Exception as e2:
+        note = f'{msg} | retry with no attached stop: {e2 or type(e2).__name__}'
+        if not is_lost(e2): return None, note
+        try: mine = [p for p in c.positions() if p.get('comment') == tid and p['symbol'] == sym['id']]             # 25 Dec: this answer can get lost as well
+        except Exception: mine = []
+        if not mine: return None, note + ' (no answer: it may still fill)'
+        r = dict(position=mine[0]['id'], fill=mine[0].get('price'))
     px = round(stop_cash, inf.get('digits', 2))
     try: c.set_stop(r['position'], px)
     except Exception as e3:
@@ -206,6 +212,12 @@ def recover_order(c, sym, t, vol, tid, stop_cash, inf, err, label=None):
         return None, f'{msg} | retried OK but the stop failed ({e3}): closed at once'
     return r, f'{msg} | placed with no attached stop, stop then set at {px}'
 
+def with_stop(c, p, price, digits=2):
+    """An adopted position must have a stop on the server like every other: set it if there is none; close it at once if that fails. -> is it (still) there?"""
+    if p.get('sl') or price is None: return True
+    try: c.set_stop(p['id'], round(price, digits)); return True
+    except Exception as e:
+        event(dict(kind='error', error=f"adopted position without a stop, and none could be set ({e}): closed"[:300])); c.close_position(p['id'], p['volume']); return False
 def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None, share=1.0, ql_wait=False):
     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
     import bot as B
@@ -247,6 +259,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             event(dict(kind='would_close', id=tid, reason=v['close_reason'])); changed += 1; continue   # blocked every later trade
         if v and place and v.get('status') == 'rejected' and sym is not None:    # 17 Dec review: after a lost answer the first
             late_fill = [p for p in pos if p.get('comment') == tid and p['symbol'] == sym['id']]   # order may fill later: adopt it
+            if late_fill and not with_stop(c, late_fill[0], v.get('stop_cash'), sinfo[sym['id']].get('digits', 2)): v['tries'] = ENTRY_TRIES; pos = c.positions(); continue
             if late_fill:                                                        # (any try, any lateness) - never send a double
                 v.update(status='open', position=late_fill[0]['id'], opened_at=hm(now_min), order_note='adopted a late fill of an earlier order')
                 v.pop('reason', None); changed += 1; event(dict(kind='open', **v)); continue
@@ -316,7 +329,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             r = c.market(sym['id'], 'BUY' if t['side'] == 1 else 'SELL', vol, label=B.RULE_LABEL, comment=tid, rel_stop=rel_stop(dist, inf['digits']))
         except Exception as e:
             r, note = recover_order(c, sym, t, vol, tid, stop_cash, inf, e)
-            if r is None: rec['lost_min'] = now_min if is_lost(e) else None; done('rejected', note[:300], 'rejected'); changed += 1; continue
+            if r is None: rec['lost_min'] = now_min if is_lost(e) or is_lost(note) else None; done('rejected', note[:300], 'rejected'); changed += 1; continue
             rec['order_note'] = note[:300]
         if not r.get('position'):                                                # cancelled / expired: no position to manage
             done('rejected', f"order {r.get('type')} with no position", 'rejected'); changed += 1; continue
@@ -503,6 +516,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
         if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (off until Dru says so): 15:51, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             CLO.enter(c, state, bst, now_min, today, _CACHE['syms'], _CACHE['sinfo'], place)
+            if place: CLO.adopt(c, state, now_min)
             if now_min >= EOD_MIN and CLO.is_open(state) and now_min < CLO.EXIT_MIN and not state.get('watch'):   # everything else out at 15:56, this one at 16:00
                 if place and not in_news(now_min): close_rules(c, state, now_min, 'end of day (15:56)', but=CLO.is_open(state))
                 return False
