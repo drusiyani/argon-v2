@@ -25,4 +25,4 @@ jobs:
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
         run: |
           timedatectl 2>/dev/null | grep -iE "synchronized|NTP" || true
-          python analysis/two_lines.py "${{ inputs.minutes }}"
+          if [ "${{ inputs.minutes }}" = "rate" ]; then python analysis/two_lines_rate.py; else python analysis/two_lines.py "${{ inputs.minutes }}"; fi
