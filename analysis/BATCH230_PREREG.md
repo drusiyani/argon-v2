@@ -1,6 +1,6 @@
 # Batch 230: settings for 50K and up that a family can live with, and the best order to buy
 
-Written 25 Dec 2026, 03:30 UK, before the code ran on real data.
+Written 25 Dec 2026, 03:24 UK, before the code ran on real data.
 
 **Where it comes from.** Batch 228: with nothing changed the waiting version gets only 13 to 26% of 50K / 100K accounts funded (its own 4% day stop is the firm's 4% limit). With all sizes at 0.8 and the stops moved
 in by the same share it gets 43 to 66% funded. The settings with the most money get 32 to 57% funded, below the 40% bar set beforehand. Batch 229 (the plans) used those, so its numbers belong to settings I would not

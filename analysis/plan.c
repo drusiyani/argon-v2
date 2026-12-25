@@ -12,7 +12,7 @@ typedef struct { double price, kind, lv0, lv1, day, tot, good, need, cs, ks, sto
 typedef struct { double size, day, tot, cap, minpay, split, cf, kf, stop, fs; } Level;
 typedef struct { int type, ph, n, np, lvl, ptim, npay, hlt, idl, wpd; double x, cu, cum, ewv, eprev, wsum, wmax, wref; } Acc;
 typedef struct { const double *e[2], *k[2], *R[2], *sr[2], *cr, *tk, *hs, *nl, *sc, *wt, *flat; const float *g[2]; int nu[2]; const double *UA[2], *UB[2]; double *mA[2], *mB[2]; double carry, spread; } Days;   /* mA, mB: the lowest minute of the core's and of the tickets' path */
-typedef struct { int paydays, cycle, first, rel; double wfee, cap3; } Rules;       /* paydays: good days needed afresh for each payout; cycle / first: sessions between payouts / before the first; rel: the firm's day limit is a share of the day's own start, not of the account's size; cap3: extra cap on every payout, share of the account (0 none) */
+typedef struct { int paydays, cycle, first, rel; double wfee, cap3, deny; } Rules;       /* paydays: good days needed afresh for each payout; cycle / first: sessions between payouts / before the first; rel: the firm's day limit is a share of the day's own start, not of the account's size; cap3: extra cap on every payout, share of the account (0 none); deny: share of payouts refused, the account closed with it */
 typedef struct { double pay; int event; } Out;                                     /* 0 nothing, 1 lost, 2 step passed, 3 funded, 4 grew a level */
 static double clip(double v, double a, double b) { return v < a ? a : v > b ? b : v; }
 static double capped(double share, const Level *q, const Rules *r) { if (q->cap > 0 && share > q->cap) share = q->cap; if (r->cap3 > 0 && share > r->cap3 * q->size) share = r->cap3 * q->size; return share; }
@@ -75,16 +75,18 @@ static Out day_of(Acc *a, const Type *t, const Level *L, const Days *D, const Ru
    3 = the owner pays, but only while the first account is still in its steps and at or below trig).
    A lost account frees its place in the list and is bought again before anything later in the list. keep: share of each payout that never goes into the pot. gap: sessions between a payout and the next purchase out of it.
    out, per history and horizon: NOUT numbers, see planlib.COLS */
-#define NOUT 14
+#define NSLOT 5
+#define NOUT (15 + 3 * NSLOT)
+static double toss(unsigned a, unsigned b, unsigned c) { unsigned long long z = a * 0x9E3779B97F4A7C15ull + b * 0xBF58476D1CE4E5B9ull + c * 0x94D049BB133111EBull + 1; z ^= z >> 30; z *= 0xBF58476D1CE4E5B9ull; z ^= z >> 27; z *= 0x94D049BB133111EBull; z ^= z >> 31; return (z >> 11) / 9007199254740992.0; }
 void plans(int np, int T, const int *idx, const double *const *dd, const float *const *gg, const int *nu, double carry, double spread, const double *types, const double *levels, int nl, int no, const int *order, const int *own, double cover, double keep, int gap,
-           double x0, int n0, double trig, int paydays, int cycle, int first, int rel, double wfee, double cap3, int nh, const int *hz, double *out) {
+           double x0, int n0, double trig, int paydays, int cycle, int first, int rel, double wfee, double cap3, double deny, int nh, const int *hz, double *out) {
     Days D; int c = 0; for (int s = 0; s < 2; s++) { D.e[s] = dd[c++]; D.k[s] = dd[c++]; D.R[s] = dd[c++]; D.sr[s] = dd[c++]; D.UA[s] = dd[c++]; D.UB[s] = dd[c++]; D.g[s] = gg[s]; D.nu[s] = nu[s]; } D.cr = dd[c++]; D.tk = dd[c++]; D.hs = dd[c++]; D.nl = dd[c++]; D.sc = dd[c++]; D.wt = dd[c++]; D.flat = dd[c++]; D.carry = carry; D.spread = spread;
-    const Type *TY = (const Type *)types; const Level *LV = (const Level *)levels; Rules ru = {paydays, cycle, first, rel, wfee, cap3}; (void)nl;
+    const Type *TY = (const Type *)types; const Level *LV = (const Level *)levels; Rules ru = {paydays, cycle, first, rel, wfee, cap3, deny}; (void)nl;
     int nd = 0; for (size_t i = 0; i < (size_t)np * T; i++) if (idx[i] >= nd) nd = idx[i] + 1;
     for (int s = 0; s < 2; s++) { D.mA[s] = malloc(nd * sizeof(double)); D.mB[s] = malloc(nd * sizeof(double)); for (int j = 0; j < nd; j++) { double a = 9, b = 9; const float *G = D.g[s] + (size_t)j * M * 4; for (int i = 0; i < M; i++) { for (int z = 0; z < 2; z++) { if (G[4 * i + z] < a) a = G[4 * i + z]; if (G[4 * i + 2 + z] < b) b = G[4 * i + 2 + z]; } } D.mA[s][j] = a; D.mB[s][j] = b; } }
 #pragma omp parallel for schedule(dynamic, 16)
     for (int p = 0; p < np; p++) {
-        Acc A[MAXA]; int live[MAXA] = {0}, had[MAXA] = {0}, bought = 0, funded = 0, lostf = 0, hi = 0, t_fund = -1, t50 = -1, tpay = -1, last = -999; double net = 0, pot = 0, best = 0, dip = 0, late = 0;   /* one slot per place in the order */
+        Acc A[MAXA]; int live[MAXA] = {0}, had[MAXA] = {0}, bought = 0, funded = 0, lostf = 0, hi = 0, t_fund = -1, t50 = -1, tpay = -1, last = -999; double net = 0, pot = 0, best = 0, dip = 0, late = 0, fees = 0; int tb[NSLOT], tf[NSLOT], ts[NSLOT]; for (int i = 0; i < NSLOT; i++) tb[i] = tf[i] = -1, ts[i] = 0;   /* one slot per place in the order */
         for (int t = 0; t < T; t++) {
             if (gap && late > 0 && t - last >= gap) { pot += late; late = 0; }
             for (int i = 0; i < no && i < MAXA; i++) if (!live[i]) {
@@ -92,19 +94,20 @@ void plans(int np, int T, const int *idx, const double *const *dd, const float *
                 if ((own[i] == 2 && had[i]) || (own[i] == 3 && !(live[0] && A[0].ph < 3 && A[0].x <= trig))) continue;
                 if (!own[i] && pot < cover * pr) break;                                              /* in order: nothing later in the list before this one */
                 Acc *a = A + i; memset(a, 0, sizeof *a); a->type = order[i]; a->ph = 1; a->x = 1; a->ewv = 1e-4; a->wref = 1; a->lvl = (int)y->lv0; a->idl = t == 0 ? 0 : 2;
-                if (given) { a->x = x0; a->n = n0; } else { net -= pr; if (pot >= pr) pot -= pr; bought++; }
+                if (given) { a->x = x0; a->n = n0; } else { net -= pr; fees += pr; if (pot >= pr) pot -= pr; bought++; } if (i < NSLOT) { ts[i]++; if (tb[i] < 0) tb[i] = t; }
                 live[i] = had[i] = 1; if (net < dip) dip = net;
             }
             for (int i = 0; i < no && i < MAXA; i++) if (live[i]) {
                 Acc *a = A + i; Out o = day_of(a, TY + a->type, LV, &D, &ru, idx[(size_t)p * T + t]);
+                if (o.pay > 0 && deny > 0 && toss(p, t, i) < deny) { lostf++; live[i] = 0; continue; }
                 if (o.pay > 0) { net += o.pay; if (gap) { late += (1 - keep) * o.pay; last = t; } else pot += (1 - keep) * o.pay; if (tpay < 0) tpay = t; }
-                if (o.event == 3) { funded++; if (t_fund < 0) t_fund = t; }
+                if (o.event == 3) { funded++; if (t_fund < 0) t_fund = t; if (i < NSLOT && tf[i] < 0) tf[i] = t; }
                 if (o.event == 1) { if (a->ph == 3) lostf++; live[i] = 0; continue; }
                 if (a->ph == 3) { double z = LV[a->lvl].size; if (z > best) best = z; if (z >= 49999 && t50 < 0) t50 = t; }
             }
             while (hi < nh && hz[hi] == t + 1) {
                 double cap = 0, sal = 0; int al = 0; for (int i = 0; i < no && i < MAXA; i++) if (live[i] && A[i].ph == 3) { const Level *q = LV + A[i].lvl; int w = TY[A[i].type].kind == 1; double g = q->split * (A[i].x - 1) * q->size, cp = w ? .01 * .8 * q->size : q->cap; cap += q->size; al++; if (g > 0) sal += wfee * (cp > 0 && g > cp ? cp : g); }
-                double *w = out + ((size_t)p * nh + hi) * NOUT; w[0] = net + sal; w[1] = dip; w[2] = best; w[3] = bought; w[4] = cap; w[5] = t_fund; w[6] = t50; w[7] = tpay; w[8] = net; w[9] = live[0] ? A[0].x : 0; w[10] = live[0] ? A[0].ph : 0; w[11] = live[0] ? A[0].n : 0; w[12] = funded; w[13] = lostf; hi++;
+                double *w = out + ((size_t)p * nh + hi) * NOUT; w[0] = net + sal; w[1] = dip; w[2] = best; w[3] = bought; w[4] = cap; w[5] = t_fund; w[6] = t50; w[7] = tpay; w[8] = net; w[9] = live[0] ? A[0].x : 0; w[10] = live[0] ? A[0].ph : 0; w[11] = live[0] ? A[0].n : 0; w[12] = funded; w[13] = lostf; w[14] = fees; for (int i = 0; i < NSLOT; i++) { w[15 + 3 * i] = tb[i]; w[16 + 3 * i] = tf[i]; w[17 + 3 * i] = ts[i]; } hi++;
             }
         }
     }
