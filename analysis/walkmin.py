@@ -7,7 +7,9 @@ T05 = pd.Timestamp('2005-01-03', tz='UTC'); PAIRS = tuple(s for s in M.FX if s !
 def q_(s, p):
     if (s, p) not in _Q: _Q[s, p] = M.pair(s) if p == 'new' else (lambda z: (z['o'], K.ffill(z['c'], 3), z['c'], K.ffill(z['s'], 5)))(np.load(f'{OLD}/{s}.npz'))
     return _Q[s, p]
-def length(p, S): return min(len(q_(s, p)[0]) for s in S)
+def has(s, p): return p == 'new' or os.path.exists(f'{OLD}/{s}.npz')
+def length(p, S): return min(len(q_(s, p)[0]) for s in S if has(s, p))
+COST = dict(FX.COST1)
 _D = {}
 def days(ck, p, N):
     """dates, first minute of each day in the packed line, minute of the New York day at the clock's midnight; the old file only up to 2011"""
@@ -42,27 +44,32 @@ def pick(P, y, years=5, tmin=5.0, most=8, gap=20, nmin=100):
         R.append((ck, i, 1 if t > 0 else -1, sh, round(t, 1), n))
     return R, len(C)
 _X = {}
-def col(s, ck, m, w):
-    """one pair at one minute, all years: dates, period, index of the entry, push, push in units of its usual size"""
-    if (s, ck, m, w) not in _X:
+def col(s, ck, m, w, N=None):
+    """one pair at one minute, all years: dates, period, index of the entry, push, push in units of its usual size (a pair without old minutes: nothing there)"""
+    N = N or {p: length(p, FX.FIVE + ('xauusd',)) for p in PER}; key = (s, ck, m, w, N['old'], N['new'])
+    if key not in _X:
         R = []
-        for p in ('old', 'new'): N = length(p, FX.FIVE + ('xauusd',)); d, b, _ = days(ck, p, N); ie = b + m; o, cf = q_(s, p)[:2]; x = cf[ie - 1] - o[ie - w]; x = np.where(np.isfinite(o[ie]), x, np.nan); R.append(pd.DataFrame(dict(d=d, p=p, ie=ie, x=x, z=np.abs(x) / K.lag_mean(np.abs(x)[:, None])[:, 0])))
-        _X[s, ck, m, w] = pd.concat(R, ignore_index=True)
-    return _X[s, ck, m, w]
-def tickets(picks, y, S, w=5, z=2.0, h=10, m0=.5, stop=30., floor=1.5, flow='fx'):
+        for p in ('old', 'new'):
+            d, b, _ = days(ck, p, N[p]); ie = b + m
+            if has(s, p): o, cf = q_(s, p)[:2]; x = cf[ie - 1] - o[ie - w]; x = np.where(np.isfinite(o[ie]), x, np.nan); z = np.abs(x) / K.lag_mean(np.abs(x)[:, None])[:, 0]
+            else: x = z = np.full(len(d), np.nan)
+            R.append(pd.DataFrame(dict(d=d, p=p, ie=ie, x=x, z=z)))
+        _X[key] = pd.concat(R, ignore_index=True)
+    return _X[key]
+def tickets(picks, y, S, w=5, z=2.0, h=10, m0=.5, stop=30., floor=1.5, cost=None, N=None):
     """every chosen minute of year y: the one symbol of S with the largest expected gain"""
-    R = []
+    R = []; cost = cost or COST
     for ck, m, sg, sh, t, n in picks:
-        X = {s: col(s, ck, m, w) for s in S}; k = X[S[0]]; u = np.asarray(k.d.dt.year == y); E = np.stack([np.where((X[s].z >= z) & (X[s].x.abs() >= floor), abs(sh) * X[s].x.abs() - FX.COST1[s], -9.) for s in S], 1); E = np.where(np.isfinite(E), E, -9.); j = E.argmax(1); on = np.flatnonzero(u & (E[np.arange(len(E)), j] > m0))
+        X = {s: col(s, ck, m, w, N) for s in S}; k = X[S[0]]; u = np.asarray(k.d.dt.year == y); E = np.stack([np.where((X[s].z >= z) & (X[s].x.abs() >= floor), abs(sh) * X[s].x.abs() - cost[s], -9.) for s in S], 1); E = np.where(np.isfinite(E), E, -9.); j = E.argmax(1); on = np.flatnonzero(u & (E[np.arange(len(E)), j] > m0))
         for i in on: s = S[j[i]]; r = X[s].iloc[i]; R.append((r.d, r.p, int(r.ie), s, -np.sign(r.x) * sg, float(E[i, j[i]]), f'{ck} {K.hm(m)}'))
     return R
-def walk(P, G=None, years=range(2010, 2027), S=FX.FIVE, w=5, z=2.0, h=10, m0=.5, stop=30., k=dict(), kg=dict(most=2), say=False):
+def walk(P, G=None, years=range(2010, 2027), S=FX.FIVE, w=5, z=2.0, h=10, m0=.5, stop=30., k=dict(), kg=dict(most=2), cost=None):
     """-> DataFrame like flowlegs.one_ticket's plus year and expected, and {year: picks}"""
-    T, Y = [], {}
+    T, Y = [], {}; N = {p: length(p, tuple(dict.fromkeys(tuple(S) + ('xauusd',)))) for p in PER}
     for y in years:
         a, na = pick(P, y, **k); g, ng = pick(G, y, **dict(k, **kg)) if G else ([], 0); Y[y] = dict(fx=[(q[0], K.hm(q[1]), q[2], round(q[3], 3), q[4], q[5]) for q in a], gold=[(q[0], K.hm(q[1]), q[2], round(q[3], 3), q[4], q[5]) for q in g], candidates=(na, ng))
         if y > 2026: continue
-        T += [t + (y,) for t in tickets(a, y, S, w, z, h, m0) + (tickets(g, y, ('xauusd',), w, z, h, m0) if g else [])]
+        T += [t + (y,) for t in tickets(a, y, S, w, z, h, m0, cost=cost, N=N) + (tickets(g, y, ('xauusd',), w, z, h, m0, cost=cost, N=N) if g else [])]
     T.sort(key=lambda r: (PER[r[1]].value // 60_000_000_000 + r[2], -r[5])); R, last = [], -99
     for d, p, ie, s, sd, e, name, y in T:
         a = PER[p].value // 60_000_000_000 + ie
