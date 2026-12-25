@@ -53,5 +53,33 @@ def combine():
         if not len(q) or q[:, 1].sum() < 15: return None
         n, s, ss = q[:, 1].sum(), q[:, 2].sum(), q[:, 3].sum(); m = s / n; return dict(trades=int(n), net_bp=round(m, 2), t=round(m / (ss / n - m * m) ** .5 * n ** .5, 2), bp_year=round(s / (b - a), 0))
     out['net'] = {'2014-20': pool(2014, 2021), '2021-26': pool(2021, 2027), 'all': pool(2014, 2027)}; out['years'] = {y: pool(y, y + 1) for y in range(2014, 2027)}; print('PART B after costs, only years after the choice:', out['net']); print('   by year', {y: v and (v['trades'], v['net_bp']) for y, v in out['years'].items()}); n = out['net']; out['holds'] = bool(all(n.values()) and n['all']['t'] >= 2 and n['2014-20']['net_bp'] > 0 and n['2021-26']['net_bp'] > 0); print('PART B', 'HOLDS' if out['holds'] else 'FAILS'); json.dump(out, open(f'{A}/batch242_nq.json', 'w'), indent=0, default=str)
+# ---- part C: the account, with every year's tickets at the minutes chosen before it
+REF = {'_night_co': 'the pick of batch 240', '': 'the version that waits', '_night': 'the version that waits with the night side only (information)'}; ARMS = {f'{w} {l:g}x': ((l, l) if w == 'everywhere' else (0., l)) for w in ('everywhere', 'funded only') for l in (3., 6.)}; VAR = {'half a basis point dearer': dict(extra=.5), 'edge at two thirds': dict(edge=2 / 3), 'edge halved': dict(edge=.5), 'edge gone': dict(edge=0.)}; INFO = ('edge halved', 'edge gone')
+def save():
+    import walkmin as W; D, Y = W.walk(W.mats(W.PAIRS), W.mats(('xauusd',))); os.makedirs(TMP, exist_ok=True); D.to_pickle(f'{TMP}/tickets.pkl'); print('tickets', len(D), 'by year', D.groupby('year').size().to_dict())
+def legs(era):
+    import batch241 as b41, batch235 as x5, flowlegs as FX, ql_look as Q_, daytens as DT, legs as G
+    X = DT.tens(Q_.c, 'NQ'); out = {}; G.add_bot(era, '_night_c', X, x5.ticket(X), .7, ref='_night', keep=False); G.add_open(era, '_night_co', X, G.po(X), .7, ref='_night_c'); D = pd.read_pickle(f'{TMP}/tickets.pkl'); kw0 = dict(cost=FX.COST1)
+    for ref in REF:
+        for a, (s, f) in ARMS.items(): out[ref + ' ' + a] = FX.add(era, ref + b41.tag(a), D, s, f, ref=ref, **kw0)
+        if ref != '_night':
+            for i, (v, o) in enumerate(VAR.items()):
+                for a, (s, f) in ARMS.items(): FX.add(era, ref + b41.tag(f'{a}_{i}'), D, s, f, ref=ref, **kw0, **o)
+    json.dump(out, open(f'/tmp/plan/legs_{era}.json', 'w')); [print(era, a, v) for a, v in out.items() if 'night_co' in a]
+def main():
+    import batch241 as b41
+    hh, ERAS, key, CELLS, score, ladder, tag = b41.hh, b41.ERAS, b41.key, b41.CELLS, b41.score, b41.ladder, b41.tag; m = lambda P, e, k='avg': sum(P[key(e, h)][k] for h in hh) / 2; res = {}
+    for ref, nm in REF.items():
+        B = {key(e, h): score(e, h, ref) for e, h in CELLS}; LB = {key(e, h): ladder(e, h, ref) for e, h in CELLS}; R = {a: {key(e, h): score(e, h, ref + tag(a)) for e, h in CELLS} for a in ARMS}; LR = {a: {key(e, h): ladder(e, h, ref + tag(a)) for e, h in CELLS} for a in ARMS}; dec = {}; print('REFERENCE', nm, {c: {k: round(v, 1) for k, v in q.items()} for c, q in B.items()})
+        for a in ARMS:
+            P, LP = R[a], LR[a]; c = dict(money=all(m(P, e) >= 1.05 * m(B, e) for e in ERAS), cells=all(P[q]['avg'] >= .99 * B[q]['avg'] for q in B), funded=all(P[q]['funded'] >= B[q]['funded'] - .5 for q in B), speed=all(P[q]['in_3m'] >= B[q]['in_3m'] - 2 for q in B), long_run=all(m(P, e, 'replaced_a_year') >= m(B, e, 'replaced_a_year') for e in ERAS), ladder=sum(LP[q]['mid3'] >= LB[q]['mid3'] for q in B) >= 3); dec[a] = dict({k: bool(v) for k, v in c.items()}, ok=bool(all(c.values()))); print('  ', a, 'OK' if dec[a]['ok'] else 'no ' + str([k for k, v in c.items() if not v]))
+            print('    one account, 2 years:', {q: f"{P[q]['avg']:.0f} ({100 * (P[q]['avg'] / B[q]['avg'] - 1):+.1f}%), middle {P[q]['mid']:.0f} ({P[q]['mid'] - B[q]['mid']:+.0f}), funded {P[q]['funded']:.1f} ({P[q]['funded'] - B[q]['funded']:+.1f}), 3m {P[q]['in_3m']:.1f} ({P[q]['in_3m'] - B[q]['in_3m']:+.1f}), alive {P[q]['alive']:.0f} ({P[q]['alive'] - B[q]['alive']:+.1f})" for q in B}); print('    replaced a year / ladder middle after 3 years:', {q: f"{P[q]['replaced_a_year']:.0f} ({100 * (P[q]['replaced_a_year'] / B[q]['replaced_a_year'] - 1):+.1f}%) / {LP[q]['mid3']:.0f} ({100 * (LP[q]['mid3'] / LB[q]['mid3'] - 1):+.1f}%)" for q in B}, flush=True)
+        ST = {} if ref == '_night' else {v: {a: {e[:4]: round((sum(score(e, h, ref + tag(f'{a}_{i}'))['avg'] for h in hh) / 2) / m(B, e) - 1, 4) for e in ERAS} for a in ARMS} for i, v in enumerate(VAR)}; [print('   STRESS', v, {a: tuple(w.values()) for a, w in q.items()}) for v, q in ST.items()]; res[ref or 'waits'] = dict(ref=B, ladder_ref=LB, arms=R, ladder=LR, decision=dec, stress=ST)
+    good = [a for a in ARMS if all(res[r]['decision'][a]['ok'] and all(min(res[r]['stress'][v][a].values()) > 0 for v in VAR if v not in INFO) for r in ('_night_co', 'waits'))]; mo = lambda a: m(res['_night_co']['arms'][a], ERAS[0]); best = max(map(mo, good), default=0); near = [a for a in good if mo(a) >= .97 * best]; pick = min(near, key=lambda a: sum(ARMS[a])) if near else None; print('ARMS THAT KEEP EVERY LINE ON BOTH', good, '| PICK', pick, 'PASSED' if pick else 'NOT PASSED')
+    W = {"today's bot": b41.walk('_now', True), 'the version that waits': b41.walk(''), 'waits + night side': b41.walk('_night'), 'waits + night side + closing + opening': b41.walk('_night_co'), **{f'{nm} + currencies {a}': b41.walk(r + tag(a)) for r, nm in (('', 'waits'), ('_night', 'waits + night side'), ('_night_co', 'all')) for a in ARMS}}; [print('SINCE 2 NOV', a, {k: v for k, v in q.items() if k != 'all'}) for a, q in W.items()]
+    json.dump(dict(prereg='analysis/BATCH242_PREREG.md', results=res, good=good, pick=pick, passed=bool(pick), since_2_nov=W, own={e: json.load(open(f'/tmp/plan/legs_{e}.json')) for e in ERAS}), open(f'{A}/batch242.json', 'w'), indent=0)
 if __name__ == '__main__':
-    if CMD in ('fx', 'nq', 'combine'): globals()[CMD]()
+    if CMD in ('fx', 'nq', 'combine', 'save'): globals()[CMD]()
+    elif CMD in ('variants', 'dump'): import batch241 as b41; b41.variants() if CMD == 'variants' else b41.dump(os.environ.get('ARGON_DATA', 'databento'))
+    elif CMD == 'legs': legs(os.environ.get('ARGON_DATA', 'databento'))
+    else: main()
