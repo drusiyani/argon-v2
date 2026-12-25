@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24 22:38 UTC",
+ "generated": "2026-12-25 02:44 UTC",
  "config": {
   "risk_pct": 1.0,
   "start_usd": 100000,
@@ -30,9 +30,9 @@
  ],
  "main": {
   "sharpe": 1.26,
-  "R": 344.3,
-  "final": 1592850,
-  "a_year": 65.4,
+  "R": 345.0,
+  "final": 1602656,
+  "a_year": 65.6,
   "worst_drop": -32.2,
   "losing_months": 27,
   "months": 66,
@@ -58,8 +58,8 @@
     "usd": 398801
    },
    "2026": {
-    "pct": 25.8,
-    "usd": 326855
+    "pct": 26.6,
+    "usd": 336660
    }
   },
   "equity": [
@@ -325,7 +325,7 @@
    ],
    [
     "2026-12",
-    1592850
+    1602656
    ]
   ],
   "monthly_R": [
@@ -394,20 +394,20 @@
    13.43,
    3.68,
    11.66,
-   15.63
+   16.34
   ]
  },
  "double_costs": {
   "sharpe": 1.1,
-  "R": 294.0,
-  "final": 1005283,
-  "a_year": 52.1,
+  "R": 294.7,
+  "final": 1011366,
+  "a_year": 52.3,
   "worst_drop": -34.4
  },
  "shadow": {
   "sharpe": 1.42,
-  "R": 236.0,
-  "final": 806742,
+  "R": 236.2,
+  "final": 808294,
   "a_year": 46.2,
   "worst_drop": -22.6,
   "equity": [
@@ -673,7 +673,7 @@
    ],
    [
     "2026-12",
-    806742
+    808294
    ]
   ],
   "years": {
@@ -698,8 +698,8 @@
     "usd": 155864
    },
    "2026": {
-    "pct": 21.7,
-    "usd": 143967
+    "pct": 22.0,
+    "usd": 145518
    }
   }
  },
@@ -710,12 +710,21 @@
   "expiry": 1.7562147111467235
  },
  "trades_by_strategy": {
-  "quantlab": 1338,
+  "quantlab": 1339,
   "atrband": 784,
   "expiry": 126,
   "noiseband": 912
  },
  "recent_trades": [
+  {
+   "date": "2026-12-24",
+   "strategy": "quantlab",
+   "symbol": "NQ",
+   "side": "long",
+   "entry": "09:35",
+   "exit": "11:45",
+   "R": 0.71
+  },
   {
    "date": "2026-12-23",
    "strategy": "quantlab",
@@ -1066,15 +1075,6 @@
    "entry": "10:45",
    "exit": "15:55",
    "R": 2.25
-  },
-  {
-   "date": "2026-11-20",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "10:30",
-   "exit": "15:55",
-   "R": 3.97
   }
  ],
  "daily_R": {
@@ -9537,6 +9537,12 @@
    2.3756,
    1,
    1
+  ],
+  "2026-12-24": [
+   0.7118,
+   0.7255,
+   1,
+   null
   ]
  },
  "honesty": [

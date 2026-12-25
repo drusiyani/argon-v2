@@ -1,6 +1,6 @@
 ---
 type: home
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Argon's brain
 
@@ -17,13 +17,12 @@ Anything you write under the line at the bottom of a note is yours and is never 
 - Markets: [[Nasdaq]] · [[S&P 500]] (the Dow and Russell 2000 only have recent data so far)
 - Sessions: [[London (session)]] · [[New York (session)]]
 - History: [[2021]] · [[2022]] · [[2023]] · [[2024]] · [[2025]] · [[2026]]
-- Latest day: [[2026-12-24]] · Latest lab run: [[Lab run 2026-12-24]]
+- Latest day: [[2026-12-24]] · Latest lab run: [[Lab run 2026-12-25]]
 
 ## How big the brain is
 
 | date | notes | words | new this run |
 |---|---|---|---|
-| 2026-11-20 | 411 | 161,139 | 3 |
 | 2026-11-21 | 414 | 162,687 | 1 |
 | 2026-11-23 | 417 | 164,974 | 2 |
 | 2026-11-24 | 420 | 166,703 | 0 |
@@ -53,6 +52,7 @@ Anything you write under the line at the bottom of a note is yours and is never 
 | 2026-12-22 | 499 | 211,996 | 0 |
 | 2026-12-23 | 502 | 214,379 | 0 |
 | 2026-12-24 | 505 | 216,154 | 0 |
+| 2026-12-25 | 507 | 216,457 | 1 |
 
 %% my notes below. Argon never changes anything under this line %%
 ## My notes
