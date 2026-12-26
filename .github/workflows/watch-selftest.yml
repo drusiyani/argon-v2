@@ -10,4 +10,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh workflow run prop.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=check && echo started
+        run: gh workflow run prop.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=check && echo started && sleep 5 && gh workflow run prop-watch.yml --repo "$GITHUB_REPOSITORY" --ref main -f of=prop.yml && echo "watcher started"
