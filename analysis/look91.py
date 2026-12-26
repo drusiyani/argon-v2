@@ -4,7 +4,7 @@ python analysis/look91.py   (M1P, M1O)"""
 import os, sys, json, calendar, warnings, datetime as dt
 import numpy as np, pandas as pd
 warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import batch277 as B7, batch261 as g, holidays
-END = '2026-12-24'; PER = {'2005-09': ('2005', '2010'), '2010-Aug 15': ('2010', '2015-09'), 'Sep 15-2020': ('2015-09', '2021'), '2021-23': ('2021', '2024'), '2024-26': ('2024', '2027')}
+END = '2026-12-24'; PER = {'2005-09': ('2005', '2010'), '2010-Aug 15': ('2010', '2015-09'), 'Sep 15-2020': ('2015-09', '2021'), '2021-23': ('2021', '2024'), '2024-26': ('2024', '2027'), '2005-Aug 15': ('2005', '2015-09'), '2021-26': ('2021', '2027')}          # the last two: the periods batch 278 chooses on and asks
 JP = holidays.Japan(years=range(2005, 2028)); [JP.update({dt.date(y, 12, 31): 'b', dt.date(y, 1, 2): 'b', dt.date(y, 1, 3): 'b'}) for y in range(2005, 2028)]
 def gotobi():
     out = set()
@@ -29,7 +29,7 @@ def main():
         for x, n in X.items():
             r = np.where(j < n, -S - .3, M[:, n - 1]); res = {}
             for co in (.6, 1.2):
-                R = (r - co) / S; res[co] = {p: (lambda v: (round(float(v.sum() / max(1, len(set(q[:4] for q in ds[m])))), 1), round(float(v.mean() / v.std() * 62 ** .5), 2)))(R[m]) for p, (a, b) in PER.items() for m in [good & is_g & (ds >= a) & (ds < b) & np.isfinite(R)] if m.sum() > 20}
+                R = (r - co) / S; res[co] = {p: (lambda v: (round(float(v.sum() / max(1, len(set(q[:4] for q in ds[m])))), 2), round(float(v.mean() / v.std() * 62 ** .5), 3), round(float(v.mean() / v.std() * len(v) ** .5), 2), int(len(v))))(R[m]) for p, (a, b) in PER.items() for m in [good & is_g & (ds >= a) & (ds < b) & np.isfinite(R)] if m.sum() > 20}
             out['R'][f'stop {kst} to {x}'] = res
         print(f'\n stop {kst} of a day\'s range, Gotobi days: R a year and Sharpe after 0.6 bp (after 1.2 bp)'); [print('   to', x, {p: (v, out['R'][f'stop {kst} to {x}'][1.2][p][0]) for p, v in out['R'][f'stop {kst} to {x}'][.6].items()}) for x in X]
     out['usual stop, bp'] = {p: round(float(np.nanmean(.25 * at[(ds >= a) & (ds < b)])), 1) for p, (a, b) in PER.items() if ((ds >= a) & (ds < b)).any()}; print('a quarter of a daily range, bp', out['usual stop, bp']); json.dump(out, open(f'{A}/look91.json', 'w'), indent=0)
