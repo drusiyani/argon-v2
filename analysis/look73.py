@@ -14,7 +14,7 @@ def market(sym, tz, close, cost):
         for h in H: y = np.sign(x) * (cf[I + h - 1] - en); out[(w, h)] = np.where(on & np.isfinite(y) & (np.abs(y) < 800), y, np.nan).astype(np.float32)
     return d.year.to_numpy(), out
 def tstat(S, N, Q): m = S / np.maximum(N, 1); v = Q / np.maximum(N, 1) - m * m; return m, np.where((N >= 80) & (v > 0), m / np.sqrt(np.maximum(v, 1e-9)) * np.sqrt(np.maximum(N, 1)), 0.)
-def machine(yr, R, cost, rng=None):
+def machine(yr, R, cost, rng=None, bar=0.):
     ys = np.arange(yr.min(), yr.max() + 1); flip = rng.choice([-1., 1.], len(yr)).astype(np.float32)[:, None] if rng is not None else 1.; A_ = {}
     for key, y in R.items(): v = y * flip; f = np.isfinite(v); z = np.where(f, v, 0.); A_[key] = tuple(np.stack([q[yr == a].sum(0) for a in ys]) for q in (z, f, z * z))                         # years x start times
     got, picks = [], {}
@@ -22,7 +22,7 @@ def machine(yr, R, cost, rng=None):
         p = ys < Y; early = p & (ys < (Y + ys.min()) / 2); C = []
         for (w, h), (S, N, Q) in A_.items():
             m, t = tstat(S[p].sum(0), N[p].sum(0), Q[p].sum(0)); s = np.sign(m); net = np.abs(m) - cost; tn = np.where(np.abs(m) > 0, t * (net / np.maximum(np.abs(m), 1e-9)), 0.); a, b = S[early].sum(0) * s, S[p & ~early].sum(0) * s
-            for j in np.flatnonzero((np.abs(t) >= 3.5) & (net >= .5 * cost) & (a > 0) & (b > 0)): C.append((abs(tn[j]), w, h, int(TT[j]), float(s[j]), float(net[j])))
+            for j in np.flatnonzero((np.abs(t) >= 3.5) & (net >= .5 * cost) & (a > 0) & (b > 0) & (np.abs(tn) >= bar)): C.append((abs(tn[j]), w, h, int(TT[j]), float(s[j]), float(net[j])))
         C.sort(reverse=True); keep = []
         for q in C:
             if len(keep) < 5 and all(q[3] + q[2] <= k[3] or k[3] + k[2] <= q[3] for k in keep): keep.append(q)
@@ -31,7 +31,17 @@ def machine(yr, R, cost, rng=None):
     if not got: return dict(tickets=0, bp_a_year=0, sharpe=0, t=0), picks
     D = np.bincount([a for a, _ in got], [b for _, b in got], minlength=len(yr))[yr >= FIRST]; ny = yr.max() - FIRST + 1; by = {int(y): round(float(np.bincount([a for a, _ in got], [b for _, b in got], minlength=len(yr))[yr == y].sum())) for y in range(FIRST, yr.max() + 1)}
     return dict(tickets=len(got), net=round(float(np.mean([b for _, b in got])), 2), bp_a_year=round(float(D.sum()) / ny), sharpe=round(float(D.mean() / D.std() * 252 ** .5), 2) if D.std() else 0, t=round(float(D.mean() / D.std() * len(D) ** .5), 2) if D.std() else 0, by_year=by), picks
+def strict():
+    """the same with a higher bar: t after costs at least 2, 3, 4, 4.5, 5 (information: does a better past mean a better next year?)"""
+    out = {}; M = {}
+    for sym, (nm, tz, close, cost) in MK.items():
+        if os.path.exists(f'{M1P}/{sym}.npz'): M[nm] = (*market(sym, tz, close, cost), cost)
+    for bar in (2., 3., 4., 4.5, 5.):
+        o = out[bar] = {nm: machine(yr, R, cost, bar=bar) for nm, (yr, R, cost) in M.items()}; lk = [sum(machine(yr, R, cost, np.random.default_rng(i), bar)[0]['tickets'] for yr, R, cost in M.values()) for i in range(2)]; r = {nm: q[0] for nm, q in o.items()}; n = sum(q['tickets'] for q in r.values()); print(f'\nbar {bar}: tickets {n} (luck {lk}), net bp each', round(sum(q['tickets'] * q.get('net', 0) for q in r.values()) / max(n, 1), 2), '| a year at 1x each', sum(q['bp_a_year'] for q in r.values()), {nm: (q['tickets'], q.get('net'), q['bp_a_year'], q['t']) for nm, q in r.items() if q['tickets']}, flush=True)
+        by = {}; [by.__setitem__(y, by.get(y, 0) + v) for q in r.values() for y, v in q.get('by_year', {}).items()]; print('    by year', by); [print('    ', nm, {y: w for y, w in q[1].items() if w}) for nm, q in o.items() if bar >= 4 and any(q[1].values())]
+    json.dump({str(b): {nm: dict(result=q[0], windows=q[1]) for nm, q in o.items()} for b, o in out.items()}, open(f'{A}/look73_strict.json' if not os.environ.get('LOOK_DRY') else '/tmp/l73.json', 'w'), indent=0)
 def main():
+    if sys.argv[1:] == ['strict']: return strict()
     out = {}
     for sym, (nm, tz, close, cost) in MK.items():
         if not os.path.exists(f'{M1P}/{sym}.npz'): print('missing', nm); continue
