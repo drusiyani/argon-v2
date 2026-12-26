@@ -4,7 +4,8 @@ on:
     inputs:
       first: {description: "first day", required: false, default: "2026-07-01"}
       list: {description: "analysis/<list>_tickets.json on main", required: false, default: "batch243"}
-      what: {description: "flow_parity (the formulas) or flow_replay (the program itself, every job)", required: false, default: "flow_replay"}
+      what: {description: "flow_parity (the formulas), flow_replay (the program itself, every job) or opening_parity (the opening line)", required: false, default: "flow_replay"}
+      branch: {description: "branch whose prop/ is checked", required: false, default: "main"}
 permissions:
   contents: read
 jobs:
@@ -13,7 +14,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: {ref: main, path: branch}
+        with: {ref: "${{ inputs.branch }}", path: branch}
       - uses: actions/checkout@v4
         with: {ref: main, path: main}
       - uses: actions/setup-python@v5
