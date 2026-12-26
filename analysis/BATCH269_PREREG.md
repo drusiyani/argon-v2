@@ -1,0 +1,10 @@
+# Batch 269: does the opening line work at other markets' opens?
+
+Written 26 Dec 2026, 04:17 UK, before it was asked of any other market. Batches 267 and 268 found one line, fitted on the Nasdaq and S&P 500 of 2010-20, that tells which way the Nasdaq goes from two minutes before to ten minutes after the cash open. If it is a habit of cash opens (the night's move is overdone when the night was busy) and not of one market, the same line with **the same four weights and the same lines for "strongest third / fifth", nothing fitted,** should work where nobody has looked: DAX (09:00 Berlin), FTSE 100 (08:00 London), Nikkei 225 (09:00 Tokyo), ASX 200 (10:00 Sydney). Free one-minute middle prices of the CFDs, 2012-26.
+
+Everything on the market's own clock, as batch 268: night = last cash close (17:29 Berlin, 16:29 London, 14:59 Tokyo, 15:59 Sydney) to 31 minutes before the open; push = from 30 to 3 minutes before it; busy = sum of absolute 5-minute moves from the last cash close to 5 minutes before the open; each over its own average of the last 20 sessions, cut as there. In two minutes before the open, out ten minutes after it. Costs a round trip (batch 260): DAX 1.3 bp, FTSE 1.6, Nikkei 2.5, ASX 2.0. Days with a hole of more than 15 minutes around the open are left out.
+
+- A market HOLDS if the correlation of forecast and move is at least +0.05, its strongest third makes money after its cost with t >= 2 over all years, and is above its cost in both 2012-18 and 2019-26.
+- The habit HOLDS beyond America if the four markets together (by day, moves in units of their own usual twelve minutes) have a correlation with t >= 3 and at least three of the four have a strongest third above zero before costs.
+Information: strongest fifth and tenth, both sides apart, year by year, the spread of that broker in the minutes of entry and exit, the correlation of the days' results with the Nasdaq's opening ticket.
+A market that holds is asked in the account next (once funded, 0.35% at risk, the core stepping out for a short, since the firm wants no opposite positions in markets that move together). Nothing goes near the bot without Dru's OK.
