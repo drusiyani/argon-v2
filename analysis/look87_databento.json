@@ -1,0 +1,1232 @@
+{
+"2021-23": {
+"core, night": {
+"n": 720,
+"year": -2.0,
+"swing": 13.3,
+"sharpe": -0.15,
+"share": 0.145,
+"pay": -0.2
+},
+"core, day": {
+"n": 722,
+"year": 27.9,
+"swing": 17.1,
+"sharpe": 1.63,
+"share": 0.306,
+"pay": 1.28
+},
+"core, day, morning opened in the upper half": {
+"n": 383,
+"year": 23.8,
+"swing": 12.8,
+"sharpe": 1.87,
+"share": 0.204,
+"pay": 1.64
+},
+"core, day, morning opened in the lower half": {
+"n": 339,
+"year": 4.0,
+"swing": 11.5,
+"sharpe": 0.35,
+"share": 0.102,
+"pay": 0.56
+},
+"core, day, while a long ticket is open": {
+"n": 292,
+"year": 12.0,
+"swing": 7.3,
+"sharpe": 1.63,
+"share": 0.13,
+"pay": 1.3
+},
+"core, day, no ticket open": {
+"n": 722,
+"year": 15.9,
+"swing": 15.2,
+"sharpe": 1.05,
+"share": 0.177,
+"pay": 1.27
+},
+"W1: core 09:45 to 15:55 on those mornings, and its extra round trip": {
+"n": 339,
+"year": 11.7,
+"swing": 10.9,
+"sharpe": 1.08,
+"share": 0.102,
+"pay": 1.62
+},
+"core, first 15 minutes": {
+"n": 722,
+"year": 4.2,
+"swing": 5.9,
+"sharpe": 0.72,
+"share": 0.02,
+"pay": 2.96
+},
+"core, 09:45 to 15:30": {
+"n": 690,
+"year": 24.4,
+"swing": 15.4,
+"sharpe": 1.58,
+"share": 0.267,
+"pay": 1.29
+},
+"core, last half hour": {
+"n": 721,
+"year": 0.1,
+"swing": 4.4,
+"sharpe": 0.03,
+"share": 0.018,
+"pay": 0.1
+},
+"tickets, all": {
+"n": 524,
+"year": 45.1,
+"swing": 23.9,
+"sharpe": 1.89,
+"share": 0.549,
+"pay": 1.16
+},
+"ATR": {
+"n": 403,
+"year": 9.9,
+"swing": 7.5,
+"sharpe": 1.31,
+"share": 0.106,
+"pay": 1.31
+},
+"ATR, long": {
+"n": 214,
+"year": 3.0,
+"swing": 5.2,
+"sharpe": 0.57,
+"share": 0.07,
+"pay": 0.6
+},
+"tickets, first of the day": {
+"n": 524,
+"year": 32.5,
+"swing": 16.4,
+"sharpe": 1.99,
+"share": 0.336,
+"pay": 1.36
+},
+"tickets 10:00 to 12:00": {
+"n": 278,
+"year": 6.9,
+"swing": 11.5,
+"sharpe": 0.6,
+"share": 0.151,
+"pay": 0.64
+},
+"tickets, VXN over 25": {
+"n": 259,
+"year": 24.0,
+"swing": 17.6,
+"sharpe": 1.36,
+"share": 0.283,
+"pay": 1.2
+},
+"ATR, VXN over 20": {
+"n": 339,
+"year": 9.1,
+"swing": 7.1,
+"sharpe": 1.28,
+"share": 0.094,
+"pay": 1.36
+},
+"tickets, other days": {
+"n": 403,
+"year": 30.7,
+"swing": 21.7,
+"sharpe": 1.42,
+"share": 0.436,
+"pay": 0.99
+},
+"tickets alone": {
+"n": 524,
+"year": 30.5,
+"swing": 17.0,
+"sharpe": 1.79,
+"share": 0.362,
+"pay": 1.19
+},
+"ATR, short": {
+"n": 193,
+"year": 6.9,
+"swing": 5.4,
+"sharpe": 1.27,
+"share": 0.036,
+"pay": 2.7
+},
+"tickets, Fridays": {
+"n": 121,
+"year": 14.3,
+"swing": 10.2,
+"sharpe": 1.41,
+"share": 0.114,
+"pay": 1.78
+},
+"tickets 12:00 to 14:00": {
+"n": 124,
+"year": 3.4,
+"swing": 5.3,
+"sharpe": 0.64,
+"share": 0.04,
+"pay": 1.19
+},
+"trend": {
+"n": 272,
+"year": 26.6,
+"swing": 16.9,
+"sharpe": 1.57,
+"share": 0.346,
+"pay": 1.08
+},
+"trend, short": {
+"n": 116,
+"year": 11.3,
+"swing": 11.3,
+"sharpe": 1.0,
+"share": 0.129,
+"pay": 1.24
+},
+"trend, VXN over 20": {
+"n": 216,
+"year": 32.2,
+"swing": 16.0,
+"sharpe": 2.01,
+"share": 0.316,
+"pay": 1.44
+},
+"tickets, later ones": {
+"n": 271,
+"year": 12.6,
+"swing": 12.0,
+"sharpe": 1.05,
+"share": 0.213,
+"pay": 0.83
+},
+"tickets from 14:00": {
+"n": 90,
+"year": 3.6,
+"swing": 2.8,
+"sharpe": 1.28,
+"share": 0.013,
+"pay": 3.99
+},
+"expiry": {
+"n": 34,
+"year": 3.1,
+"swing": 3.4,
+"sharpe": 0.9,
+"share": 0.01,
+"pay": 4.12
+},
+"expiry, short": {
+"n": 34,
+"year": 3.1,
+"swing": 3.4,
+"sharpe": 0.9,
+"share": 0.01,
+"pay": 4.12
+},
+"tickets from 09:30 to 10:00": {
+"n": 232,
+"year": 31.2,
+"swing": 19.1,
+"sharpe": 1.63,
+"share": 0.345,
+"pay": 1.28
+},
+"expiry, VXN over 20": {
+"n": 29,
+"year": 2.5,
+"swing": 3.1,
+"sharpe": 0.81,
+"share": 0.008,
+"pay": 4.54
+},
+"tickets next to an open one the same way": {
+"n": 187,
+"year": 14.6,
+"swing": 11.1,
+"sharpe": 1.31,
+"share": 0.187,
+"pay": 1.1
+},
+"trend, long": {
+"n": 156,
+"year": 15.3,
+"swing": 12.7,
+"sharpe": 1.2,
+"share": 0.217,
+"pay": 0.99
+},
+"tickets, VXN 20 to 25": {
+"n": 172,
+"year": 25.5,
+"swing": 14.6,
+"sharpe": 1.74,
+"share": 0.217,
+"pay": 1.66
+},
+"tickets, VXN 15 to 20": {
+"n": 93,
+"year": -4.5,
+"swing": 7.0,
+"sharpe": -0.64,
+"share": 0.049,
+"pay": -1.3
+},
+"trend, VXN under 20": {
+"n": 56,
+"year": -5.6,
+"swing": 5.4,
+"sharpe": -1.04,
+"share": 0.031,
+"pay": -2.59
+},
+"ATR, VXN under 20": {
+"n": 64,
+"year": 0.8,
+"swing": 2.7,
+"sharpe": 0.31,
+"share": 0.012,
+"pay": 0.96
+},
+"QuantLab": {
+"n": 130,
+"year": 5.6,
+"swing": 7.4,
+"sharpe": 0.76,
+"share": 0.086,
+"pay": 0.91
+},
+"QuantLab, long": {
+"n": 68,
+"year": 0.6,
+"swing": 3.4,
+"sharpe": 0.18,
+"share": 0.025,
+"pay": 0.34
+},
+"QuantLab, VXN under 20": {
+"n": 35,
+"year": -0.3,
+"swing": 1.8,
+"sharpe": -0.16,
+"share": 0.003,
+"pay": null
+},
+"QuantLab, VXN over 20": {
+"n": 95,
+"year": 5.8,
+"swing": 7.1,
+"sharpe": 0.82,
+"share": 0.083,
+"pay": 0.99
+},
+"QuantLab, short": {
+"n": 62,
+"year": 5.0,
+"swing": 6.5,
+"sharpe": 0.76,
+"share": 0.061,
+"pay": 1.15
+},
+"expiry, VXN under 20": {
+"n": 5,
+"year": 0.6,
+"swing": 1.5,
+"sharpe": 0.39,
+"share": 0.003,
+"pay": null
+},
+"tickets, VXN under 15": {
+"n": 0,
+"year": 0.0,
+"swing": 0.0,
+"sharpe": 0.0,
+"share": 0.0,
+"pay": null
+},
+"core, night into Monday": {
+"n": 131,
+"year": -5.0,
+"swing": 4.8,
+"sharpe": -1.03,
+"share": 0.031,
+"pay": -2.28
+},
+"core, night into Tuesday": {
+"n": 152,
+"year": 2.9,
+"swing": 6.5,
+"sharpe": 0.44,
+"share": 0.029,
+"pay": 1.38
+},
+"core, night into Wednesday": {
+"n": 141,
+"year": 1.5,
+"swing": 5.2,
+"sharpe": 0.28,
+"share": 0.02,
+"pay": 1.04
+},
+"core, night into Thursday": {
+"n": 150,
+"year": 0.4,
+"swing": 7.3,
+"sharpe": 0.06,
+"share": 0.039,
+"pay": 0.15
+},
+"core, night into Friday": {
+"n": 146,
+"year": -1.8,
+"swing": 5.4,
+"sharpe": -0.33,
+"share": 0.026,
+"pay": -0.98
+},
+"whole": {
+"n": 722,
+"year": 70.9,
+"swing": 34.5,
+"sharpe": 2.06,
+"share": 1.0,
+"pay": 1.0
+},
+"core, all": {
+"n": 722,
+"year": 25.9,
+"swing": 21.3,
+"sharpe": 1.21,
+"share": 0.451,
+"pay": 0.81
+}
+},
+"2024-26": {
+"core, night": {
+"n": 729,
+"year": 12.8,
+"swing": 12.4,
+"sharpe": 1.03,
+"share": 0.143,
+"pay": 1.28
+},
+"core, day": {
+"n": 730,
+"year": 8.1,
+"swing": 12.2,
+"sharpe": 0.66,
+"share": 0.192,
+"pay": 0.6
+},
+"core, day, morning opened in the upper half": {
+"n": 413,
+"year": 18.7,
+"swing": 9.5,
+"sharpe": 1.97,
+"share": 0.142,
+"pay": 1.88
+},
+"core, day, morning opened in the lower half": {
+"n": 317,
+"year": -10.6,
+"swing": 7.6,
+"sharpe": -1.4,
+"share": 0.05,
+"pay": -3.03
+},
+"core, day, while a long ticket is open": {
+"n": 267,
+"year": 9.5,
+"swing": 5.2,
+"sharpe": 1.85,
+"share": 0.095,
+"pay": 1.44
+},
+"core, day, no ticket open": {
+"n": 730,
+"year": -1.4,
+"swing": 10.5,
+"sharpe": -0.14,
+"share": 0.097,
+"pay": -0.21
+},
+"W1: core 09:45 to 15:55 on those mornings, and its extra round trip": {
+"n": 317,
+"year": 0.2,
+"swing": 6.7,
+"sharpe": 0.02,
+"share": 0.042,
+"pay": 0.05
+},
+"core, first 15 minutes": {
+"n": 729,
+"year": -1.6,
+"swing": 4.5,
+"sharpe": -0.36,
+"share": 0.025,
+"pay": -0.94
+},
+"core, 09:45 to 15:30": {
+"n": 698,
+"year": 10.3,
+"swing": 10.7,
+"sharpe": 0.97,
+"share": 0.157,
+"pay": 0.94
+},
+"core, last half hour": {
+"n": 729,
+"year": 0.1,
+"swing": 3.4,
+"sharpe": 0.04,
+"share": 0.01,
+"pay": 0.18
+},
+"tickets, all": {
+"n": 506,
+"year": 49.0,
+"swing": 25.8,
+"sharpe": 1.9,
+"share": 0.665,
+"pay": 1.05
+},
+"ATR": {
+"n": 363,
+"year": 3.0,
+"swing": 7.7,
+"sharpe": 0.39,
+"share": 0.106,
+"pay": 0.4
+},
+"ATR, long": {
+"n": 173,
+"year": 1.6,
+"swing": 4.6,
+"sharpe": 0.35,
+"share": 0.053,
+"pay": 0.44
+},
+"tickets, first of the day": {
+"n": 506,
+"year": 22.7,
+"swing": 15.7,
+"sharpe": 1.44,
+"share": 0.355,
+"pay": 0.91
+},
+"tickets 10:00 to 12:00": {
+"n": 251,
+"year": 3.9,
+"swing": 10.1,
+"sharpe": 0.38,
+"share": 0.13,
+"pay": 0.42
+},
+"tickets, VXN over 25": {
+"n": 114,
+"year": 4.1,
+"swing": 12.1,
+"sharpe": 0.34,
+"share": 0.151,
+"pay": 0.39
+},
+"ATR, VXN over 20": {
+"n": 234,
+"year": 2.9,
+"swing": 6.5,
+"sharpe": 0.45,
+"share": 0.066,
+"pay": 0.63
+},
+"tickets, other days": {
+"n": 398,
+"year": 37.1,
+"swing": 23.0,
+"sharpe": 1.61,
+"share": 0.542,
+"pay": 0.98
+},
+"tickets alone": {
+"n": 506,
+"year": 26.5,
+"swing": 16.8,
+"sharpe": 1.58,
+"share": 0.4,
+"pay": 0.95
+},
+"ATR, short": {
+"n": 196,
+"year": 1.4,
+"swing": 6.1,
+"sharpe": 0.22,
+"share": 0.053,
+"pay": 0.37
+},
+"tickets, Fridays": {
+"n": 108,
+"year": 11.9,
+"swing": 11.8,
+"sharpe": 1.0,
+"share": 0.123,
+"pay": 1.39
+},
+"tickets 12:00 to 14:00": {
+"n": 119,
+"year": 4.1,
+"swing": 6.3,
+"sharpe": 0.65,
+"share": 0.052,
+"pay": 1.12
+},
+"trend": {
+"n": 269,
+"year": 32.2,
+"swing": 17.3,
+"sharpe": 1.86,
+"share": 0.398,
+"pay": 1.15
+},
+"trend, short": {
+"n": 123,
+"year": 12.3,
+"swing": 12.5,
+"sharpe": 0.98,
+"share": 0.174,
+"pay": 1.01
+},
+"trend, VXN over 20": {
+"n": 174,
+"year": 20.4,
+"swing": 13.9,
+"sharpe": 1.47,
+"share": 0.249,
+"pay": 1.17
+},
+"tickets, later ones": {
+"n": 260,
+"year": 26.3,
+"swing": 14.2,
+"sharpe": 1.85,
+"share": 0.309,
+"pay": 1.22
+},
+"tickets from 14:00": {
+"n": 70,
+"year": -2.7,
+"swing": 2.5,
+"sharpe": -1.07,
+"share": 0.01,
+"pay": -3.91
+},
+"expiry": {
+"n": 34,
+"year": 2.1,
+"swing": 3.4,
+"sharpe": 0.6,
+"share": 0.017,
+"pay": 1.71
+},
+"expiry, short": {
+"n": 34,
+"year": 2.1,
+"swing": 3.4,
+"sharpe": 0.6,
+"share": 0.017,
+"pay": 1.71
+},
+"tickets from 09:30 to 10:00": {
+"n": 232,
+"year": 43.8,
+"swing": 21.7,
+"sharpe": 2.02,
+"share": 0.472,
+"pay": 1.33
+},
+"expiry, VXN over 20": {
+"n": 22,
+"year": 0.1,
+"swing": 2.7,
+"sharpe": 0.04,
+"share": 0.012,
+"pay": 0.12
+},
+"tickets next to an open one the same way": {
+"n": 192,
+"year": 22.5,
+"swing": 12.7,
+"sharpe": 1.77,
+"share": 0.264,
+"pay": 1.22
+},
+"trend, long": {
+"n": 146,
+"year": 19.9,
+"swing": 12.1,
+"sharpe": 1.64,
+"share": 0.224,
+"pay": 1.27
+},
+"tickets, VXN 20 to 25": {
+"n": 213,
+"year": 26.9,
+"swing": 16.9,
+"sharpe": 1.59,
+"share": 0.275,
+"pay": 1.4
+},
+"tickets, VXN 15 to 20": {
+"n": 178,
+"year": 18.3,
+"swing": 15.4,
+"sharpe": 1.19,
+"share": 0.239,
+"pay": 1.1
+},
+"trend, VXN under 20": {
+"n": 95,
+"year": 11.8,
+"swing": 10.4,
+"sharpe": 1.13,
+"share": 0.149,
+"pay": 1.13
+},
+"ATR, VXN under 20": {
+"n": 129,
+"year": 0.1,
+"swing": 4.2,
+"sharpe": 0.01,
+"share": 0.039,
+"pay": 0.02
+},
+"QuantLab": {
+"n": 136,
+"year": 11.8,
+"swing": 8.4,
+"sharpe": 1.41,
+"share": 0.143,
+"pay": 1.17
+},
+"QuantLab, long": {
+"n": 74,
+"year": 8.3,
+"swing": 6.1,
+"sharpe": 1.37,
+"share": 0.089,
+"pay": 1.34
+},
+"QuantLab, VXN under 20": {
+"n": 51,
+"year": 4.2,
+"swing": 5.1,
+"sharpe": 0.83,
+"share": 0.045,
+"pay": 1.34
+},
+"QuantLab, VXN over 20": {
+"n": 85,
+"year": 7.5,
+"swing": 6.7,
+"sharpe": 1.13,
+"share": 0.098,
+"pay": 1.1
+},
+"QuantLab, short": {
+"n": 62,
+"year": 3.5,
+"swing": 5.8,
+"sharpe": 0.6,
+"share": 0.055,
+"pay": 0.91
+},
+"expiry, VXN under 20": {
+"n": 12,
+"year": 2.0,
+"swing": 2.1,
+"sharpe": 0.94,
+"share": 0.005,
+"pay": 5.65
+},
+"tickets, VXN under 15": {
+"n": 1,
+"year": -0.3,
+"swing": 0.5,
+"sharpe": -0.59,
+"share": 0.0,
+"pay": null
+},
+"core, night into Monday": {
+"n": 143,
+"year": 7.5,
+"swing": 6.8,
+"sharpe": 1.1,
+"share": 0.044,
+"pay": 2.44
+},
+"core, night into Tuesday": {
+"n": 155,
+"year": -4.1,
+"swing": 4.8,
+"sharpe": -0.85,
+"share": 0.029,
+"pay": -2.0
+},
+"core, night into Wednesday": {
+"n": 143,
+"year": 3.9,
+"swing": 4.9,
+"sharpe": 0.79,
+"share": 0.016,
+"pay": 3.52
+},
+"core, night into Thursday": {
+"n": 142,
+"year": 5.6,
+"swing": 5.9,
+"sharpe": 0.96,
+"share": 0.033,
+"pay": 2.47
+},
+"core, night into Friday": {
+"n": 146,
+"year": -0.1,
+"swing": 5.1,
+"sharpe": -0.01,
+"share": 0.022,
+"pay": -0.05
+},
+"whole": {
+"n": 730,
+"year": 70.0,
+"swing": 33.6,
+"sharpe": 2.08,
+"share": 1.0,
+"pay": 1.0
+},
+"core, all": {
+"n": 730,
+"year": 21.0,
+"swing": 17.2,
+"sharpe": 1.22,
+"share": 0.335,
+"pay": 0.89
+}
+},
+"2021-Oct 26": {
+"core, night": {
+"n": 1414,
+"year": 5.1,
+"swing": 12.7,
+"sharpe": 0.4,
+"share": 0.143,
+"pay": 0.52
+},
+"core, day": {
+"n": 1417,
+"year": 18.4,
+"swing": 14.9,
+"sharpe": 1.24,
+"share": 0.257,
+"pay": 1.05
+},
+"core, day, morning opened in the upper half": {
+"n": 775,
+"year": 20.9,
+"swing": 11.2,
+"sharpe": 1.86,
+"share": 0.177,
+"pay": 1.72
+},
+"core, day, morning opened in the lower half": {
+"n": 642,
+"year": -2.4,
+"swing": 9.7,
+"sharpe": -0.25,
+"share": 0.079,
+"pay": -0.45
+},
+"core, day, while a long ticket is open": {
+"n": 548,
+"year": 10.8,
+"swing": 6.3,
+"sharpe": 1.7,
+"share": 0.115,
+"pay": 1.37
+},
+"core, day, no ticket open": {
+"n": 1417,
+"year": 7.7,
+"swing": 13.0,
+"sharpe": 0.59,
+"share": 0.142,
+"pay": 0.79
+},
+"W1: core 09:45 to 15:55 on those mornings, and its extra round trip": {
+"n": 642,
+"year": 6.4,
+"swing": 9.0,
+"sharpe": 0.7,
+"share": 0.075,
+"pay": 1.24
+},
+"core, first 15 minutes": {
+"n": 1416,
+"year": 0.7,
+"swing": 5.2,
+"sharpe": 0.14,
+"share": 0.023,
+"pay": 0.45
+},
+"core, 09:45 to 15:30": {
+"n": 1355,
+"year": 18.4,
+"swing": 13.2,
+"sharpe": 1.39,
+"share": 0.217,
+"pay": 1.24
+},
+"core, last half hour": {
+"n": 1415,
+"year": 0.1,
+"swing": 3.9,
+"sharpe": 0.02,
+"share": 0.016,
+"pay": 0.07
+},
+"tickets, all": {
+"n": 1009,
+"year": 44.9,
+"swing": 24.4,
+"sharpe": 1.84,
+"share": 0.6,
+"pay": 1.09
+},
+"ATR": {
+"n": 755,
+"year": 6.0,
+"swing": 7.6,
+"sharpe": 0.79,
+"share": 0.111,
+"pay": 0.79
+},
+"ATR, long": {
+"n": 383,
+"year": 2.4,
+"swing": 5.0,
+"sharpe": 0.48,
+"share": 0.065,
+"pay": 0.54
+},
+"tickets, first of the day": {
+"n": 1009,
+"year": 27.4,
+"swing": 16.0,
+"sharpe": 1.72,
+"share": 0.347,
+"pay": 1.15
+},
+"tickets 10:00 to 12:00": {
+"n": 520,
+"year": 5.3,
+"swing": 10.8,
+"sharpe": 0.49,
+"share": 0.148,
+"pay": 0.53
+},
+"tickets, VXN over 25": {
+"n": 353,
+"year": 10.9,
+"swing": 13.9,
+"sharpe": 0.79,
+"share": 0.192,
+"pay": 0.83
+},
+"ATR, VXN over 20": {
+"n": 562,
+"year": 5.6,
+"swing": 6.8,
+"sharpe": 0.82,
+"share": 0.084,
+"pay": 0.97
+},
+"tickets, other days": {
+"n": 784,
+"year": 32.0,
+"swing": 21.8,
+"sharpe": 1.47,
+"share": 0.478,
+"pay": 0.98
+},
+"tickets alone": {
+"n": 1009,
+"year": 28.2,
+"swing": 16.8,
+"sharpe": 1.68,
+"share": 0.384,
+"pay": 1.07
+},
+"ATR, short": {
+"n": 382,
+"year": 3.6,
+"swing": 5.8,
+"sharpe": 0.62,
+"share": 0.046,
+"pay": 1.15
+},
+"tickets, Fridays": {
+"n": 225,
+"year": 12.9,
+"swing": 11.1,
+"sharpe": 1.17,
+"share": 0.123,
+"pay": 1.54
+},
+"tickets 12:00 to 14:00": {
+"n": 239,
+"year": 4.1,
+"swing": 5.9,
+"sharpe": 0.69,
+"share": 0.048,
+"pay": 1.24
+},
+"trend": {
+"n": 525,
+"year": 29.1,
+"swing": 16.9,
+"sharpe": 1.72,
+"share": 0.371,
+"pay": 1.15
+},
+"trend, short": {
+"n": 232,
+"year": 11.5,
+"swing": 11.6,
+"sharpe": 0.99,
+"share": 0.148,
+"pay": 1.14
+},
+"trend, VXN over 20": {
+"n": 374,
+"year": 25.9,
+"swing": 14.7,
+"sharpe": 1.76,
+"share": 0.277,
+"pay": 1.36
+},
+"tickets, later ones": {
+"n": 520,
+"year": 17.5,
+"swing": 12.8,
+"sharpe": 1.37,
+"share": 0.253,
+"pay": 1.01
+},
+"tickets from 14:00": {
+"n": 158,
+"year": 0.4,
+"swing": 2.7,
+"sharpe": 0.16,
+"share": 0.012,
+"pay": 0.53
+},
+"expiry": {
+"n": 66,
+"year": 2.5,
+"swing": 3.4,
+"sharpe": 0.74,
+"share": 0.014,
+"pay": 2.58
+},
+"expiry, short": {
+"n": 66,
+"year": 2.5,
+"swing": 3.4,
+"sharpe": 0.74,
+"share": 0.014,
+"pay": 2.58
+},
+"tickets from 09:30 to 10:00": {
+"n": 453,
+"year": 35.1,
+"swing": 19.8,
+"sharpe": 1.77,
+"share": 0.393,
+"pay": 1.3
+},
+"expiry, VXN over 20": {
+"n": 49,
+"year": 1.2,
+"swing": 2.8,
+"sharpe": 0.42,
+"share": 0.01,
+"pay": 1.74
+},
+"tickets next to an open one the same way": {
+"n": 369,
+"year": 16.7,
+"swing": 11.5,
+"sharpe": 1.45,
+"share": 0.217,
+"pay": 1.13
+},
+"trend, long": {
+"n": 293,
+"year": 17.6,
+"swing": 12.3,
+"sharpe": 1.42,
+"share": 0.223,
+"pay": 1.15
+},
+"tickets, VXN 20 to 25": {
+"n": 384,
+"year": 27.0,
+"swing": 16.0,
+"sharpe": 1.69,
+"share": 0.259,
+"pay": 1.52
+},
+"tickets, VXN 15 to 20": {
+"n": 271,
+"year": 7.1,
+"swing": 12.2,
+"sharpe": 0.59,
+"share": 0.15,
+"pay": 0.7
+},
+"trend, VXN under 20": {
+"n": 151,
+"year": 3.2,
+"swing": 8.4,
+"sharpe": 0.38,
+"share": 0.094,
+"pay": 0.5
+},
+"ATR, VXN under 20": {
+"n": 193,
+"year": 0.4,
+"swing": 3.5,
+"sharpe": 0.13,
+"share": 0.027,
+"pay": 0.24
+},
+"QuantLab": {
+"n": 260,
+"year": 7.3,
+"swing": 7.6,
+"sharpe": 0.97,
+"share": 0.105,
+"pay": 1.02
+},
+"QuantLab, long": {
+"n": 140,
+"year": 3.4,
+"swing": 4.6,
+"sharpe": 0.74,
+"share": 0.049,
+"pay": 1.0
+},
+"QuantLab, VXN under 20": {
+"n": 86,
+"year": 2.0,
+"swing": 3.9,
+"sharpe": 0.53,
+"share": 0.025,
+"pay": 1.19
+},
+"QuantLab, VXN over 20": {
+"n": 174,
+"year": 5.3,
+"swing": 6.5,
+"sharpe": 0.82,
+"share": 0.08,
+"pay": 0.97
+},
+"QuantLab, short": {
+"n": 120,
+"year": 4.0,
+"swing": 6.1,
+"sharpe": 0.66,
+"share": 0.056,
+"pay": 1.05
+},
+"expiry, VXN under 20": {
+"n": 17,
+"year": 1.3,
+"swing": 1.8,
+"sharpe": 0.71,
+"share": 0.004,
+"pay": 4.68
+},
+"tickets, VXN under 15": {
+"n": 1,
+"year": -0.1,
+"swing": 0.3,
+"sharpe": -0.42,
+"share": 0.0,
+"pay": null
+},
+"core, night into Monday": {
+"n": 266,
+"year": 0.2,
+"swing": 5.6,
+"sharpe": 0.04,
+"share": 0.034,
+"pay": 0.09
+},
+"core, night into Tuesday": {
+"n": 299,
+"year": -0.5,
+"swing": 5.7,
+"sharpe": -0.08,
+"share": 0.03,
+"pay": -0.23
+},
+"core, night into Wednesday": {
+"n": 277,
+"year": 2.9,
+"swing": 5.0,
+"sharpe": 0.59,
+"share": 0.018,
+"pay": 2.35
+},
+"core, night into Thursday": {
+"n": 286,
+"year": 3.3,
+"swing": 6.6,
+"sharpe": 0.49,
+"share": 0.036,
+"pay": 1.32
+},
+"core, night into Friday": {
+"n": 286,
+"year": -0.8,
+"swing": 5.2,
+"sharpe": -0.15,
+"share": 0.025,
+"pay": -0.46
+},
+"whole": {
+"n": 1417,
+"year": 68.5,
+"swing": 33.5,
+"sharpe": 2.04,
+"share": 1.0,
+"pay": 1.0
+},
+"core, all": {
+"n": 1417,
+"year": 23.5,
+"swing": 19.2,
+"sharpe": 1.23,
+"share": 0.4,
+"pay": 0.86
+}
+}
+}
