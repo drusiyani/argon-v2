@@ -38,7 +38,7 @@ def machine(D, seed=None, out=None):
         cand.sort(key=lambda q: -q[0]); keep = []
         for q in cand:
             if all(q[1] + q[2] <= z[1] or z[1] + z[2] <= q[1] for z in keep): keep.append(q)
-        pick[Y] = [f'{hm(q[1])} +{q[2]} t {q[0]:.1f}' for q in sorted(keep, key=lambda q: q[1])]
+        pick[int(Y)] = [f'{hm(q[1])} +{q[2]} t {q[0]:.1f}' for q in sorted(keep, key=lambda q: q[1])]
         for _, e, h, thr, w in keep:
             R = cells[(e, h)][0]
             for s in S: f = R[s][0] @ w; on = (D[s]['yr'] == Y) & R[s][3] & (np.abs(f) >= thr); got[s] += [(i, e, h, float(v)) for i, v in zip(np.flatnonzero(on), (np.sign(f) * R[s][1])[on])]
