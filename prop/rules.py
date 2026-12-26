@@ -56,9 +56,9 @@ QL_NIGHT_MAX = dict(step1=2.5, step2=2.5, funded=0)     # batches 204-206: Quant
                                                         # low (short), 18:00-09:29 New York, on the broker's own bars: one day in five, most of its profit. One ticket holds at most
                                                         # this x equity (its narrow stop asks for 4-6x and squeezes the noise trend out of the 8x cap); 0 = none in that stage
 QL_EXPO_MAX = dict(step1=0, step2=0, funded=0)          # ... the same limit on all other days: none. (QL_NIGHT_MAX = None: no difference between days, QL_EXPO_MAX holds for all)
-NT_NIGHT = None                                         # batches 210 / 214 / 216, an OPTION, off until Dru says so: a noise-trend ticket AGAINST the night's side (pointing away from the half of the
+NT_NIGHT = 0.0                                          # batches 214, 257, 258, 270 and 271, switched on with Dru's OK: a noise-trend ticket AGAINST the night's side (pointing away from the half of the
                                                         # overnight range the opening candle closed in) gets this share of its size: 0 = none, 0.5 = half, None = off. One ticket in four: -0.12R each in 2021-26, the
-                                                        # others +0.37R; +7 / +42% for one account in 2015-20 / 2021-26. Missed one check: with the range since 04:00 instead of 18:00 it cost money in 2015-20
+                                                        # others +0.37R; +13 / +35% for one account in 2015-20 / 2021-26. Missed one check: with the range since 04:00 instead of 18:00 it cost money in 2015-20
 NIGHT_MIN_BARS = 600                                    # of 930 minutes; fewer = the range is not known = not a breakout day
 NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
 NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
