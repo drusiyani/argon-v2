@@ -1,0 +1,24 @@
+"""Look 61 (26 Dec 2026): could a broker's own prices run batch 267's line? The bot cannot see the futures' contracts, only how often its CFD ticks. Free bars of another broker's Nasdaq CFD (Dukascopy, with their volume) from 2012: does the night's activity agree with the futures' volume, does the line pick the same mornings and sides, and does it earn the same on the CFD's own prices?
+python analysis/look61.py   (DK_DIR; ARGON_DATA = era; the line of batch 267 as fitted, nothing refitted)"""
+import os, sys, json, glob, warnings
+os.environ['CONFIRM'] = '1'
+import numpy as np, pandas as pd
+warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import ql_look as Q, daytens as DT, look53 as V53, look58 as L58, batch267 as B
+c = Q.c; k = DT.k_of; DK = os.environ.get('DK_DIR', '/tmp/dk')
+def st(v): v = np.asarray(v, float); v = v[np.isfinite(v)]; return (len(v),) if len(v) < 20 else (len(v), round(float(v.mean()), 2), round(float(v.mean() / v.std() * len(v) ** .5), 2))
+def cfd(sym, days):
+    """day x minute (as daytens) open, close, volume of a CFD"""
+    X = [];
+    for f in sorted(glob.glob(f'{DK}/{sym}-m1-bid-*.csv')):
+        if os.path.getsize(f) > 200: q = pd.read_csv(f); q.columns = [x.strip().lower() for x in q.columns]; X.append(q[['timestamp', 'open', 'high', 'low', 'close', 'volume']])
+    q = pd.concat(X).drop_duplicates('timestamp').sort_values('timestamp'); live = (q.high > q.low) | (q.volume > 0); q = q[live]; t = pd.DatetimeIndex(pd.to_datetime(q.timestamp, unit='ms', utc=True)).tz_convert('America/New_York'); m = np.asarray(t.hour * 60 + t.minute); d = np.asarray(t.tz_localize(None).normalize()).astype('datetime64[D]'); D = np.array(days, dtype='datetime64[D]'); eve = m >= 1080; ok = eve | (m < 1020); j = np.where(eve, np.searchsorted(D, d, side='right'), np.searchsorted(D, d)); ok &= j < len(D); ok &= eve | (D[np.minimum(j, len(D) - 1)] == d); ok &= ~eve | ((D[np.minimum(j, len(D) - 1)] - d) <= np.timedelta64(4, 'D')); kk = np.where(eve, m - 1080, m + 360); N = len(days); O, C, V = np.full((N, 1380), np.nan), np.full((N, 1380), np.nan), np.zeros((N, 1380)); O[j[ok], kk[ok]] = q.open.to_numpy()[ok]; C[j[ok], kk[ok]] = q.close.to_numpy()[ok]; V[j[ok], kk[ok]] = q.volume.to_numpy()[ok]
+    i = np.where(np.isfinite(C), np.arange(1380)[None, :], 0); i = np.maximum.accumulate(i, 1); C = np.take_along_axis(C, i, 1); O = np.where(np.isfinite(O), O, np.c_[C[:, :1], C[:, :-1]]); return O, C, V
+def main():
+    X = DT.tens(c, 'NQ'); days = list(X['days']); R = L58.heavy(X, V53.vol('NQ', days)); O, C, V = cfd('usatechidxusd', days); ok = X['ok'] & ~X['roll']; good = ok & np.isfinite(C[:, k(567)]) & (np.isfinite(C).sum(1) > 800) & ((V[:, :k(568)] > 0).sum(1) > 300); W = np.where(good[:, None], V, np.nan); nv = W[:, :k(568)].sum(1); cv = nv / DT.lag_mean(nv[:, None], 20)[:, 0]; cnt = np.where(good, (V[:, :k(568)] > 0).sum(1).astype(float), np.nan)
+    px = np.r_[np.nan, C[:-1, k(959)]]; XC = dict(X, C=C, O=O, px=px, ok=good); f, L = B.forecast(X, R); fv, _ = B.forecast(X, {**R, 'the whole night': cv}); fc, _ = B.forecast(XC, {**R, 'the whole night': cv}); F = np.log(X['C'][:, k(579)] / X['O'][:, k(568)]) * 1e4; FC = np.log(C[:, k(579)] / O[:, k(568)]) * 1e4; g = good & np.isfinite(cv) & np.isfinite(R['the whole night']) & (f != 0) & (fv != 0) & (fc != 0) & np.isfinite(FC) & (np.abs(FC) < 400); lv, lc = np.log(R['the whole night'][g]), np.log(cv[g]); yr = np.array([d[:4] for d in days]); out = dict(era=c.DATA, days=int(g.sum()), first=min(np.array(days)[g]), volume_agrees=round(float(np.corrcoef(lv, lc)[0, 1]), 3), by_year={y: round(float(np.corrcoef(np.log(R['the whole night'][g & (yr == y)]), np.log(cv[g & (yr == y)]))[0, 1]), 3) for y in sorted(set(yr[g]))}, busy_same_side=round(100 * float((np.sign(lv) == np.sign(lc)).mean()), 1))
+    for nm, a in (('its volume, futures prices', fv), ('its volume and its prices', fc)):
+        out[nm] = dict(corr_of_forecasts=round(float(np.corrcoef(f[g], a[g])[0, 1]), 3), side_same_on_strong=round(100 * float((np.sign(f) == np.sign(a))[g & (np.abs(f) >= L['third'])].mean()), 1), strong_in_both=round(100 * float((np.abs(a) >= L['third'])[g & (np.abs(f) >= L['third'])].mean()), 1))
+    for nm, a, y in (('futures line on futures', f, F), ('CFD volume, futures prices', fv, F), ('all CFD, on its own prices', fc, FC), ('futures line on the CFD', f, FC)):
+        out[nm] = dict(corr=round(float(np.corrcoef(a[g], np.clip(y[g] / DT.lag_mean(np.where(ok, np.abs(F), np.nan)[:, None], 20)[:, 0][g], -6, 6))[0, 1]), 3), **{t: st((np.sign(a) * y)[g & (np.abs(a) >= L[t])]) for t in ('half', 'third', 'fifth', 'tenth')}, third_by_year={q: st((np.sign(a) * y)[g & (np.abs(a) >= L['third']) & (yr == q)]) for q in sorted(set(yr[g]))})
+    [print(a, b) for a, b in out.items()]; json.dump(out, open(f'{A}/look61_{c.DATA}.json', 'w'), indent=0)
+if __name__ == '__main__': main()
