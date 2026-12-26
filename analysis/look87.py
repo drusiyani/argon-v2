@@ -33,6 +33,7 @@ def build(s='NQ'):
     Z['core, night'] = night; day = np.where(out, 0., dm); lo = place < 0
     Z['core, day'] = day.sum(1) - flips; Z['core, day, morning opened in the upper half'] = np.where(lo, 0., Z['core, day']); Z['core, day, morning opened in the lower half'] = np.where(lo, Z['core, day'], 0.)
     Z['core, day, while a long ticket is open'] = np.where(long_, day, 0.).sum(1); Z['core, day, no ticket open'] = np.where(long_, 0., day).sum(1) - flips
+    Z['W1: core 09:45 to 15:55 on those mornings, and its extra round trip'] = np.where(lo & g, day[:, 15:385].sum(1) + 0 * w, 0.) + np.where(lo & g, CC * w, 0.)
     Z['core, first 15 minutes'] = day[:, :15].sum(1); Z['core, 09:45 to 15:30'] = day[:, 15:360].sum(1); Z['core, last half hour'] = day[:, 360:].sum(1)
     for i, t in ((q[0], q) for q in T):
         r = (min(RISK, 250 * t[9] / t[8]) if t[4] == 'QuantLab' else RISK) * t[6]; first = D[i][0] is t; u = t[4]; sd = 'long' if t[5] == 1 else 'short'; Z['tickets, all'][i] += r; Z[f'{u}'][i] += r; Z[f'{u}, {sd}'][i] += r; Z['tickets, first of the day' if first else 'tickets, later ones'][i] += r; h = t[2]
@@ -46,7 +47,7 @@ def table(days, g, Z, a, b):
         x = v[m]; cv = float(((x - x.mean()) * (W - mu)).mean()); R[n] = dict(n=int((x != 0).sum()), year=round(float(x.mean() * 252), 1), swing=round(float(x.std() * 252 ** .5), 1), sharpe=round(float(x.mean() / x.std() * 252 ** .5), 2) if x.std() > 0 else 0., share=round(cv / var, 3), pay=round(float(x.mean() / mu / (cv / var)), 2) if abs(cv / var) > .004 else None)
     return R
 def main():
-    days, g, Z, _ = build(); out = {p[0]: table(days, g, Z, p[1], p[2]) for p in PER}; ps = [p[0] for p in PER]; print('slice'.ljust(46), ' | '.join(f'{p}: a year, swing, Sharpe, share of the swing, pay' for p in ps))
+    days, g, Z, _ = build(); PP = tuple(PER) + (() if c.DATA == 'lockbox2010' else (('2021-Oct 26', '2021', '2026-11-01'),)); out = {p[0]: table(days, g, Z, p[1], p[2]) for p in PP}; ps = [p[0] for p in PP]; print('slice'.ljust(46), ' | '.join(f'{p}: a year, swing, Sharpe, share of the swing, pay' for p in ps))
     for n in Z: print(n.ljust(46), ' | '.join(f"{(q := out[p][n])['year']:6.1f} {q['swing']:5.1f} {q['sharpe']:5.2f} {q['share']:6.3f} {str(q['pay']):>6} ({q['n']})" for p in ps))
     json.dump(out, open(f'{A}/look87_{c.DATA}.json', 'w'), indent=0)
 if __name__ == '__main__': main()
