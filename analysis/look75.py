@@ -25,7 +25,7 @@ def main():
     for s in T:
         by = {}
         for x in T[s]:
-            if x['rule'] == 'trend' and x['night']: by.setdefault(x['d'][:4], [[], []])[x[M] > 0].append(x['r'])
+            if x['rule'] == 'trend' and x['night']: by.setdefault(x['d'][:4], [[], []])[int(x[M] > 0)].append(x['r'])
         out[f'{s} by year, against | with'] = {y: [(len(v), round(float(np.mean(v)), 2) if v else 0) for v in q] for y, q in sorted(by.items())}; print(s, 'by year: against the push | with it', out[f'{s} by year, against | with'])
     for s in T:
         days = [d for d, g in zip(P[s]['X']['days'], P[s]['ok']) if g]
