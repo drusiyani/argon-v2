@@ -1,0 +1,13 @@
+name: Self-test - does the watcher wake up for jobs that the alarm chain starts (starts the read-only account check as the chain would)
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run prop.yml --repo "$GITHUB_REPOSITORY" --ref main -f mode=check && echo started
