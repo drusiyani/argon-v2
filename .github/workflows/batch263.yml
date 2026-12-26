@@ -1,0 +1,56 @@
+name: One-off analysis - batch 263 (the 20-day break with real highs and lows, free one-minute bars)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        m: ["xauusd 2005", "lightcmdusd 2011", "brentcmdusd 2011", "gascmdusd 2012", "coppercmdusd 2012", "xptcmdusd 2012", "xpdcmdusd 2012", "btcusd 2017", "ethusd 2017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - env: {M: "${{ matrix.m }}"}
+        run: |
+          set -- $M; echo "SYM=$1" >> $GITHUB_ENV; echo "FROM=$2" >> $GITHUB_ENV; mkdir -p /tmp/m1h /tmp/b263
+      - id: c
+        uses: actions/cache@v4
+        with: {path: /tmp/m1h, key: "m1h-v1-${{ env.SYM }}"}
+      - if: steps.c.outputs.cache-hit != 'true'
+        uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - name: One-minute bars, bid and ask (kept in /tmp and the actions cache)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-25"; d=/tmp/dk; [ "$3" = ask ] && d=/tmp/dka; mkdir -p $d; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -p $3 -f csv -v true -dir $d -r 3 >/dev/null 2>&1 && return 0; sleep 10; done; echo "failed $1 $2 $3"; }
+          export -f dl; for y in $(seq $FROM 2026); do echo "$SYM $y bid"; echo "$SYM $y ask"; done > /tmp/jobs; xargs -P 8 -L 1 bash -c 'dl $0 $1 $2' < /tmp/jobs; ls /tmp/dk | wc -l; ls /tmp/dka | wc -l
+          python analysis/batch263.py pack $SYM
+      - name: The rule
+        run: if [ $SYM = xauusd ]; then python analysis/batch263.py gold; else python analysis/batch263.py other $SYM; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: "b263-${{ env.SYM }}", path: /tmp/b263}
+  combine:
+    needs: market
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/download-artifact@v4
+        with: {pattern: "b263-*", path: /tmp/b263, merge-multiple: true}
+      - run: python analysis/batch263.py combine
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/batch263.json analysis/batch263_gold_tickets.json; git commit -qm "analysis: batch 263 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
