@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       first: {description: "first day of the bars", required: false, default: "2023-01-02"}
+      script: {description: "goldticks or specs (both read-only)", required: false, default: "goldticks"}
 permissions:
   contents: write
 jobs:
@@ -23,10 +24,10 @@ jobs:
           CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
           CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
-        run: python analysis/goldticks.py ${{ inputs.first }}
+        run: python "analysis/${{ inputs.script }}.py" ${{ inputs.first }}
       - name: Save
         run: |
           git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
-          git add analysis/goldticks.json; git diff --cached --quiet && exit 0
+          git add analysis/goldticks*.json analysis/specs.json 2>/dev/null || git add analysis/goldticks*.json; git diff --cached --quiet && exit 0
           git commit -qm "analysis: gold's break on the account's own past prices"
           for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1
