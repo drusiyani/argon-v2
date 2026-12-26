@@ -1,7 +1,8 @@
 name: Prop watch - is the bot's server awake and its login good? (reads GitHub only, never the account)
 # 26 Dec 2026. The bot's jobs run on one server; if it is down they wait in GitHub's queue and nobody is told. If the broker's login key has run out they fail quietly.
 # Starts by itself whenever one of the bot's jobs is asked for (it changes nothing in the alarm chain) and again when one has ended.
-# A push to the phone only for the two things that no program can mend: the server is off, or the login key is old (about 30 days, new one by hand).
+# It speaks up only for the two things that no program can mend: the server is off, or the login key is old (about 30 days, new one by hand).
+# How: an issue in this repo, assigned to its owner (GitHub then mails him), and a push through ntfy if the secret NTFY_TOPIC is set (it was not on 26 Dec 2026).
 on:
   workflow_run:
     workflows:
@@ -14,6 +15,7 @@ on:
 permissions:
   actions: read
   contents: read
+  issues: write
 concurrency:
   group: prop-watch-${{ github.event.workflow_run.id || github.run_id }}-${{ github.event.action || 'hand' }}
   cancel-in-progress: false
@@ -32,16 +34,18 @@ jobs:
       - name: Does the server take the job?
         shell: bash {0}
         run: |
-          push() { echo "PUSH: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true; }
+          tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+            gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
+          over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
           status() { gh api "repos/$REPO/actions/runs/$ID" --jq .status 2>/dev/null; }
           busy() { n=0; for w in prop prop-rules prop-gotobi prop-flows goldticks flow-parity flowticks last-deals night-check carry-check two-lines reopen-spread gotobi-rehearsal server-check server-fix server-speed server-ssh; do k=$(gh api "repos/$REPO/actions/workflows/$w.yml/runs?status=in_progress&per_page=1" --jq .total_count 2>/dev/null); n=$((n + ${k:-0})); done; echo $n; }
           if [ -n "$ID" ]; then
             told=0; alone=0; since=$(date -u +%H:%M)
             for i in $(seq 1 36); do
               s=$(status); b=$(busy); echo "$(date -u +%H:%M:%S) job $ID is ${s:-unknown}, others running on the server: $b"
-              case "$s" in in_progress|completed) [ $told = 1 ] && push "Argon: server back" "The bot's server is working again."; break;; esac
+              case "$s" in in_progress|completed) over "Argon: the bot's server is not answering" "It is working again."; break;; esac
               if [ "$s" = queued ] && [ "$b" = 0 ]; then alone=$((alone + 1)); else alone=0; fi
-              if [ $alone -ge 5 ] && [ $told = 0 ]; then told=1; push "Argon: server not answering" "The bot's server has not taken its job since $since UTC, so it cannot trade. Open trades keep their stops at the broker. Restart the server on the page where it is rented, then tell Claude."; fi
+              if [ $alone -ge 5 ] && [ $told = 0 ]; then told=1; tell "Argon: the bot's server is not answering" "The bot's server has not taken its job since $since UTC, so it cannot trade. Open trades keep their stops at the broker. Restart the server on the page where it is rented, then tell Claude."; fi
               sleep 60
             done
           fi
@@ -51,7 +55,11 @@ jobs:
         run: |
           age=$(( ( $(date -u +%s) - $(date -u -d "$LOGIN_MADE" +%s) ) / 86400 )); end=$(date -u -d "$LOGIN_MADE + 30 days" "+%A %-d %B"); echo "login key: $age days old, good until about $end"
           case "${{ github.event.workflow_run.path }}" in *prop.yml*) ;; *) exit 0;; esac                       # once or twice a day, not with every job
-          if [ "$age" -ge 24 ]; then echo "PUSH: key"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: Argon: new login key needed" -H "Priority: high" -H "Tags: key" -d "The bot's login key runs out about $end. Make a new one the same way as in December and put it over CTRADER_ACCESS_TOKEN on GitHub, then tell Claude." "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true; fi
+          tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+            gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
+          over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
+          T="Argon: the bot needs a new login key"
+          if [ "$age" -ge 24 ]; then tell "$T" "The bot's login key runs out about $end. Make a new one the same way as in December (openapi.ctrader.com, the app, Playground, Get token) and put it over CTRADER_ACCESS_TOKEN on GitHub, then tell Claude."; else over "$T" "New key since $LOGIN_MADE."; fi
   login:
     if: github.event.action == 'completed'
     runs-on: ubuntu-latest
@@ -62,4 +70,7 @@ jobs:
         run: |
           sleep 20; gh api "repos/$REPO/actions/runs/$ID/logs" > /tmp/l.zip 2>/dev/null || { echo "no log"; exit 0; }
           mkdir -p /tmp/l && cd /tmp/l && unzip -q -o ../l.zip; n=$(grep -r -h -o -E "OA_AUTH_TOKEN_EXPIRED|CH_ACCESS_TOKEN_INVALID" . | wc -l); echo "refused logins in the log: $n"
-          if [ "$n" -ge 3 ]; then echo "PUSH: refused"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: Argon: the broker refuses the login" -H "Priority: high" -H "Tags: key" -d "The bot's login key no longer works, so it cannot trade. Make a new one the same way as in December and put it over CTRADER_ACCESS_TOKEN on GitHub, then tell Claude." "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true; fi
+          tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+            gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
+          over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
+          if [ "$n" -ge 3 ]; then tell "Argon: the broker refuses the bot's login" "The bot's login key no longer works, so it cannot trade. Open trades keep their stops at the broker. Make a new key the same way as in December and put it over CTRADER_ACCESS_TOKEN on GitHub, then tell Claude."; fi
