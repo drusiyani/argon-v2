@@ -1,7 +1,7 @@
 name: Prop watch - is the bot's server awake and its login good? (reads GitHub only, never the account)
 # 26 Dec 2026. The bot's jobs run on one server; if it is down they wait in GitHub's queue and nobody is told. If the broker's login key has run out they fail quietly.
 # Starts by itself whenever one of the bot's jobs is asked for (it changes nothing in the alarm chain) and again when one has ended.
-# It speaks up only for the two things that no program can mend: the server is off, or the login key is old (about 30 days, new one by hand).
+# It speaks up only for what no program can mend: the server is off, the login key is old (about 30 days, new one by hand), or the bot has stopped itself (a step passed: the next account must be set up).
 # How: an issue in this repo, assigned to its owner (GitHub then mails him), and a push through ntfy if the secret NTFY_TOPIC is set (it was not on 26 Dec 2026).
 on:
   workflow_run:
@@ -60,6 +60,16 @@ jobs:
           over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
           T="Argon: the bot needs a new login key"
           if [ "$age" -ge 24 ]; then tell "$T" "The bot's login key runs out about $end. Make a new one the same way as in December (openapi.ctrader.com, the app, Playground, Get token) and put it over CTRADER_ACCESS_TOKEN on GitHub, then tell Claude."; else over "$T" "New key since $LOGIN_MADE."; fi
+      - name: Has the bot stopped itself (a step passed, or the floor)?
+        if: always()
+        shell: bash {0}
+        run: |
+          tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
+            gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
+          over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
+          T="Argon: the bot has stopped itself"
+          m=$(gh api "repos/$REPO/contents/prop/STOP" --jq .content 2>/dev/null | base64 -d 2>/dev/null | head -c 400)
+          if [ -n "$m" ]; then tell "$T" "$m - nothing is traded until the next account is set up. If a step was passed: The5ers sends a new account; allow it with a new login key (as in December), change CTRADER_ACCESS_TOKEN and CTRADER_ACCOUNT on GitHub, then tell Claude."; else echo "no STOP file: running"; over "$T" "It is running again."; fi
   login:
     if: github.event.action == 'completed'
     runs-on: ubuntu-latest
