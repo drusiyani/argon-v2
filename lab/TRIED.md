@@ -2163,3 +2163,18 @@ Numbers 276-289 are free for the main session; the 3-hourly lab keeps 170-179.
 - More always-on Nasdaq over the night after a strong close down (b275's read-only lines: +18.7 bp on 141 nights of 2021-26, t 2.4): a bigger size, which Dru has ruled out, picked from a side line of another question; not run.
 - The night rule in one stage only, all noise-trend tickets kept in the steps for speed: b272's two references show little speed to win (funded within three months 66.6 against 66.0% and 52.4 against 51.7% in 2015-20, and in 2021-26 the rule is the faster one) while the rule gets 2 to 5 points more accounts funded in the end; a slice of what already waits for Dru; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b275 (main session's, theirs to judge and log) has finished: the nights after a strong close up made +2.2 bp in 2021-26 where at most 0 was asked.
+
+
+**Gemini ideas not run (26 Dec, 09:45 UTC):** one new email (09:32 UTC, "none this pass"): no ideas offered, a recap of b265 to b275 and look 79.
+
+**Lab ideas considered (26 Dec, 09:45 UTC; ref = b244's final mix, live from 28 Dec, currency tickets watching first; Dru's "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the numbers of look 84 by start year, the plans of b271 and b272):**
+- Everything at 0.7 of its size in the steps only until the account is 3% up, then the usual size (July 2026 took 22 of the 46 accounts still in their steps and none of the 73 funded ones, so the cushion is what saves an account): size by cushion in the steps is b211, which made accounts 2 to 8 points slower
+  and worth less over three years; look 84 shows the same price for 0.7 all the way (3.4 months to funded instead of 2.2); not run.
+- A new account started only after the bot's own tickets had a good quarter (accounts started in autumn 2015 were funded 8% of the time, those of 2017 99%): looks 50-56 found that months do not follow each other, waiting for a better start is the account-reset gate refused before,
+  and all of autumn 2015 is one single bad spell however many start days it holds; not run.
+- Closing ticket only when it points with the night's side (the one split that holds for the noise trend): the push at 15:50 comes from the closing orders, which know nothing of the night, so there is no reason behind it; the explanation of the night's side itself is not backed (b216); it would
+  drop part of some 80 tickets a year of a rule that passed as it is; not run.
+- Funded sizes cut to 0.7 once an account has been funded for nine months (with the night rule 79% of the 2018 starts were funded and none of them was alive a year after its start): the bad spell came from the calendar, not from the account's age, 2017 and 2021 starts would only lose money by it, and
+  smaller for longer is Dru's choice from b225, not a new rule; not run.
+- Currency tickets off in the first and last hour of the week (Sunday evening and Friday afternoon, thin books): the machine picks its minutes by clock over all weekdays, the weekday would be one more setting on years that have all been seen, and sixteen changes to it were tried without one being better; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b265-b275 and looks 50-85 are already judged and logged by the main session.
