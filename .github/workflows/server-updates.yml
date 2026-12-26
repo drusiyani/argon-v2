@@ -1,0 +1,34 @@
+name: Server updates (they may never restart the bot's runner, and run while no job does)
+# Found 26 Dec 2026: on 24 Dec at 06:01:22 UTC Ubuntu's daily update installed a new libc and restarted the GitHub runner. Whatever ran on it at that second
+# would have been killed; from 28 Dec a currency ticket is open from 06:00 to 06:10 UTC. The two update timers also fired at random times of the day (13:31 on
+# 25 Dec, next 00:59), on a server with one core. Now: updates still every day, at 03:40 and 04:00 UTC (no bot job between 02:45 and 05:40 UTC, summer or
+# winter), the runner left out of their restarts, and the runner first in line for the processor. Every change is a file of its own and can be deleted.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  updates:
+    runs-on: [self-hosted, argonuk]
+    timeout-minutes: 10
+    steps:
+      - name: Apply (idempotent)
+        shell: bash {0}
+        run: |
+          set -u; bad=0
+          U=$(systemctl list-units --no-legend --plain 'actions.runner*' | awk '{print $1}' | head -1); echo "unit: $U"; [ -n "$U" ] || exit 1
+          echo "== 1. the runner is never restarted by an update"
+          sudo mkdir -p /etc/needrestart/conf.d
+          printf '%s\n' '# Argon: a restart of the runner kills the job that trades' '$nrconf{override_rc}{qr(^actions\.runner\..+\.service$)} = 0;' '1;' | sudo tee /etc/needrestart/conf.d/argon-runner.conf
+          sudo perl -c /etc/needrestart/conf.d/argon-runner.conf || { sudo rm -f /etc/needrestart/conf.d/argon-runner.conf; echo "BAD FILE, removed"; bad=1; }
+          echo "what would be restarted now, as an update would ask:"; sudo needrestart -b -r l 2>&1 | grep -E "SVC|runner" | head || true
+          echo "== 2. both update timers at a fixed quiet time"
+          for x in "apt-daily 03:40" "apt-daily-upgrade 04:00"; do set -- $x
+            sudo mkdir -p /etc/systemd/system/$1.timer.d
+            printf '[Timer]\nOnCalendar=\nOnCalendar=*-*-* %s:00 UTC\nRandomizedDelaySec=0\nPersistent=false\n' "$2" | sudo tee /etc/systemd/system/$1.timer.d/argon.conf
+          done
+          sudo systemctl daemon-reload; sudo systemctl restart apt-daily.timer apt-daily-upgrade.timer; systemctl list-timers --no-pager --no-legend 'apt*' | cat
+          systemctl list-timers --no-pager --no-legend 'apt*' | grep -c -E "03:40:00|04:00:00" | grep -qx 2 || { echo "TIMERS NOT AS WANTED"; bad=1; }
+          echo "== 3. the runner first in line for processor and disk"
+          sudo systemctl set-property "$U" CPUWeight=1000 IOWeight=1000 && systemctl show "$U" -p CPUWeight -p IOWeight -p ActiveEnterTimestamp -p NRestarts
+          exit $bad
