@@ -11,11 +11,14 @@ T = {}
 def price(s, i):
     """middle at the open of these UTC minutes = the last close before them (at most five minutes old)"""
     t, cf = T[s]; j = i - 1 - t[0]; ok = (j >= 0) & (j < len(cf)); return np.where(ok, cf[np.clip(j, 0, len(cf) - 1)], np.nan)
+def line(t, c):
+    """one unbroken line of minutes (the old file ends a few days before the new one starts)"""
+    f = np.full(int(t[-1] - t[0]) + 1, np.nan); f[t - t[0]] = c; return np.arange(t[0], t[-1] + 1), g.ff(f, 5)
 def load():
     for s in COST:
         try: t, o, c, sp, ny, day = g.tape(s)
         except Exception as e: print('missing', s, e); continue
-        assert (np.diff(t) == 1).all(), s; T[s] = (t, g.ff(c, 5))
+        T[s] = line(t, c)
 def table():
     """for every pair, clock, hold: per year n, sum, sum of squares of each start (days x 288 starts), hours that touch the daily break left out"""
     out = {}; M = np.arange(0, 1440, STEP)
@@ -57,7 +60,7 @@ def main():
     out['by window'] = {f"{k[0]} {'buy' if k[4] > 0 else 'sell'} {hm(int(k[2]))} {k[1]} {int(k[3])}": (len(q), round(float((q.r - q.s.map(COST)).mean()), 2), int(q.d.dt.year.min()), int(q.d.dt.year.max())) for k, q in Z.groupby(['s', 'ck', 'm', 'h', 'sg'])}; print('by window', out['by window'])
     out['weekday'] = {e: {w: rec(Z, *ER[e], f=lambda q: q.d.dt.dayofweek == w)['bp_trade'] for w in range(5)} for e in TWO}; print('weekday', out['weekday'])
     try:
-        N = g.tape('usatechidxusd'); T['nq'] = (N[0], g.ff(N[2], 5)); ns = pd.Series(price('nq', mid['NY'] + 960) - price('nq', mid['NY'] + 570), D); dd = (Z.r - Z.s.map(COST)).groupby(Z.d).sum().reindex(D).fillna(0.); out['corr'] = {e: round(float(np.corrcoef(*(lambda q: (q.a, q.b))(pd.DataFrame(dict(a=dd, b=ns)).loc[ER[e][0]:ER[e][1]].dropna()))[0, 1]), 3) for e in TWO}
+        N = g.tape('usatechidxusd'); T['nq'] = line(N[0], N[2]); ns = pd.Series(price('nq', mid['NY'] + 960) - price('nq', mid['NY'] + 570), D); dd = (Z.r - Z.s.map(COST)).groupby(Z.d).sum().reindex(D).fillna(0.); out['corr'] = {e: round(float(np.corrcoef(*(lambda q: (q.a, q.b))(pd.DataFrame(dict(a=dd, b=ns)).loc[ER[e][0]:ER[e][1]].dropna()))[0, 1]), 3) for e in TWO}
     except Exception as e: out['corr'] = {}; print('no Nasdaq', e)
     print('correlation with the Nasdaq session', out['corr']); b = out['base']; L = dict(t=all((b[e]['t'] or 0) >= 2 for e in TWO), dearer=all(out['dearer'][e]['bp_year'] > 0 for e in TWO), years=sum(v > 0 for v in out['years'].values()) >= 12, variants=all(v[e]['bp_year'] > 0 for v in out['variants'].values() for e in TWO), corr=bool(out['corr']) and all(abs(v) < .15 for v in out['corr'].values()))
     out.update(lines={k: bool(v) for k, v in L.items()}, holds=bool(all(L.values()))); print('BATCH 277', 'HOLDS' if out['holds'] else 'FAILS', out['lines']); json.dump(out, open(os.environ.get('J277', f'{A}/batch277.json'), 'w'), indent=0, default=str); Z.to_pickle('/tmp/b277_tickets.pkl')
