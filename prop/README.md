@@ -139,11 +139,14 @@ in ~20-25 s after the backtest's price (the check's compute time). Worth +$34-58
 
 Sell USDJPY just after the 09:55 JST Tokyo fix on Gotobi days (5/10/15/20/25/30 + end of Feb; weekend / Japanese
 holiday -> previous Tokyo business day): order sent 00:54:59.8 UTC (fills on the fix second), server-side stop 0.25 x ATR14 (UTC-day bars, Sundays out),
-flat 01:30 UTC. Risk 1.00% in every stage x size_mult. Skips: Bank of Japan decision days, prop/STOP, the daily
+flat 02:25 UTC = 11:25 Tokyo (`LATE`; until then 01:30 UTC, see below). Risk 1.00% in every stage x size_mult. Skips: Bank of Japan decision days, prop/STOP, the daily
 guard, equity already 2.5% of start under the day reference, spread > 1.0 pip until 00:55:18. Position
 label `argon-rule-gotobi` (the daily bot treats it as a rule position and leaves it alone). Workflow
 prop-gotobi.yml: manual (dry / trade / spreads); its schedule is commented out until Dru says go. b123: bot 2015-20
 $659 -> $798, funded within 3 months 16.9% -> 19.7%. Live gate: The5ers all-in cost <= ~1.3 pips at 00:55 UTC.
+
+**Out at 11:25 Tokyo instead of 10:30 (`gotobi.py` `LATE`, batch 278, looks 91 to 93; only with Dru's own OK, False = as before):** the same trade, size and stop, closed 55 minutes later. On real highs and lows since 2005 it made more in 18 of 22 years and never lost a year (+0.04R a trade, t 3.4; 14.3 against 11.3 R a year in 2005-09, 10.8 against 6.9 in Sep 2015-2020, 8.9 against 6.5 since 2021).
+In the account test (one account, two years) +23 / +16% money in 2015-20 and +6 / +4% since 2021 (full / half edge), funded +0.3 to +2.3 points. It missed one of eight checks written down beforehand: its own Sharpe since 2021 is 1.40 against 1.47, because it swings more. The log keeps the 01:30 price, so what the old exit would have made can be read off every trade.
 
 **The load of 25 December 2026, first session 28 December (batches 200 to 244; Dru's OK 25 Dec 16:22, "load it"; the currency tickets watch on the 28th and trade at a third of the tested size from the 29th if that log is right):** QuantLab only on opens that break out of the overnight range, at most 2.5x, off once funded; sizes follow the cushion once funded; limits by account size;
 **the closing ticket** (`closing.py`, batches 231, 235, 237): once funded, when the minute 15:50 New York is at least its usual size, with it from 15:51 to 16:00, stop 0.2 of a daily range, 0.7% at risk, at most 2.5x;

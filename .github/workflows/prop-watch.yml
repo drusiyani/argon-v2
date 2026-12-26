@@ -8,7 +8,7 @@ on:
     workflows:
       - "Prop account - Argon on The5ers (cTrader), started by prop-alarm.yml (dry legs, midnight guard) or by hand"
       - "Prop account - Argon's intraday rules on The5ers (cTrader), started by prop-alarm.yml at 08:00 NY, DRY unless started by hand with dry=no"
-      - "Prop account - USDJPY Gotobi leg (00:55-01:30 UTC), started by prop-alarm.yml at 00:40 UTC, DRY unless started by hand with mode=trade"
+      - "Prop account - USDJPY Gotobi leg (00:55-02:25 UTC), started by prop-alarm.yml at 00:40 UTC, DRY unless started by hand with mode=trade"
       - "Prop account - currency tickets outside the rules session (prop/flows.py), started by prop-alarm.yml; ends at once while MODE is 'off'"
     types: [requested, completed]
   workflow_dispatch:

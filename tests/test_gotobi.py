@@ -1,4 +1,4 @@
-"""Tests for prop/gotobi.py: fake broker + fake clock, so the 00:40 -> 01:32 UTC sequence runs instantly."""
+"""Tests for prop/gotobi.py: fake broker + fake clock, so the 00:40 -> 02:27 UTC sequence runs instantly."""
 import os, sys, json, datetime as dt, itertools
 import pytest
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'prop'))
@@ -48,14 +48,14 @@ def test_gotobi_calendar():
     assert G.is_gotobi(dt.date(2027, 2, 26))                                               # Feb end (28th is Sunday) -> Fri 26th
     assert G.is_gotobi(dt.date(2027, 1, 8))                                                # Jan 10 Sun, Jan 11 holiday-free -> Fri 8th
 
-def test_sells_at_0055_with_server_stop_and_closes_at_0130(env):
+def test_sells_at_0055_with_server_stop_and_closes_at_the_exit(env):
     r, f = run(dt.date(2026, 12, 15))
     assert r['kind'] == 'sold' and f.orders[0][0] == 'open' and f.orders[0][1] == 'SELL' and f.orders[0][4] == '00:54:59' and r['sent_at'].startswith('00:54:59.8')
     assert f.orders[0][3] == 30000 and f.orders[0][3] % 100 == 0 and f.calls == 1            # stop 0.25 x ATR14 (1.2 yen), on the 3-digit step; 1 bar call
     risk = 0.01 * 5000 * r['size_mult']; units = risk * (161 + 0.004) / 0.3
     assert abs(f.orders[0][2] - round(units * 100 / 100000) * 100000) <= 100000           # sized to ~1% risk at the stop
-    assert any(o[0] == 'close' and o[2] == '01:30:00' for o in f.orders) and f.pos == {} and r['left_after_sweep'] == 0
-    assert [s['at'] for s in r['spreads']] == ['00:50', '01:15', '01:30']
+    assert any(o[0] == 'close' and o[2] == '02:25:00' for o in f.orders) and f.pos == {} and r['left_after_sweep'] == 0
+    assert [s['at'] for s in r['spreads']] == ['00:50', '01:15', '01:30', '02:25'] and f.clock.t.strftime('%H:%M') == '02:27'
 
 def test_dry_run_places_nothing(env):
     r, f = run(dt.date(2026, 12, 15), mode='dry')
@@ -76,7 +76,7 @@ def test_skips_when_already_down_on_the_day(env):
 
 def test_spreads_mode_samples_four_times_read_only(env):
     r, f = run(dt.date(2026, 12, 14), mode='spreads')
-    assert r['kind'] == 'spreads' and [s['at'] for s in r['spreads']] == ['00:50', '00:55', '01:15', '01:30'] and f.orders == []
+    assert r['kind'] == 'spreads' and [s['at'] for s in r['spreads']] == ['00:50', '00:55', '01:15', '01:30', '02:25'] and f.orders == []
 
 def test_gotobi_position_is_a_rule_position_for_the_daily_bot():
     assert B.is_rule(dict(label=G.LABEL))
@@ -87,7 +87,7 @@ def test_total_guard_path_has_what_it_needs(env):
     assert r['kind'] == 'skip' and r['reason'] == 'daily guard says stop' and os.path.exists(B.STOP)
 
 class Flaky(Fake):
-    """The socket drops at the 01:30 close: the job must reconnect and still close the short."""
+    """The socket drops at the close: the job must reconnect and still close the short."""
     def close_position(self, pid, vol):
         if not getattr(self, 'dropped', False): self.dropped = True; raise ConnectionError('socket closed')
         super().close_position(pid, vol)
@@ -227,5 +227,20 @@ def test_whatever_happens_the_short_is_out_by_twenty_to_two(env, kw):
         try: G.main('trade', now=k.now, sleep=k.sleep, connect=s.connect)
         except (ConnectionError, TimeoutError): assert not s.log                         # the line failed before anything was sent: no trade
         assert not s.pos and sum(q[0] == 'open' for q in s.log) <= 1, (i, s.log); n += bool(s.log)
-        for w, t in s.log: assert (t.hour, t.minute) == (0, 54) or (0, 55, 0) <= (t.hour, t.minute, t.second) <= (0, 55, 40) if w == 'open' else (1, 30) <= (t.hour, t.minute) <= (1, 40) or (t - s.log[0][1]).total_seconds() < 41, (i, s.log)          # (or at once: no stop could be set)
+        for w, t in s.log: assert (t.hour, t.minute) == (0, 54) or (0, 55, 0) <= (t.hour, t.minute, t.second) <= (0, 55, 40) if w == 'open' else (2, 25) <= (t.hour, t.minute) <= (2, 35) or (t - s.log[0][1]).total_seconds() < 41, (i, s.log)          # (or at once: no stop could be set)
     assert n > 10
+
+
+def test_the_old_exit_is_one_switch_away(env, monkeypatch):
+    """Batch 278: LATE = False gives 01:30 / 01:32 back, with nothing else changed."""
+    src = open(G.__file__).read(); assert G.LATE is True and G.EXIT == (2, 25, 0) and G.SWEEP == (2, 27, 0) and "((1, 30, 0), (1, 32, 0))" in src
+    late, f1 = run(dt.date(2026, 12, 15)); monkeypatch.setattr(G, 'EXIT', (1, 30, 0)); monkeypatch.setattr(G, 'SWEEP', (1, 32, 0)); old, f2 = run(dt.date(2026, 12, 15))
+    assert f2.orders[0] == f1.orders[0] and [o[2] for o in f2.orders if o[0] == 'close'] == ['01:30:00'] and [s['at'] for s in old['spreads']] == ['00:50', '01:15', '01:30']
+    assert old['volume'] == late['volume'] and old['stop_price'] == late['stop_price']
+
+def test_the_job_has_time_for_the_late_exit():
+    """00:40 to 02:27 and ten minutes of retries must fit into the job; the watcher must know the job by its name."""
+    import yaml
+    R = os.path.join(os.path.dirname(HERE), '.github', 'workflows'); g = yaml.safe_load(open(os.path.join(R, 'prop-gotobi.yml'))); w = yaml.safe_load(open(os.path.join(R, 'prop-watch.yml')))
+    end = dt.datetime(2026, 1, 1, *G.SWEEP); start = dt.datetime(2026, 1, 1, 0, 40); assert g['jobs']['gotobi']['timeout-minutes'] >= (end - start).total_seconds() / 60 + 12
+    assert g['name'] in w[True]['workflow_run']['workflows']
