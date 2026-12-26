@@ -82,14 +82,15 @@ def test_a_late_link_starts_what_fell_into_the_gap(monkeypatch):
     assert K(at(13, 30), '2027-01-13T00:40|prop-gotobi.yml') == '2027-01-13T19:00|prop.yml'                                                  # half an hour late: left alone
     for junk in ('', 'x', '2027|', None, '2027-13-40T00:00|a'): assert K(at(12, 59), junk) == '2027-01-13T13:00|prop-rules.yml'
     monkeypatch.setattr(P, 'jobs_on', lambda d: [(at(13, 0), 'a.yml', ''), (at(13, 0), 'b.yml', '')] if d == A.date() else []); assert K(at(13, 0, 25), '2027-01-13T13:00|a.yml') == '2027-01-13T13:00|b.yml'          # two at the same minute
-def test_the_chains_own_shell_lines(tmp_path):
-    """The step of prop-alarm.yml itself, with a GitHub that refuses twice: the job is started once, with its arguments, and the baton carries the key."""
+@pytest.mark.parametrize('watcher', [True, False])
+def test_the_chains_own_shell_lines(tmp_path, watcher):
+    """The step of prop-alarm.yml itself, with a GitHub that refuses twice: the job is started once, with its arguments, and the baton carries the key. The watcher comes last (26 Dec), and nothing depends on it."""
     import subprocess, textwrap, stat
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); lines = textwrap.dedent(open(os.path.join(root, '.github', 'workflows', 'prop-alarm.yml')).read().split('run: |\n')[-1]); bin_ = tmp_path / 'bin'; bin_.mkdir(); log = tmp_path / 'log'
-    for nm, body in (('gh', f'n=$(cat {tmp_path}/n 2>/dev/null || echo 0); echo $((n+1)) > {tmp_path}/n; if [ "$n" -lt 2 ]; then exit 1; fi; echo "$@" >> {log}'), ('sleep', 'exit 0'), ('python3', 'echo "5 2027-01-13T13:00|prop-rules.yml prop-rules.yml -f dry=no"')):
+    for nm, body in (('gh', f'n=$(cat {tmp_path}/n 2>/dev/null || echo 0); echo $((n+1)) > {tmp_path}/n; if [ "$n" -lt 2 ]; then exit 1; fi; {"" if watcher else 'case "$*" in *prop-watch*) exit 1;; esac;'} echo "$@" >> {log}'), ('sleep', 'exit 0'), ('python3', 'echo "5 2027-01-13T13:00|prop-rules.yml prop-rules.yml -f dry=no"')):
         f = bin_ / nm; f.write_text('#!/bin/bash\n' + body + '\n'); f.chmod(f.stat().st_mode | stat.S_IEXEC)
     r = subprocess.run(['bash', '-e', '-o', 'pipefail', '-c', lines], env=dict(PATH=f'{bin_}:/usr/bin:/bin', GITHUB_REPOSITORY='x/y', AFTER='', GH_TOKEN='t'), capture_output=True, text=True, cwd=root); assert r.returncode == 0, r.stderr
-    assert log.read_text().splitlines() == ['workflow run prop-rules.yml -f dry=no --repo x/y --ref main', 'workflow run prop-alarm.yml -f after=2027-01-13T13:00|prop-rules.yml --repo x/y --ref main']
+    assert log.read_text().splitlines() == ['workflow run prop-rules.yml -f dry=no --repo x/y --ref main', 'workflow run prop-alarm.yml -f after=2027-01-13T13:00|prop-rules.yml --repo x/y --ref main'] + (['workflow run prop-watch.yml --repo x/y --ref main -f of=prop-rules.yml'] if watcher else [])
 def test_no_jobs_for_the_currencies_at_christmas(monkeypatch): monkeypatch.setattr(P, 'flow_minutes', REAL_MINUTES); assert all(P.flow_minutes(dt.date(*d)) == [] for d in ((2026, 12, 25), (2026, 12, 26), (2027, 1, 1))) and all(t.hour < 17 for t in P.flow_minutes(dt.date(2026, 12, 31)))
 @pytest.mark.parametrize('job,mode,rules_rc,hang,crashes', [('morning', 'live', 0, False, 0), ('afternoon', 'live', 3, True, 0), ('morning', 'dry', 0, False, 0), ('morning', 'live', 0, False, 2), ('afternoon', 'live', 0, True, 99)])
 def test_the_rules_jobs_own_shell_lines(tmp_path, job, mode, rules_rc, hang, crashes):
