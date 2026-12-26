@@ -25,4 +25,9 @@ jobs:
           echo "== everything 20:09-20:11 (previous boot)"; sudo journalctl -b -1 --since "2026-12-15 20:08:30" --until "2026-12-15 20:10:30" --no-pager -o short 2>&1 | tail -60
           echo "== boots"; journalctl --list-boots --no-pager 2>&1 | tail -5
           echo "== 14 Dec 16:44-16:47"; sudo journalctl --since "2026-12-14 16:44:00" --until "2026-12-14 16:47:30" --no-pager -o short 2>&1 | grep -v "runsvc.sh\[" | tail -40
+          echo "== updates that restart services"
+          systemctl show 'actions.runner*' -p Id -p ActiveEnterTimestamp -p NRestarts --no-pager; systemctl list-timers --no-pager --no-legend 'apt*' | cat; systemctl cat apt-daily-upgrade.timer 2>/dev/null | grep -E "OnCalendar|Randomized|Persistent"
+          sudo ls -la /etc/needrestart/conf.d 2>&1 | tail -5; sudo grep -v "^#" /etc/needrestart/needrestart.conf 2>/dev/null | grep -E "restart|actions" | head -5; grep -rE "Automatic-Reboot|Unattended-Upgrade \"" /etc/apt/apt.conf.d/ 2>/dev/null | grep -v "//" | head
+          sudo tail -60 /var/log/unattended-upgrades/unattended-upgrades.log 2>/dev/null | cut -c1-200; sudo journalctl --since "11 days ago" --no-pager -o short -u 'actions.runner*' 2>/dev/null | grep -E "Stopping|Stopped|Started|Deactivated|Runner reconnect" | tail -20
+          sudo grep -h -E "restart|runner" /var/log/unattended-upgrades/unattended-upgrades-dpkg.log 2>/dev/null | tail -30 | cut -c1-200
           echo "== can the runner use sudo without a password?"; sudo -n true 2>/dev/null && echo yes || echo no

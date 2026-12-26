@@ -36,3 +36,4 @@ jobs:
           echo "next: $WF $ARGS in $WAIT s"; sleep "$WAIT"
           if [ "$WF" != "-" ]; then start "$WF" $ARGS && echo "started $WF $ARGS"; sleep 20; fi
           start prop-alarm.yml -f after="$KEY" && echo "baton passed"
+          if [ "$WF" != "-" ]; then gh workflow run prop-watch.yml --repo "$GITHUB_REPOSITORY" --ref main -f of="$WF" && echo "watcher started" || echo "watcher not started (nothing depends on it)"; fi

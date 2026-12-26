@@ -1,6 +1,7 @@
 name: Prop watch - is the bot's server awake and its login good? (reads GitHub only, never the account)
 # 26 Dec 2026. The bot's jobs run on one server; if it is down they wait in GitHub's queue and nobody is told. If the broker's login key has run out they fail quietly.
-# Starts by itself whenever one of the bot's jobs is asked for (it changes nothing in the alarm chain) and again when one has ended.
+# Started by the alarm chain right after each of the bot's jobs (`of` = its workflow file); it then follows that job. For jobs started by hand GitHub wakes it itself (workflow_run).
+# (26 Dec, tested: GitHub does NOT wake a workflow_run watcher for jobs that another workflow's token has started, so the first version would have slept through every real job.)
 # It speaks up only for what no program can mend: the server is off, the login key is old (about 30 days, new one by hand), or the bot has stopped itself (a step passed: the next account must be set up).
 # How: an issue in this repo, assigned to its owner (GitHub then mails him), and a push through ntfy if the secret NTFY_TOPIC is set (it was not on 26 Dec 2026).
 on:
@@ -12,6 +13,8 @@ on:
       - "Prop account - currency tickets outside the rules session (prop/flows.py), started by prop-alarm.yml; ends at once while MODE is 'off'"
     types: [requested, completed]
   workflow_dispatch:
+    inputs:
+      of: {description: "workflow file of the job just started, e.g. prop.yml (empty = only the login key and the STOP file)", required: false, default: ""}
 permissions:
   actions: read
   contents: read
@@ -25,12 +28,23 @@ env:
   GH_TOKEN: ${{ github.token }}
   NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
   ID: ${{ github.event.workflow_run.id }}
+  OF: ${{ inputs.of }}
 jobs:
   awake:
     if: github.event.action != 'completed'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      id: ${{ steps.which.outputs.id }}
     steps:
+      - name: Which job?
+        id: which
+        shell: bash {0}
+        run: |
+          if [ -z "$ID" ] && [ -n "$OF" ]; then
+            for i in 1 2 3 4 5 6; do ID=$(gh api "repos/$REPO/actions/workflows/$OF/runs?per_page=1" --jq '.workflow_runs[]|select((now - (.created_at|fromdateiso8601)) < 900)|.id' 2>/dev/null); [ -n "$ID" ] && break; sleep 10; done
+          fi
+          echo "following: ${ID:-nothing} (${OF:-started by hand})"; echo "id=$ID" >> "$GITHUB_OUTPUT"; echo "ID=$ID" >> "$GITHUB_ENV"
       - name: Does the server take the job?
         shell: bash {0}
         run: |
@@ -38,7 +52,7 @@ jobs:
             gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
           over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
           status() { gh api "repos/$REPO/actions/runs/$ID" --jq .status 2>/dev/null; }
-          busy() { n=0; for w in prop prop-rules prop-gotobi prop-flows goldticks flow-parity flowticks last-deals night-check carry-check two-lines reopen-spread gotobi-rehearsal server-check server-fix server-speed server-ssh; do k=$(gh api "repos/$REPO/actions/workflows/$w.yml/runs?status=in_progress&per_page=1" --jq .total_count 2>/dev/null); n=$((n + ${k:-0})); done; echo $n; }
+          busy() { n=0; for w in prop prop-rules prop-gotobi prop-flows goldticks flow-parity flowticks last-deals night-check carry-check two-lines reopen-spread gotobi-rehearsal server-check server-fix server-speed server-ssh server-updates; do k=$(gh api "repos/$REPO/actions/workflows/$w.yml/runs?status=in_progress&per_page=1" --jq .total_count 2>/dev/null); n=$((n + ${k:-0})); done; echo $n; }
           if [ -n "$ID" ]; then
             told=0; alone=0; since=$(date -u +%H:%M)
             for i in $(seq 1 36); do
@@ -54,7 +68,7 @@ jobs:
         shell: bash {0}
         run: |
           age=$(( ( $(date -u +%s) - $(date -u -d "$LOGIN_MADE" +%s) ) / 86400 )); end=$(date -u -d "$LOGIN_MADE + 30 days" "+%A %-d %B"); echo "login key: $age days old, good until about $end"
-          case "${{ github.event.workflow_run.path }}" in *prop.yml*) ;; *) exit 0;; esac                       # once or twice a day, not with every job
+          case "${{ github.event.workflow_run.path }}$OF" in *prop.yml*) ;; *) exit 0;; esac                    # once or twice a day, not with every job
           tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
             gh issue list --repo "$REPO" --state open --limit 50 --json title --jq '.[].title' | grep -qxF "$1" && return 0; gh issue create --repo "$REPO" --title "$1" --body "$2" --assignee "${REPO%%/*}" || gh issue create --repo "$REPO" --title "$1" --body "$2" || true; }
           over() { for n in $(gh issue list --repo "$REPO" --state open --limit 50 --json number,title --jq ".[]|select(.title==\"$1\")|.number"); do gh issue close "$n" --repo "$REPO" --comment "$2" || true; done; }
@@ -71,13 +85,17 @@ jobs:
           m=$(gh api "repos/$REPO/contents/prop/STOP" --jq .content 2>/dev/null | base64 -d 2>/dev/null | head -c 400)
           if [ -n "$m" ]; then tell "$T" "$m - nothing is traded until the next account is set up. If a step was passed: The5ers sends a new account; allow it with a new login key (as in December), change CTRADER_ACCESS_TOKEN and CTRADER_ACCOUNT on GitHub, then tell Claude."; else echo "no STOP file: running"; over "$T" "It is running again."; fi
   login:
-    if: github.event.action == 'completed'
+    needs: awake
+    if: ${{ always() && (github.event.action == 'completed' || (needs.awake.outputs.id != '' && inputs.of != '' && inputs.of != 'prop-rules.yml')) }}    # the session is longer than a job here may last; the guard an hour later sees a refused login too
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 300
+    env:
+      ID: ${{ github.event.workflow_run.id || needs.awake.outputs.id }}
     steps:
       - name: Did the broker refuse the login?
         shell: bash {0}
         run: |
+          for i in $(seq 1 280); do [ "$(gh api "repos/$REPO/actions/runs/$ID" --jq .status 2>/dev/null)" = completed ] && break; sleep 60; done
           sleep 20; gh api "repos/$REPO/actions/runs/$ID/logs" > /tmp/l.zip 2>/dev/null || { echo "no log"; exit 0; }
           mkdir -p /tmp/l && cd /tmp/l && unzip -q -o ../l.zip; n=$(grep -r -h -o -E "OA_AUTH_TOKEN_EXPIRED|CH_ACCESS_TOKEN_INVALID" . | wc -l); echo "refused logins in the log: $n"
           tell() { echo "TELL: $1 - $2"; [ -n "$NTFY_TOPIC" ] && curl -s -m 20 -H "Title: $1" -H "Priority: high" -H "Tags: warning" -d "$2" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null
