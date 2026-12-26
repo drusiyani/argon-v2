@@ -92,6 +92,9 @@ must NOT run there. Before switching on: register ONE self-hosted GitHub Actions
 `[self-hosted, argon-uk]`. Steps: repo Settings -> Actions -> Runners -> New self-hosted runner (Linux) -> run the
 config + `sudo ./svc.sh install && sudo ./svc.sh start` (systemd, starts on boot). Keep its clock on NTP. Check runs
 (`check`, `spreads`, `dry`) can stay on GitHub's runners - they only read.
+**Its updates (26 Dec):** Ubuntu's daily update restarted the runner on 24 Dec at 06:01 UTC, which kills the job on it. `server-updates.yml` leaves the runner out of such
+restarts and holds the updates at 03:40 / 04:00 UTC, when no job runs; run it once on any new server. `server-check.yml` prints when the runner last restarted and why.
+**Who watches it:** `prop-watch.yml`, started by the alarm chain after every job: server not answering, login key older than 24 days, `prop/STOP`, refused logins -> an issue assigned to the owner. After a new login key change `LOGIN_MADE` in it.
 
 **Sessions:** the rules loop now keeps ONE cTrader connection all day (pinged every ~10s, reconnected only after an
 error, backs off on REQUEST_FREQUENCY_EXCEEDED), and reads the symbol list once. **Half days** (Christmas Eve, day after
