@@ -90,7 +90,11 @@ def main():
         G = [(a, 1.0, b, e, 16) for a in (10, 14, 20) for b in (6, 8, 10) for e in (.35, .40, .45)]
         for nt in (False, True):
             X = {'one ticket': [run(0, BASE, 2., nt)], 'five clocks': [run(ph, BASE, 2., nt) for ph in range(5)], '27 settings': [run(0, v, 2., nt) for v in G], 'both (135)': [run(ph, v, 2., nt) for ph in range(5) for v in G], 'three stops (1.5 2 3)': [run(0, BASE, k, nt) for k in (1.5, 2., 3.)], 'five clocks x three stops': [run(ph, BASE, k, nt) for ph in range(5) for k in (1.5, 2., 3.)]}
-            at = lambda mu, st: {t['date']: t['gross'] - t['cost'] - Q.SPREAD * t['entry'] / t['risk_pts'] for t in c.atrband(s, mult=mu, step=st) if t['cost'] <= .1 and t['date'] not in c.FOMC}
+            def at(mu, st):                                       # FIXED 06:50: a day can hold two of these tickets (the first run kept only the last one)
+                z = collections.defaultdict(float)
+                for t in c.atrband(s, mult=mu, step=st):
+                    if t['cost'] <= .1 and t['date'] not in c.FOMC: z[t['date']] += t['gross'] - t['cost'] - Q.SPREAD * t['entry'] / t['risk_pts']
+                return z
             if not nt: A1 = at(.5, 15); AC = [at(mu, st) for mu in (.4, .5, .6) for st in (5, 10, 15, 30)]; show('ATR band today', A1); show('ATR band, crowd of 12', day(AC))
             for nm, ps in X.items(): show(('NIGHT ' if nt else '') + 'crowd: ' + nm, day(ps)); show(('NIGHT ' if nt else '') + 'crowd: ' + nm + ' + ATR band', add(day(ps), A1))
             show(('NIGHT ' if nt else '') + 'crowd: both (135) + ATR crowd', add(day(X['both (135)']), day(AC)))
