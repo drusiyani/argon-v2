@@ -2178,3 +2178,18 @@ Numbers 276-289 are free for the main session; the 3-hourly lab keeps 170-179.
   smaller for longer is Dru's choice from b225, not a new rule; not run.
 - Currency tickets off in the first and last hour of the week (Sunday evening and Friday afternoon, thin books): the machine picks its minutes by clock over all weekdays, the weekday would be one more setting on years that have all been seen, and sixteen changes to it were tried without one being better; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b265-b275 and looks 50-85 are already judged and logged by the main session.
+
+
+**Gemini ideas not run (26 Dec, 12:46 UTC):** one new email (12:01 UTC, "none this pass"): no ideas offered, a recap of the 09:45 UTC lab run.
+
+**Lab ideas considered (26 Dec, 12:46 UTC; ref = b244's final mix plus the night rule, switched on 26 Dec 09:56 with Dru's OK, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; ideas aimed at what the night rule leaves open):**
+- The always-on Nasdaq steps aside when the night rule refuses a short ticket (the signal still says down): the refused tickets lose, -0.12R each in 2021-26, longs and shorts alike (b214), so on average the market goes the other way and stepping aside would
+  cost the core's move plus a round trip; loses by the numbers already known; not run.
+- An S&P 500 trend ticket in the place of a refused Nasdaq one, when the S&P's own night points with the signal: the two indices mostly share the night's side, so it would come up rarely, and it is a slice of b147's S&P ticket and of "whichever of the two broke its band
+  by more", both refused; not run.
+- The night rule on the options-expiry short too: one day a month and only the months against the night's side, so a handful of trades a year and no power to test; b258's plan also closed the question for further markets and lines, and b216 does not back a general reason; not run.
+- After a refused trend ticket, no trend ticket the other way later that day (the day has changed its mind once): the order of the day's tickets (looks 50-56) and thirty-five splits inside the trend tickets (looks 70, 74) found nothing stable besides the night's side, and it
+  would drop tickets from the side that earns; not run.
+- The account's swing brake set again now that about a quarter of the trend tickets are gone (a calmer account, so the brake may bite at the wrong level): looser means bigger sizes, which Dru has ruled out, b207 found every brake setting within 2%, and the rule's own account runs
+  already had the brake in them; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
