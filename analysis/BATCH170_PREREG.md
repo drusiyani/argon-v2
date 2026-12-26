@@ -1,6 +1,8 @@
 # Batch 170 (3-hourly lab): batch 260's events on the years nobody has asked
 
-Written 26 Dec 2026, about 01:00 UTC, after batch260.json and before any of these events was counted in 2005 to 2011. (The old minutes themselves were used once, for the flow minutes of batches 239 and 241; never for these questions.)
+**WITHDRAWN 26 Dec 2026, 00:55 UTC, never run, no number seen.** While this plan was being pushed the main session pushed batch 261, which puts the same four questions to the same years, plus a harder attack on gold. One test is enough: batch 261 decides. The code was removed again. Not a trial.
+
+Written 26 Dec 2026, about 00:50 UTC, after batch260.json and before any of these events was counted in 2005 to 2011. (The old minutes themselves were used once, for the flow minutes of batches 239 and 241; never for these questions.)
 
 **Why.** Batch 260 looked at 15,636 cells of 2012-26 and eleven stand in both halves (luck: none). Its nearest thing to a new ticket is gold: the first close beyond the last twenty days' high or low carries on for one to two hours, +6.8 / +6.7 bp a trade at 60 minutes before a cost of 1.85, some 60 times a year. Who pays: stops and trend orders that rest just past a level everybody can see have to be filled there (Osler 2005). Both halves of 2012-26 have now been seen, so only other years can say whether it is real. The free minutes of 2005 to 2011 are in the cache for four of the markets that stand.
 This batch only asks whether they hold there. Putting anything into the final mix stays with batch 260's own next step (main session).

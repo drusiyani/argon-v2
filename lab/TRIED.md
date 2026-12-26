@@ -2093,3 +2093,15 @@ Leaks (upper bounds): payouts without any profitable days -0.4 to -1.4%, steps w
 - No currency ticket when the spread on the screen is wider than the tested cost at the moment of the order (cost-aware): the account's quotes at those minutes only go back to June 2025, so neither era can judge a limit, and the middle spread there is 0.13 bp, so it would seldom act; the real fills from 29 December
   are what can answer it; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b255-b259 are already judged and logged by the main session.
+
+
+**Gemini ideas (26 Dec, 00:55 UTC):** no new "ARGON LAB IDEAS" email since 21:08 UTC on 25 December (already handled) - nothing to run.
+
+**Lab ideas considered (26 Dec, 00:55 UTC; ref = b244's final mix, live from 28 Dec, currency tickets watching first; Dru's "no bigger sizes" kept; the main session's b261 holds one slot, one free; the lab keeps 170-179; read first: the plan, code and numbers of b260, the plan of b261):**
+- **b170 WITHDRAWN, never run (BATCH170_PREREG.md):** four of b260's events (gold past its twenty-day high or low, USDJPY past yesterday's, one-minute shocks in EURCHF, fifteen-minute shocks in EURGBP) on 2005-11, which nobody had asked. The plan was pushed, then b261 turned out to ask exactly
+  the same of the same years, and more. No number was seen, the code is out again, no trial spent. b261 decides.
+- Gold's break taken only if the last break, up or down, came to nothing (the old Turtle filter: after a false break fewer people are left on the right side): it halves some 57 tickets a year, so the difference could not be told from luck, and it is a filter on a rule that is still being tested; not run.
+- No currency ticket against a dollar move in the hour after gold leaves its twenty-day range (the dollar is then moving for a reason and a push may not come back): some 57 hours a year, of which only a few hold one of the currency minutes; and b247's stand-ins for news already gave the same share back; not run.
+- Currency tickets off in the weeks when New York and London change their clocks on different dates (the 16:00 London crowd and the New York crowd then meet an hour apart): about four weeks a year, some 20 to 25 of about 300 tickets, too few to show the 10% more a year that b245-b247 asked for; not run.
+- Out of the always-on Nasdaq core just before the night on which three nights of financing are charged, back in after the break: the net cost is 0.73% a year, about 0.2 bp a night, so some 0.6 bp saved against at least 0.75 bp for getting out and in again; loses by arithmetic; not run.
+- Result: no candidate left to run - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b260 has finished and b261 is running; both are the main session's to judge and log.
