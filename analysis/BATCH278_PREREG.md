@@ -10,3 +10,9 @@ CHOSEN on 2005 to August 2015: the pair with the most R a year among those that 
 ASKED ONCE of Sep 2015-2020 and of 2021-26 (2021-23 and 2024-26 together): R a year at least 10% above today's setting in both, Sharpe not lower in either, the same at 1.2 bp a trade.
 **Step 2, only if it holds:** real highs and lows for the stop, then the account (what runs from Monday, everything else unchanged): money of one account over two years at least +2% in both eras, no cell more than 1% behind, funded and alive at most half a point lower in any cell.
 **If step 1 fails** the trade stays as it is, and its exit and stop are closed for good. A pass is flagged for Dru; nothing goes near the live bot without his OK.
+
+---
+**Added after step 1, 26 Dec 2026, 16:58 UK, before any account number.**
+Step 1: chosen on 2005 to August 2015 was 11:25 with today's stop, the only pair that beat today's setting in both halves of those years. Sep 2015-2020: 10.7 against 6.5 R a year, Sharpe 1.81 against 1.55. 2021-26: 9.5 against 6.5 R a year, but Sharpe 1.40 against 1.47; at 1.2 bp a trade 7.0 against 4.1 and 1.03 against .91. **One line of eight is missed (its own Sharpe since 2021), so by this plan it is NOT PASSED** and no other exit or stop will be looked at. With real highs and lows (look 92) the same picture: 10.8 against 6.9 and 8.9 against 6.5 R a year, Sharpe 1.65 against 1.49 and 1.36 against 1.51.
+**A correction:** I wrote above that I had not looked at Gotobi days past 10:30. Look 44 (25 Dec) had printed holds of 60 to 180 minutes for 2012-26. New to this question were only 2005 to 2011, and there the later exit was better.
+**What is run now is information for Dru, not a test:** the account with exactly this one change (out at 11:25, everything else as from Monday), next to the same change with the extra hour worth half and worth nothing. The lines of step 2 are printed for comparison; meeting them does not turn it into a pass.

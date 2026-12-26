@@ -1,5 +1,5 @@
 """Look 92 (26 Dec 2026): batch 278's one candidate with real highs and lows. The Tokyo trade (USDJPY sold at the first price of 09:55 Tokyo on Gotobi days, stop a quarter of the 14-day range seen on every minute's HIGH, 1% of the account at the stop), out at 10:30 as now and at 11:25; Dukascopy one-minute bid bars, days and ranges as in batch 123. No other exit, no other stop.
-python analysis/look92.py   (DK_DIR) -> look92.json (aggregates), /tmp/look92_legs.json (R per day, for the account)"""
+python analysis/look92.py   (DK_DIR) -> look92.json (aggregates), look92_legs.json (R per day of the trade, for the account)"""
 import os, sys, json, datetime as dt
 import numpy as np
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); UTC = dt.timezone.utc
@@ -45,5 +45,5 @@ def main():
             for p, (a, b) in PER.items(): v = np.array([x[0] for g, x in R.items() if a <= g < b]); y = len({g[:4] for g in R if a <= g < b}) if p != '2012-Aug 15' else 3.67; y = 5.33 if p == 'Sep 15-2020' else y; o[p] = dict(n=len(v), R_year=round(float(v.sum() / y), 2), sharpe=round(float(v.mean() / v.std() * 62 ** .5), 3), t=round(float(v.mean() / v.std() * len(v) ** .5), 2), stopped=round(100 * float(np.mean([x[2] for g, x in R.items() if a <= g < b])), 1), worst=round(float(v.min()), 2)) if len(v) > 20 else {}
             print(nm, bp, 'bp', {p: tuple(q.values()) for p, q in o.items()}); o['by year'] = {y: round(sum(x[0] for g, x in R.items() if g[:4] == y), 1) for y in sorted({g[:4] for g in R})}; print('     by year', o['by year'])
     a, b = legs['10:30 (now) 0.6'], legs['11:25 0.6']; com = [g for g in b if g in a]; df = np.array([b[g][0] - a[g][0] for g in com]); out['difference a trade, R'] = dict(n=len(df), mean=round(float(df.mean()), 3), t=round(float(df.mean() / df.std() * len(df) ** .5), 2)); print('11:25 less 10:30, R a trade:', out['difference a trade, R'])
-    json.dump(out, open(f'{A}/look92.json', 'w'), indent=0); json.dump(legs, open('/tmp/look92_legs.json', 'w'))
+    json.dump(out, open(f'{A}/look92.json', 'w'), indent=0); json.dump({g: [round(float(x), 4) for x in (a[g][0], a[g][1], b[g][0], b[g][1])] for g in com}, open(f'{A}/look92_legs.json', 'w'))          # R after 0.6 bp and the worst on the way: out at 10:30, out at 11:25
 if __name__ == '__main__': main()
