@@ -2115,3 +2115,16 @@ no share index or currency does it. The other survivors of b260 fall in 2005-11:
 Costs on the account (specs.json): gold 1.44 + 0.20; oil and crypto pay 6 bp commission on top of the spread (Brent 9.3 in all, WTI 9.7, Bitcoin 6.6, ether 10.0), silver 13, platinum 33, gas 30, palladium 110. After that only gold is left. Smallest gold trade: one ounce, 0.7x a 5K account. -> b264.
 **b264 NOT PASSED (BATCH264_PREREG.md, batch264.json): gold's break in the account, one ounce, stop on real highs and lows, currency tickets at 1x next to it.** +1.3 / +2.7 | +4.9 / +3.9% (3% asked in both eras), alive -1.4 / -0.3 | -1.3 / +0.1 points (-1.0 allowed); ladder +5 to +6%, bought again +4 to +6%; -5 to -10% if it earned nothing. The habit is real, the smallest trade adds about 1.8% of the account a year and its swings cost nearly as much: on a 5K not worth a new program that has to watch gold round the clock. Kept for a bigger account.
 On the same reference (what runs from Tuesday) the night rule alone: +11.2 / +19.6 | +34.8 / +28.4%, funded +2 to +5 points, alive +3 to +14; with gold +14 / +24 | +44 / +36%.
+
+
+**Gemini ideas (26 Dec, 03:46 UTC):** no new "ARGON LAB IDEAS" email since 21:08 UTC on 25 December (already handled) - nothing to run.
+
+**Lab ideas considered (26 Dec, 03:46 UTC; ref = b244's final mix, live from 28 Dec, currency tickets watching first; Dru's "no bigger sizes" kept; the main session's b267 (the opening line in the account) holds one slot, one free; the lab keeps 170-179; read first: the plans of b265-b267, the numbers of looks 53, 55, 57 and 59):**
+- Closing ticket only when the 15:50 minute trades on heavy volume (a push made by real closing orders should carry on; the old futures data turns out to have volume): look 57 already splits it, 2010-15 / 2015-20: light +1.0 / +7.8 bp, middle +0.1 / 0.0, heavy +4.8 / +4.9.
+  Light minutes were the best group in the ranking years, so the reason does not hold up, and a rule that only leaves out the middle would be fitted to the table; not run.
+- Always-on Nasdaq smaller the day after a very busy session (forced trading may not be over): the day after a busy one made +11.7 bp in 2010-15 and -3.6 in 2015-20 (look 57, t 1.6 / -0.4), so the sign flips, and the core's size is closed (b194); not run.
+- One straight line for the last ten minutes, as b267 does for the first twelve (the day's move, the 15:50 minute and its volume instead of two fixed limits): 2021-26 is used up for this question (b231, b235, b237), so nothing unseen is left to confirm it, and volume, its only new part,
+  gives no steady order in the point above; not run.
+- The opening ticket split half on the Nasdaq, half on the S&P 500 (the S&P shows the same habit on the years since 2021: +4.4 bp, t 2.8, b265; two indices should carry less chance than one): the ticket itself is not decided yet (b266 and b267 are the main session's to judge), it would take both of the two
+  allowed tickets for one bet, and the same split was refused for the noise trend on 24 Dec because the two indices move together; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged. b265 and b266 have finished and b267 is running; all three are the main session's to judge and log.
