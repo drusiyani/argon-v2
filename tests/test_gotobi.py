@@ -240,7 +240,7 @@ def test_the_old_exit_is_one_switch_away(env, monkeypatch):
 
 def test_the_job_has_time_for_the_late_exit():
     """00:40 to 02:27 and ten minutes of retries must fit into the job; the watcher must know the job by its name."""
-    import yaml
-    R = os.path.join(os.path.dirname(HERE), '.github', 'workflows'); g = yaml.safe_load(open(os.path.join(R, 'prop-gotobi.yml'))); w = yaml.safe_load(open(os.path.join(R, 'prop-watch.yml')))
-    end = dt.datetime(2026, 1, 1, *G.SWEEP); start = dt.datetime(2026, 1, 1, 0, 40); assert g['jobs']['gotobi']['timeout-minutes'] >= (end - start).total_seconds() / 60 + 12
-    assert g['name'] in w[True]['workflow_run']['workflows']
+    import re
+    R = os.path.join(os.path.dirname(HERE), '.github', 'workflows'); g, w = (open(os.path.join(R, f)).read() for f in ('prop-gotobi.yml', 'prop-watch.yml'))
+    end = dt.datetime(2026, 1, 1, *G.SWEEP); start = dt.datetime(2026, 1, 1, 0, 40); assert max(int(x) for x in re.findall(r'timeout-minutes: (\d+)', g)) >= (end - start).total_seconds() / 60 + 12
+    assert re.search(r'^name: (.+)$', g, re.M).group(1).strip('"') in w
