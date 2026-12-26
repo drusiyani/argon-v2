@@ -3,7 +3,7 @@ import os, sys, json, warnings
 os.environ['CONFIRM'] = '1'
 import numpy as np, pandas as pd
 warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); CMD = (sys.argv[1:] or ['main'])[0]; TMP = os.environ.get('B266_TMP', '/tmp/b250')
-ERAS = ('lockbox2010', 'databento'); hh = ('full', 'half'); key = lambda e, h: f'{e[:4]} {h}'; CELLS = [(e, h) for e in ERAS for h in hh]; N = int(os.environ.get('B266_N', 20000)); END = os.environ.get('B266_END', '2026-11-01')
+NAME = '266'; ERAS = ('lockbox2010', 'databento'); hh = ('full', 'half'); key = lambda e, h: f'{e[:4]} {h}'; CELLS = [(e, h) for e in ERAS for h in hh]; N = int(os.environ.get('B266_N', 20000)); END = os.environ.get('B266_END', '2026-11-01')
 ARMS = {'every morning, half size': (None, .35), 'every morning, full size': (None, .7), 'heavy mornings, half size': ('09:00-09:28', .35), 'heavy mornings, full size': ('09:00-09:28', .7), 'heavy nights, full size': ('the whole night', .7)}; MAY = list(ARMS)[:2]
 VAR = {'1 bp dearer': dict(cost=2.3), 'a minute late': dict(late=1), 'push from 08:45': dict(a=525), 'push from 09:15': dict(a=555), '0.75 of usual': dict(th=.75), '1.5 of usual': dict(th=1.5), 'out 09:35': dict(x_=575), 'out 09:45': dict(x_=585), 'out 10:00': dict(x_=600), 'edge at two thirds': dict(edge=2 / 3)}
 def legs(era):
@@ -16,7 +16,7 @@ def legs(era):
     for j, (v, o) in enumerate(VAR.items()):
         o = dict(o); kw = {q: o.pop(q) for q in ('cost', 'edge') if q in o}
         for i, a in enumerate(ARMS): out[f'{a} | {v}'] = G.add_open(era, f'_o{i}v{j}', X, tk(ARMS[a][0], **o), ARMS[a][1], ref='_c', **kw)
-    [print(era, a, v) for a, v in out.items() if '|' not in a and '_night' not in a]; json.dump(out, open(f'/tmp/plan/legs266_{era}.json', 'w'), default=float)
+    [print(era, a, v) for a, v in out.items() if '|' not in a and '_night' not in a]; json.dump(out, open(f'/tmp/plan/legs{NAME}_{era}.json', 'w'), default=float)
 def main():
     import planlib as L, planlib2 as Q; from batch243 import COST2
     Q.D = pd.read_pickle(f'{TMP}/tickets.pkl'); Q.COST = COST2; C = {c: i for i, c in enumerate(L.COLS)}; m = lambda P, e, k='avg': sum(P[key(e, h)][k] for h in hh) / 2; I = {}; S = dict(Q.SMALL, ls=1., lf=1.); BIG = {**{n: S for n in ('5K', '10K', '25K')}, '50K': dict(S, cs=.8, ks=.8, ls=.8, cush=0., buf2=0.)}
@@ -36,8 +36,8 @@ def main():
         for j, v in enumerate(VAR): q = full(f'_o{i}v{j}', True); ST[a][v] = {e[:4]: round(m(q, e) / m(B, e) - 1, 4) for e in ERAS}
         print('   stress', {v: tuple(round(100 * x, 1) for x in w.values()) for v, w in ST[a].items()}, flush=True)
         d = dict(money=all(m(P, e) >= 1.03 * m(B, e) for e in ERAS), cells=all(P[q]['avg'] >= .99 * B[q]['avg'] for q in c), funded=all(P[q]['funded'] >= B[q]['funded'] - 1 for q in c), alive=all(P[q]['alive'] >= B[q]['alive'] - 1 for q in c), long_run=all(m(P, e, 'replaced_a_year') >= m(B, e, 'replaced_a_year') for e in ERAS), ladder=sum(P[q]['ladder'] >= B[q]['ladder'] for q in c) >= 3, stress=all(min(w.values()) > 0 for w in ST[a].values())); dec[a] = {k: bool(v) for k, v in d.items()}; print('   ', 'ALL LINES' if all(d.values()) else 'misses ' + ', '.join(k for k, v in d.items() if not v), flush=True)
-    good = [a for a in MAY if all(dec[a].values())]; best = max((m(R[a], ERAS[0]) for a in good), default=0); near = [a for a in good if m(R[a], ERAS[0]) >= .97 * best]; pick = min(near, key=lambda a: ARMS[a][1]) if near else None; print('BATCH 266', f'PASSES: {pick}' if pick else 'NOT PASSED')
-    json.dump(dict(prereg='analysis/BATCH266_PREREG.md', histories=N, reference=B, night=NB, arms=R, with_night=NR, stress=ST, lines=dec, pick=pick, own={e: json.load(open(f'/tmp/plan/legs266_{e}.json')) for e in ERAS}), open(os.environ.get('J266', f'{A}/batch266.json'), 'w'), indent=0, default=float)
+    good = [a for a in MAY if all(dec[a].values())]; best = max((m(R[a], ERAS[0]) for a in good), default=0); near = [a for a in good if m(R[a], ERAS[0]) >= .97 * best]; pick = min(near, key=lambda a: ARMS[a][1]) if near else None; print('BATCH', NAME, f'PASSES: {pick}' if pick else 'NOT PASSED')
+    json.dump(dict(prereg=f'analysis/BATCH{NAME}_PREREG.md', histories=N, reference=B, night=NB, arms=R, with_night=NR, stress=ST, lines=dec, pick=pick, own={e: json.load(open(f'/tmp/plan/legs{NAME}_{e}.json')) for e in ERAS}), open(os.environ.get('J266', f'{A}/batch{NAME}.json'), 'w'), indent=0, default=float)
 if __name__ == '__main__':
     if CMD == 'save': import batch250 as b; b.save()
     elif CMD in ('variants', 'dump'): import batch241 as b41; b41.variants() if CMD == 'variants' else b41.dump(os.environ.get('ARGON_DATA', 'databento'))
