@@ -35,14 +35,14 @@ def add(era, tag, X, legs, cost=1.3, cap=2.5, ref='', edge=1.0):
     np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H); return info
 KK = dict(s=.9 / 100, f=.7 / 100)                                                              # the reference's ticket risk by stage (batch 206): k = KK x the VXN factor
 SPR = 0.73 / 1e4                                                                               # the CFD's spread, one round trip, as a share of the price
-def add_bot(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0, keep=True):
+def add_bot(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0, keep=True, core_x=1.0):
     """The closing ticket once funded, exactly as the bot can do it (one direction at a time, The5ers): at its entry an open rule ticket the other way is closed; one the same way is held to 16:00 and counts towards the size, only the rest is bought or sold anew;
     for a short the long core steps out for those minutes and comes back at 16:00 (one more spread). The open tickets' size is read off the minute path: how the rules' R moves with the price between 15:51 and 15:54."""
     T = PL.TMP; pos = {d: i for i, d in enumerate(X['days'])}; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); rows = np.array([pos.get(str(d), -1) for d in F['d']]); inv = np.full(len(X['days']), -1); inv[rows[rows >= 0]] = np.flatnonzero(rows >= 0)
     r, lo, op, tot, st = path(X, L, cost); j = inv[r]; ok = j >= 0; r, lo, op, tot, st, j = r[ok], lo[ok], op[ok], tot[ok], st[ok], j[ok]; s = 'f'; a, b = L['i0'] - k(570), L['i1'] - k(570); G = F['fg']; O, C = X['O'][r][:, k(570):k(570) + 390], X['C'][r][:, k(570):k(570) + 390]; sd = L['side'][r]
     if edge != 1.0: d_ = tot.mean() * (1 - edge); tot = tot - d_; lo[:, a:] -= d_; op[:, a:] -= d_
     kk = F['fk'][j]; T_ = np.minimum(cap, rf / 100 * kk / KK['f'] / st); w = slice(a, a + 4); v = G[j][:, w, 3].astype(float); P = O[:, w]; P0, v0 = P - P.mean(1, keepdims=True), v - v.mean(1, keepdims=True); E = np.where((P0 ** 2).sum(1) > 1e-6, (P0 * v0).sum(1) / np.maximum((P0 ** 2).sum(1), 1e-9), 0.0); fit = np.abs(v0 - E[:, None] * P0).max(1)
-    lev = kk * E * O[:, a]; lev = np.where(np.isfinite(lev) & (np.abs(lev) > .05), lev, 0.0); e_core = F['fe'][j]; opp, same = lev * sd < 0, lev * sd > 0; dR = np.zeros(len(j)); drift = tot.mean() / 2; n_new = 0; half = np.zeros(len(j))
+    lev = kk * E * O[:, a]; lev = np.where(np.isfinite(lev) & (np.abs(lev) > .05), lev, 0.0); e_core = F['fe'][j] * core_x; opp, same = lev * sd < 0, lev * sd > 0; dR = np.zeros(len(j)); drift = tot.mean() / 2; n_new = 0; half = np.zeros(len(j))
     for i in range(len(j)):
         g = G[j[i]]; q = 0.0
         if opp[i]: end = g[a, 3] - abs(lev[i]) * SPR / kk[i]; q += end - (F['fR'][j[i]] - F['fsr'][j[i]]); g[a:, 2] = end; g[a:, 3] = end                      # the other way: out at 15:51 instead of 15:55
@@ -67,3 +67,19 @@ def add_open(era, tag, X, L, rf, cost=1.3, cap=2.5, ref='', edge=1.0):
     F['fR'][j] += dR; F['fg'] = G; H['fR'][j] += dR - u * drift; H['fsr'][j] -= u * drift
     np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H)
     return dict(tickets=len(j), shorts=int((sd < 0).sum()), pct=round(float((dR * kk).sum() * 100), 2), ticket_only_pct=round(float((lev * tot).sum() * 100), 2), lev=round(float(lev.mean()), 2))
+def add_line(era, tag, X, L, risk, cost=1.3, cap=2.5, ref='', edge=1.0, core_x=1.0, stage='f'):
+    """The opening ticket (batch 270): as add_open, for either stage ('s' steps, 'f' once funded), with the core at core_x of the reference's size; risk 0 = no ticket, the long core only steps aside on short mornings.
+    What stepping aside brings is part of the edge: the half-edge day loses half of the whole average, and `edge` cuts the whole average before costs (add_open cut only the ticket's own, after costs). A dearer ticket makes the core's trip dearer too."""
+    T = PL.TMP; pos = {d: i for i, d in enumerate(X['days'])}; F = dict(np.load(f'{T}/days_{era}{ref}_full.npz')); H = dict(np.load(f'{T}/days_{era}{ref}_half.npz')); rows = np.array([pos.get(str(d), -1) for d in F['d']]); inv = np.full(len(X['days']), -1); inv[rows[rows >= 0]] = np.flatnonzero(rows >= 0); s = stage
+    r, lo, op, tot, st = path(X, L, cost); j = inv[r]; ok = j >= 0; r, lo, op, tot, st, j = r[ok], lo[ok], op[ok], tot[ok], st[ok], j[ok]; sd = L['side'][r]
+    if risk <= 0: z = sd < 0; r, lo, op, tot, st, j, sd = r[z], lo[z], op[z], tot[z], st[z], j[z], sd[z]
+    e0 = X['O'][r, L['i0']]; b = L['i1'] - k(570); kk, core = F[s + 'k'][j], F[s + 'e'][j] * core_x; lev = np.minimum(cap, risk / 100 * kk / KK[s] / st); u = lev / kk; O, C = X['O'][r][:, k(570):k(570) + 390], X['C'][r][:, k(570):k(570) + 390]; G = F[s + 'g']; dR = np.zeros(len(j)); spr = SPR + (cost - 1.3) / 1e4
+    for i in range(len(j)):
+        g = G[j[i]]; q = u[i] * tot[i]; g[:, 2] += (u[i] * lo[i]).astype(np.float32); g[:, 3] += (u[i] * op[i]).astype(np.float32)
+        if sd[i] < 0 and core[i] > 0: c_ = (C[i, b] / e0[i] - 1 + spr) * core[i] / kk[i]; q -= c_; y = (O[i, :b + 1] / e0[i] - 1) * core[i] / kk[i]; g[:b + 1, 2] -= y.astype(np.float32); g[:b + 1, 3] -= y.astype(np.float32); g[b + 1:, 2:4] -= np.float32(c_)
+        dR[i] = q; G[j[i]] = g
+    m = float((dR * kk).mean()); gross = m + float((lev * cost / 1e4 + np.where((sd < 0) & (core > 0), core * spr, 0.)).mean())
+    if edge != 1.0: w = (1 - edge) * gross / kk; dR = dR - w; G[j, :, 2] -= w[:, None].astype(np.float32); G[j, :, 3] -= w[:, None].astype(np.float32); m = float((dR * kk).mean())
+    F[s + 'R'][j] += dR; F[s + 'g'] = G; H[s + 'R'][j] += dR - .5 * m / kk; H[s + 'sr'][j] -= .5 * m / kk
+    np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H)
+    return dict(stage=s, tickets=len(j), shorts=int((sd < 0).sum()), pct=round(float((dR * kk).sum() * 100), 2), ticket_only_pct=round(float((lev * tot).sum() * 100), 2), lev=round(float(lev.mean()), 2))
