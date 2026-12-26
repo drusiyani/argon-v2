@@ -7,7 +7,7 @@ def main():
     Q.D = pd.read_pickle(f'{TMP}/tickets.pkl'); Q.COST = COST2; e = 'databento'; C = {c: i for i, c in enumerate(L.COLS)}; out = {}; S = dict(Q.SMALL, ls=1., lf=1.)
     for nm, t in (('now', '_c'), ('night', '_night_c')):
         F = dict(np.load(f'{L.TMP}/days_{e}{t}_full.npz')); d = [str(x) for x in F['d']]; fx, _ = Q.stream(e, t); car = float(F['markup'][0]) / 252; r = {}
-        for s, cs, tk in (('s', S['cs'], S['ts']), ('f', S['cf'], S['tf'])):
+        for s, cs, tk in (('s', S['cs'], S['ts'] if S['ts'] >= 0 else S['ks']), ('f', S['cf'], S['tf'] if S['tf'] >= 0 else S['kf'])):      # -1 = the tickets' share (fixed 26 Dec 15:00: it was taken as a size, so Tokyo counted backwards)
             parts = dict(core=cs * F[s + 'e'] * (F['cr'] - car), nasdaq=F[s + 'k'] * F[s + 'R'], tokyo=tk * F['tk'], currencies=fx); tot = sum(parts.values()); y = pd.Series([x[:4] for x in d]); r[s] = dict(year={k: round(100 * float(v), 1) for k, v in pd.Series(tot).groupby(y).sum().items()}, nasdaq={k: round(100 * float(v), 1) for k, v in pd.Series(parts['nasdaq']).groupby(y).sum().items()}, parts_2026={k: round(100 * float(v[np.asarray(y == '2026')].sum()), 1) for k, v in parts.items()}, months_2026={k: round(100 * float(v), 1) for k, v in pd.Series(tot)[np.asarray(y == '2026')].groupby(pd.Series([x[:7] for x in d])[np.asarray(y == '2026')]).sum().items()})
         i0 = next(j for j, x in enumerate(d) if x >= '2026-01-01'); R = []
         for i in range(i0, len(d) - 5):
