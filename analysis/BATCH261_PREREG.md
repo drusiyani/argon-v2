@@ -1,0 +1,9 @@
+# Batch 261: the events of batch 260 on years never asked, and an attack on gold's
+
+Written 26 Dec 2026, 00:45 UK, before any number of it.
+
+**Batch 260:** 15,636 cells, 82 picked on 2012-18 (luck 2 to 5), 11 stand in 2019-26 (luck 0 in three tosses). One of them is large: **gold's first close beyond its last twenty days' high or low goes on that way**, +6.8 / +6.7 bp after an hour and +6.9 / +9.2 bp after two (2012-18 / 2019-26, t 3.7 to 4.6, cost 1.85, about 57 a year). Silver leans the same way (metals together +4.1 / +8.4). The others are small.
+**Part A, unseen years: 2005 to 2011** (old file of look 39's batch, never used for events). Four families have data there: gold 20 days (60 and 120 minutes, both must hold), USDJPY beyond yesterday (30 minutes), EURCHF one-minute shock in Tokyo hours (against it, 30 minutes), EURGBP 15-minute shock after noon New York (against it, to the day's end). **Holds:** same sign, above 0 after today's cost, t at least 2.2.
+**Part B, attack on gold** (2005-11, 2012-18, 2019-26 each): lookbacks of 10, 15, 30, 40, 55 days and holds of 30, 60, 120, 180, 240 minutes; long and short; every year; without the ten best; entered 1, 2, 5 minutes later; 1 and 2 bp dearer; paid at Dukascopy's own spread of that very minute (in and out) plus commission; weekdays; the same event with the day's sign drawn by lot; and what is lost at worst inside the hold.
+**Gold stands if** part A holds for it, at least 24 of the 30 lookback cells (5 lookbacks x 60 / 120 x 3 periods) are above 0 after costs, long and short are both above 0 after costs over all years, without the ten best it is still above 0 in 2012-18 and 2019-26, two minutes later and 1 bp dearer still above 0 in both, and at the minute's own spread above 0 in all three periods.
+If it stands: one ticket at a time with a stop, in the final mix (batch 262), at a size no bigger than a currency ticket's.
