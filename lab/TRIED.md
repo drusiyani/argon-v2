@@ -2195,3 +2195,15 @@ Numbers 276-289 are free for the main session; the 3-hourly lab keeps 170-179.
 - The account's swing brake set again now that about a quarter of the trend tickets are gone (a calmer account, so the brake may bite at the wrong level): looser means bigger sizes, which Dru has ruled out, b207 found every brake setting within 2%, and the rule's own account runs
   already had the brake in them; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (26 Dec, 15:46 UTC):** one new email (15:01 UTC, "none this pass"): no ideas offered, a recap of the 12:46 UTC lab run.
+
+**Lab ideas considered (26 Dec, 15:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; the main session's b276 (the weak slices) is pre-registered and under way; the lab keeps 170-179; read first: the plan of b276, the numbers of looks 87 and 88):**
+- Euro/yen bought at 11:00 New York and sold at 16:50, before the swap: the best number of this run. Look 88, after the account's cost: +2.0 / +3.4 / +1.5 / +1.5 bp a day (2005-11 / 2012-15 / 2016-20 / 2021-26, t 2.3 / 4.1 / 2.5 / 2.8), some 370 bp a year at 1x since 2021.
+  But look 88 is the main session's, minutes old, and it may be about to ask the account (two plans for one question, as with b170); every year has now been read, so nothing unseen is left to confirm it; and Fridays give nothing (+0.15), a day filter that would be fitted. Left to the main session; not run by the lab.
+- The always-on Nasdaq out over the last half hour (15:30 to 16:00; look 87: -1.3 / +1.2 | +0.1% a year in 2010-15 / 2015-20 | 2021-26 for some 2% of the swing): getting out and in again costs 0.72 bp a day, close to 2% of the account a year at full weight, to save a slice that is worth about nothing; loses by arithmetic; not run.
+- The always-on Nasdaq by day only while a long ticket is open (without one it pays 0.65 in 2015-20 and 0.79 in 2021-26, with one 1.72 and 1.37): the part to be dropped still makes +3.2 and +7.7% a year, it adds a round trip on nearly every day, and it is a wider cut than b222 and b259, both not passed, while b276 asks about the weakest part of it now; not run.
+- No rule tickets while yesterday's VXN is under 15 (pay -3.9 in 2010-15, 0.3 in 2015-20): since 2021 there was one such day with a ticket, so the confirmation years cannot answer it and the live bot would hardly ever use it; not run.
+- No always-on Nasdaq over the weakest night of the week: the weakest one changes in every period (into Monday, Thursday, Monday, Tuesday), so there is no reason behind it, and the weekend version is b257, not passed; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b276 is the main session's to judge and log.
