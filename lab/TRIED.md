@@ -2250,3 +2250,16 @@ Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 
 - Payout asked for right after one of the year's big days (look 94: the ten best days bring as much as the whole year), so the gain is out before it can be given back: payout timing, refused before; taking money out sooner lowers the cushion that keeps a funded account alive (every payout in full cost 15 to 16%), and nothing says a loss follows a big day; not run.
 - Everything at half size the day after the account made 3% or more: the swing brake already makes sizes smaller after a wild day, looks 50-56 found no order in the results that could be used, and b275 asked it for the nights after strong closes and did not hold; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 00:46 UTC):** one new email (00:22 UTC, "none this pass"): no ideas offered, a recap of the 21:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 00:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the numbers of looks 84, 88 and 89, the notes on b278):**
+- A limit for the week (down 5% since Monday: no new tickets until next Monday), because look 89 has accounts dying over 12 to 29 sessions and not in one day: stopping after losses is the drawdown-brake family that has failed every time (b94, b108, b135, b180),
+  looks 50-56 found that bad months do not follow each other, and a pause makes the way back slower; not run.
+- Part of the always-on Nasdaq held in the DAX or the Dow instead (look 89: the weakness is one market, and both cost only .6 bp a round trip): the same idea as the S&P 500 blend, which made less money everywhere (b110, refused again on 24 Dec); share indices tend to fall together on the days that hurt,
+  so the swing would hardly shrink. A second market has to move on its own, like the yen and currency trades do; not run.
+- The always-on Nasdaq's size set by the VXN of the moment instead of its last daily close (quicker to shrink on a wild day): we only hold daily VXN, so neither era can be rebuilt; not testable, and the core's size is closed (b194); not run.
+- The later Tokyo exit (b278, waiting for Dru) not used on days the Bank of Japan announces its decision: 11:25 Tokyo normally comes before the announcement, there are only about eight such days a year and few of them are also fix days, and b278's plan closes every other exit of this trade; not run.
+- Tickets only in the first Step's opening week, the always-on Nasdaq joining from the second Monday (no night risk while the account has no cushion): a new clock on "core joins later", refused on 25 Dec and before, and b272 found that a smaller core in the steps makes the ladder slower; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
