@@ -2300,3 +2300,14 @@ Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 
   and it would again be two orders at once; not run.
 - After a payout, tickets at a smaller size until the money taken out has been earned back (the cushion is thinnest then): the funded cushion of b213 already ties the tickets' size to the room that is left, and a second clock on the same thing is the cushion / ramp family refused before; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 12:46 UTC):** no new "ARGON LAB IDEAS" email since 06:11 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (27 Dec, 12:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: look 10 on the size of the night, look 83, the notes on b257, b258 and b278):**
+- The night rule left out when the overnight range is very narrow (the side of a tiny range should say little): look 10 found the size of the overnight range tells nothing stable, look 83 found the rule not touchy around its cut, and it would bring back tickets from a group that lost 0.12R each in 2021-26 (b214); one more setting on years that have all been seen; not run.
+- The always-on Nasdaq out only over the three-day weekends (the longest time without a way out) instead of over every weekend: a slice of b257, which already took weekends and holidays together and did not pass; some eight nights a year (rough estimate), so no power of its own; not run.
+- The Tokyo fix trade left out on the days when the payment date falls on a weekend and moves to Friday, or only taken on those: some seventy trades a year cut into two uneven groups, a filter on a trade that is confirmed as it stands, and the other side of the "stacked Gotobi" size-up refused before; not run.
+- The Tokyo fix trade only while US interest rates are well above Japan's (holding dollars pays, so importers might wait less): the gap was close to nothing for the first years of 2010-20 and moves in one or two long waves, so it splits the calendar into eras and not into comparable days, and the reason could as well point the other way; not run.
+- Tickets smaller for the rest of a week in which the account is already up 4% (keep a good week): the results after good weeks were asked before (a little less, p .05, then nothing) and closed with "no size tilts by recent results", and look 94 has the ten best days bringing as much as the whole year, so any cap on good spells risks missing them; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
