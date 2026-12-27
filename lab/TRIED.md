@@ -2276,3 +2276,14 @@ Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 
 - The always-on Nasdaq at half size over the night of a US presidential election (a known date, a wide swing either way): three such nights in both eras together, no power; not run.
 - The always-on Nasdaq of a new account bought in thirds over three closes (less hangs on one bad first night): the "core joins later" / ramp family, refused several times, most lately at 00:46 UTC today, and b272 found that less core in the steps makes the ladder slower; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 06:46 UTC):** one new email (06:11 UTC, "none this pass"): no ideas offered, a recap of the 03:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 06:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the plan of b278, the notes on looks 12, 50-56 and 83):**
+- The night rule's range without the thin first hours after the 18:00 reopening: look 12 already has the range since 20:00, and it splits the 2015-20 tickets less well than the full night (+.20 against +.28R), while looks 12 and 83 closed the question of how to measure the night; close variant, not run.
+- The trend ticket only when the Russell 2000 is also moving that way at the signal (a broad move should last longer): other markets at the moment of the signal gave nothing in looks 50-56, and it is one more split of the trend tickets after thirty-five that gave nothing but the night's side (looks 70, 74); not run.
+- After the firm doubles a funded account, the old size in dollars until some profit is there (a new level starts without a cushion): in per cent that is a start at half size, the cushion / ramp family refused before, and our notes leave that point for one new look when the account reaches 10K; not run.
+- The Tokyo fix trade only on the last such day of a quarter, when companies settle most (or sized up there): four days a year in place of some seventy gives no power, and the sized-up version is a bigger size, which Dru has ruled out; not run.
+- No tickets while the US government is shut down (the economic figures that move the morning do not come out): as far as I know only a few such spells in both eras together, so no power, and a day without figures says nothing about the side; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
