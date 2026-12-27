@@ -2221,3 +2221,93 @@ Same trade, size and stop, out 55 minutes later. R a year, 10:30 -> 11:25 (minut
 Look 92, real highs and lows since 2005: +.04R a trade, t 3.4 (1,575 trades), more in 18 of 22 years, no losing year (worst 0.0R, 2013); 2-5% stopped at 10:30, 6-11% at 11:25. The old trade itself is confirmed on 2005-09 (+3.9 bp, t 6.5).
 In the account (batch278.json, information): money of one account over two years +23 / +16% (2015-20, full / half edge), +6 / +4% (2021-26), funded +2.1 / +2.3 and +.9 / +.3 points, alive up in all four; with the extra hour worth half +12 / +7 and +0 / 0%, worth nothing +2 / 0 and -5 / -5%.
 Look 93, the real years day by day (2,280 starts since Sep 2015): funded within a year 79.0 -> 80.8%, money after two years 9,884 -> 11,307, better for the starts of seven years of ten, worse for 2019 and 2022. Ready on the branch `tokyo-late` (one switch, `LATE`). By its own plan no other exit, stop or hour of this trade may be looked at.
+**Look 94 (look94.json), what living with it is like (all parts, steps' sizes, night rule on, after costs, without the firm's limits; Sep 2015-2020 / 2021-26):** the ten best days of a year bring as much as the whole year (1.04 / .93 of it), the ten worst take .59 / .47; 2.6 / 2.4 losing months a year, usual month +5 / +6%, worst -25 / -19%; longest wait for a new high 151 / 105 trading days; twelve days a year missed by chance cost 2.9 / 3.8% a year, one time in ten 7 to 8%.
+Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 11:25: 10.0 / 7.8), currencies at 1x 3.9 / 3.7; swing 15 / 20, 27 / 25, 4.4 / 4.1 (6.1 / 6.2), 1.8 / 1.5; none of the small two moves with the core (-.1 to +.07). The small two are the best money per unit of risk in the account.
+**The server, 26 Dec:** on 24 Dec at 06:01:22 UTC Ubuntu's daily update installed a new libc and restarted the GitHub runner, which kills whatever job is on it; nothing was, but from 29 Dec a currency ticket is open from 06:00 to 06:10 UTC. `server-updates.yml` (run the same day): the runner is left out of update restarts, both update timers stand at 03:40 and 04:00 UTC (no bot job between 02:45 and 05:40), the runner comes first for processor and disk.
+**The watcher, 26 Dec:** a self-test showed that GitHub does not wake `prop-watch.yml` for jobs started by another workflow's token, which is every real job; the alarm chain now starts it itself.
+
+
+**Gemini ideas not run (26 Dec, 18:46 UTC):** one new email (18:01 UTC, "none this pass"): no ideas offered, a recap of b276 to b278 and looks 89 to 94.
+
+**Lab ideas considered (26 Dec, 18:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the plans of b277 and b278, the numbers of looks 88 and 94):**
+- Euro/yen bought at 11:00 New York and sold at 16:50, asked of the account (left to the main session at 15:46 UTC): b277 has since answered for the whole family. A picker that knew only the past failed on 2021-26 (t 1.8, below zero with half a basis point more cost), and its plan allows no other hours or pairs.
+  This one window was seen in every year before anybody could ask it, so a good account number would prove nothing new; not run.
+- Half of the Tokyo trade out at 10:30 and half at 11:25 (keep most of b278's extra money and calm its Sharpe since 2021, the one line it missed): this repairs a failed line on the years that showed it, and b278's plan closes every other exit of this trade; not run.
+- In the steps, after a day with a short ticket, buy the always-on Nasdaq back at 16:00 instead of 15:56 when the 15:50 minute pushed down (the closing push carries on to 16:00, b235): a clear reason and nothing to tune, but only some ten such days a year (rough estimate), with less than half of a 3.8 bp move left at 15:56,
+  so about 0.2% of the account a year; far too small to measure; not run.
+- The closing ticket on US half days (the same closing orders, three hours earlier): about three days a year and a ticket on roughly one in three of them, so one trade a year, no power; the bot's Nasdaq tickets also stay out on half days by design; not run.
+- A currency ticket in another pair at 09:55 Tokyo on Gotobi days (the currency program skips that minute because the dollar/yen trade opens then): two trades opened at the same moment is what The5ers' page on several trades at the same time forbids, and waiting a minute or two is the same bet one step later (refused 25 Dec, 09:45 UTC); rule risk, not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b276-b278 are already judged and logged by the main session.
+
+
+**Gemini ideas not run (26 Dec, 21:46 UTC):** one new email (21:13 UTC, "none this pass"): no ideas offered, a recap of the 18:46 UTC lab run.
+
+**Lab ideas considered (26 Dec, 21:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the code of the options-expiry rule, the numbers of looks 83 and 94):**
+- The options-expiry morning short (NQ + ES, 09:31 to 12:00) on the other Fridays too, when the weekly options run out: the big monthly index options are settled at the open, which is the reason for a move back during that morning; the weekly ones are settled at the close, so on those Fridays the reason is missing.
+  It would also be some 40 more mornings a year short, with the always-on Nasdaq out meanwhile. (The rule's code has a switch for the other Fridays, `placebo`, but no result of it is written down in research/ or here.) No reason behind it; not run.
+- The night's side decided by a vote of the Nasdaq, the S&P 500 and the Dow instead of the Nasdaq alone: the three mostly share the night's side, so a vote would mainly change days near the middle of the range, and look 83 found the cut there is not touchy (from -.5 to 0 the same R a year); nothing to win; not run.
+- A trend ticket sized by degrees with the night (full in the right half, half size a little on the wrong side, none far on the wrong side) instead of yes or no: look 83 again, the stretch where it would differ earns about nothing either way, and it brings two more settings on years that have all been seen; not run.
+- Payout asked for right after one of the year's big days (look 94: the ten best days bring as much as the whole year), so the gain is out before it can be given back: payout timing, refused before; taking money out sooner lowers the cushion that keeps a funded account alive (every payout in full cost 15 to 16%), and nothing says a loss follows a big day; not run.
+- Everything at half size the day after the account made 3% or more: the swing brake already makes sizes smaller after a wild day, looks 50-56 found no order in the results that could be used, and b275 asked it for the nights after strong closes and did not hold; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 00:46 UTC):** one new email (00:22 UTC, "none this pass"): no ideas offered, a recap of the 21:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 00:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the numbers of looks 84, 88 and 89, the notes on b278):**
+- A limit for the week (down 5% since Monday: no new tickets until next Monday), because look 89 has accounts dying over 12 to 29 sessions and not in one day: stopping after losses is the drawdown-brake family that has failed every time (b94, b108, b135, b180),
+  looks 50-56 found that bad months do not follow each other, and a pause makes the way back slower; not run.
+- Part of the always-on Nasdaq held in the DAX or the Dow instead (look 89: the weakness is one market, and both cost only .6 bp a round trip): the same idea as the S&P 500 blend, which made less money everywhere (b110, refused again on 24 Dec); share indices tend to fall together on the days that hurt,
+  so the swing would hardly shrink. A second market has to move on its own, like the yen and currency trades do; not run.
+- The always-on Nasdaq's size set by the VXN of the moment instead of its last daily close (quicker to shrink on a wild day): we only hold daily VXN, so neither era can be rebuilt; not testable, and the core's size is closed (b194); not run.
+- The later Tokyo exit (b278, waiting for Dru) not used on days the Bank of Japan announces its decision: 11:25 Tokyo normally comes before the announcement, there are only about eight such days a year and few of them are also fix days, and b278's plan closes every other exit of this trade; not run.
+- Tickets only in the first Step's opening week, the always-on Nasdaq joining from the second Monday (no night risk while the account has no cushion): a new clock on "core joins later", refused on 25 Dec and before, and b272 found that a smaller core in the steps makes the ladder slower; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 03:46 UTC):** one new email (03:07 UTC, "none this pass"): no ideas offered, a recap of the 00:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 03:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the numbers of looks 88 and 94, how the bot rounds its sizes):**
+- The rounding left over from one currency ticket carried into the next (the smallest step is 1,000 units, so a 1x ticket on a 5K can be some 10% too big or too small): the bot already rounds to the nearest step, so the errors go both ways and mostly cancel,
+  and the whole currency part makes about 4% of the account a year (look 94); too small to measure, and it would now and then make a ticket bigger; not run.
+- No long trend ticket while the always-on Nasdaq is already down 1% on the day (look 94: on the ten worst days of a year the core and the tickets lose about half each): those ten days are only known afterwards; as a rule it is the daily loss guard (refused 20 Dec) and one more split of the trend tickets,
+  after thirty-five that gave nothing but the night's side (looks 70, 74); not run.
+- The Tokyo trade paused for some weeks after Japan steps in to buy yen (the dollar/yen then trades on other people's orders): as far as I know that happened only in 2022 and 2024 within our two eras, so the ranking years hold no case at all; no power; not run.
+- The always-on Nasdaq at half size over the night of a US presidential election (a known date, a wide swing either way): three such nights in both eras together, no power; not run.
+- The always-on Nasdaq of a new account bought in thirds over three closes (less hangs on one bad first night): the "core joins later" / ramp family, refused several times, most lately at 00:46 UTC today, and b272 found that less core in the steps makes the ladder slower; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 06:46 UTC):** one new email (06:11 UTC, "none this pass"): no ideas offered, a recap of the 03:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 06:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the plan of b278, the notes on looks 12, 50-56 and 83):**
+- The night rule's range without the thin first hours after the 18:00 reopening: look 12 already has the range since 20:00, and it splits the 2015-20 tickets less well than the full night (+.20 against +.28R), while looks 12 and 83 closed the question of how to measure the night; close variant, not run.
+- The trend ticket only when the Russell 2000 is also moving that way at the signal (a broad move should last longer): other markets at the moment of the signal gave nothing in looks 50-56, and it is one more split of the trend tickets after thirty-five that gave nothing but the night's side (looks 70, 74); not run.
+- After the firm doubles a funded account, the old size in dollars until some profit is there (a new level starts without a cushion): in per cent that is a start at half size, the cushion / ramp family refused before, and our notes leave that point for one new look when the account reaches 10K; not run.
+- The Tokyo fix trade only on the last such day of a quarter, when companies settle most (or sized up there): four days a year in place of some seventy gives no power, and the sized-up version is a bigger size, which Dru has ruled out; not run.
+- No tickets while the US government is shut down (the economic figures that move the morning do not come out): as far as I know only a few such spells in both eras together, so no power, and a day without figures says nothing about the side; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 09:45 UTC):** no new "ARGON LAB IDEAS" email since 06:11 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (27 Dec, 09:45 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the notes on b243, b247, b278 and look 94):**
+- One currency ticket split in half over the two most pushed pairs, same total size (one pair's own noise counts for less): the two are mostly one bet on the same currency, the second half goes into the pair with the smaller expected gain, two orders in the same second is
+  the rule risk that stopped the second ticket on 25 Dec, and the whole currency part is about 4% of the account a year (look 94); not run.
+- Currency tickets off from 24 December to 2 January (thin books, the banks behind the fixes on holiday): some five trading days a year, no power, the same reason as every Christmas skip before; not run.
+- No new Nasdaq ticket for the rest of a day on which US trading was halted for all shares (the 7% fall that stops the market): as far as I know that happened on four days, all in March 2020, so none in the confirmation years; no power; not run.
+- The Tokyo trade in two halves, dollar/yen and euro/yen (less hangs on dollar news during the night): the trade rests on importers buying dollars, so euro/yen carries the reason only second-hand; the yen crosses beside this trade were refused before for that,
+  and it would again be two orders at once; not run.
+- After a payout, tickets at a smaller size until the money taken out has been earned back (the cushion is thinnest then): the funded cushion of b213 already ties the tickets' size to the room that is left, and a second clock on the same thing is the cushion / ramp family refused before; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 12:46 UTC):** no new "ARGON LAB IDEAS" email since 06:11 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (27 Dec, 12:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: look 10 on the size of the night, look 83, the notes on b257, b258 and b278):**
+- The night rule left out when the overnight range is very narrow (the side of a tiny range should say little): look 10 found the size of the overnight range tells nothing stable, look 83 found the rule not touchy around its cut, and it would bring back tickets from a group that lost 0.12R each in 2021-26 (b214); one more setting on years that have all been seen; not run.
+- The always-on Nasdaq out only over the three-day weekends (the longest time without a way out) instead of over every weekend: a slice of b257, which already took weekends and holidays together and did not pass; some eight nights a year (rough estimate), so no power of its own; not run.
+- The Tokyo fix trade left out on the days when the payment date falls on a weekend and moves to Friday, or only taken on those: some seventy trades a year cut into two uneven groups, a filter on a trade that is confirmed as it stands, and the other side of the "stacked Gotobi" size-up refused before; not run.
+- The Tokyo fix trade only while US interest rates are well above Japan's (holding dollars pays, so importers might wait less): the gap was close to nothing for the first years of 2010-20 and moves in one or two long waves, so it splits the calendar into eras and not into comparable days, and the reason could as well point the other way; not run.
+- Tickets smaller for the rest of a week in which the account is already up 4% (keep a good week): the results after good weeks were asked before (a little less, p .05, then nothing) and closed with "no size tilts by recent results", and look 94 has the ten best days bringing as much as the whole year, so any cap on good spells risks missing them; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
