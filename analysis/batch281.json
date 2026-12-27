@@ -1,0 +1,1799 @@
+{
+"prereg": "analysis/BATCH281_PREREG.md",
+"histories": 20000,
+"cost_bp": 1.1,
+"base": {
+"lock full": {
+"avg": 9261.461187038954,
+"mid": 3984.7434330557194,
+"first_year": 3042.4157166959944,
+"funded": 83.69,
+"in_3m": 68.565,
+"in_6m": 82.67,
+"alive": 24.93,
+"replaced_a_year": 8690.858539828767,
+"ladder": 134116.07892777928
+},
+"lock half": {
+"avg": 1988.331396409347,
+"mid": 412.34808939628783,
+"first_year": 997.334905311488,
+"funded": 70.165,
+"in_3m": 53.385000000000005,
+"in_6m": 67.83500000000001,
+"alive": 9.525,
+"replaced_a_year": 2247.8469577806823,
+"ladder": 34059.07209491649
+},
+"data full": {
+"avg": 14245.182496640391,
+"mid": 13369.5810714783,
+"first_year": 3626.24575752991,
+"funded": 88.505,
+"in_3m": 75.165,
+"in_6m": 87.855,
+"alive": 54.445,
+"replaced_a_year": 11690.469585145154,
+"ladder": 172221.65978378104
+},
+"data half": {
+"avg": 1734.645622541573,
+"mid": 351.09063414355103,
+"first_year": 829.6570112699314,
+"funded": 66.27,
+"in_3m": 51.28,
+"in_6m": 64.71000000000001,
+"alive": 12.255,
+"replaced_a_year": 1951.0796696307077,
+"ladder": 27017.865833982145
+}
+},
+"arms": {
+"(a) the whole book": {
+"lock full": {
+"avg": 12095.360383203695,
+"mid": 6006.901604831108,
+"first_year": 3713.007602556344,
+"funded": 85.405,
+"in_3m": 71.565,
+"in_6m": 84.60499999999999,
+"alive": 29.07,
+"replaced_a_year": 11054.77444171771,
+"ladder": 165368.2291151679
+},
+"lock half": {
+"avg": 2335.4631940841987,
+"mid": 415.4228524078656,
+"first_year": 1121.4563468164172,
+"funded": 70.46,
+"in_3m": 54.445,
+"in_6m": 68.425,
+"alive": 10.48,
+"replaced_a_year": 2576.916922843349,
+"ladder": 39311.833824366506
+},
+"data full": {
+"avg": 17752.471348031748,
+"mid": 16631.931310921595,
+"first_year": 4350.034979656765,
+"funded": 90.645,
+"in_3m": 79.78,
+"in_6m": 90.245,
+"alive": 57.720000000000006,
+"replaced_a_year": 14183.374981842819,
+"ladder": 212701.45824700463
+},
+"data half": {
+"avg": 1983.9753273066908,
+"mid": 412.33198420461065,
+"first_year": 906.9581400297176,
+"funded": 68.08999999999999,
+"in_3m": 53.05,
+"in_6m": 66.53,
+"alive": 14.12,
+"replaced_a_year": 2173.988353070527,
+"ladder": 30630.602316959244
+}
+},
+"(b) without six o'clock": {
+"lock full": {
+"avg": 10876.327082230844,
+"mid": 4996.789371098543,
+"first_year": 3417.242654410536,
+"funded": 84.27,
+"in_3m": 70.085,
+"in_6m": 83.35000000000001,
+"alive": 27.58,
+"replaced_a_year": 9971.531198199378,
+"ladder": 150680.406855061
+},
+"lock half": {
+"avg": 2164.6723986202037,
+"mid": 412.34172175722523,
+"first_year": 1044.8612406297516,
+"funded": 68.515,
+"in_3m": 52.464999999999996,
+"in_6m": 66.385,
+"alive": 10.145,
+"replaced_a_year": 2428.397260398705,
+"ladder": 35636.03831109957
+},
+"data full": {
+"avg": 16708.233267285403,
+"mid": 15097.219090278766,
+"first_year": 4152.447423591892,
+"funded": 90.345,
+"in_3m": 78.86,
+"in_6m": 89.82,
+"alive": 55.75,
+"replaced_a_year": 13359.071272066061,
+"ladder": 197276.85588243126
+},
+"data half": {
+"avg": 1885.4529746903543,
+"mid": 412.3193777345315,
+"first_year": 882.8538106331363,
+"funded": 67.24,
+"in_3m": 52.62,
+"in_6m": 65.715,
+"alive": 13.07,
+"replaced_a_year": 2111.5569085013362,
+"ladder": 30128.83318030347
+}
+},
+"(c) only the stepping aside": {
+"lock full": {
+"avg": 10569.516320325212,
+"mid": 4721.711273346715,
+"first_year": 3308.3218874907834,
+"funded": 84.115,
+"in_3m": 68.895,
+"in_6m": 82.98,
+"alive": 28.249999999999996,
+"replaced_a_year": 9674.159575851445,
+"ladder": 144339.17423805752
+},
+"lock half": {
+"avg": 2148.6695946952664,
+"mid": 412.35712469482183,
+"first_year": 1051.9464701754355,
+"funded": 69.675,
+"in_3m": 53.42,
+"in_6m": 67.46,
+"alive": 10.145,
+"replaced_a_year": 2377.928839418925,
+"ladder": 35751.528775574334
+},
+"data full": {
+"avg": 15744.022593433738,
+"mid": 14315.780574713137,
+"first_year": 3933.142653413293,
+"funded": 89.28,
+"in_3m": 77.03,
+"in_6m": 88.67,
+"alive": 55.765,
+"replaced_a_year": 12852.547247958346,
+"ladder": 188424.8227825414
+},
+"data half": {
+"avg": 1862.9716945138614,
+"mid": 412.31185452134804,
+"first_year": 872.1266010676457,
+"funded": 67.19500000000001,
+"in_3m": 51.980000000000004,
+"in_6m": 65.66499999999999,
+"alive": 12.67,
+"replaced_a_year": 2070.9418578168975,
+"ladder": 28951.18102543546
+}
+}
+},
+"lines": {
+"(a) the whole book": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 21.8,
+"PASSES": true
+},
+"(b) without six o'clock": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 13.1,
+"PASSES": false
+},
+"(c) only the stepping aside": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 10.0,
+"PASSES": true
+}
+},
+"attack": {
+"1 bp dearer a trip": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 12.1,
+"PASSES": false
+},
+"a minute late": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 19.1,
+"PASSES": true
+},
+"two thirds of the edge": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 11.0,
+"PASSES": false
+},
+"without six o'clock": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 13.1,
+"PASSES": false
+},
+"without the opening line": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 8.8,
+"PASSES": true
+},
+"without half past one": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 19.5,
+"PASSES": true
+},
+"without the closing push": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 21.5,
+"PASSES": true
+},
+"2020 left out": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 14.9,
+"PASSES": true
+},
+"other draws": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 21.4,
+"PASSES": true
+},
+"blocks of 5 days": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 19.8,
+"PASSES": true
+},
+"blocks of 63 days": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 25.1,
+"PASSES": true
+},
+"three years": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 23.4,
+"PASSES": true
+}
+},
+"sums": {
+"lockbox2010 _night_c_t": {
+"steps": [
+64.8,
+32.4,
+2.001
+],
+"funded": [
+56.8,
+25.3,
+2.249
+]
+},
+"lockbox2010 _night_c_t_k": {
+"steps": [
+72.6,
+32.5,
+2.232
+],
+"funded": [
+62.3,
+25.3,
+2.462
+]
+},
+"lockbox2010 _night_c_t_kb": {
+"steps": [
+69.3,
+32.5,
+2.132
+],
+"funded": [
+59.9,
+25.3,
+2.366
+]
+},
+"lockbox2010 _night_c_t_kc": {
+"steps": [
+67.8,
+32.3,
+2.099
+],
+"funded": [
+58.8,
+25.2,
+2.328
+]
+},
+"databento _night_c_t": {
+"steps": [
+81.3,
+35.3,
+2.305
+],
+"funded": [
+64.5,
+25.6,
+2.525
+]
+},
+"databento _night_c_t_k": {
+"steps": [
+89.6,
+35.4,
+2.529
+],
+"funded": [
+69.8,
+25.7,
+2.718
+]
+},
+"databento _night_c_t_kb": {
+"steps": [
+87.7,
+35.3,
+2.482
+],
+"funded": [
+68.4,
+25.6,
+2.668
+]
+},
+"databento _night_c_t_kc": {
+"steps": [
+84.4,
+35.1,
+2.405
+],
+"funded": [
+66.5,
+25.5,
+2.612
+]
+}
+},
+"legs": {
+"lockbox2010": {
+"_k": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 3.26,
+"swing": 1.77
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 3.75,
+"swing": 2.45
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.05,
+"swing": 1.19
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.81,
+"swing": 1.11
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 2.44,
+"swing": 1.33
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 3.1,
+"swing": 1.86
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.03,
+"swing": 0.89
+}
+],
+"_kb": [
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 3.75,
+"swing": 2.45
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.05,
+"swing": 1.19
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.81,
+"swing": 1.11
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 3.1,
+"swing": 1.86
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.03,
+"swing": 0.89
+}
+],
+"_kc": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 320,
+"up": 0,
+"skipped": 0,
+"cut": 0,
+"stops": 0,
+"bp": 3.96,
+"pct_a_year": 1.24,
+"swing": 1.28
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 190,
+"up": 0,
+"skipped": 0,
+"cut": 14,
+"stops": 0,
+"bp": 6.5,
+"pct_a_year": 0.97,
+"swing": 1.41
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 58,
+"up": 0,
+"skipped": 46,
+"cut": 6,
+"stops": 0,
+"bp": 8.15,
+"pct_a_year": 0.28,
+"swing": 0.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 104,
+"up": 0,
+"skipped": 55,
+"cut": 0,
+"stops": 0,
+"bp": 7.76,
+"pct_a_year": 0.49,
+"swing": 0.75
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 320,
+"up": 0,
+"skipped": 0,
+"cut": 0,
+"stops": 0,
+"bp": 3.96,
+"pct_a_year": 0.93,
+"swing": 0.96
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 190,
+"up": 0,
+"skipped": 0,
+"cut": 10,
+"stops": 0,
+"bp": 6.87,
+"pct_a_year": 0.8,
+"swing": 1.09
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 58,
+"up": 0,
+"skipped": 46,
+"cut": 6,
+"stops": 0,
+"bp": 8.15,
+"pct_a_year": 0.21,
+"swing": 0.69
+}
+],
+"_v1": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 2.35,
+"swing": 1.77
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 3.02,
+"swing": 2.45
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.25,
+"swing": 1.19
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.47,
+"swing": 1.12
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 1.76,
+"swing": 1.33
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 2.56,
+"swing": 1.86
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.19,
+"swing": 0.89
+}
+],
+"_v2": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 4.87,
+"pct_a_year": 3.07,
+"swing": 1.76
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 3,
+"bp": 7.94,
+"pct_a_year": 4.13,
+"swing": 2.42
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.6,
+"pct_a_year": -0.04,
+"swing": 1.1
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.09,
+"pct_a_year": 0.72,
+"swing": 1.11
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 4.87,
+"pct_a_year": 2.3,
+"swing": 1.32
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 3,
+"bp": 8.58,
+"pct_a_year": 3.39,
+"swing": 1.83
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.6,
+"pct_a_year": -0.03,
+"swing": 0.83
+}
+],
+"_v3": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 1.84,
+"swing": 1.77
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 2.23,
+"swing": 2.45
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.11,
+"swing": 1.19
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.42,
+"swing": 1.11
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 1.38,
+"swing": 1.33
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 1.87,
+"swing": 1.86
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.08,
+"swing": 0.89
+}
+],
+"_v5": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 3.26,
+"swing": 1.77
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.05,
+"swing": 1.19
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.81,
+"swing": 1.11
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 2.44,
+"swing": 1.33
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.03,
+"swing": 0.89
+}
+],
+"_v6": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 3.26,
+"swing": 1.77
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 3.75,
+"swing": 2.45
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 221,
+"up": 168,
+"skipped": 106,
+"cut": 0,
+"stops": 2,
+"bp": 5.92,
+"pct_a_year": 0.81,
+"swing": 1.11
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 2.44,
+"swing": 1.33
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 3.1,
+"swing": 1.86
+}
+],
+"_v7": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 3.26,
+"swing": 1.77
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 41,
+"stops": 4,
+"bp": 7.35,
+"pct_a_year": 3.75,
+"swing": 2.45
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.05,
+"swing": 1.19
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 525,
+"up": 205,
+"skipped": 0,
+"cut": 0,
+"stops": 3,
+"bp": 5.14,
+"pct_a_year": 2.44,
+"swing": 1.33
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 435,
+"up": 245,
+"skipped": 0,
+"cut": 18,
+"stops": 5,
+"bp": 7.98,
+"pct_a_year": 3.1,
+"swing": 1.86
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 121,
+"up": 94,
+"skipped": 77,
+"cut": 7,
+"stops": 2,
+"bp": 3.41,
+"pct_a_year": -0.03,
+"swing": 0.89
+}
+]
+},
+"databento": {
+"_k": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.86,
+"swing": 2.34
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 3.87,
+"swing": 3.07
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 1.11,
+"swing": 1.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 1.41,
+"swing": 1.43
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.4,
+"swing": 1.75
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 3.02,
+"swing": 2.35
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.83,
+"swing": 1.44
+}
+],
+"_kb": [
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 3.87,
+"swing": 3.07
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 1.11,
+"swing": 1.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 1.41,
+"swing": 1.43
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 3.02,
+"swing": 2.35
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.83,
+"swing": 1.44
+}
+],
+"_kc": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 312,
+"up": 0,
+"skipped": 0,
+"cut": 0,
+"stops": 0,
+"bp": 1.07,
+"pct_a_year": 0.16,
+"swing": 1.47
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 205,
+"up": 0,
+"skipped": 0,
+"cut": 15,
+"stops": 0,
+"bp": 8.18,
+"pct_a_year": 2.04,
+"swing": 1.89
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 62,
+"up": 0,
+"skipped": 40,
+"cut": 8,
+"stops": 0,
+"bp": 5.57,
+"pct_a_year": 0.29,
+"swing": 1.23
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 173,
+"up": 0,
+"skipped": 63,
+"cut": 0,
+"stops": 0,
+"bp": 2.45,
+"pct_a_year": 0.59,
+"swing": 1.1
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 312,
+"up": 0,
+"skipped": 0,
+"cut": 0,
+"stops": 0,
+"bp": 1.07,
+"pct_a_year": 0.12,
+"swing": 1.1
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 205,
+"up": 0,
+"skipped": 0,
+"cut": 9,
+"stops": 0,
+"bp": 8.52,
+"pct_a_year": 1.62,
+"swing": 1.43
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 62,
+"up": 0,
+"skipped": 40,
+"cut": 8,
+"stops": 0,
+"bp": 5.57,
+"pct_a_year": 0.22,
+"swing": 0.92
+}
+],
+"_v1": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 0.91,
+"swing": 2.34
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 3.02,
+"swing": 3.07
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.9,
+"swing": 1.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 0.91,
+"swing": 1.43
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 0.68,
+"swing": 1.75
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 2.38,
+"swing": 2.35
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.68,
+"swing": 1.44
+}
+],
+"_v2": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 1,
+"bp": 2.78,
+"pct_a_year": 1.69,
+"swing": 2.31
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 4,
+"bp": 5.49,
+"pct_a_year": 3.33,
+"swing": 3.01
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 117,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 7.47,
+"pct_a_year": 0.89,
+"swing": 1.91
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.57,
+"pct_a_year": 1.35,
+"swing": 1.34
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 1,
+"bp": 2.78,
+"pct_a_year": 1.27,
+"swing": 1.74
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 6,
+"bp": 5.59,
+"pct_a_year": 2.61,
+"swing": 2.31
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 117,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 7.47,
+"pct_a_year": 0.67,
+"swing": 1.43
+}
+],
+"_v3": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 0.89,
+"swing": 2.34
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 2.27,
+"swing": 3.07
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.66,
+"swing": 1.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 0.76,
+"swing": 1.43
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 0.67,
+"swing": 1.75
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 1.78,
+"swing": 2.35
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.5,
+"swing": 1.44
+}
+],
+"_v5": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.86,
+"swing": 2.34
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 1.11,
+"swing": 1.92
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 1.41,
+"swing": 1.43
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.4,
+"swing": 1.75
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.83,
+"swing": 1.44
+}
+],
+"_v6": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.86,
+"swing": 2.34
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 3.87,
+"swing": 3.07
+},
+{
+"leg": "closing push",
+"stage": "s",
+"n": 298,
+"up": 220,
+"skipped": 158,
+"cut": 0,
+"stops": 0,
+"bp": 3.65,
+"pct_a_year": 1.41,
+"swing": 1.43
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.4,
+"swing": 1.75
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 3.02,
+"swing": 2.35
+}
+],
+"_v7": [
+{
+"leg": "six o'clock",
+"stage": "s",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.86,
+"swing": 2.34
+},
+{
+"leg": "opening line",
+"stage": "s",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 82,
+"stops": 3,
+"bp": 6.16,
+"pct_a_year": 3.87,
+"swing": 3.07
+},
+{
+"leg": "half past one",
+"stage": "s",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 1.11,
+"swing": 1.92
+},
+{
+"leg": "six o'clock",
+"stage": "f",
+"n": 558,
+"up": 246,
+"skipped": 0,
+"cut": 0,
+"stops": 2,
+"bp": 2.95,
+"pct_a_year": 1.4,
+"swing": 1.75
+},
+{
+"leg": "opening line",
+"stage": "f",
+"n": 508,
+"up": 303,
+"skipped": 0,
+"cut": 28,
+"stops": 4,
+"bp": 6.25,
+"pct_a_year": 3.02,
+"swing": 2.35
+},
+{
+"leg": "half past one",
+"stage": "f",
+"n": 119,
+"up": 87,
+"skipped": 70,
+"cut": 8,
+"stops": 1,
+"bp": 8.52,
+"pct_a_year": 0.83,
+"swing": 1.44
+}
+]
+}
+}
+}
