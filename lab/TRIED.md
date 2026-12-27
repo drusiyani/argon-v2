@@ -2287,3 +2287,16 @@ Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 
 - The Tokyo fix trade only on the last such day of a quarter, when companies settle most (or sized up there): four days a year in place of some seventy gives no power, and the sized-up version is a bigger size, which Dru has ruled out; not run.
 - No tickets while the US government is shut down (the economic figures that move the morning do not come out): as far as I know only a few such spells in both eras together, so no power, and a day without figures says nothing about the side; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 09:45 UTC):** no new "ARGON LAB IDEAS" email since 06:11 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (27 Dec, 09:45 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the notes on b243, b247, b278 and look 94):**
+- One currency ticket split in half over the two most pushed pairs, same total size (one pair's own noise counts for less): the two are mostly one bet on the same currency, the second half goes into the pair with the smaller expected gain, two orders in the same second is
+  the rule risk that stopped the second ticket on 25 Dec, and the whole currency part is about 4% of the account a year (look 94); not run.
+- Currency tickets off from 24 December to 2 January (thin books, the banks behind the fixes on holiday): some five trading days a year, no power, the same reason as every Christmas skip before; not run.
+- No new Nasdaq ticket for the rest of a day on which US trading was halted for all shares (the 7% fall that stops the market): as far as I know that happened on four days, all in March 2020, so none in the confirmation years; no power; not run.
+- The Tokyo trade in two halves, dollar/yen and euro/yen (less hangs on dollar news during the night): the trade rests on importers buying dollars, so euro/yen carries the reason only second-hand; the yen crosses beside this trade were refused before for that,
+  and it would again be two orders at once; not run.
+- After a payout, tickets at a smaller size until the money taken out has been earned back (the cushion is thinnest then): the funded cushion of b213 already ties the tickets' size to the room that is left, and a second clock on the same thing is the cushion / ramp family refused before; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
