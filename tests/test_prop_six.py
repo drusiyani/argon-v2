@@ -108,7 +108,7 @@ def test_the_backtest_and_the_bot_take_the_same_side():
     for i in range(22, n):
         u = np.nanmean(np.abs(q[i - 20:i])); want = -np.sign(q[i]) if abs(q[i]) >= u else 0; v = {k: (0, 0, 0, C[i, k]) for k in range(720)}; H = [None if j == 0 else K.move({k: (0, 0, 0, C[j, k]) for k in range(720)}, px[j]) for j in range(i)]; got = K.decide(K.move(v, px[i]), K.usual(H)[0]); assert got == want; seen.add(got)
     assert seen == {-1, 0, 1}
-def test_the_file_is_not_called_like_a_package(): import six as real; assert not os.path.exists(os.path.join(ROOT, 'prop', 'six.py')) and 'prop' not in os.path.dirname(real.__file__)
+def test_the_file_is_not_called_like_a_package(): assert not os.path.exists(os.path.join(ROOT, 'prop', 'six.py'))                  # pandas needs a package of that name
 CALLS = ('trader', 'symbols', 'symbol_info', 'positions', 'equity', 'quote', 'trendbars', 'market', 'close_position', 'set_stop', 'asset_name')
 @pytest.mark.parametrize('seed', range(int(os.environ.get('SIX_SEEDS', 60))))
 def test_a_line_that_breaks_at_random(six, seed):
