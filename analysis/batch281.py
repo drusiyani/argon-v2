@@ -83,7 +83,7 @@ def add_clock(era, tag, X, legs, ref, cost=1.0, edge=1.0, size=1.0):
             net = np.array([(r[5] - c) * e_[r[0]] - w for r in rows]); yrs = len(F['d']) / 252; info.append(dict(leg=h, stage=s, n=len(rows), up=int(sum(side[i] > 0 for i in np.flatnonzero(side) if i in rec)), skipped=skipped, cut=cut, stops=stops, bp=round(1e4 * float(np.mean([r[5] for r in rows])), 2), pct_a_year=round(100 * float(net.sum()) / yrs, 2), swing=round(100 * float(net.std()) * (len(net) / yrs) ** .5, 2)))
         F[s + 'g'] = G
     np.savez_compressed(f'{T}/days_{era}{tag}_full.npz', **F); np.savez_compressed(f'{T}/days_{era}{tag}_half.npz', **H); return info
-ALL = ("six o'clock", 'opening line', 'half past one', 'closing push'); ARMS = {'(a) the whole book': '_k', "(b) without six o'clock": '_kb', '(c) only the stepping aside': '_kc'}; COST = float(os.environ.get('COST281', 1.0))
+ALL = ("six o'clock", 'opening line', 'half past one', 'closing push'); ARMS = {'(a) the whole book': '_k', "(b) without six o'clock": '_kb', '(c) only the stepping aside': '_kc'}; COST = float(os.environ.get('COST281', 1.1))                                                    # step 2: .85 spread + .2 slippage (openticks_clock.json)
 VAR = {'1 bp dearer a trip': '_v1', 'a minute late': '_v2', 'two thirds of the edge': '_v3', "without six o'clock": '_kb', 'without the opening line': '_v5', 'without half past one': '_v6', 'without the closing push': '_v7'}
 def legs(era):
     import ql_look as Q_, daytens as DT, batch278 as b8
