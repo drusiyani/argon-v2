@@ -25,6 +25,8 @@ def jobs_on(day):
     if day.weekday() < 5: out.append((at('00:40', UTC), 'prop-gotobi.yml', '-f mode=trade' if L else ''))   # exits at once on non-Gotobi days
     if trading(day) and not half_day(day):
         out.append((at('08:00', NY), 'prop-rules.yml', '-f dry=no' if L else ''))          # waits for 09:31 NY itself
+    if trading(day) and not half_day(day) and switched_on('sixoclock.py'):                 # six o'clock New York (prop/sixoclock.py): in at 06:00, over at 07:30
+        out.append((at('05:45', NY), 'prop-six.yml', '-f mode=trade' if L else ''))
     if trading(day):
         out.append((at('12:20' if half_day(day) else '14:00', NY), 'prop.yml', f'-f mode={"trade" if L else "dry"} -f timed=yes'))   # waits for its window
     if day.weekday() in (6, 0, 1, 2, 3):                                                   # just after server (Athens) midnight:
@@ -33,6 +35,11 @@ def jobs_on(day):
         out.append((t - dt.timedelta(minutes=10), 'prop-flows.yml', f'-f until={(t + dt.timedelta(minutes=12)):%H:%M}'))
     return out
 
+def switched_on(name):
+    """ON = True in a program of this folder? (read from its text, so that this file needs nothing installed)"""
+    import re
+    try: return bool(re.search(r"^ON = True\b", open(os.path.join(HERE, name)).read(), re.M))
+    except OSError: return False
 def flow_minutes(day):
     """Currency tickets (prop/flows.py): the flow minutes outside the rules session, as [UTC time]. Nothing while they are switched off."""
     import json, re

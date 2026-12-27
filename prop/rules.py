@@ -306,6 +306,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
             why = f'price already {moved:.2f}R past the entry'      # batch 105: quantlab's 1-minute-late entry is taken whatever the run-up
         elif (t['side'] == 1 and stop_cash >= bid) or (t['side'] == -1 and stop_cash <= ask): why = 'price already beyond the stop'
         else:
+            if t['side'] == -1 and OPN.give_way(c, state, now_min, place): changed += 1; stale = True                                      # 27 Dec (b281): the opening line's extra long ticket goes first
             if stale: pos = c.positions(); stale = False                        # 23 Dec: a ticket closed a moment ago must not eat the new one's room
             act = ('open',) if place else ('open', 'would_open')
             mine = [v for v in state['trades'].values() if v.get('status') in act and v.get('sym') in ('NQ', 'ES')]
@@ -426,6 +427,7 @@ def core_sync(c, state, syms, now_min, place):
     import bot as B
     act = ('open', 'close_failed') if place else ('open', 'would_open')      # 25 Dec: a short whose close failed is still there - the core waits
     shorts = [k for k, v in state['trades'].items() if v.get('flat_core') and (v.get('status') in act or (v.get('status') == 'rejected' and v.get('lost_min') == now_min))]      # a short whose answer got lost this minute may still fill: the core waits one more
+    if OPN.aside(state): shorts = shorts + ['opening']                      # 27 Dec (b281): the opening line points down - the core waits outside until 09:40
     off = state.get('core_off'); sym = syms.get('NQ')
     if sym is None: return 0
     if shorts and not off: return core_out(c, state, syms, now_min, place, shorts)
@@ -524,7 +526,8 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); state.pop('flatten', None); event(dict(kind='guard', **state['halted'])); return True
         if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
         if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
-        if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening ticket: out at 09:40, before the book, seconds count
+        if place and OPN.wanted(bst) and now_min < OPN.EXIT_MIN: OPN.adopt(c, state, now_min)
+        if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening line: over at 09:40, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             OPN.finish(c, state, _CACHE['syms'], now_min, place)
         if CLO.wanted(bst) and now_min >= CLO.PREP_MIN - 1:                # the closing ticket (once funded): 15:51, before the book, seconds count
@@ -631,7 +634,11 @@ def start_up(state, bst, place, today):
                     close_one(c, v['id'], v, {p['id']: p for p in c.positions()}, -1, 'left open from an earlier day')
                     if v.get('status') == 'close_failed': state['trades'][v['id']] = v       # 25 Dec: not forgotten - tried again every minute
                 state['carried'].remove(v)
-            state['carried'] = []; return {EPIC[f]: s['id'] for f, s in syms.items()}
+            state['carried'] = []
+            if place:                                                                # 27 Dec (b281): six o'clock (prop/sixoclock.py) is over at 07:30; a ticket or a stepped-out core its own job could not end is ended here
+                import sixoclock as SIX
+                SIX.sweep(ctrader.connect_from_env)
+            return {EPIC[f]: s['id'] for f, s in syms.items()}
         except B.Refuse: raise
         except Exception as e:
             traceback.print_exc(); event(dict(kind='error', error=f'start, try {k + 1}: {type(e).__name__}: {e}'[:300]))

@@ -1,0 +1,51 @@
+name: Prop account - six o'clock (06:00-07:30 New York), started by prop-alarm.yml at 05:45 New York while prop/sixoclock.py is ON; DRY unless started by hand with mode=trade
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry (no orders) or trade (real orders). Does nothing at all while ON = False in prop/sixoclock.py
+        default: dry
+permissions:
+  contents: write
+concurrency:
+  group: argon-v2-prop
+  cancel-in-progress: false
+jobs:
+  six:
+    runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP)
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet numpy pandas yfinance ctrader-open-api holidays
+      - name: Run
+        timeout-minutes: 125
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # 16 Dec: widget feed -> the widget branch only
+        run: python -u prop/sixoclock.py "${{ inputs.mode || 'dry' }}"
+      - name: Everything back as it was (if the step above crashed or was stopped, its ticket or the stepped-out core is held to 07:30 and ended here)
+        if: always()
+        timeout-minutes: 125
+        env:
+          CTRADER_CLIENT_ID: ${{ secrets.CTRADER_CLIENT_ID }}
+          CTRADER_CLIENT_SECRET: ${{ secrets.CTRADER_CLIENT_SECRET }}
+          CTRADER_ACCESS_TOKEN: ${{ secrets.CTRADER_ACCESS_TOKEN }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -u prop/sixoclock.py finish
+      - name: Save the log
+        if: always()
+        run: |
+          git config user.name argon-bot; git config user.email argon-bot@users.noreply.github.com
+          for f in prop/six_log.jsonl prop/six_state.json prop/state.json prop/STOP; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet && exit 0
+          git commit -qm "prop: six o'clock log"
+          for i in 1 2 3 4 5; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
