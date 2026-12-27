@@ -2263,3 +2263,16 @@ Money by part, % a year: core 22 / 22, tickets 29 / 46, Tokyo 5.7 / 5.9 (out at 
 - The later Tokyo exit (b278, waiting for Dru) not used on days the Bank of Japan announces its decision: 11:25 Tokyo normally comes before the announcement, there are only about eight such days a year and few of them are also fix days, and b278's plan closes every other exit of this trade; not run.
 - Tickets only in the first Step's opening week, the always-on Nasdaq joining from the second Monday (no night risk while the account has no cushion): a new clock on "core joins later", refused on 25 Dec and before, and b272 found that a smaller core in the steps makes the ladder slower; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+
+**Gemini ideas not run (27 Dec, 03:46 UTC):** one new email (03:07 UTC, "none this pass"): no ideas offered, a recap of the 00:46 UTC lab run.
+
+**Lab ideas considered (27 Dec, 03:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, currency tickets watching first; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the numbers of looks 88 and 94, how the bot rounds its sizes):**
+- The rounding left over from one currency ticket carried into the next (the smallest step is 1,000 units, so a 1x ticket on a 5K can be some 10% too big or too small): the bot already rounds to the nearest step, so the errors go both ways and mostly cancel,
+  and the whole currency part makes about 4% of the account a year (look 94); too small to measure, and it would now and then make a ticket bigger; not run.
+- No long trend ticket while the always-on Nasdaq is already down 1% on the day (look 94: on the ten worst days of a year the core and the tickets lose about half each): those ten days are only known afterwards; as a rule it is the daily loss guard (refused 20 Dec) and one more split of the trend tickets,
+  after thirty-five that gave nothing but the night's side (looks 70, 74); not run.
+- The Tokyo trade paused for some weeks after Japan steps in to buy yen (the dollar/yen then trades on other people's orders): as far as I know that happened only in 2022 and 2024 within our two eras, so the ranking years hold no case at all; no power; not run.
+- The always-on Nasdaq at half size over the night of a US presidential election (a known date, a wide swing either way): three such nights in both eras together, no power; not run.
+- The always-on Nasdaq of a new account bought in thirds over three closes (less hangs on one bad first night): the "core joins later" / ramp family, refused several times, most lately at 00:46 UTC today, and b272 found that less core in the steps makes the ladder slower; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
