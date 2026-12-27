@@ -1,6 +1,6 @@
 # Batch 279: the parts of the Nasdaq strategy put together with what the looks have learned (27 Dec 2026)
 
-Written 27 Dec 2026, 14:55 UTC, before anything below was asked of 2021-26. Dru, 13:57: "keep looking, look for more on the nasdaq itself, use everything we've looked at before, try combining strategies". Standing rule: no bigger sizes of anything. Everything here takes tickets away or moves minutes.
+Written 27 Dec 2026, 14:28 UTC, before anything below was asked of 2021-26. Dru, 13:57: "keep looking, look for more on the nasdaq itself, use everything we've looked at before, try combining strategies". Standing rule: no bigger sizes of anything. Everything here takes tickets away or moves minutes.
 
 **Where it comes from (2010-2020 only).** Until now the tickets were split by one thing at a time. Look 97 asked every pair of 33 things known at the entry (about 2,000 pairs a rule), with luck measured by shuffling. The trend rule: nothing beyond luck. The ATR band and QuantLab's breakouts: a few pairs beyond luck's 5% line. Look 98 checked the neighbours, look 95 and 96 asked whether the closing auction's push (batch 231, held on unseen years) can time what the bot already holds.
 
