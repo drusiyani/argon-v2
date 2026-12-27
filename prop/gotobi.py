@@ -2,15 +2,15 @@
 
 On a Gotobi day (the 5th/10th/15th/20th/25th/30th or the last day of February; a weekend or Japanese holiday moves it to
 the previous Tokyo business day), SELL USDJPY just after the 09:55 JST Tokyo fix (00:55 UTC), server-side stop 0.25 x
-ATR14, flat at 01:30 UTC. Risk 1.00% of equity in every stage (0.75% funded until 23 Dec, batch 137), times the daily bot's size_mult (Step 2,
+ATR14, flat at 02:25 UTC = 11:25 Tokyo (`LATE`, batch 278; 01:30 before that). Risk 1.00% of equity in every stage (0.75% funded until 23 Dec, batch 137), times the daily bot's size_mult (Step 2,
 lock-in) but NOT its Nasdaq vol brake (batch 127 got_free) - exactly the backtest.
 
 Guards: skip Bank of Japan decision days; skip if prop/STOP exists or the daily guard says stop; skip if equity is already
 2.5% of the start balance below the day's reference; spread (<= 1.0 pip) and size are settled at 00:54:30, the order is sent at
-00:54:59.8 so it fills on the fix second (if the quote failed or was wide: polling until 00:55:18, else skip); close at 01:30 (3 tries) and sweep any leftover Gotobi position by 01:32.
+00:54:59.8 so it fills on the fix second (if the quote failed or was wide: polling until 00:55:18, else skip); close at 02:25 (retried for ten minutes) and sweep any leftover Gotobi position two minutes later.
 
 Modes: dry (default: everything except orders), trade (real orders - only once Dru says go), spreads (read-only quotes at
-00:50, 00:55, 01:15, 01:30 UTC whatever the date). Run from 00:40 UTC; it waits for each time itself.
+00:50, 00:55, 01:15, 01:30, 02:25 UTC whatever the date). Run from 00:40 UTC; it waits for each time itself.
 Log: prop/gotobi_log.jsonl."""
 import os, sys, json, time, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
@@ -19,10 +19,12 @@ import holidays
 UTC = dt.timezone.utc
 RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.010}
 ATR_K = 0.25; MAX_SPREAD = 0.010; DAY_SKIP = 0.025; LABEL = 'argon-rule-gotobi'
-CONNECT_AT = (0, 46, 0); PREP = (0, 54, 30); ENTRY = (0, 54, 59, 800000); ENTRY_UNTIL = (0, 55, 18); EXIT = (1, 30, 0); SWEEP = (1, 32, 0)
+CONNECT_AT = (0, 46, 0); PREP = (0, 54, 30); ENTRY = (0, 54, 59, 800000); ENTRY_UNTIL = (0, 55, 18)
+LATE = True                                              # batch 278 (26 Dec 2026): out at 11:25 Tokyo instead of 10:30, same size, same stop. It missed one of eight checks (its own Sharpe since 2021, 1.40 against 1.47), so only with Dru's own yes. False = as before.
+EXIT, SWEEP = ((2, 25, 0), (2, 27, 0)) if LATE else ((1, 30, 0), (1, 32, 0))
 # (23 Dec, analysis/fixsec.py: 1,219 Gotobi days of ticks. The backtest sells at the first tick of 00:55:00; USDJPY then drops 0.4-0.6 bp within
 #  3 seconds, so the old 00:55:03 send gave away 7 / 28 / 17% of the leg's gross gain (2010-14 / 2015-20 / 2021-26).)
-SAMPLES = ((0, 50, 0), (0, 55, 0), (1, 15, 0), (1, 30, 0))
+SAMPLES = ((0, 50, 0), (0, 55, 0), (1, 15, 0), (1, 30, 0), (2, 25, 0))
 BOJ = {'2026-12-18', '2027-01-22', '2027-03-18', '2027-04-28', '2027-06-11', '2027-07-22', '2027-09-22', '2027-10-29', '2027-12-17'}
 # (BoJ decision = the 2nd meeting day; boj.or.jp "Scheduled Dates of Monetary Policy Meetings in 2027", 31 Jul 2026)
 LOG = os.path.join(HERE, 'gotobi_log.jsonl')
@@ -142,15 +144,16 @@ def main(mode='dry', now=lambda: dt.datetime.now(UTC), sleep=time.sleep, connect
                 r, note = RL.recover_order(c, dict(id=sid), dict(side=-1), vol, 'gotobi leg B', b + dist, si, e, label=LABEL)
                 rec['order_note'] = note[:300]
                 if r is None and not (RL.is_lost(e) or RL.is_lost(note)): rec.update(kind='skip', reason='order failed: ' + note[:200]); log(rec); return rec
-                if r is None:                                   # 25 Dec: only the answer is lost - the short may be in: stay, see that it has its stop, and close whatever carries our label at 01:30
+                if r is None:                                   # 25 Dec: only the answer is lost - the short may be in: stay, see that it has its stop, and close whatever carries our label at the exit
                     for k in range(4):
                         try:
                             for p in [p for p in c.positions() if p.get('label') == LABEL and not p.get('sl')]: c.set_stop(p['id'], round(b + dist, si.get('digits', 3)))
                             break
                         except Exception as e3: rec.setdefault('close_errors', []).append(f'after a lost answer: {type(e3).__name__}: {e3}'[:120]); sleep(1 + k); c = reconnect(c, 'order')
             rec.update(kind='sold' if r else 'order answer lost', fill=r)
-        wait_until(at(today, (1, 15, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:15'))
-        wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '01:30'))
+        for hm in ((1, 15), (1, 30)):                          # 01:30 = what the old exit would have got
+            if (*hm, 0) < EXIT: wait_until(at(today, (*hm, 0)), c, now, sleep); rec['spreads'].append(sample(c, sid, '%02d:%02d' % hm))
+        wait_until(at(today, EXIT), c, now, sleep); rec['spreads'].append(sample(c, sid, '%02d:%02d' % EXIT[:2]))
         if mode == 'trade':
             def close_mine(c):
                 for p in [p for p in c.positions() if p.get('label') == LABEL]: c.close_position(p['id'], p['volume'])

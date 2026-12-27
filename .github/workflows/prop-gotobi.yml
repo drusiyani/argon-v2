@@ -1,9 +1,9 @@
-name: Prop account - USDJPY Gotobi leg (00:55-01:30 UTC), started by prop-alarm.yml at 00:40 UTC, DRY unless started by hand with mode=trade
+name: Prop account - USDJPY Gotobi leg (00:55-02:25 UTC), started by prop-alarm.yml at 00:40 UTC, DRY unless started by hand with mode=trade
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: dry (no orders), trade (real orders), spreads (read-only quotes at 00:50/00:55/01:15/01:30 UTC)
+        description: dry (no orders), trade (real orders), spreads (read-only quotes at 00:50/00:55/01:15/01:30/02:25 UTC)
         default: dry
 permissions:
   contents: write
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   gotobi:
     runs-on: [self-hosted, argonuk]       # the UK server (one static UK IP)
-    timeout-minutes: 120
+    timeout-minutes: 135
     steps:
       - uses: actions/checkout@v4
         with:
