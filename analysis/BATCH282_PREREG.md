@@ -1,0 +1,6 @@
+# Batch 282: the opening line after wild nights only (27 Dec 2026)
+Written 27 Dec 2026, 19:58 UTC, before any code of it ran. Dru: "adjust it then". Look 110 showed that nearly all of the opening line comes after nights whose path is over 1.5 times its usual length. That split was seen on 2021-26 as well, so 2021-26 is NOT fresh for the idea; it is only fresh for the settings below, because they are now chosen without it.
+**Choice (2010-20 only, Nasdaq and S&P 500 pooled, after 1.1 bp):** side = batch 268's line or simply against the night; limit on the log of the path .2, .3, .4 or .5; the 74 windows of look 109. Each window is scored by the average t of itself and its neighbours (starts within 2 minutes, ends one step away); the best score is taken, once.
+**Step 1, asked once.** (1) Nasdaq 2021-26 net above 0 in 2021-23 and in 2024-26, t >= 2 together. (2) DAX, FTSE, Nikkei CFDs at the same New York minutes, their own wild nights (never looked at): at least two of three net above 0 on 2013-26 pooled.
+**Step 2, the account,** as look 107 (size of the always-on Nasdaq, up = one more, down = step out), only if step 1 holds: batch 281's lines (money not below in any cell, funded -.5, three months -1, alive -.5 points at worst, average money at least +4%).
+Any line missed = not loaded, and the opening line is closed until there is new data.
