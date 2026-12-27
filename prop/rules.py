@@ -526,7 +526,7 @@ def cycle(connect, state, bst, now_min, today, ids, place):
             state['halted'] = dict(time=hm(now_min), why=rec.get('why') or 'day halted by the guard'); state.pop('flatten', None); event(dict(kind='guard', **state['halted'])); return True
         if TARGET_FLAT and flat_at_target(c, state, bst, now_min, place, eq): return True
         if not state.get('f3_trimmed'): trim_extra(c, state, bst, 'f3_extra', 'f3', now_min, place)   # 3rd Friday: before any core_out
-        if place and OPN.wanted(bst) and now_min < OPN.EXIT_MIN: OPN.adopt(c, state, now_min)
+        if place and OPN.wanted(bst): OPN.adopt(c, state, now_min)              # (asks the account only if an answer got lost at 09:28)
         if now_min >= OPN.EXIT_MIN and OPN.is_open(state):                 # the opening line: over at 09:40, before the book, seconds count
             if _CACHE.get('syms') is None: _CACHE['syms'] = rule_symbols(c.symbols()); _CACHE['sinfo'] = c.symbol_info([s['id'] for s in _CACHE['syms'].values()])
             OPN.finish(c, state, _CACHE['syms'], now_min, place)

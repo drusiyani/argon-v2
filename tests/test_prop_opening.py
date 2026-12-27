@@ -166,6 +166,15 @@ def test_the_program_starts_again_in_the_middle(day):
     for m in morning(T, s, b, 573): pass
     s = json.loads(json.dumps(s, default=str)); R._CACHE.clear()
     for m in range(575, 584): R.cycle(lambda: T, s, b, m, DAY, IDS, True); assert labels(T) == ([] if m < 580 else [('argon-core', 'BUY', 15)]), m
+def test_a_fill_that_shows_up_late_is_closed_all_the_same(day):
+    """the answer got lost at 09:28 and the ticket is only seen at 09:50: it goes at once"""
+    T, s, b = day; T.push, T.night = -20.0, -40.0; real, pos = T.market, T.positions; T.hide = False
+    def lost(*a, **k): r = real(*a, **k); T.pos[r['position']]['comment'] = k.get('comment', ''); T.hide = True; raise TimeoutError('no answer')
+    T.market = lost; T.positions = lambda: [p for p in pos() if not (T.hide and p.get('comment') == TID)]
+    for m in morning(T, s, b, 593):
+        if m == 575: T.market = real
+        if m == 589: T.hide = False
+    assert labels(T) == [('argon-core', 'BUY', 15)] and s['trades'][TID]['status'] == 'closed' and s['trades'][TID]['closed_at'] == '09:50'
 def test_the_guard_comes_first(day): T, s, b = day; con = lambda: T; R.before_the_open(con, s, b, 556, DAY, True); T.extra_upl = -.05 * 5000; R.before_the_open(con, s, b, 568, DAY, True); assert s.get('halted') and not T.pos and not K.is_open(s)
 def test_nothing_changes_when_it_is_off(day, monkeypatch):
     T, s, b = day; monkeypatch.setattr(R.OPN, 'ON', False); assert not any(R.open_due(s, b, m) for m in range(540, 580)); R.cycle(lambda: T, s, b, 580, DAY, IDS, True); assert labels(T) == [('argon-core', 'BUY', 15)] and 'opening' not in s
