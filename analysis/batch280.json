@@ -1,0 +1,340 @@
+{
+"prereg": "analysis/BATCH280_PREREG.md",
+"histories": 20000,
+"base": {
+"lock full": {
+"avg": 9261.461187038954,
+"mid": 3984.7434330557194,
+"first_year": 3042.4157166959944,
+"funded": 83.69,
+"in_3m": 68.565,
+"in_6m": 82.67,
+"alive": 24.93,
+"replaced_a_year": 8690.858539828767,
+"ladder": 134116.07892777928
+},
+"lock half": {
+"avg": 1988.331396409347,
+"mid": 412.34808939628783,
+"first_year": 997.334905311488,
+"funded": 70.165,
+"in_3m": 53.385000000000005,
+"in_6m": 67.83500000000001,
+"alive": 9.525,
+"replaced_a_year": 2247.8469577806823,
+"ladder": 34059.07209491649
+},
+"data full": {
+"avg": 14245.182496640391,
+"mid": 13369.5810714783,
+"first_year": 3626.24575752991,
+"funded": 88.505,
+"in_3m": 75.165,
+"in_6m": 87.855,
+"alive": 54.445,
+"replaced_a_year": 11690.469585145154,
+"ladder": 172221.65978378104
+},
+"data half": {
+"avg": 1734.645622541573,
+"mid": 351.09063414355103,
+"first_year": 829.6570112699314,
+"funded": 66.27,
+"in_3m": 51.28,
+"in_6m": 64.71000000000001,
+"alive": 12.255,
+"replaced_a_year": 1951.0796696307077,
+"ladder": 27017.865833982145
+}
+},
+"arms": {
+"(a) closing aside in the steps": {
+"lock full": {
+"avg": 9252.327523292017,
+"mid": 3993.739079970318,
+"first_year": 3042.8231932170042,
+"funded": 83.62,
+"in_3m": 68.55,
+"in_6m": 82.685,
+"alive": 24.88,
+"replaced_a_year": 8687.479872011418,
+"ladder": 133747.01442301
+},
+"lock half": {
+"avg": 1988.757562979184,
+"mid": 412.3486063164694,
+"first_year": 997.5277065062148,
+"funded": 69.94500000000001,
+"in_3m": 53.405,
+"in_6m": 67.61,
+"alive": 9.525,
+"replaced_a_year": 2258.647485508716,
+"ladder": 34393.24768079328
+},
+"data full": {
+"avg": 14284.271066546893,
+"mid": 13403.481558451613,
+"first_year": 3638.304213006921,
+"funded": 88.74499999999999,
+"in_3m": 75.77000000000001,
+"in_6m": 88.115,
+"alive": 54.505,
+"replaced_a_year": 11737.68416462145,
+"ladder": 172998.8756580328
+},
+"data half": {
+"avg": 1738.1440879837512,
+"mid": 412.2750827630714,
+"first_year": 832.5757092677383,
+"funded": 66.455,
+"in_3m": 51.625,
+"in_6m": 64.87,
+"alive": 12.385,
+"replaced_a_year": 1957.8329288599714,
+"ladder": 27346.732646253116
+}
+},
+"(b) opening aside": {
+"lock full": {
+"avg": 10141.1135733446,
+"mid": 4417.968459971717,
+"first_year": 3214.4617634007686,
+"funded": 83.81,
+"in_3m": 69.07,
+"in_6m": 82.905,
+"alive": 27.415,
+"replaced_a_year": 9291.497378066695,
+"ladder": 139703.896640917
+},
+"lock half": {
+"avg": 2089.392881648111,
+"mid": 412.35116722847533,
+"first_year": 1027.4808743691835,
+"funded": 69.765,
+"in_3m": 53.33,
+"in_6m": 67.595,
+"alive": 9.765,
+"replaced_a_year": 2339.546612035053,
+"ladder": 35378.17234263031
+},
+"data full": {
+"avg": 15382.45512879169,
+"mid": 14078.653285466518,
+"first_year": 3856.0481943458153,
+"funded": 88.915,
+"in_3m": 76.285,
+"in_6m": 88.26,
+"alive": 54.94,
+"replaced_a_year": 12591.505524474263,
+"ladder": 183976.73268521664
+},
+"data half": {
+"avg": 1849.8690098694603,
+"mid": 412.3085138534683,
+"first_year": 868.3734788933546,
+"funded": 66.635,
+"in_3m": 51.995000000000005,
+"in_6m": 65.205,
+"alive": 12.27,
+"replaced_a_year": 2083.455112149927,
+"ladder": 29325.050736523175
+}
+},
+"(c) both": {
+"lock full": {
+"avg": 10124.398806762958,
+"mid": 4399.934924818064,
+"first_year": 3213.354204553344,
+"funded": 83.78999999999999,
+"in_3m": 69.0,
+"in_6m": 82.875,
+"alive": 27.384999999999998,
+"replaced_a_year": 9289.366839732695,
+"ladder": 140371.8802550201
+},
+"lock half": {
+"avg": 2088.9224990073612,
+"mid": 412.3519709743231,
+"first_year": 1029.825879461589,
+"funded": 69.5,
+"in_3m": 53.300000000000004,
+"in_6m": 67.30000000000001,
+"alive": 9.745,
+"replaced_a_year": 2356.2247874885356,
+"ladder": 35890.852127224905
+},
+"data full": {
+"avg": 15514.930107098437,
+"mid": 14171.680242356004,
+"first_year": 3903.199833148115,
+"funded": 89.4,
+"in_3m": 77.10000000000001,
+"in_6m": 88.775,
+"alive": 55.084999999999994,
+"replaced_a_year": 12620.774655727007,
+"ladder": 185590.06037234247
+},
+"data half": {
+"avg": 1855.2450008084804,
+"mid": 412.311534135993,
+"first_year": 870.3412448412083,
+"funded": 66.95,
+"in_3m": 52.12,
+"in_6m": 65.48,
+"alive": 12.395,
+"replaced_a_year": 2098.565090040152,
+"ladder": 29534.332694829624
+}
+}
+},
+"lines": {
+"(a) closing aside in the steps": {
+"money": false,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 0.1,
+"PASSES": false
+},
+"(b) opening aside": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 7.3,
+"PASSES": true
+},
+"(c) both": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 7.6,
+"PASSES": false
+}
+},
+"attack": {
+"1 bp dearer a trip": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 6.3,
+"PASSES": false
+},
+"a minute late": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 7.1,
+"PASSES": false
+},
+"two thirds of the edge": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 5.3,
+"PASSES": false
+},
+"strongest half of the line": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 6.0,
+"PASSES": true
+},
+"strongest fifth of the line": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 7.0,
+"PASSES": true
+},
+"push without the 6.5 bp line": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 7.6,
+"PASSES": false
+},
+"other draws": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 7.6,
+"PASSES": true
+},
+"blocks of 5 days": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 6.6,
+"PASSES": true
+},
+"blocks of 63 days": {
+"money": true,
+"funded": false,
+"in_3m": true,
+"alive": true,
+"average": 12.7,
+"PASSES": false
+},
+"three years": {
+"money": true,
+"funded": true,
+"in_3m": true,
+"alive": true,
+"average": 8.5,
+"PASSES": true
+}
+},
+"sums": {
+"lockbox2010 _night_c_t": [
+64.8,
+32.4,
+2.001
+],
+"lockbox2010 _night_c_t_a": [
+65.4,
+32.4,
+2.02
+],
+"lockbox2010 _night_c_t_b": [
+66.1,
+32.3,
+2.043
+],
+"lockbox2010 _night_c_t_c2": [
+66.6,
+32.3,
+2.062
+],
+"databento _night_c_t": [
+81.3,
+35.3,
+2.305
+],
+"databento _night_c_t_a": [
+82.0,
+35.2,
+2.329
+],
+"databento _night_c_t_b": [
+83.7,
+35.3,
+2.373
+],
+"databento _night_c_t_c2": [
+84.4,
+35.2,
+2.396
+]
+}
+}
