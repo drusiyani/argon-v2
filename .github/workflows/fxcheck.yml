@@ -1,0 +1,21 @@
+name: One-off analysis - the currency program's first day against another broker's prices (look 116)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - run: |
+          mkdir -p /tmp/fx116; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          dl() { for i in 1 2 3; do npx -y dukascopy-node -i $0 -from 2026-11-25 -to 2026-12-29 -t m1 -f csv -v true -dir /tmp/fx116 -r 3 >/dev/null 2>&1 && return 0; sleep 10; done; echo "FAILED $0"; }
+          export -f dl; for s in eurusd gbpusd usdjpy usdcad eurjpy audusd usdchf eurgbp nzdusd eurchf euraud gbpjpy cadjpy chfjpy gbpaud gbpcad eurcad; do echo $s; done | xargs -P 6 -I{} bash -c 'dl' {}
+          ls /tmp/fx116 | wc -l; python analysis/look116.py | cut -c1-1200
