@@ -1,45 +1,28 @@
 {
- "date": "2026-12-23",
- "done": true,
+ "date": "2026-12-28",
+ "done": false,
  "trades": {
-  "quantlab|NQ|2026-12-23|575|5": {
-   "id": "quantlab|NQ|2026-12-23|575|5",
+  "quantlab|NQ|2026-12-28|575|5": {
+   "id": "quantlab|NQ|2026-12-28|575|5",
    "sym": "NQ",
-   "side": 1,
+   "side": -1,
    "entry_time": "09:35",
-   "entry": 27780.19,
-   "stop": 27725.19,
-   "risk_pts": 55.0,
+   "entry": 28067.45,
+   "stop": 28120.19,
+   "risk_pts": 52.74,
    "first_seen": "09:35",
    "tries": 1,
-   "offset": 290.48,
-   "entry_cash": 27489.72,
-   "stop_cash": 27434.72,
-   "units": 0.7611,
-   "volume": 76,
-   "price_at_signal": 27489.35,
-   "size_note": "sized off the 55.6-point stop, not 55.0",
-   "status": "closed",
-   "position": 5736018,
-   "opened_at": "09:35",
-   "late_min": 0,
-   "fill": 27488.17,
-   "slip_pts": -1.55,
-   "slip_R": -0.028,
-   "vanished": 0,
-   "closed_at": "11:51",
-   "close_reason": "Argon exited 11:50 at 27909.40",
-   "exit_fill": 27616.08,
-   "exit_slip_pts": 2.84
+   "status": "skipped",
+   "reason": "the opening candle did not break the overnight range (b205)"
   }
  },
  "carried": [],
  "watch": false,
- "vxn_mult": 0.9357,
- "core_w": 1.068722,
+ "vxn_mult": 0.8685,
+ "core_w": 1.1514,
  "fastbook": {
   "ok": true,
-  "day": "2026-12-23",
+  "day": "2026-12-28",
   "picks": {
    "2026-10": {
     "quantlab": 1,
@@ -54,29 +37,38 @@
     "noiseband": 1
    }
   },
-  "why": "ok (morning check)"
+  "why": "ok"
  },
  "f3_trimmed": true,
+ "night": {
+  "day": "2026-12-28",
+  "bars": 925,
+  "hi": 27940.99,
+  "lo": 27596.21,
+  "close": 27802.18,
+  "half": 1,
+  "side": -1,
+  "out": false
+ },
  "sizing": {
-  "risk_pct": 0.842,
+  "risk_pct": 0.782,
   "notes": [
    "no vol brake in the steps",
-   "VXN x0.94"
+   "VXN x0.87"
   ]
  },
  "last": {
-  "at": "15:55:02",
-  "last_min": "15:54",
+  "at": "12:46:02",
+  "last_min": "12:45",
   "trades": 1,
   "open": 0,
   "changed": 0,
   "secs": {
    "guard": 0.1,
-   "book": 1.7,
+   "book": 1.2,
    "orders": 0.0,
-   "bar_wait": 0.6
+   "bar_wait": 0.0
   },
   "fast": true
- },
- "core_off": null
+ }
 }
