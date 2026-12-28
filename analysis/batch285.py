@@ -2,6 +2,7 @@
 import os, sys, re, io, glob, json, time, zipfile, warnings, urllib.request, urllib.parse
 import numpy as np, pandas as pd
 warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); CMD = (sys.argv[1:] or ['old'])[0]; HD, DK, DKA = os.environ.get('HD_DIR', '/tmp/hd'), os.environ.get('DK_DIR', '/tmp/dk'), os.environ.get('DK_ASK', '/tmp/dka')
+CLOCK = 'America/New_York'                                      # look 114: these old files run on New York's own clock (summer time included), not on EST all year as HistData's page says
 COST = dict(eurusd=.54, eurjpy=1.02, usdjpy=.62); H = {'H1 EURUSD sold 06:30-08:00 New York': ('eurusd', 'America/New_York', 390, 480, -1), 'H2 EURJPY bought 11:00-16:50 New York': ('eurjpy', 'America/New_York', 660, 1010, 1), 'H3 USDJPY sold 09:55-11:25 Tokyo': ('usdjpy', 'Asia/Tokyo', 595, 685, -1)}
 def fetch():
     os.makedirs(HD, exist_ok=True); UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'}
@@ -17,7 +18,7 @@ def hist(s):
     X = []
     for f in sorted(glob.glob(f'{HD}/{s}_*.zip')):
         z = zipfile.ZipFile(f); n = [q for q in z.namelist() if q.endswith('.csv')][0]; q = pd.read_csv(io.BytesIO(z.read(n)), sep=';', header=None, names=['t', 'o', 'h', 'l', 'c', 'v']); X.append(q)
-    X = pd.concat(X); t = (pd.to_datetime(X.t, format='%Y%m%d %H%M%S').dt.tz_localize('Etc/GMT+5').dt.tz_convert('UTC') - pd.Timestamp(0, tz='UTC')) // pd.Timedelta(minutes=1); return pd.Series(np.log(X.c.to_numpy(float)) * 1e4, t.to_numpy()).groupby(level=0).last()
+    X = pd.concat(X); t = (pd.to_datetime(X.t, format='%Y%m%d %H%M%S').dt.tz_localize(CLOCK, ambiguous='NaT', nonexistent='NaT').dt.tz_convert('UTC') - pd.Timestamp(0, tz='UTC')) // pd.Timedelta(minutes=1); X = X[t.notna().to_numpy()]; t = t.dropna().astype('int64'); return pd.Series(np.log(X.c.to_numpy(float)) * 1e4, t.to_numpy()).groupby(level=0).last()
 def duka(s):
     R = []
     for d in (DK, DKA):

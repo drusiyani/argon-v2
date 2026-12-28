@@ -8,3 +8,6 @@ Written 28 Dec 2026, 20:59 UTC, before any Gotobi number of 2000-2004. Batch 285
 **Reading, fixed now.** HOLDS: R a year above 0 with t >= 1.65. WARNS: 0 or less. Between: silent.
 Read only: out at 10:30 (the rule until 27 Dec); ordinary weekdays; every year; the second source.
 **What follows.** Nothing by itself: the leg's 21 years since 2005 are closer to today than these five. HOLDS is told to Dru as 26 years instead of 21; WARNS is told as plainly.
+
+---
+**Correction, 28 Dec 2026, 21:21 UTC, before any corrected number.** The first run (silent: +.64 R a year, t .2) read the old files with a clock that is one hour off in summer (look 114, see batch 285): on those days it sold at 08:55 Tokyo, before the fixing, not at 09:55. It does not count. Same rule, same reading, run once more with the clock put right.

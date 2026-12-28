@@ -11,3 +11,6 @@ Written 28 Dec 2026, 20:57 UTC, after batch 285's result and before any account 
 3. attacks, money not below the reference in either era: twice the cost (1.08 bp); in and out one minute late; other draws of the made-up histories.
 **Read only:** the same with H1's edge gone (it then only costs money: what a wrong belief would cost); its correlation with the always-on Nasdaq, the trend tickets, the currency tickets and Tokyo; its worst day and its deepest hole at 1x; its years.
 **Pass** = 1, 2 and 3. A pass is an offer to Dru, first days as watching only. A fail closes H1.
+
+---
+**Correction, 28 Dec 2026, 21:21 UTC.** The first paragraph rests on batch 285's first run, whose clock was one hour off in summer (look 114). The account's numbers here come from other files (Dukascopy, UTC) and are not touched, but this batch only counts if H1 also holds on 2000-2004 with the right clock.
