@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-28T21:37:11Z",
+ "updated": "2026-12-28T21:45:59Z",
  "state": "found",
- "headline": "Euro hour holds",
+ "headline": "b288 running",
  "found": [
   {
    "batch": 286,
@@ -17,8 +17,13 @@
   }
  ],
  "queue": 0,
- "tested": 287,
+ "tested": 288,
  "recent": [
+  {
+   "batch": 288,
+   "name": "Rand, krone, zloty",
+   "result": "running"
+  },
   {
    "batch": 287,
    "name": "Tokyo, 2000-04",
@@ -113,13 +118,8 @@
    "batch": 269,
    "name": "Four other opens",
    "result": "failed"
-  },
-  {
-   "batch": 268,
-   "name": "Opening, prices only",
-   "result": "passed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
- "gmail_after": "2026-12-28T15:29:22Z"
+ "gmail_after": "2026-12-28T21:23:50Z"
 }
