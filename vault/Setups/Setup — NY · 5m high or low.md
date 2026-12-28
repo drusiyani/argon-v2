@@ -1,6 +1,6 @@
 ---
 type: setup
-examples: 42
+examples: 47
 taken: 0
 ---
 # Setup — NY · 5m high or low
@@ -10,10 +10,10 @@ taken: 0
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 42 | 26% | -9.67R | -0.23R |
+| all examples | 47 | 30% | -8.29R | -0.18R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 10 (+1.03R), S&P 500 6 (-5.07R), the Dow 16 (-1.63R), the Russell 2000 10 (-4.00R).
+By market: Nasdaq 10 (+1.03R), S&P 500 11 (-3.69R), the Dow 16 (-1.63R), the Russell 2000 10 (-4.00R).
 
 ## Trades taken
 
