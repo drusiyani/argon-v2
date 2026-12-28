@@ -1,0 +1,10 @@
+# Batch 287: the live Tokyo trade on the years nobody has opened (2000-2004)
+
+Written 28 Dec 2026, 20:59 UTC, before any Gotobi number of 2000-2004. Batch 285 has shown the same minutes for **every** weekday (+.03 bp before cost on HistData, +1.44 on Dukascopy); Gotobi days alone have not been looked at.
+
+**Why.** Dru asked tonight how much of the strategy is overfitted and wants strategies "without overfitting". The Tokyo trade (USDJPY sold at the 09:55 Tokyo fixing on Gotobi days, stop a quarter of a daily range, since 28 Dec out at 11:25) was tested on 2005-2026. These five years are an exam it has never sat.
+**Data.** As batch 285: HistData.com one-minute bids from 30 May 2000 to 2004; second source Dukascopy middle, May 2003-2004.
+**The rule, exactly as live:** days = 5, 10, 15, 20, 25, 30 (last day of February), moved back to the last working day before a weekend or a Japanese holiday; sold at the last price before 09:55, stop .25 x ATR14 of UTC days without Sundays, watched on minute closes, out at 11:25; .6 bp a trade; 1% of the account at the stop, so everything in R.
+**Reading, fixed now.** HOLDS: R a year above 0 with t >= 1.65. WARNS: 0 or less. Between: silent.
+Read only: out at 10:30 (the rule until 27 Dec); ordinary weekdays; every year; the second source.
+**What follows.** Nothing by itself: the leg's 21 years since 2005 are closer to today than these five. HOLDS is told to Dru as 26 years instead of 21; WARNS is told as plainly.
