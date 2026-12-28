@@ -2378,3 +2378,12 @@ Numbers 283-289 are free for the main session; the 3-hourly lab keeps 170-179.
 - The always-on Nasdaq booked at the day's end only when that turns the day into one of the 3 profitable days, instead of every day: the wait for those days is only 2 to 3% of the Step's days (leak finder) and the cost of trading the core is a thin slice (b115), so too small to measure; not run.
 - The trend ticket on the DAX on days when the US market is shut (the bot is idle then): some nine days a year and a signal on only part of them, so no power, and the night's side on other stock markets did not hold (b258); not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+**Gemini ideas not run (28 Dec, 03:46 UTC):** one new email (03:33 UTC, "none this pass"): no ideas offered, a recap of the 00:46 UTC lab run.
+
+**Lab ideas considered (28 Dec, 03:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, with the Tokyo trade out at 11:25; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the notes on b110, b217, b231, b235, b237 and look 108):**
+- The closing ticket only on days when the Nasdaq is at least 1% away from yesterday's close (leveraged funds must then trade with the day's move before the close): a clear forced buyer or seller, but 2021-26 is used up for the last ten minutes (b231, b235, b237), so nothing unseen is left to confirm it; not run.
+- With the day's move on the Nikkei into Tokyo's own close (leveraged Nikkei funds do the same there): b217 already searched the whole day on the indices, follow and fade, at the account's costs and failed, and Tokyo moved its close from 15:00 to 15:30 in November 2024, so the minute itself changed inside the confirming years; not run.
+- Gold around Shanghai's morning price setting (10:15 Beijing, Chinese buyers meet there): as far as I know it only began in April 2016, after the ranking years start, nothing says beforehand which way gold should go, and b217 already searched gold's whole day; not run.
+- The always-on position in the Dow instead of the Nasdaq while the Nasdaq's expected swing is unusually far above the S&P 500's (calmer nights in the steps): a new switch on the blend with another index that made less money everywhere (b110), and the size already shrinks when the VXN is high; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
