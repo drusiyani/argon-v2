@@ -2396,3 +2396,12 @@ Numbers 283-289 are free for the main session; the 3-hourly lab keeps 170-179.
 - The always-on Nasdaq out from 08:29 to 08:31 on the mornings of the US jobs report (no jump against a new account): some twelve mornings a year, no historical release calendar in the repo, a round trip each time for a jump with no known side, and look 77 found the moves after such jumps unsteady; not run.
 - No currency ticket at 10:00 New York on days when large currency options run out at that hour (their hedging can hold the price in place): it needs the size and level of those options, which we do not have for either era, and b247 found the same share of a push comes back whatever the pair, the crowd or the size; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+**Gemini ideas not run (28 Dec, 09:46 UTC):** one new email (09:22 UTC, "none this pass"): no ideas offered, a recap of the 06:46 UTC lab run.
+
+**Lab ideas considered (28 Dec, 09:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, with the Tokyo trade out at 11:25; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the notes on b159, b242 to b247 and b278, look 47, the test on the account's own past quotes):**
+- No currency ticket when the same pair was pushed the same way at the same minute the day before (a big order worked over several days should not come back): a clear reason, but one more split of the same pushes after b245 to b247 kept none, and every year it could be judged on has been seen; not run.
+- Currency tickets back to a smaller size by themselves if the first 60 real fills cost more than the test assumed: a sound thing to watch from 29 December, but history has no fills of ours, so no batch can judge it; it is a watch for Dru and the main session, not a strategy test; not run.
+- The currency machine learns the Swiss franc pairs only from after January 2015 (the central bank held the franc to the euro until then, so the old minutes mislead): it could only change the tickets of 2015 to 2020; the five years the live bot learns from no longer reach back that far, so nothing would change for the account; not run.
+- The Tokyo trade left out when the US was on holiday the day before (importers' dollar orders may shift by a day): only a handful of such fix days a year; no power; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
