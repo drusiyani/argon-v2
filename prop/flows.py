@@ -1,4 +1,4 @@
-"""Currency tickets at the flow minutes (batches 239 to 243, 25 Dec 2026). First day: MODE = 'watch' (no orders).
+"""Currency tickets at the flow minutes (batches 239 to 243, 25 Dec 2026). 28 Dec: watched; from 29 Dec: real orders.
 
 At a few set minutes of the day (fixes, settlements, session ends) big orders push a currency pair further than the news does, and part of the push comes back within ten minutes.
 A machine picks those minutes every 1 January from the five years before (analysis/walkmin.py -> prop/flow_minutes.json). At such a minute:
@@ -16,7 +16,7 @@ import os, sys, json, math, time, select, traceback, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
 from bot import is_flow, FLOW_LABEL as LABEL
-MODE = 'watch'                                           # 'trade' (real orders, a third of the tested size) from Tuesday 29 Dec if Monday's log is right
+MODE = 'trade'                                           # real orders, a third of the tested size, from Tuesday 29 Dec 2026 (Monday's six minutes on time, 17 pairs, same pushes as another broker's prices: look 116)
 LEV = {'step1': 1.0, 'step2': 1.0, 'funded': 1.0}        # times the account a ticket; the test is on 3.0 (batch 243). 1.0 = the first weeks, to see real fills
 GOLD = 0.0; MAX_LEV = 4.5; STOP_BP = 30.0; HOLD_S = 600; TIMES = 2.0; MIN_PUSH = 1.5; MIN_EDGE = 0.5; DAYS = 20; MIN_DAYS = 10; DAY_SKIP = 0.025; MAX_SPREAD = 4.0; LEAD_S = 0.35; SLIP = 0.1
 # GOLD: the share of a currency ticket a gold ticket gets; tested at 0.5, off here: worth 1% a year at most, nothing on this account's own quotes (40 tickets, -0.1 bp each), and the machine picks no gold minute for 2027
