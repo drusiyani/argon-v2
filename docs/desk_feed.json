@@ -9,154 +9,98 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-24",
-  "made_at": "08:50",
+  "date": "2026-12-28",
+  "made_at": "08:51",
   "late": false,
   "ai": {
-   "size": 0.5,
-   "trend_probability": 25.0,
-   "veto": null,
-   "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
+   "size": 0.0,
+   "trend_probability": 45.0,
+   "veto": "breaking_unscheduled_event",
+   "reason": "Several Reuters and CNBC reports describe a US military strike on Cuba that is still unfolding, with airspace closed and Russia condemning it, which fits the allowed breaking-event veto. Without it, a compressed 0.49 range ratio and a stretched 5-day RSI of 77 after a 3.2% rally would point to fading moves, against the possible momentum from the news shock."
   },
-  "dumb_size": 1.0,
-  "ai_size_used": 0.5,
+  "dumb_size": 0.5,
+  "ai_size_used": 0.0,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 25.2,
-   "size": 0.5,
+   "trend_probability": 47.5,
+   "size": 0.0,
    "members": {
     "claude": {
-     "trend_probability": 20.0,
+     "trend_probability": 50.0,
      "size": 0.0,
-     "reason": "Nearly every anti-momentum condition is present: RSI5 at 85.7 after a 7.2% five-day rally, VIX at the 19th percentile, below-average ranges, a tiny overnight range, no catalyst, and a thin, likely shortened Christmas Eve session. My recent 0.5x chop calls still lost money, so sitting out is the better choice today."
+     "reason": "Several Reuters and CNBC headlines report a US military attack on Cuba this morning, followed by an airspace closure and a Russian condemnation. That is an unscheduled event still unfolding, so the allowed veto applies. On the numbers alone, the compressed prior range (0.49x average) and stretched RSI5 of 77 would lean chop, while the news shock leans trend, which leaves odds near a coin flip."
     },
     "gemini": {
-     "trend_probability": 26.0,
-     "size": 0.5,
-     "reason": "Every checklist indicator favors mean-reverting chop: VIX is in its 19th percentile, recent and overnight ranges are compressed, RSI5 is severely extended at 85.7 after a 7.2% five-day rally, and there are no scheduled catalysts in thin holiday trading. Given my weak historical hit rate (36%) and the high payoff skew of unexpected trend days, reducing size to 0.5x is preferable to a full skip."
+     "trend_probability": 50.0,
+     "size": 0.0,
+     "reason": "Multiple morning reports confirm an unfolding U.S. military strike on Cuban targets and subsequent airspace closure, triggering the breaking_unscheduled_event veto. Aside from the geopolitical shock, stretched technicals (77 RSI-5 after a 3.24% rally and a 0.49 range ratio) conflict with potential news-driven volatility, leaving trend probability near 50%."
     },
     "gpt": {
-     "trend_probability": 30.0,
-     "size": 0.5,
-     "reason": "Low VIX, subdued recent and overnight ranges, and a steep five-day rally with RSI5 at 85.7 favor chop, with no tracked scheduled catalyst for sustained movement. My weak forecasting calibration and the cost of missing strong trend days favor half-size rather than a full skip."
+     "trend_probability": 45.0,
+     "size": 0.0,
+     "reason": "Supplied reports of U.S. strikes on Cuba, airspace closures and immediate international repercussions indicate an unfolding unscheduled event, warranting a veto. Compressed ranges and a stretched rally otherwise favor chop, but the geopolitical shock and weak forecasting record keep trend confidence near neutral."
     },
     "kimi": {
-     "trend_probability": 25.0,
-     "size": 0.5,
-     "reason": "The extended five-day rally (RSI5 85.7), low VIX, subdued ranges, flat overnight trade, and lack of catalysts strongly favor chop. Reduced size is preferable to skipping entirely given the possibility of missing occasional large trend days."
+     "trend_probability": 45.0,
+     "size": 0.0,
+     "reason": "Multiple reports describe a U.S. attack on Cuban military targets with airspace closed and international fallout still unfolding, so the permitted breaking-event veto applies. The compressed prior range and elevated RSI otherwise argue against a high-conviction trend call."
     }
    }
   },
   "random_size": 1.5,
   "headlines": [
-   "[Yahoo Finance, Thu 08:26] Exchange-Traded Funds, Equity Futures Edge Higher Pre-Bell Thursday Amid Holiday-Shortened Week",
-   "[MarketWatch, Thu 08:15] Is it fair to ask a family member for a loan right before Christmas?",
-   "[CNBC (Finnhub), Thu 08:00] Business is booming in the year-round Christmas town",
-   "[Reuters (Finnhub), Thu 07:11] Oil steadies as Trump eases Iran fears amid tanker attacks - Reuters",
-   "[Yahoo Finance, Thu 08:20] Is HPE Stock Paying You Enough For Its Swings?",
-   "[MarketWatch, Thu 08:15] The stock market hasn\u2019t bottomed yet. Here\u2019s why I\u2019m buying anyway."
+   "[Yahoo Finance, Mon 08:30] How Would Cheap Cummins Stock Fit Your Portfolio?",
+   "[MarketWatch, Mon 08:45] My daughter, 39, earns $115,000, lives rent-free \u2014 and has $30,000 for retirement. Is it too late to catch up?",
+   "[Reuters (Finnhub), Mon 08:06] Stocks dip on chip worries; US attack on Cuba boosts dollar - Reuters",
+   "[CNBC (Finnhub), Mon 08:00] Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+   "[Yahoo Finance, Mon 08:26] Why Corning (GLW) Rebound History May Not Help",
+   "[MarketWatch, Mon 08:30] What student loan borrowers should be watching in 2027"
   ],
   "council": {
    "members": {
     "claude": {
-     "trend_probability": 25.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Every checklist item points to chop: RSI5 is 85.7 after a 7.2% five-day rally, VIX is low (19th percentile), the overnight range is tiny (0.27x average), nothing is scheduled, and trade is thin on what is likely a holiday-shortened Christmas Eve session. Size is reduced rather than zero because my record on low-probability calls is mixed."
+     "trend_probability": 45.0,
+     "size": 0.0,
+     "veto": "breaking_unscheduled_event",
+     "reason": "Several Reuters and CNBC reports describe a US military strike on Cuba that is still unfolding, with airspace closed and Russia condemning it, which fits the allowed breaking-event veto. Without it, a compressed 0.49 range ratio and a stretched 5-day RSI of 77 after a 3.2% rally would point to fading moves, against the possible momentum from the news shock."
     },
     "gemini": {
-     "trend_probability": 18.0,
+     "trend_probability": 35.0,
      "size": 0.0,
-     "veto": null,
-     "reason": "Every anti-momentum condition is present today: an extreme 5-day rally (+7.21%, RSI5 at 85.7) puts dealers deeply in long-gamma territory where moves fade, while VIX sits at the 19th percentile (15.47) with a tiny overnight range (0.27x average). Combined with no scheduled catalysts and thin pre-Christmas holiday trading, chop and losing momentum trades are clearly much more likely than on a normal day."
+     "veto": "breaking_unscheduled_event",
+     "reason": "Vetoing the day due to an unfolding unscheduled geopolitical event as the U.S. launches military strikes on Cuba and closes airspace just ahead of the open. Additionally, the quantitative backdrop favors chop and mean reversion with a stretched 5-day RSI of 77.0, a compressed prior-day range ratio of 0.49, and a subdued VIX at 17.03."
     },
     "gpt": {
-     "trend_probability": 32.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low-percentile VIX, below-average ranges, and an extended five-day rally favor chop, with no tracked scheduled catalyst for sustained movement. Weak historical calibration and the cost of missing occasional strong trends favor reduced exposure rather than a full-day skip."
+     "trend_probability": 50.0,
+     "size": 0.0,
+     "veto": "breaking_unscheduled_event",
+     "reason": "Reports of fresh U.S. strikes on Cuba and subsequent airspace closure indicate an unfolding unscheduled military event, triggering the permitted veto. News-driven volatility could support momentum, but the compressed prior range, elevated RSI, and weak forecast calibration limit confidence in sustained trending."
     },
     "kimi": {
-     "trend_probability": 27.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low VIX, subdued recent and overnight ranges, and an overbought 7.2% five-day rally favor mean reversion rather than follow-through. With no scheduled catalyst and only priced-in holiday-thin news, chop is substantially more likely, though not enough to skip entirely."
+     "trend_probability": 65.0,
+     "size": 0.0,
+     "veto": "breaking_unscheduled_event",
+     "reason": "The U.S. attack on Cuban military targets is a breaking, still-unfolding geopolitical event with immediate airspace and international repercussions, so trading must be vetoed regardless of the otherwise mixed trend-day signals."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 25.5,
-   "size": 0.5
+   "trend_probability": 48.8,
+   "size": 0.0
   },
   "inputs": {
-   "vix": 15.47,
-   "vix_1y_percentile": 19,
-   "range_ratio": 0.85,
-   "rsi5": 85.7,
-   "overnight_change_pct": 0.03,
+   "vix": 17.03,
+   "vix_1y_percentile": 43,
+   "range_ratio": 0.49,
+   "rsi5": 77.0,
+   "overnight_change_pct": -0.77,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
   }
  },
  "daytype_history": [
-  {
-   "date": "2026-11-11",
-   "made_at": "08:47",
-   "late": false,
-   "ai": {
-    "size": 1.0,
-    "trend_probability": 52.0,
-    "veto": null,
-    "reason": "Supportive signals are elevated VIX (66th percentile), a modest 5-day selloff (dealers possibly short gamma), and an AI-earnings catalyst behind a 1.9% gap. These are offset by compressed ranges (0.73 yesterday, 0.68 overnight), no scheduled macro events, and a large gap that may already price in th"
-   },
-   "dumb_size": 0.5,
-   "ai_size_used": 1.0,
-   "shadow": true,
-   "council_r2": {
-    "counted": false,
-    "trend_probability": null,
-    "size": null,
-    "members": {}
-   },
-   "random_size": 1.0,
-   "headlines": [
-    "[Yahoo Finance, Wed 08:14] US Stock Market Today: S&P 500 Futures Rebound On Stubborn Inflation Higher-For-Longer Risk",
-    "[Yahoo Finance, Wed 08:01] Stock Futures Rise Amid CoreWeave's Strong Financial Results",
-    "[Yahoo Finance, Wed 08:00] Why a Surge in Put Buying Could Be Bullish for Stocks",
-    "[Yahoo Finance, Wed 07:46] If I Were in My 20s, I'd Buy This AI ETF After Its Recent Crash and Hold It Forever",
-    "[Yahoo Finance, Wed 06:20] Healthcare Just Hit a Record Lead Over Tech. 3 Things Could Shrink It",
-    "[Yahoo Finance, Wed 08:28] Why You Should Think About Bloom Energy Differently Now"
-   ],
-   "council": {
-    "members": {
-     "claude": {
-      "trend_probability": 52.0,
-      "size": 1.0,
-      "veto": null,
-      "reason": "Supportive signals are elevated VIX (66th percentile), a modest 5-day selloff (dealers possibly short gamma), and an AI-earnings catalyst behind a 1.9% gap."
-     },
-     "gemini": null,
-     "gpt": null,
-     "deepseek": null
-    },
-    "answered": 1,
-    "counted": false,
-    "trend_probability": null,
-    "size": null
-   },
-   "inputs": {
-    "vix": 18.39,
-    "vix_1y_percentile": 66,
-    "range_ratio": 0.73,
-    "rsi5": 43.3,
-    "overnight_change_pct": 1.9,
-    "calendar": [
-     "nothing scheduled that Argon tracks"
-    ]
-   }
-  },
   {
    "date": "2026-11-12",
    "made_at": "08:46",
@@ -2588,6 +2532,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-28",
+   "made_at": "08:51",
+   "late": false,
+   "ai": {
+    "size": 0.0,
+    "trend_probability": 45.0,
+    "veto": "breaking_unscheduled_event",
+    "reason": "Several Reuters and CNBC reports describe a US military strike on Cuba that is still unfolding, with airspace closed and Russia condemning it, which fits the allowed breaking-event veto. Without it, a compressed 0.49 range ratio and a stretched 5-day RSI of 77 after a 3.2% rally would point to fading moves, against the possible momentum from the news shock."
+   },
+   "dumb_size": 0.5,
+   "ai_size_used": 0.0,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 47.5,
+    "size": 0.0,
+    "members": {
+     "claude": {
+      "trend_probability": 50.0,
+      "size": 0.0,
+      "reason": "Several Reuters and CNBC headlines report a US military attack on Cuba this morning, followed by an airspace closure and a Russian condemnation. That is an unscheduled event still unfolding, so the allowed veto applies. On the numbers alone, the compressed prior range (0.49x average) and stretched RSI5 of 77 would lean chop, while the news shock leans trend, which leaves odds near a coin flip."
+     },
+     "gemini": {
+      "trend_probability": 50.0,
+      "size": 0.0,
+      "reason": "Multiple morning reports confirm an unfolding U.S. military strike on Cuban targets and subsequent airspace closure, triggering the breaking_unscheduled_event veto. Aside from the geopolitical shock, stretched technicals (77 RSI-5 after a 3.24% rally and a 0.49 range ratio) conflict with potential news-driven volatility, leaving trend probability near 50%."
+     },
+     "gpt": {
+      "trend_probability": 45.0,
+      "size": 0.0,
+      "reason": "Supplied reports of U.S. strikes on Cuba, airspace closures and immediate international repercussions indicate an unfolding unscheduled event, warranting a veto. Compressed ranges and a stretched rally otherwise favor chop, but the geopolitical shock and weak forecasting record keep trend confidence near neutral."
+     },
+     "kimi": {
+      "trend_probability": 45.0,
+      "size": 0.0,
+      "reason": "Multiple reports describe a U.S. attack on Cuban military targets with airspace closed and international fallout still unfolding, so the permitted breaking-event veto applies. The compressed prior range and elevated RSI otherwise argue against a high-conviction trend call."
+     }
+    }
+   },
+   "random_size": 1.5,
+   "headlines": [
+    "[Yahoo Finance, Mon 08:30] How Would Cheap Cummins Stock Fit Your Portfolio?",
+    "[MarketWatch, Mon 08:45] My daughter, 39, earns $115,000, lives rent-free \u2014 and has $30,000 for retirement. Is it too late to catch up?",
+    "[Reuters (Finnhub), Mon 08:06] Stocks dip on chip worries; US attack on Cuba boosts dollar - Reuters",
+    "[CNBC (Finnhub), Mon 08:00] Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+    "[Yahoo Finance, Mon 08:26] Why Corning (GLW) Rebound History May Not Help",
+    "[MarketWatch, Mon 08:30] What student loan borrowers should be watching in 2027"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 45.0,
+      "size": 0.0,
+      "veto": "breaking_unscheduled_event",
+      "reason": "Several Reuters and CNBC reports describe a US military strike on Cuba that is still unfolding, with airspace closed and Russia condemning it, which fits the allowed breaking-event veto. Without it, a compressed 0.49 range ratio and a stretched 5-day RSI of 77 after a 3.2% rally would point to fading moves, against the possible momentum from the news shock."
+     },
+     "gemini": {
+      "trend_probability": 35.0,
+      "size": 0.0,
+      "veto": "breaking_unscheduled_event",
+      "reason": "Vetoing the day due to an unfolding unscheduled geopolitical event as the U.S. launches military strikes on Cuba and closes airspace just ahead of the open. Additionally, the quantitative backdrop favors chop and mean reversion with a stretched 5-day RSI of 77.0, a compressed prior-day range ratio of 0.49, and a subdued VIX at 17.03."
+     },
+     "gpt": {
+      "trend_probability": 50.0,
+      "size": 0.0,
+      "veto": "breaking_unscheduled_event",
+      "reason": "Reports of fresh U.S. strikes on Cuba and subsequent airspace closure indicate an unfolding unscheduled military event, triggering the permitted veto. News-driven volatility could support momentum, but the compressed prior range, elevated RSI, and weak forecast calibration limit confidence in sustained trending."
+     },
+     "kimi": {
+      "trend_probability": 65.0,
+      "size": 0.0,
+      "veto": "breaking_unscheduled_event",
+      "reason": "The U.S. attack on Cuban military targets is a breaking, still-unfolding geopolitical event with immediate airspace and international repercussions, so trading must be vetoed regardless of the otherwise mixed trend-day signals."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 48.8,
+    "size": 0.0
+   },
+   "inputs": {
+    "vix": 17.03,
+    "vix_1y_percentile": 43,
+    "range_ratio": 0.49,
+    "rsi5": 77.0,
+    "overnight_change_pct": -0.77,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2685,6 +2721,6 @@
    "updated": "2026-12-28T13:44Z"
   }
  },
- "checked": "2026-12-28 13:30 UTC",
- "updated": "2026-12-28 13:44 UTC"
+ "checked": "2026-12-28 13:45 UTC",
+ "updated": "2026-12-28 13:51 UTC"
 }
