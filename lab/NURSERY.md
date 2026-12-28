@@ -2,7 +2,7 @@
 
 Written 28 Dec 2026, 21:35 UTC (main session; Dru 19:52 UK: "do a heavy look for strategies without overfitting look deep and hard").
 
-After 287 batches every price up to December 2026 has been looked at from many sides. What is left on the shelf cannot be settled by one more look at the same years: that is how overfitting is made. So the near-misses are frozen here, to the minute, as their code stood at commit 6baa73bf, and are judged **only on prices from 29 December 2026 on**. Nothing here trades, nobody has to do anything for it.
+After 288 batches every price up to December 2026 has been looked at from many sides. What is left on the shelf cannot be settled by one more look at the same years: that is how overfitting is made. So the near-misses are frozen here, to the minute, as their code stood at commit 6baa73bf, and are judged **only on prices from 29 December 2026 on**. Nothing here trades, nobody has to do anything for it.
 
 | | Habit | Frozen as | Cost a trade | Tested mean after cost |
 |---|---|---|---|---|
