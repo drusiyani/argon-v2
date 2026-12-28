@@ -1,0 +1,36 @@
+name: One-off analysis - the account's small currencies (batch 288)
+run-name: "smallfx: ${{ inputs.script }} ${{ inputs.args }}"
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "analysis/<script>.py", required: true, default: "batch288"}
+      args: {description: "arguments", required: false, default: "run"}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas
+      - uses: actions/setup-node@v4
+        with: {node-version: "20"}
+      - id: c
+        uses: actions/cache@v4
+        with: {path: /tmp/smallfx, key: "smallfx-v1"}
+      - name: Free one-minute bars, bid and ask (Dukascopy; raw files stay in /tmp)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/smraw/bid /tmp/smraw/ask; npx -y dukascopy-node --version >/dev/null 2>&1 || true
+          for s in usdzar usdnok usdpln; do for y in $(seq 2008 2026); do for p in bid ask; do echo "$s $y $p"; done; done; done > /tmp/jobs
+          dl() { to="$(($2+1))-01-01"; [ "$2" = 2026 ] && to="2026-12-24"; for i in 1 2 3; do npx -y dukascopy-node -i $1 -from "$2-01-01" -to "$to" -t m1 -p $3 -f csv -v true -dir /tmp/smraw/$3 -r 3 >/dev/null 2>&1 && return 0; sleep 15; done; echo "FAILED $1 $2 $3"; }
+          export -f dl; xargs -P 8 -L 1 bash -c 'dl $0 $1 $2' < /tmp/jobs; ls /tmp/smraw/bid | wc -l; ls /tmp/smraw/ask | wc -l; du -sh /tmp/smraw
+          python analysis/batch288.py pack
+      - run: python analysis/${{ inputs.script }}.py ${{ inputs.args }} | cut -c1-1500
+      - run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/${{ inputs.script }}*.json; do [ -e "$f" ] && git add "$f"; done; git commit -qm "analysis: ${{ inputs.script }} results" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1

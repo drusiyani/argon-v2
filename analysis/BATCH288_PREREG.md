@@ -1,0 +1,12 @@
+# Batch 288: the rand, the krone and the zloty in their own working day
+
+Written 28 Dec 2026, 21:38 UTC, before any price of the three has been downloaded. Dru, 19:52 UK: "do a heavy look for strategies without overfitting look deep and hard".
+
+**Why these.** The account offers USDZAR, USDNOK and USDPLN, and no batch of the 287 has ever opened a price of them: every year is unseen. Two things make them worth one question. (1) Batches 285 to 287: a currency's own working day and the big fixings push it, that habit is 26 years old in the euro and the yen, and it is small there because those are the two most watched prices of the world. (2) In smaller currencies the same push should be larger (their own companies and funds need dollars in their own office hours: Breedon and Ranaldo 2013, for the big ones), and what they cost here is less than people think: 2.1 to 3.3 bp a round trip on the account's own ticks, against daily swings about twice the euro's.
+**Data.** Dukascopy one-minute bid and ask, 2008 to 24 December 2026; the price at a minute is the middle of the last close before it, at most five minutes old. **Cost of a trade** = half the account's own spread at the minute in and at the minute out (goldticks_specs_all.json, 16 to 22 December 2026, joined by straight lines over the New York day; 4 to 17 bp in the Tokyo night) + .4 commission + .1.
+
+**A. The theory as it stands, nothing chosen** (each on 2008-16 and on 2017-26): A1 the dollar bought at 08:00 and sold at 16:00 of Johannesburg, Oslo, Warsaw; A2 the dollar sold at 11:00 New York (London's fixing is over) and bought back at 16:45.
+**B. The day searched once, with an exam.** Clocks New York and the currency's own, starts every 15 minutes, held 60, 90, 120, 180, 240 or 360 minutes, bought or sold, Monday to Friday, nothing that touches 16:45 to 19:00 New York.
+CHOSEN on 2008-2016: after cost t >= 3, above 0 in 2008-11 and in 2012-16, in order of t, at most two a currency that do not overlap. The same choice in 200 worlds in which every day's sign is tossed (all windows of a currency together) says how many luck gives.
+ASKED ONCE of 2017-2026, each by itself: HOLDS = above 0 after cost with t >= 2, and above 0 in 2017-21 and in 2022-26.
+**Then** what holds goes into the account (1x, batch 289). If nothing is chosen, or nothing holds, the three are closed: no other hours, holds or limits. A pass is an offer to Dru, nothing goes near the live bot without his yes.
