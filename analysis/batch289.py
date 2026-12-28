@@ -5,7 +5,8 @@ import numpy as np
 warnings.filterwarnings('ignore'); A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); TMP = os.environ.get('B289_TMP', '/tmp/b289'); os.makedirs(TMP, exist_ok=True)
 FED = ('2005-02-02 2005-03-22 2005-05-03 2005-06-30 2005-08-09 2005-09-20 2005-11-01 2005-12-13 2006-01-31 2006-03-28 2006-05-10 2006-06-29 2006-08-08 2006-09-20 2006-10-25 2006-12-12 2007-01-31 2007-03-21 2007-05-09 2007-06-28 2007-08-07 2007-09-18 2007-10-31 2007-12-11 '
        '2008-01-22 2008-01-30 2008-03-18 2008-04-30 2008-06-25 2008-08-05 2008-09-16 2008-10-08 2008-10-29 2008-12-16 2009-01-28 2009-03-18 2009-04-29 2009-06-24 2009-08-12 2009-09-23 2009-11-04 2009-12-16 2010-01-27 2010-03-16 2010-04-28').split()
-SIZE = {'QuantLab': (.9, 2.5), 'trend': (.9, 8.), 'ATR': (.7, 8.), 'expiry': (.7, 8.)}
+SIZE = {'QuantLab': (.9, 2.5), 'trend': (.9, 8.), 'ATR': (.9, 8.), 'expiry': (.9, 8.)}       # corrected 28 Dec, after the first run: in the steps every ticket risks .9% (.7% is the funded size, not the ATR band's)
+if os.environ.get('SURPRISE') != '1': FED = [d for d in FED if d not in ('2008-01-22', '2008-10-08')]      # corrected too: nobody knew of these two Fed days the evening before, the bot would have traded them
 def one(s):
     import ql_look as Q, noisetrend as NTR, daytens as DT, batch281 as b1, batch280 as b0, batch235 as b5
     c = Q.c; c.FOMC |= set(FED); c.SL.update(RTY=.1); c.COST.update(RTY=.3); era = c.DATA; sp = lambda e, r: Q.SPREAD * e / r; net = lambda t: t['gross'] - t['cost'] - sp(t['entry'], t['risk_pts'])

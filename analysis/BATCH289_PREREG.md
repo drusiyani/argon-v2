@@ -15,3 +15,8 @@ Written 28 Dec 2026, 23:15 UTC. Dru, 23:08 UK: "yh nd look harder" (yes to the p
 - Read only: every rule alone, QuantLab inside the range, years, 2008 alone, the S&P 500's and the Russell's own tickets, the always-on Nasdaq at its VXN weight after financing, the whole mix (yearly result, worst day, deepest hole, Sharpe).
 
 **What follows.** A or B HOLDS: said to Dru as what it is, five more years. A or B WARNS: said just as plainly, and what it means for 2027 (a smaller expected edge), but nothing is switched off by itself, since the sixteen years after it are nearer to today. What holds in C goes to the account test (batch 290). Nothing gets bigger, nothing goes near the live bot without his yes.
+
+---
+**Result, 28 Dec 2026, 23:25 UTC (first run), and two corrections made after it (23:35 UTC).** The control: 2,338 common days, correlation .95, average .032 against .047% a day (limit: a third away, met narrowly), every habit the same size as on the futures: usable. **A HOLDS (t 2.26), B HOLDS (+.36R, t 2.6), in C only six o'clock HOLDS.**
+Corrections, neither changes a verdict: (1) the ATR band and the expiry short were weighted with .7% at the stop; that is the funded size, in the steps every ticket risks .9%. (2) The list of Fed days held two surprise meetings (22 January and 8 October 2008) that nobody could have known the evening before; the bot would have traded them, so now the test does too. With both: A +.095% a day, t 2.25, B +.37R, t 2.7.
+Made-up markets as a check of the programs (coin-toss prices through the same reader, eight worlds of three markets): the tickets lose 10% a year to costs, the night rule's difference is -.01R, every habit is worth 0: the pipeline does not make money by itself.
