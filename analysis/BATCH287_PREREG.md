@@ -11,3 +11,5 @@ Read only: out at 10:30 (the rule until 27 Dec); ordinary weekdays; every year; 
 
 ---
 **Correction, 28 Dec 2026, 21:21 UTC, before any corrected number.** The first run (silent: +.64 R a year, t .2) read the old files with a clock that is one hour off in summer (look 114, see batch 285): on those days it sold at 08:55 Tokyo, before the fixing, not at 09:55. It does not count. Same rule, same reading, run once more with the clock put right.
+
+Second clock check, 21:26 UTC (look 114): on New York's own clock the 08:30 and 10:00 jumps sit at their minute in all ten half-years (euro 10 of 10, yen 9 of 10), and against Dukascopy the best shift is 0 to 2 minutes in every month from August 2003 on. Dukascopy's May to July 2003 fit nothing at any shift within 13 hours: the second source starts in August 2003.

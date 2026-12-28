@@ -37,14 +37,14 @@ def st(v): v = v[np.isfinite(v)]; n = len(v); return (n, round(float(v.mean()), 
 def pair(P): e, j = P; k = e.index.intersection(j.index); return pd.Series(e.loc[k].to_numpy() + j.loc[k].to_numpy(), k)
 def old():
     out = dict(prereg='analysis/BATCH285_PREREG.md'); S = {'HistData bid, 2000-04': {s: hist(s) for s in ('eurusd', 'usdjpy')}}; d = {s: duka(s) for s in ('eurusd', 'usdjpy')}
-    if all(v is not None for v in d.values()): S['Dukascopy middle, May 2003-04'] = d
+    if all(v is not None for v in d.values()): S['Dukascopy middle, Aug 2003-04'] = d
     for nm, X in S.items():
-        X = dict(X, eurjpy=pair((X['eurusd'], X['usdjpy']))); L = {s: line(v[(v.index < 18413280)]) for s, v in X.items()}; D = pd.bdate_range('2000-05-30' if nm[0] == 'H' else '2003-05-05', '2004-12-31'); R = {}; tot = np.zeros(len(D)); print('\n##', nm, {s: (len(v), str(pd.Timestamp(int(v.index[0]) * 60, unit='s')), str(pd.Timestamp(int(v.index[-1]) * 60, unit='s'))) for s, v in X.items()})
+        X = dict(X, eurjpy=pair((X['eurusd'], X['usdjpy']))); L = {s: line(v[(v.index < 18413280)]) for s, v in X.items()}; D = pd.bdate_range('2000-05-30' if nm[0] == 'H' else '2003-08-01', '2004-12-31'); R = {}; tot = np.zeros(len(D)); print('\n##', nm, {s: (len(v), str(pd.Timestamp(int(v.index[0]) * 60, unit='s')), str(pd.Timestamp(int(v.index[-1]) * 60, unit='s'))) for s, v in X.items()})
         for h, (s, tz, a, b, sg) in H.items():
             r = sg * window(L[s], D, tz, a, b); net = r - COST[s]; tot += np.nan_to_num(net); nb = {f'{da:+d}/{db:+d}': st(sg * window(L[s], D, tz, a + da, b + db) - COST[s]) for da in (-30, -15, 0, 15, 30) for db in (-30, -15, 0, 15, 30) if (da, db) != (0, 0) and not (s == 'eurjpy' and db > 0)}; up = [v[1] > 0 for v in nb.values() if v[1] is not None]
             q = R[h] = dict(before=st(r), after=st(net), years={int(y): st(net[D.year == y]) for y in sorted(set(D.year))}, weekday={int(w): st(net[D.dayofweek == w])[1:] for w in range(5)}, neighbours_up=f'{sum(up)} of {len(up)}', neighbours=nb); print(h, 'before', q['before'], 'after', q['after'], '| neighbours above 0:', q['neighbours_up']); print('    years', q['years'], 'weekdays', q['weekday'])
         R['all three, one number a day'] = st(tot); print('all three', R['all three, one number a day']); out[nm] = R
-    a, b = out['HistData bid, 2000-04'], out.get('Dukascopy middle, May 2003-04'); out['verdict'] = {h: 'HOLDS' if a[h]['after'][1] > 0 and a[h]['after'][2] >= 1.65 and (b is None or b[h]['after'][1] > 0) else 'DEAD' if a[h]['before'][1] <= 0 else 'not confirmed' for h in H}; print('\nVERDICT', out['verdict']); json.dump(out, open(os.environ.get('J285', f'{A}/batch285.json'), 'w'), indent=0)
+    a, b = out['HistData bid, 2000-04'], out.get('Dukascopy middle, Aug 2003-04'); out['verdict'] = {h: 'HOLDS' if a[h]['after'][1] > 0 and a[h]['after'][2] >= 1.65 and (b is None or b[h]['after'][1] > 0) else 'DEAD' if a[h]['before'][1] <= 0 else 'not confirmed' for h in H}; print('\nVERDICT', out['verdict']); json.dump(out, open(os.environ.get('J285', f'{A}/batch285.json'), 'w'), indent=0)
 def luck(flips=300):
     sys.path.insert(0, A); import batch277 as z; z.load(); M = np.arange(0, 1440, z.STEP); rng = np.random.default_rng(285); nd = len(z.D); F = rng.choice([-1., 1.], (flips, nd)).astype(np.float32); best = np.zeros(flips); n = 0; real = []; W = {(s, {'America/New_York': 'NY', 'Asia/Tokyo': 'Tokyo'}[tz], a, b - a): h for h, (s, tz, a, b, sg) in H.items()}
     for s in z.T:

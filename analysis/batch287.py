@@ -22,6 +22,6 @@ def one(x, a):
     return out
 def main():
     out = dict(prereg='analysis/BATCH287_PREREG.md'); print('HistData bid'); out['HistData bid, 2000-04'] = a = one(z.hist('usdjpy'), '2000-06-20'); d = z.duka('usdjpy')
-    if d is not None: print('Dukascopy middle'); out['Dukascopy middle, May 2003-04'] = one(d, '2003-05-27')
+    if d is not None: print('Dukascopy middle'); out['Dukascopy middle, Aug 2003-04'] = one(d[d.index >= 17662320], '2003-08-22')
     q = a['Gotobi days, out 11:25']; out['verdict'] = 'WARNS' if q['R_a_year'] <= 0 else 'HOLDS' if q['t'] >= 1.65 else 'silent'; print('BATCH 287', out['verdict']); json.dump(out, open(os.environ.get('J287', f'{A}/batch287.json'), 'w'), indent=0)
 if __name__ == '__main__': main()
