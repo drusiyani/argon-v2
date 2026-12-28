@@ -1,0 +1,64 @@
+name: One-off analysis - the public one-minute archive 2005-2020 (batch 289 and after)
+run-name: "oanda: ${{ inputs.script }} ${{ inputs.steps }}"
+on:
+  workflow_dispatch:
+    inputs:
+      script: {description: "analysis/<script>.py", required: true, default: "batch289"}
+      steps: {description: "words given to the script one after the other, joined by +", required: false, default: "exam"}
+      control: {description: "1 = the futures and the archive's 2010-20 too", required: false, default: "0"}
+      one: {description: "1 = first '<script> one <symbol>' for every symbol and era", required: false, default: "1"}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      ARGON_FULL: "1"
+      SCRIPT: ${{ inputs.script }}
+      STEPS: ${{ inputs.steps }}
+      CONTROL: ${{ inputs.control }}
+      VXN_OLD: analysis/vxn_2003_2010.csv
+      TB_OLD: analysis/tbill_2003_2010.csv
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        if: inputs.control == '1'
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas holidays
+      - id: c
+        uses: actions/cache@v4
+        with: {path: /tmp/oanda_lab, key: "oanda-lab-v1"}
+      - name: The public archive (FutureSharks/financial-data, GPL-3.0), three markets, kept on this machine only
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          cd /tmp && git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/FutureSharks/financial-data archive && cd archive && git sparse-checkout set --no-cone /pyfinancialdata/data/currencies/oanda/NAS100_USD/ /pyfinancialdata/data/currencies/oanda/SPX500_USD/ /pyfinancialdata/data/currencies/oanda/US2000_USD/ && git checkout -q; du -sh /tmp/archive/pyfinancialdata
+          cd "$GITHUB_WORKSPACE"; R=/tmp/archive/pyfinancialdata/data/currencies/oanda
+          python analysis/oanda.py $R oanda2005 2005-01-03 2010-06-04 10 NQ=NAS100_USD ES=SPX500_USD RTY=US2000_USD &
+          python analysis/oanda.py $R oanda2010 2010-06-07 2020-05-13 1 NQ=NAS100_USD & wait
+          mkdir -p /tmp/oanda_lab && cp -r data/oanda2005 data/oanda2010 /tmp/oanda_lab/
+      - run: mkdir -p data && cp -rn /tmp/oanda_lab/* data/ && ls data/oanda2005 data/oanda2010 | tr '\n' ' '
+      - name: The control first
+        if: inputs.control == '1'
+        run: |
+          for e in lockbox2010 oanda2010; do (ARGON_DATA=$e python analysis/$SCRIPT.py one NQ 2>&1 | tail -n 5) & done; wait
+          python analysis/$SCRIPT.py control | cut -c1-1500
+          python - <<'P'
+          import json,os,sys; d=json.load(open(f"analysis/{os.environ['SCRIPT']}_control.json")); print('USABLE' if d['usable'] else 'NOT USABLE: nothing of 2005-10 is computed'); sys.exit(0 if d['usable'] else 3)
+          P
+      - name: 2005 to 2010
+        run: |
+          if [ "${{ inputs.one }}" = 1 ]; then for s in NQ ES RTY; do (ARGON_DATA=oanda2005 python analysis/$SCRIPT.py one $s 2>&1 | tail -n 5) & done; wait; fi
+          for w in ${STEPS//+/ }; do python analysis/$SCRIPT.py $w | cut -c1-1500; done
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          for f in analysis/${SCRIPT}*.json; do [ -e "$f" ] && git add "$f"; done; git commit -qm "analysis: $SCRIPT results" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 10; done; exit 1
