@@ -2368,3 +2368,13 @@ Numbers 283-289 are free for the main session; the 3-hourly lab keeps 170-179.
 - The Tokyo trade only on evenings when the Nasdaq is falling (dollar/yen often falls with it, so the trade would cushion the always-on Nasdaq): a filter on what the market did just before the fix, the family b131 closed (the filtered days were not the better ones), and it drops a good part of some seventy trades a year; not run.
 - QuantLab left out on the first session after a US holiday (yesterday's range and the night's range then span a longer break): some nine mornings a year and a ticket on only part of them, so no power, and looks 50-56 found nothing in holiday weeks; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged; b282 and looks 109 and 110 are already judged and logged by the main session.
+
+**Gemini ideas not run (28 Dec, 00:46 UTC):** one new email (00:34 UTC, "none this pass"): no ideas offered, a recap of the 21:46 UTC lab run.
+
+**Lab ideas considered (28 Dec, 00:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, with the Tokyo trade out at 11:25; "no bigger sizes" kept; no batch running, both slots free; the lab keeps 170-179; read first: the notes on b103, b131, b209, b282, looks 50-56 and 90):**
+- The always-on Nasdaq out until the close once a long trend ticket has been stopped (the market has just gone against the day's side): the daily loss guard (refused 20 Dec) with a new trigger, two extra trades each time, and second tries after a stop earned next to nothing either way (look 90, +.05R); not run.
+- A trend ticket closed at 11:30 New York if it is behind when London goes home (one large crowd of traders leaves): one more way out early, and looks 50-56 tried 25 of those and found nothing; the rule time stop at 13:00 was refused for the same reason; not run.
+- The Tokyo fix trade also on the last working day before Japan's long holidays (companies settle ahead of the break): a clear reason, but only a few days a year and some are fix days already; no power; not run.
+- The always-on Nasdaq booked at the day's end only when that turns the day into one of the 3 profitable days, instead of every day: the wait for those days is only 2 to 3% of the Step's days (leak finder) and the cost of trading the core is a thin slice (b115), so too small to measure; not run.
+- The trend ticket on the DAX on days when the US market is shut (the bot is idle then): some nine days a year and a signal on only part of them, so no power, and the night's side on other stock markets did not hold (b258); not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
