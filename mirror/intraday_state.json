@@ -1,55 +1,39 @@
 {
- "date": "2026-12-28",
- "core_done": true,
- "trades": {
-  "quantlab|NQ|2026-12-28|575|5": {
-   "id": "quantlab|NQ|2026-12-28|575|5",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": -1,
-   "contracts": 5,
-   "entry_time": "09:35",
-   "entry": 28067.48,
-   "stop": 28120.21,
-   "first_seen": "09:36",
-   "desk_size": 0.0,
-   "size_used": 0.0,
-   "status": "skipped",
-   "reason": "the AI desk's call today is 0x (skip)"
-  }
- },
+ "date": "2026-12-29",
+ "core_done": false,
+ "trades": {},
  "carried": [],
- "start_equity": 226.74,
+ "start_equity": 230.27,
  "hedging": true,
  "desk": {
-  "size": 0.0,
-  "made_at": "08:51",
+  "size": 0.5,
+  "made_at": "08:49",
   "late": false,
-  "veto": "breaking_unscheduled_event",
-  "ai_size": 0.0,
+  "veto": null,
+  "ai_size": 0.5,
   "source": "desk"
  },
  "last": {
-  "at": "15:55:03",
-  "last_min": "15:54",
-  "trades": 1,
-  "desk": 0.0,
+  "at": "09:31:20",
+  "last_min": "09:30",
+  "trades": 0,
+  "desk": 0.5,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 268.9,
+    "offset": 259.95,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 62.62,
+    "offset": 60.3,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 17.0,
+  "seconds": 16.4,
   "fast": true,
   "fallbacks": 0
  }
