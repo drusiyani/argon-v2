@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-29",
- "as_of": "2026-12-29 15:18 NY",
- "last_bar": "2026-12-29 15:08",
+ "as_of": "2026-12-29 15:24 NY",
+ "last_bar": "2026-12-29 15:14",
  "equity_used": 110101.96,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 1091,
-   "last_real": "2026-12-29 15:08",
-   "last_price": 28001.0,
+   "yahoo_bars": 1097,
+   "last_real": "2026-12-29 15:14",
+   "last_price": 27998.25,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 1091,
-   "last_real": "2026-12-29 15:08",
+   "yahoo_bars": 1097,
+   "last_real": "2026-12-29 15:14",
    "last_price": 7452.25,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 1077,
-   "last_real": "2026-12-29 15:08",
-   "last_price": 50826.0,
+   "yahoo_bars": 1083,
+   "last_real": "2026-12-29 15:14",
+   "last_price": 50837.0,
    "gap_pct": 0.0
   },
   "RTY": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 1069,
-   "last_real": "2026-12-29 15:08",
-   "last_price": 2703.0,
+   "yahoo_bars": 1075,
+   "last_real": "2026-12-29 15:14",
+   "last_price": 2703.5,
    "gap_pct": 0.01
   }
  },
@@ -512,7 +512,14 @@
     27995.25,
     28013.5,
     27994.5,
-    28001.0
+    28002.75
+   ],
+   [
+    910,
+    28002.75,
+    28011.0,
+    27996.25,
+    27998.25
    ]
   ],
   "ES": [
@@ -991,6 +998,13 @@
     7453.75,
     7451.0,
     7452.25
+   ],
+   [
+    910,
+    7452.25,
+    7454.25,
+    7451.75,
+    7452.25
    ]
   ]
  },
@@ -1002,9 +1016,9 @@
   "note": "",
   "since": "2026-12-28",
   "from_price": 28186.5,
-  "price": 28001.0,
-  "points": -185.5,
-  "usd": -742.0
+  "price": 27998.25,
+  "points": -188.25,
+  "usd": -753.0
  },
  "trades": [
   {
@@ -1019,7 +1033,7 @@
    "stop": 28113.81,
    "exit_time": "10:11",
    "exit": 28125.27,
-   "last": 28001.0,
+   "last": 27998.25,
    "state": "closed",
    "R_now": -0.797,
    "usd_now": -839.64
