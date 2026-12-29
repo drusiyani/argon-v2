@@ -1,15 +1,15 @@
 {
- "updated": "2026-12-28T22:07:00Z",
+ "updated": "2026-12-29T00:45:45Z",
  "state": "found",
- "headline": "Euro hour holds",
+ "headline": "Less ATR band",
  "found": [
+  {
+   "batch": 292,
+   "name": "Half ATR, no QL"
+  },
   {
    "batch": 286,
    "name": "Euro hour"
-  },
-  {
-   "batch": 271,
-   "name": "Smaller core, funded"
   },
   {
    "batch": 253,
@@ -17,8 +17,33 @@
   }
  ],
  "queue": 0,
- "tested": 288,
+ "tested": 293,
  "recent": [
+  {
+   "batch": 293,
+   "name": "Tokyo, Sydney expiry",
+   "result": "failed"
+  },
+  {
+   "batch": 292,
+   "name": "ATR band at half",
+   "result": "passed"
+  },
+  {
+   "batch": 291,
+   "name": "ATR band elsewhere",
+   "result": "failed"
+  },
+  {
+   "batch": 290,
+   "name": "No QuantLab",
+   "result": "passed"
+  },
+  {
+   "batch": 289,
+   "name": "Nasdaq, 2005-10",
+   "result": "passed"
+  },
   {
    "batch": 288,
    "name": "Small currencies",
@@ -92,31 +117,6 @@
   {
    "batch": 274,
    "name": "Busy mornings only",
-   "result": "failed"
-  },
-  {
-   "batch": 273,
-   "name": "No late trend trade",
-   "result": "failed"
-  },
-  {
-   "batch": 272,
-   "name": "Smaller steps",
-   "result": "failed"
-  },
-  {
-   "batch": 271,
-   "name": "Smaller core, funded",
-   "result": "passed"
-  },
-  {
-   "batch": 270,
-   "name": "Opening line, funded",
-   "result": "passed"
-  },
-  {
-   "batch": 269,
-   "name": "Four other opens",
    "result": "failed"
   }
  ],

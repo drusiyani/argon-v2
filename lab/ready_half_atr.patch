@@ -1,0 +1,138 @@
+diff --git a/prop/rules.py b/prop/rules.py
+index 156b0f66..3c3bfbb9 100644
+--- a/prop/rules.py
++++ b/prop/rules.py
+@@ -52,13 +52,16 @@ FUNDED_LOCK = True                                      # once funded the same a
+ FOMC_TRIM_MIN = 13 * 60 + 55                            # batch 119: the pre-FOMC leg is sold at 13:55, clear of the 13:58 news ban
+ MAX_OPEN_NQ = 2                                         # batch 117: at most 2 Nasdaq rule tickets open at once (The5ers' 'bulk trading')
+ RULE_EXPO_MAX = 8.0                                     # all open notional (core + crypto + rules) <= 8x equity
+-QL_NIGHT_MAX = dict(step1=2.5, step2=2.5, funded=0)     # batches 204-206: QuantLab trades only when its opening candle (09:30-09:34) closes beyond the overnight high (long) or
++QL_NIGHT_MAX = dict(step1=0, step2=0, funded=0)         # batches 289 and 290: QuantLab is off in every stage. On 2005-10, years that did not choose it, -0.13R a ticket, and without it one account
++                                                        # takes a little more in all four stretches since 2005. Before (batches 204-206, 2.5x in the steps): only when its opening candle (09:30-09:34) closes beyond the overnight high (long) or
+                                                         # low (short), 18:00-09:29 New York, on the broker's own bars: one day in five, most of its profit. One ticket holds at most
+                                                         # this x equity (its narrow stop asks for 4-6x and squeezes the noise trend out of the 8x cap); 0 = none in that stage
+ QL_EXPO_MAX = dict(step1=0, step2=0, funded=0)          # ... the same limit on all other days: none. (QL_NIGHT_MAX = None: no difference between days, QL_EXPO_MAX holds for all)
+ NT_NIGHT = 0.0                                          # batches 214, 257, 258, 270 and 271, switched on with Dru's OK: a noise-trend ticket AGAINST the night's side (pointing away from the half of the
+                                                         # overnight range the opening candle closed in) gets this share of its size: 0 = none, 0.5 = half, None = off. One ticket in four: -0.12R each in 2021-26, the
+                                                         # others +0.37R; +13 / +35% for one account in 2015-20 / 2021-26. Missed one check: with the range since 04:00 instead of 18:00 it cost money in 2015-20
++ATR_SHARE = 0.5                                         # batch 292: an ATR-band ticket gets this share of a full ticket's risk. It made nothing in 2005-20 and +0.07R a ticket since 2021; at half size one account takes
++                                                        # +19 / +53 / +11 / +5% (2005-10, 2010-15, 2015-20, 2021-26) and is funded more often in all eight cells. 1 = as before, 0 = none
+ NIGHT_MIN_BARS = 600                                    # of 930 minutes; fewer = the range is not known = not a breakout day
+ NEWS = ((9 * 60 + 43, 9 * 60 + 47), (9 * 60 + 58, 10 * 60 + 2), (13 * 60 + 58, 14 * 60 + 2))   # 09:45 flash PMIs added 10 Dec (Gemini)
+ NAMES = {'NQ': ('NAS100', 'US100', 'USTEC', 'NDX100', 'USTECH100'), 'ES': ('SP500', 'US500', 'SPX500', 'US500CASH', 'USA500')}
+@@ -224,7 +227,7 @@ def with_stop(c, p, price, digits=2):
+     try: c.set_stop(p['id'], round(price, digits)); return True
+     except Exception as e:
+         event(dict(kind='error', error=f"adopted position without a stop, and none could be set ({e}): closed"[:300])); c.close_position(p['id'], p['volume']); return False
+-def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186)', nt_x=None, share=1.0, ql_wait=False):
++def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=True, ql_max=None, ql_why='QuantLab is off in this stage (b186, b290)', nt_x=None, share=1.0, ql_wait=False):
+     """One pass: open new rule trades, close finished ones, notice server-side stop-outs. Returns the number of changes."""
+     import bot as B
+     if ql_max is None: ql_max = QL_EXPO_MAX['step1']
+@@ -285,8 +288,8 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
+         if sym is None: done('skipped', f"no {t['sym']} symbol on this account"); changed += 1; continue
+         if t.get('strategy') == 'quantlab' and ql_wait and now_min <= t['entry_min']: continue      # the overnight range is not there yet: one more minute (b105: a minute late is as good), then the answer stands
+         if t.get('strategy') == 'quantlab' and not ql_max: done('skipped', ql_why); changed += 1; continue
+-        share = (nt_x or {}).get(t['side'], 1) if t.get('strategy') == 'noisetrend' else 1
+-        if not share: done('skipped', "against the night's side: the opening candle closed in the other half of the overnight range (b214)"); changed += 1; continue
++        share = (nt_x or {}).get(t['side'], 1) if t.get('strategy') == 'noisetrend' else ATR_SHARE if t.get('strategy') == 'atrband' else 1
++        if not share: done('skipped', "against the night's side: the opening candle closed in the other half of the overnight range (b214)" if t.get('strategy') == 'noisetrend' else 'the ATR band is off (b292)'); changed += 1; continue
+         late = now_min - t['entry_min']
+         if late < ENTRY_WAIT_MIN and t.get('strategy') in WAIT_STRATS: continue  # batches 90/93: quantlab enters from the next minute
+         if late > LATE_MAX_MIN: done('skipped', f'first seen {late} min after entry (max {LATE_MAX_MIN})'); changed += 1; continue
+@@ -297,7 +300,7 @@ def reconcile(c, trades, state, now_min, info, equity, risk, syms, sinfo, place=
+         fill_ref = ask if t['side'] == 1 else bid; dist = (fill_ref - stop_cash) * t['side']
+         units = risk * share * equity / max(t['risk_pts'], dist); vol, note = B.to_volume(units, inf)   # batch 117: size off the REAL stop distance -
+         if dist > t['risk_pts']: note = (note + '; ' if note else '') + f'sized off the {dist:.1f}-point stop, not {t["risk_pts"]:.1f}'   # a stop-out never costs > 1R
+-        if share != 1: note = (note + '; ' if note else '') + f"x{share:g}: against the night's side (b214)"
++        if share != 1: note = (note + '; ' if note else '') + (f"x{share:g}: against the night's side (b214)" if t.get('strategy') == 'noisetrend' else f'x{share:g}: ATR band at part size (b292)')
+         rec.update(offset=off, entry_cash=round(entry_cash, 2), stop_cash=round(stop_cash, 2), units=round(units, 4), volume=vol, price_at_signal=round(px, 2), size_note=note)
+         moved = (px - entry_cash) * t['side'] / t['risk_pts']; why = None; spread = ask - bid
+         if vol <= 0: why = f'size {units:.4f} units under the minimum'
+@@ -505,7 +508,7 @@ def audit_fast(today):
+ 
+ def ql_limit(state, trades, day, phase):
+     """What the overnight range says about today's tickets: how much one QuantLab ticket may hold (x equity; 0 = none) and why if none, and the noise trend's shares by side."""
+-    rest = QL_EXPO_MAX.get(phase, 0); why = 'QuantLab is off in this stage (b186)'; nt = dict(nt_x=nt_limit(state, day))
++    rest = QL_EXPO_MAX.get(phase, 0); why = 'QuantLab is off in this stage (b186, b290)'; nt = dict(nt_x=nt_limit(state, day))
+     if QL_NIGHT_MAX is None: return dict(ql_max=rest, ql_why=why, **nt)
+     out = night_break(state, trades, day)
+     if out: return dict(ql_max=QL_NIGHT_MAX.get(phase, 0), ql_why=why, **nt)
+diff --git a/tests/test_prop_night.py b/tests/test_prop_night.py
+index 34034a1e..d0384d00 100644
+--- a/tests/test_prop_night.py
++++ b/tests/test_prop_night.py
+@@ -5,6 +5,7 @@ for d in ('prop', 'engine', 'tests'): sys.path.insert(0, os.path.join(ROOT, d))
+ import pytest
+ import rules as R, bot as B
+ from test_prop_rules import f, loopenv, trade, st, INFO_FEEDS, SY, SI, FakeC   # noqa: F401 (fixtures)
++LIVE_QL = dict(R.QL_NIGHT_MAX)          # the live values, read before any fixture touches them
+ DAY = dt.date(2026, 12, 29); MON = dt.date(2026, 12, 28); IDS = {'US100': 1}
+ at = lambda d, h, m: int(dt.datetime.combine(d, dt.time(h, m), R.NY).timestamp())
+ 
+@@ -103,7 +104,7 @@ def test_an_unknown_night_changes_nothing_and_none_switches_it_off(monkeypatch):
+ @pytest.mark.parametrize('share,close,side,want', [(0.0, 24950.0, 1, None), (0.0, 25050.0, 1, 1.0), (0.0, 25050.0, -1, None), (0.0, 24950.0, -1, 1.0), (0.5, 24950.0, 1, 0.5), (0.0, 25000.0, 1, 1.0), (None, 24950.0, 1, 1.0)])
+ def test_a_whole_minute_with_a_noise_trend_ticket(loopenv, monkeypatch, share, close, side, want):
+     """09:45 end to end: against the night's side no ticket (or a share of it), with it the full one; the ATR band is not touched."""
+-    fc, _ = loopenv; bars = tape(DAY, close=close); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in bars if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'NT_NIGHT', share)
++    fc, _ = loopenv; bars = tape(DAY, close=close); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: [x for x in bars if a / 1000 <= x[0] <= b / 1000]); monkeypatch.setattr(R, 'NT_NIGHT', share); monkeypatch.setattr(R, 'ATR_SHARE', 1.0)      # (the ATR band as the yardstick here: a whole ticket)
+     P = 25100.0; mk = lambda i, s, k: trade(id=i, entry_min=585, strategy=k, side=s, entry=P, stop=P - 100 * s); nt = mk('nt', side, 'noisetrend'); ab = mk('ab', side, 'atrband')
+     def compute(day, now_ep, c, eq, replay=False, fast=None, ahead=0): R.ct_bars(lambda: fc, IDS, 'US100', day, at(day, 9, 45)); return [nt, ab], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=584)
+     monkeypatch.setattr(R.MI, 'compute', compute); s = R.load_state(DAY); b = B.load_state(); R.cycle(lambda: fc, s, b, 588, DAY, IDS, True); v = s['trades']
+@@ -113,6 +114,13 @@ def test_a_whole_minute_with_a_noise_trend_ticket(loopenv, monkeypatch, share, c
+ 
+ def test_the_night_rule_is_on_and_only_drops_tickets_against_the_night(): assert R.NT_NIGHT == 0.0
+ 
++@pytest.mark.parametrize('phase', ['step1', 'step2', 'funded'])
++def test_quantlab_is_off_in_every_stage_whatever_the_night_says(monkeypatch, phase):
++    """b290, with the live values: no ticket on breakout days either, never a wait for it, and the noise trend's side still comes from the night."""
++    monkeypatch.setattr(R, 'QL_NIGHT_MAX', LIVE_QL); q = [trade(id='q', side=1)]
++    for out in (True, False, None): z = R.ql_limit(dict(st(), night=dict(day=DAY.isoformat(), side=1, out=out)), q, DAY, phase); assert z['ql_max'] == 0 and not z['ql_wait' if 'ql_wait' in z else 'ql_max'] and z['ql_why']
++    k, s = side_of(DAY, close=24950.0); assert R.ql_limit(s, [], DAY, phase)['nt_x'] == {1: 0.0}
++
+ def test_the_night_is_asked_for_again_later_in_the_day_if_it_is_missing(loopenv, monkeypatch):
+     fc, _ = loopenv; bars = tape(DAY); n = []; monkeypatch.setattr(R, 'QL_NIGHT_MAX', dict(step1=2.5, step2=2.5, funded=0)); monkeypatch.setattr(type(fc), 'trendbars', lambda self, sid, a, b: n.append(1) or [x for x in bars if a / 1000 <= x[0] <= b / 1000])
+     monkeypatch.setattr(R.MI, 'compute', lambda *a, **k: ([], [], dict(feeds={'NQ': dict(offset=100.0), 'ES': dict(offset=20.0)}, last_min=766))); s = R.load_state(DAY); b = B.load_state()
+diff --git a/tests/test_prop_rules.py b/tests/test_prop_rules.py
+index f3379d7a..4f076888 100644
+--- a/tests/test_prop_rules.py
++++ b/tests/test_prop_rules.py
+@@ -124,7 +124,7 @@ def test_ticket_closed_in_the_same_minute_leaves_its_room(f):
+     v = s['trades']['nt']; assert s['trades']['ql']['status'] == 'closed' and v['status'] == 'open' and 'shrunk' not in (v.get('size_note') or '')
+     assert f.pos[v['position']]['volume'] == ql
+ 
+-QLD = dict(R.QL_NIGHT_MAX); QLR = dict(R.QL_EXPO_MAX); QLM = QLD['step1']   # the live values, read before any fixture touches them
++QLD = dict(R.QL_NIGHT_MAX); QLR = dict(R.QL_EXPO_MAX); ATS = R.ATR_SHARE; QLM = 2.5   # the live values, read before any fixture touches them; QLM: the limit QuantLab had while it was on (b206), the code can still do it
+ def test_quantlab_ticket_is_limited_and_leaves_room_for_the_noise_trend(f, monkeypatch):
+     """b165 / b167 / b169: a QuantLab ticket holds at most QL_EXPO_MAX x equity; its stop stays where it is, the noise trend keeps its full size."""
+     monkeypatch.setattr(R, 'QL_EXPO_MAX', dict(step1=QLM, step2=QLM, funded=QLM)); s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core')      # core 1.0x
+@@ -150,7 +150,28 @@ def test_quantlab_is_off_once_funded(f):
+     ql = trade(id='ql', entry_min=575, side=-1, stop=25130.0); nt = trade(id='nt', entry_min=580, strategy='noisetrend', stop=25030.0)
+     R.reconcile(f, [ql], s, 575, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0); R.reconcile(f, [ql, nt], s, 580, INFO_FEEDS, 5000.0, 0.009, SY, SI, ql_max=0)
+     assert s['trades']['ql']['status'] == 'skipped' and 'off in this stage' in s['trades']['ql']['reason'] and s['trades']['nt']['status'] == 'open' and not s.get('core_off')
+-    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == dict(step1=2.5, step2=2.5, funded=0) and QLR == dict(step1=0, step2=0, funded=0)   # b206
++    assert sorted(p['label'] for p in f.pos.values()) == ['argon-core', B.RULE_LABEL] and QLD == QLR == dict(step1=0, step2=0, funded=0)   # b290: off in every stage
++
++def test_an_atr_band_ticket_risks_half_a_ticket_and_the_others_a_whole_one(f):
++    """b292: half the risk of a full ticket, the same stop on the server, the reason in the note; the noise trend and the expiry short are not touched."""
++    assert ATS == 0.5; f.px[1] = 25000.0; V = {}
++    for k in ('atrband', 'noisetrend', 'expiry'):
++        f.pos.clear(); s = st(); R.reconcile(f, [trade(id=k, strategy=k, stop=24950.0)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); v = s['trades'][k]; q = f.pos[v['position']]; V[k] = q['volume']
++        assert v['status'] == 'open' and abs(q['sl'] - 24850) <= 1.01 and ('x0.5: ATR band' in (v['size_note'] or '')) == (k == 'atrband')
++    assert V['noisetrend'] == V['expiry'] == round(0.009 * 5000 / (f.quote(1)[1] - 24850) * 100) and abs(V['atrband'] / V['noisetrend'] - .5) < .03
++
++def test_the_atr_band_share_can_be_switched(f, monkeypatch):
++    f.px[1] = 25000.0; V = []
++    for x in (1.0, 0.5): monkeypatch.setattr(R, 'ATR_SHARE', x); f.pos.clear(); s = st(); R.reconcile(f, [trade(id='a', strategy='atrband', stop=24950.0)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); V.append(f.pos[s['trades']['a']['position']]['volume']); assert ('b292' in (s['trades']['a']['size_note'] or '')) == (x != 1)
++    assert abs(V[1] / V[0] - .5) < .03; monkeypatch.setattr(R, 'ATR_SHARE', 0); s = st(); f.pos.clear(); R.reconcile(f, [trade(id='a', strategy='atrband', stop=24950.0)], s, 616, INFO_FEEDS, 5000.0, 0.009, SY, SI); assert not f.pos and s['trades']['a']['reason'] == 'the ATR band is off (b292)'
++
++def test_half_an_atr_band_ticket_leaves_the_noise_trend_its_room(f, monkeypatch):
++    """The cap counts what is really open: a half ticket takes half the room, a trend ticket after it goes out whole. After a whole one it had to shrink."""
++    s = st(); f.px[1] = 25000.0; f.market(1, 'BUY', 20, label='argon-core'); a = trade(id='a', entry_min=600, strategy='atrband', stop=25040.0); n = trade(id='n', entry_min=605, strategy='noisetrend', stop=25050.0)      # 1x core + 1.9x (3.8x at full size) + 4.5x
++    R.reconcile(f, [a], s, 600, INFO_FEEDS, 5000.0, 0.009, SY, SI); R.reconcile(f, [a, n], s, 605, INFO_FEEDS, 5000.0, 0.009, SY, SI); v, w = s['trades']['a'], s['trades']['n']
++    assert v['status'] == w['status'] == 'open' and 'shrunk' not in (w['size_note'] or '') and f.pos[w['position']]['volume'] == round(0.009 * 5000 / (f.quote(1)[1] - 24950) * 100)
++    assert sum(x['volume'] for x in f.pos.values()) / 100 * 25000 <= 8.0 * 5000
++    monkeypatch.setattr(R, 'ATR_SHARE', 1.0); f.pos.clear(); s = st(); f.market(1, 'BUY', 20, label='argon-core'); R.reconcile(f, [a], s, 600, INFO_FEEDS, 5000.0, 0.009, SY, SI); R.reconcile(f, [a, n], s, 605, INFO_FEEDS, 5000.0, 0.009, SY, SI); assert 'shrunk' in s['trades']['n']['size_note']
+ 
+ def test_dry_places_nothing(f):
+     s = st(); f.px[1] = 25000.0

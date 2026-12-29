@@ -17,3 +17,5 @@ After 288 batches every price up to December 2026 has been looked at from many s
 **Exam days:** 31 March, 30 June, 30 September, 31 December 2027. Each time, for each habit: trades, mean after cost, t, share of the tested mean, all from 29 December 2026 on. No setting is changed on the way, no habit is added after seeing a result (a new near-miss starts its own count on the day it is written in here).
 **Out:** mean after cost 0 or less on 31 December 2027, or on any exam day a mean that is more than two standard errors under half of the tested mean.
 **Up:** from 30 June 2027 on, mean after cost at least half of the tested one and t of 1.3 or more (on 31 December: 1.0). Seven habits without any edge would send up about one by luck, so "up" means an offer to Dru at the smallest size, with this sentence in it, never a switch by itself.
+
+**Seen since, on old years only (batch 289, 29 Dec 2026; the rules above do not change for it):** on January 2005 to June 2010 E held (+4.2 bp after cost, t 2.8), F did not (-3.2), D did not (+1.5, t .8). The exam stays the one above, on prices from 29 December 2026 on.
