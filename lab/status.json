@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-29T00:45:45Z",
+ "updated": "2026-12-29T00:53:32Z",
  "state": "found",
- "headline": "Less ATR band",
+ "headline": "b294 failed",
  "found": [
   {
    "batch": 292,
@@ -17,8 +17,13 @@
   }
  ],
  "queue": 0,
- "tested": 293,
+ "tested": 294,
  "recent": [
+  {
+   "batch": 294,
+   "name": "Russell expiry",
+   "result": "failed"
+  },
   {
    "batch": 293,
    "name": "Tokyo, Sydney expiry",
@@ -113,13 +118,8 @@
    "batch": 275,
    "name": "Out after hot closes",
    "result": "failed"
-  },
-  {
-   "batch": 274,
-   "name": "Busy mornings only",
-   "result": "failed"
   }
  ],
  "schema": "state: found | testing | searching. headline: under 16 characters. found: [{batch, name}] clean passes waiting for Dru. recent: newest first, result passed | failed | adopted | running. Written by the 3-hourly lab task.",
- "gmail_after": "2026-12-28T21:23:50Z"
+ "gmail_after": "2026-12-29T00:14:42Z"
 }
