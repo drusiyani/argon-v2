@@ -1,0 +1,40 @@
+name: One-off analysis - batch 294 (the expiry short on the Russell 2000)
+run-name: "batch294"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Private market data (argon-data)
+        env:
+          DATA_TOKEN: ${{ secrets.DATA_TOKEN2 || secrets.DATA_TOKEN }}
+        run: |
+          git clone -q --depth 1 "https://x-access-token:${DATA_TOKEN}@github.com/drusiyani/argon-data.git" /tmp/argon-data || echo "::warning::could not read argon-data"
+          for d in databento lockbox2010; do if [ -d /tmp/argon-data/$d ]; then mkdir -p data/$d && cp -n /tmp/argon-data/$d/* data/$d/; fi; done
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet numpy pandas holidays
+      - name: The public archive (FutureSharks/financial-data, GPL-3.0), Russell 2010-20, kept on this machine only
+        run: |
+          cd /tmp && git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/FutureSharks/financial-data archive && cd archive && git sparse-checkout set --no-cone /pyfinancialdata/data/currencies/oanda/US2000_USD/ && git checkout -q
+          cd "$GITHUB_WORKSPACE"; python analysis/oanda.py /tmp/archive/pyfinancialdata/data/currencies/oanda oanda2010r 2010-06-07 2020-05-13 1 RTY=US2000_USD
+      - name: Step 1, and step 2 only if it holds
+        run: |
+          set -e
+          ARGON_DATA=oanda2010r python analysis/batch294.py one RTY
+          for s in NQ ES; do ARGON_DATA=lockbox2010 python analysis/batch294.py one $s; done
+          python analysis/batch294.py step1
+          if python -c "import json,sys; sys.exit(0 if json.load(open('analysis/batch294.json'))['step1']['holds'] else 1)"; then
+            for s in NQ ES RTY; do ARGON_DATA=databento python analysis/batch294.py one $s; done
+            python analysis/batch294.py step2
+          fi
+      - name: Save results
+        run: |
+          git config user.name "argon-bot"; git config user.email "argon-bot@users.noreply.github.com"
+          git add analysis/batch294.json; git commit -qm "analysis: batch294 results" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 15; done; exit 1
