@@ -1,7 +1,7 @@
 ---
 type: setup
-examples: 78
-taken: 24
+examples: 81
+taken: 25
 ---
 # Setup — London · equal highs and lows
 
@@ -10,10 +10,10 @@ taken: 24
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 78 | 47% | +33.00R | +0.42R |
-| actually taken | 24 | 46% | +9.00R | +0.38R |
+| all examples | 81 | 49% | +39.00R | +0.48R |
+| actually taken | 25 | 48% | +11.00R | +0.44R |
 
-By market: Nasdaq 15 (+15.00R), S&P 500 16 (+2.00R), the Dow 20 (+13.00R), the Russell 2000 27 (+3.00R).
+By market: Nasdaq 17 (+19.00R), S&P 500 17 (+4.00R), the Dow 20 (+13.00R), the Russell 2000 27 (+3.00R).
 
 ## Trades taken
 
@@ -41,6 +41,7 @@ By market: Nasdaq 15 (+15.00R), S&P 500 16 (+2.00R), the Dow 20 (+13.00R), the R
 - [[RTY 2026-11-18 buy 0310]] -1.00R
 - [[YM 2026-11-19 sell 0315]] +2.00R
 - [[YM 2026-12-08 buy 0250]] -1.00R
+- [[ES 2026-12-29 sell 0300]] +2.00R
 
 Part of [[The main strategy]]. Compared with every other setup in the [[Edge report]].
 

@@ -2,7 +2,7 @@
 type: lab-run
 week: 2026-W42
 versions_tried: 1305
-passed: 2
+passed: 3
 ---
 # Strategy lab — 13 Oct 2026
 
@@ -11,17 +11,17 @@ passed: 2
 
 ## Result
 
-1,305 versions tried → 11 made money in both practice halves → 5 best picked → 2 passed the exam. So Rulebook v1.0 keeps the same rules, plus the risk rules from Argon v1.
+1,305 versions tried → 11 made money in both practice halves → 5 best picked → 3 passed the exam. So Rulebook v1.0 keeps the same rules, plus the risk rules from Argon v1.
 
 ## The five best
 
 | settings | practice | exam | worst drop | result |
 |---|---|---|---|---|
-| entry ob_first, windows both, bias pd, smt optional, pool any, markets all, target pool | +19.68R (26 trades) | -6.16R (64) | -7.35R | failed |
-| entry ob_only, windows both, bias pd, smt optional, pool any, markets all, target pool | +19.68R (26 trades) | -7.14R (62) | -7.35R | failed |
-| entry ob_first, windows both, bias pd, smt optional, pool any, markets all, target 3R | +13.92R (23 trades) | +5.12R (64) | -7.35R | passed |
-| entry ob_only, windows both, bias pd, smt optional, pool any, markets all, target 3R | +13.92R (23 trades) | +5.09R (62) | -7.35R | passed |
-| entry fvg_first, windows both, bias pd, smt optional, pool any, markets all, target pool | +14.64R (26 trades) | -7.07R (64) | -8.4R | failed |
+| entry ob_first, windows both, bias pd, smt optional, pool any, markets all, target pool | +19.68R (26 trades) | +0.01R (66) | -7.35R | passed |
+| entry ob_only, windows both, bias pd, smt optional, pool any, markets all, target pool | +19.68R (26 trades) | -0.97R (64) | -7.35R | failed |
+| entry ob_first, windows both, bias pd, smt optional, pool any, markets all, target 3R | +13.92R (23 trades) | +11.02R (66) | -7.35R | passed |
+| entry ob_only, windows both, bias pd, smt optional, pool any, markets all, target 3R | +13.92R (23 trades) | +10.99R (64) | -7.35R | passed |
+| entry fvg_first, windows both, bias pd, smt optional, pool any, markets all, target pool | +14.64R (26 trades) | -2.47R (66) | -8.4R | failed |
 | old rules (v0.2) | +0.61R (14) | -6.75R (43) | – | for comparison |
 
 Why, in plain English: [[Lessons]]. Current rules: [[Rulebook v1.0]].
