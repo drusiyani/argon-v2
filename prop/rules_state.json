@@ -1,15 +1,15 @@
 {
- "date": "2026-12-28",
- "done": true,
+ "date": "2026-12-29",
+ "done": false,
  "trades": {
-  "quantlab|NQ|2026-12-28|575|5": {
-   "id": "quantlab|NQ|2026-12-28|575|5",
+  "quantlab|NQ|2026-12-29|575|5": {
+   "id": "quantlab|NQ|2026-12-29|575|5",
    "sym": "NQ",
-   "side": -1,
+   "side": 1,
    "entry_time": "09:35",
-   "entry": 28067.45,
-   "stop": 28120.19,
-   "risk_pts": 52.74,
+   "entry": 28165.81,
+   "stop": 28113.12,
+   "risk_pts": 52.69,
    "first_seen": "09:35",
    "tries": 1,
    "status": "skipped",
@@ -18,11 +18,11 @@
  },
  "carried": [],
  "watch": false,
- "vxn_mult": 0.8685,
- "core_w": 1.1514,
+ "vxn_mult": 0.8302,
+ "core_w": 1.204568,
  "fastbook": {
   "ok": true,
-  "day": "2026-12-28",
+  "day": "2026-12-29",
   "picks": {
    "2026-10": {
     "quantlab": 1,
@@ -37,39 +37,38 @@
     "noiseband": 1
    }
   },
-  "why": "ok (morning check)"
+  "why": "ok"
  },
  "f3_trimmed": true,
  "night": {
-  "day": "2026-12-28",
+  "day": "2026-12-29",
   "bars": 925,
-  "hi": 27940.99,
-  "lo": 27596.21,
-  "close": 27802.18,
+  "hi": 27999.6,
+  "lo": 27803.01,
+  "close": 27902.91,
   "half": 1,
-  "side": -1,
+  "side": 1,
   "out": false
  },
  "sizing": {
-  "risk_pct": 0.782,
+  "risk_pct": 0.747,
   "notes": [
    "no vol brake in the steps",
-   "VXN x0.87"
+   "VXN x0.83"
   ]
  },
  "last": {
-  "at": "15:55:02",
-  "last_min": "15:54",
+  "at": "12:46:02",
+  "last_min": "12:45",
   "trades": 1,
   "open": 0,
   "changed": 0,
   "secs": {
    "guard": 0.0,
-   "book": 1.0,
+   "book": 1.4,
    "orders": 0.0,
    "bar_wait": 0.0
   },
   "fast": true
- },
- "core_off": null
+ }
 }

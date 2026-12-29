@@ -140,3 +140,9 @@
 {"at": "2026-12-28 12:47:42", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
 {"at": "2026-12-28 12:47:45", "kind": "fastbook", "ok": true, "why": "ok (morning check)", "took_s": 2.9}
 {"at": "2026-12-28 15:56:40", "kind": "fastbook_audit", "ok": true, "trades": 1}
+{"at": "2026-12-29 08:25:12", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
+{"at": "2026-12-29 09:17:07", "kind": "fastbook", "ok": true, "why": "ok", "picks": {"quantlab": 5, "noiseband": 1}, "sessions": 10, "trades": 17, "took_s": 115.1}
+{"at": "2026-12-29 09:31:02", "kind": "night", "day": "2026-12-29", "bars": 925, "hi": 27999.6, "lo": 27803.01}
+{"at": "2026-12-29 09:35:02", "kind": "night_side", "half": 1, "close": 27902.91, "mid": 27901.31}
+{"at": "2026-12-29 09:35:02", "kind": "night", "signal": "quantlab|NQ|2026-12-29|575|5", "day": "2026-12-29", "bars": 925, "hi": 27999.6, "lo": 27803.01, "close": 27902.91, "half": 1, "side": 1, "out": false}
+{"at": "2026-12-29 09:35:02", "kind": "skip", "id": "quantlab|NQ|2026-12-29|575|5", "sym": "NQ", "side": 1, "entry_time": "09:35", "entry": 28165.81, "stop": 28113.12, "risk_pts": 52.69, "first_seen": "09:35", "tries": 1, "status": "skipped", "reason": "the opening candle did not break the overnight range (b205)"}
