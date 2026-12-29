@@ -138,5 +138,10 @@
   "text": "On December 24, 2026, this practice (paper trading) account made no trades because it was a half day with no trading, so the day's profit or loss was $0 and the pretend account stayed at $109,678.75. The morning call, which is shadow only and does not change any trades, suggested a size of 0.5 and gave a 25% trend probability. The system checks all came back fine: the kill switch was off, the records lined up, a replay of 28 days matched, and there were no open trades. Overall, results were described as consistent with the backtest, and none of this involves real money.",
   "by": "Claude",
   "made": "2026-12-28 22:27 UTC"
+ },
+ "2026-12-28": {
+  "text": "This was a paper-trading day, so no real money was used. The practice account made $423.21 and now sits at $110,101.96, even though the one trade listed (a short on MNQ, held from 9:35 to 9:54) made $230.36. The facts don't explain the gap between those two numbers, so I can't say where the rest came from. The market was calm, and the morning call (45% trend probability) was shadow only, meaning it didn't change any trades. All the safety checks passed, nothing was left open at the end of the day, and the results fit what the backtest would lead you to expect.",
+  "by": "Claude",
+  "made": "2026-12-29 09:55 UTC"
  }
 }
