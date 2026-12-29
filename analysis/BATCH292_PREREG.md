@@ -1,0 +1,14 @@
+# Batch 292: how to take the ATR band out
+
+Written 29 Dec 2026, 00:11 UTC, before any number of it. Dru, 28 Dec 23:08 UK: "yh nd look harder"; standing rule: no bigger sizes.
+
+**Where it stands.** Batch 290 (the account on four stretches, 2005-2026): leaving QuantLab out passes. Leaving the ATR band out as well earns more in three stretches (+25, +185, +19% money, funded 5.8 points more often, 12 points more accounts alive) and less in 2021-26 (-17%, my line was -12%), so it did not pass. Batch 291 asked the band's sister markets for 2021-26: S&P 500 +.03R (t 1.3), Dow -.01, Russell -.04, together -.01 (t -.3): by the plan that counts as luck of the years it was chosen on. **To be fair to it:** the noise trend, whose edge does stand on the Nasdaq's years that chose nothing (+.23R in 2005-10, +.18R in 2010-20), shows next to nothing on those three markets either (t .5), so that test says less than I thought when I wrote it. What does speak against the ATR band is the Nasdaq itself: +.004R (805 tickets) in 2005-10 and -.021R (1,452) in 2010-20, +.065R (838, t 2.6, all six years above 0) in 2021-26. Either it is luck, or it is a habit of the last six years that may go as it came.
+
+**The question here is one of design, not a new find:** with a rule that earned nothing for sixteen years and a little for six, which way of holding less of it costs least if either story is true? All arms are without QuantLab.
+- **h:** ATR band tickets at half size, in the steps and once funded;
+- **s:** ATR band tickets as today in the steps (they make the steps faster), none once funded;
+- c: no ATR band at all: batch 290's arm, shown next to them, not up for a second vote.
+Same simulator, same four stretches, same 20,000 histories as batch 290; the account from where it stands, two years, full and half edge.
+**Lines, as in batch 290:** money (mean of full and half edge) on average over the four stretches at most 2% below today's mix, no stretch more than 12% below, funded on average not lower, never paid on average not higher; and in dollars, averaged over the four stretches, not below today's mix. Of h and s, if both pass, the one with more dollars on average. If neither passes, only QuantLab's part goes to Dru.
+**Then, on the pick:** (1) other draws, blocks of 5 and 63 days, three years, a new account instead of today's state: dollars on average never below today's mix; (2) read next to it, the open pass of batch 271, the always-on Nasdaq at two thirds once funded: stands on twenty-one years if the dollars are not lower than the pick's on average, no stretch more than 5% below the pick, and more accounts alive in every cell.
+An arm that lies between two known results is likely to land between them: a pass here is a choice of shape, not proof of an edge. It is an offer to Dru in plain words; nothing goes near the live bot without his yes.
