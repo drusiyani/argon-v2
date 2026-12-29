@@ -2,36 +2,36 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-29",
- "as_of": "2026-12-29 09:57 NY",
- "last_bar": "2026-12-29 09:47",
+ "as_of": "2026-12-29 10:03 NY",
+ "last_bar": "2026-12-29 09:53",
  "equity_used": 110101.96,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 770,
-   "last_real": "2026-12-29 09:47",
-   "last_price": 28139.75,
+   "yahoo_bars": 776,
+   "last_real": "2026-12-29 09:53",
+   "last_price": 28150.0,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 770,
-   "last_real": "2026-12-29 09:47",
-   "last_price": 7472.5,
+   "yahoo_bars": 776,
+   "last_real": "2026-12-29 09:53",
+   "last_price": 7470.75,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 756,
-   "last_real": "2026-12-29 09:47",
-   "last_price": 50887.0,
+   "yahoo_bars": 762,
+   "last_real": "2026-12-29 09:53",
+   "last_price": 50871.0,
    "gap_pct": 0.0
   },
   "RTY": {
    "databento_last": "2026-12-28 20:48",
-   "yahoo_bars": 748,
-   "last_real": "2026-12-29 09:47",
-   "last_price": 2711.800048828125,
+   "yahoo_bars": 754,
+   "last_real": "2026-12-29 09:53",
+   "last_price": 2712.199951171875,
    "gap_pct": 0.01
   }
  },
@@ -64,7 +64,14 @@
     28178.5,
     28183.75,
     28136.25,
-    28139.75
+    28149.5
+   ],
+   [
+    590,
+    28149.0,
+    28154.75,
+    28129.25,
+    28150.0
    ]
   ],
   "ES": [
@@ -93,8 +100,15 @@
     585,
     7476.75,
     7478.0,
-    7472.25,
-    7472.5
+    7470.0,
+    7472.25
+   ],
+   [
+    590,
+    7472.0,
+    7473.25,
+    7468.25,
+    7470.75
    ]
   ]
  },
@@ -106,9 +120,9 @@
   "note": "",
   "since": "2026-12-28",
   "from_price": 28186.5,
-  "price": 28139.75,
-  "points": -46.75,
-  "usd": -187.0
+  "price": 28150.0,
+  "points": -36.5,
+  "usd": -146.0
  },
  "trades": [
   {
@@ -123,10 +137,10 @@
    "stop": 28112.81,
    "exit_time": null,
    "exit": null,
-   "last": 28139.75,
+   "last": 28150.0,
    "state": "open",
-   "R_now": -0.503,
-   "usd_now": -530.0
+   "R_now": -0.308,
+   "usd_now": -325.0
   }
  ],
  "skipped": []
