@@ -1,65 +1,39 @@
 {
- "date": "2026-12-29",
- "core_done": true,
- "trades": {
-  "quantlab|NQ|2026-12-29|575|5": {
-   "id": "quantlab|NQ|2026-12-29|575|5",
-   "sym": "NQ",
-   "epic": "US100",
-   "side": 1,
-   "contracts": 5,
-   "entry_time": "09:35",
-   "entry": 28166.03,
-   "stop": 28113.34,
-   "first_seen": "09:36",
-   "desk_size": 0.5,
-   "size_used": 0.5,
-   "offset": 260.03,
-   "stop_cash": 27853.31,
-   "entry_cash": 27906.0,
-   "size": 0.027,
-   "price_at_signal": 27926.0,
-   "status": "closed",
-   "dealId": "00000000-7d9e-bb7c-04a2-70ba001c241e",
-   "opened_at": "09:36",
-   "late_min": 1,
-   "vanished": 0,
-   "closed_at": "10:12",
-   "close_reason": "Argon exited 10:11 at 28125.27"
-  }
- },
+ "date": "2026-12-30",
+ "core_done": false,
+ "trades": {},
  "carried": [],
- "start_equity": 230.27,
+ "start_equity": 231.01,
  "hedging": true,
  "desk": {
   "size": 0.5,
-  "made_at": "08:49",
+  "made_at": "08:51",
   "late": false,
   "veto": null,
   "ai_size": 0.5,
   "source": "desk"
  },
  "last": {
-  "at": "15:55:03",
-  "last_min": "15:54",
-  "trades": 1,
+  "at": "09:31:24",
+  "last_min": "09:30",
+  "trades": 0,
   "desk": 0.5,
   "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 268.12,
+    "offset": 260.3,
     "overlap": 30,
     "added": 9,
     "note": ""
    },
    "ES": {
-    "offset": 61.5,
+    "offset": 59.85,
     "overlap": 30,
     "added": 9,
     "note": ""
    }
   },
-  "seconds": 18.7,
+  "seconds": 21.4,
   "fast": true,
   "fallbacks": 0
  }
