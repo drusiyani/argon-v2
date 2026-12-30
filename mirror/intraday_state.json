@@ -19,10 +19,13 @@
    "entry_cash": 27786.8,
    "size": 0.026,
    "price_at_signal": 27786.4,
-   "status": "open",
+   "status": "closed",
    "dealId": "00000000-7dd6-e25f-04a2-70ba001c241e",
    "opened_at": "09:36",
-   "late_min": 1
+   "late_min": 1,
+   "vanished": 0,
+   "closed_at": "09:45",
+   "close_reason": "stop hit at Capital.com (or closed elsewhere)"
   }
  },
  "carried": [],
@@ -37,26 +40,26 @@
   "source": "desk"
  },
  "last": {
-  "at": "09:36:03",
-  "last_min": "09:35",
+  "at": "09:45:03",
+  "last_min": "09:44",
   "trades": 1,
   "desk": 0.5,
-  "open": 1,
+  "open": 0,
   "feeds": {
    "NQ": {
-    "offset": 260.25,
+    "offset": 260.42,
     "overlap": 30,
-    "added": 9,
+    "added": 10,
     "note": ""
    },
    "ES": {
     "offset": 59.85,
     "overlap": 30,
-    "added": 9,
+    "added": 10,
     "note": ""
    }
   },
-  "seconds": 21.6,
+  "seconds": 18.7,
   "fast": true,
   "fallbacks": 0
  }
