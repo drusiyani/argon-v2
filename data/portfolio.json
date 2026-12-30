@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29 22:40 UTC",
+ "generated": "2026-12-30 02:56 UTC",
  "config": {
   "risk_pct": 1.0,
   "start_usd": 100000,
@@ -30,9 +30,9 @@
  ],
  "main": {
   "sharpe": 1.26,
-  "R": 345.5,
-  "final": 1608673,
-  "a_year": 65.7,
+  "R": 344.7,
+  "final": 1597683,
+  "a_year": 65.5,
   "worst_drop": -32.2,
   "losing_months": 27,
   "months": 66,
@@ -58,8 +58,8 @@
     "usd": 398801
    },
    "2026": {
-    "pct": 27.1,
-    "usd": 342677
+    "pct": 26.2,
+    "usd": 331687
    }
   },
   "equity": [
@@ -325,7 +325,7 @@
    ],
    [
     "2026-12",
-    1608673
+    1597683
    ]
   ],
   "monthly_R": [
@@ -394,21 +394,21 @@
    13.43,
    3.68,
    11.66,
-   16.78
+   15.98
   ]
  },
  "double_costs": {
-  "sharpe": 1.11,
-  "R": 295.2,
-  "final": 1015048,
-  "a_year": 52.4,
+  "sharpe": 1.1,
+  "R": 294.4,
+  "final": 1007972,
+  "a_year": 52.2,
   "worst_drop": -34.4
  },
  "shadow": {
   "sharpe": 1.42,
-  "R": 236.3,
-  "final": 809246,
-  "a_year": 46.3,
+  "R": 236.1,
+  "final": 807507,
+  "a_year": 46.2,
   "worst_drop": -22.6,
   "equity": [
    [
@@ -673,7 +673,7 @@
    ],
    [
     "2026-12",
-    809246
+    807507
    ]
   ],
   "years": {
@@ -698,8 +698,8 @@
     "usd": 155864
    },
    "2026": {
-    "pct": 22.1,
-    "usd": 146470
+    "pct": 21.8,
+    "usd": 144731
    }
   }
  },
@@ -710,12 +710,21 @@
   "expiry": 1.7562147111467235
  },
  "trades_by_strategy": {
-  "quantlab": 1340,
+  "quantlab": 1341,
   "atrband": 784,
   "expiry": 126,
   "noiseband": 912
  },
  "recent_trades": [
+  {
+   "date": "2026-12-29",
+   "strategy": "quantlab",
+   "symbol": "NQ",
+   "side": "long",
+   "entry": "09:35",
+   "exit": "10:11",
+   "R": -0.8
+  },
   {
    "date": "2026-12-28",
    "strategy": "quantlab",
@@ -1066,15 +1075,6 @@
    "entry": "09:35",
    "exit": "09:38",
    "R": -1.01
-  },
-  {
-   "date": "2026-11-23",
-   "strategy": "quantlab",
-   "symbol": "NQ",
-   "side": "long",
-   "entry": "09:35",
-   "exit": "09:35",
-   "R": -1.18
   }
  ],
  "daily_R": {
@@ -9549,6 +9549,12 @@
    0.451,
    1,
    0
+  ],
+  "2026-12-29": [
+   -0.7978,
+   -0.7836,
+   1,
+   null
   ]
  },
  "honesty": [
