@@ -2,43 +2,87 @@
  "unofficial": true,
  "label": "UNOFFICIAL live view (Yahoo, delayed ~10 min). The nightly ledger is the record.",
  "date": "2026-12-30",
- "as_of": "2026-12-30 09:39 NY",
- "last_bar": "2026-12-30 09:29",
+ "as_of": "2026-12-30 09:50 NY",
+ "last_bar": "2026-12-30 09:40",
  "equity_used": 109037.43,
  "markets": {
   "NQ": {
    "databento_last": "2026-12-29 20:39",
-   "yahoo_bars": 761,
-   "last_real": "2026-12-30 09:29",
-   "last_price": 28086.25,
+   "yahoo_bars": 772,
+   "last_real": "2026-12-30 09:40",
+   "last_price": 28057.75,
    "gap_pct": 0.0
   },
   "ES": {
    "databento_last": "2026-12-29 20:39",
-   "yahoo_bars": 761,
-   "last_real": "2026-12-30 09:29",
-   "last_price": 7454.75,
+   "yahoo_bars": 772,
+   "last_real": "2026-12-30 09:40",
+   "last_price": 7455.0,
    "gap_pct": 0.0
   },
   "YM": {
    "databento_last": "2026-12-29 20:39",
-   "yahoo_bars": 752,
-   "last_real": "2026-12-30 09:29",
-   "last_price": 50805.0,
+   "yahoo_bars": 763,
+   "last_real": "2026-12-30 09:40",
+   "last_price": 50829.0,
    "gap_pct": -0.0
   },
   "RTY": {
    "databento_last": "2026-12-29 20:38",
-   "yahoo_bars": 745,
-   "last_real": "2026-12-30 09:29",
-   "last_price": 2705.39990234375,
+   "yahoo_bars": 756,
+   "last_real": "2026-12-30 09:40",
+   "last_price": 2696.800048828125,
    "gap_pct": 0.01
   }
  },
  "warnings": [],
  "bars": {
-  "NQ": [],
-  "ES": []
+  "NQ": [
+   [
+    570,
+    28088.75,
+    28129.5,
+    28036.5,
+    28047.75
+   ],
+   [
+    575,
+    28047.5,
+    28072.25,
+    28026.25,
+    28044.75
+   ],
+   [
+    580,
+    28045.5,
+    28068.5,
+    28034.0,
+    28057.75
+   ]
+  ],
+  "ES": [
+   [
+    570,
+    7455.25,
+    7460.0,
+    7448.25,
+    7449.5
+   ],
+   [
+    575,
+    7449.75,
+    7456.25,
+    7449.0,
+    7454.75
+   ],
+   [
+    580,
+    7455.25,
+    7456.75,
+    7452.25,
+    7455.0
+   ]
+  ]
  },
  "core": {
   "contracts": 2,
@@ -48,10 +92,28 @@
   "note": "",
   "since": "2026-12-29",
   "from_price": 28020.5,
-  "price": 28086.25,
-  "points": 65.75,
-  "usd": 263.0
+  "price": 28057.75,
+  "points": 37.25,
+  "usd": 149.0
  },
- "trades": [],
+ "trades": [
+  {
+   "id": "quantlab|NQ|2026-12-30|575|5",
+   "strategy": "quantlab",
+   "market": "NQ",
+   "contract": "MNQ",
+   "contracts": 10,
+   "side": "short",
+   "entry_time": "09:35",
+   "entry": 28047.0,
+   "stop": 28099.04,
+   "exit_time": null,
+   "exit": null,
+   "last": 28057.75,
+   "state": "open",
+   "R_now": -0.221,
+   "usd_now": -230.0
+  }
+ ],
  "skipped": []
 }
