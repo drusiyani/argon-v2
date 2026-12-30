@@ -1,6 +1,6 @@
 ---
 type: setup
-examples: 93
+examples: 94
 taken: 0
 ---
 # Setup — NY · equal highs and lows
@@ -10,10 +10,10 @@ taken: 0
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 93 | 38% | -5.55R | -0.06R |
+| all examples | 94 | 37% | -6.55R | -0.07R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 21 (-12.63R), S&P 500 19 (-1.66R), the Dow 26 (+10.11R), the Russell 2000 27 (-1.37R).
+By market: Nasdaq 21 (-12.63R), S&P 500 20 (-2.66R), the Dow 26 (+10.11R), the Russell 2000 27 (-1.37R).
 
 ## Trades taken
 

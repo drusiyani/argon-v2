@@ -1,19 +1,19 @@
 ---
 type: setup
-examples: 9
+examples: 10
 taken: 0
 ---
 # Setup — NY · 1h high or low
 
 > [!info]
-> Not enough examples to tell yet.
+> Losing money. A candidate to drop or tighten.
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 9 | 22% | -3.70R | -0.41R |
+| all examples | 10 | 20% | -4.70R | -0.47R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 0 (0.00R), S&P 500 2 (+0.15R), the Dow 3 (-1.64R), the Russell 2000 4 (-2.21R).
+By market: Nasdaq 0 (0.00R), S&P 500 2 (+0.15R), the Dow 4 (-2.64R), the Russell 2000 4 (-2.21R).
 
 ## Trades taken
 
