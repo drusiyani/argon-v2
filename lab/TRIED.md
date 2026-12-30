@@ -2578,3 +2578,12 @@ Read only, and a correction: the plan calls the expiry short the one rule that s
 - The DAX around Frankfurt's own midday auction (13:00 there, a daily moment when orders are gathered): a real meeting point, but nothing says beforehand which way the price should go, b217 already searched the whole day on the indices, follow and fade, and b248 gave the DAX its own fade machine without a result; not run.
 - A trend ticket bought in two parts, half at the signal and half five minutes later (one bad fill then counts for less): look 106 found that waiting costs QuantLab money and gains nothing for the other two rules, so the second half could only cost, and it adds orders; not run.
 - Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
+
+**Gemini ideas (30 Dec, 12:46 UTC):** no new "ARGON LAB IDEAS" email since 09:34 UTC (already handled) - nothing to run.
+
+**Lab ideas considered (30 Dec, 12:46 UTC; ref = b244's final mix plus the night rule, live from 28 Dec, with the Tokyo trade out at 11:25; "no bigger sizes" kept; no lab batch running, both slots free; the lab keeps 170-179; checked by searching TRIED.md and LOG.md for each idea; read first: the lab's notes since 28 Dec, the notes on b263, b277, b288 to b294, the account's market list, LOG.md):**
+- The dollar against the Singapore dollar in Singapore's own working day (its central bank steers the currency inside a band, so big moves should come back): not on the account's list of 63 markets, so the bot could not trade it; not run.
+- Copper around London's midday price setting (metal producers and users settle on it): nothing says beforehand which way the push goes, and the account's spread alone is about 3.1 bp (b263 reckoned 6 bp in all for a round trip), the cost level that finished the small currencies (b288); not run.
+- The New Zealand dollar after the country's big dairy auction (about every two weeks, as far as I know; exporters then have dollars to sell): some 25 days a year, the dates and results are not in the repo, and b277 closed picking further currency hours; not run.
+- No trend ticket in the first minutes after 10:00 New York on days with a big 10:00 US report (the break may be only the first jolt): no such reports in the repo's release calendars, and one more split of the same tickets by what is known at the entry, on years that have all been seen; not run.
+- Result: no candidate survived the filters - no lab batch dispatched; queue empty. No lab batch was waiting to be judged.
