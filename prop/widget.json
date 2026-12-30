@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-30T17:49:01Z",
+ "updated": "2026-12-30T17:50:01Z",
  "live": true,
  "phase": "step1",
  "start": 5000.0,
- "equity": 5092.69,
+ "equity": 5090.5,
  "balance": 5190.41,
- "day_pnl": -100.82,
+ "day_pnl": -103.01,
  "target": 0.1,
  "prof_days": 2,
  "need_days": 3,
@@ -14,7 +14,7 @@
  "history": [
   {
    "d": "2026-12-30",
-   "eq": 5092.69
+   "eq": 5090.5
   }
  ],
  "scope": "SCOPE_TRADE",
@@ -52,6 +52,17 @@
   },
   {
    "at": "2026-12-30 12:48:01",
+   "kind": "error",
+   "error": "'timestamp'"
+  },
+  {
+   "at": "2026-12-30 12:49:01",
+   "kind": "fastbook",
+   "ok": false,
+   "why": "check failed (3), full book used: KeyError: 'timestamp'"
+  },
+  {
+   "at": "2026-12-30 12:49:01",
    "kind": "error",
    "error": "'timestamp'"
   }
