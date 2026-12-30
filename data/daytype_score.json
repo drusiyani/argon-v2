@@ -88,35 +88,35 @@
  },
  "label": "trend day = |close-open| >= 0.6 x (high-low), NQ 9:30-16:00",
  "latest_call": {
-  "date": "2026-12-29",
-  "made_at": "08:49",
+  "date": "2026-12-30",
+  "made_at": "08:51",
   "late": false,
   "inputs": {
-   "yesterday_range_pts": 422.0,
-   "avg20_range_pts": 658.0,
-   "range_ratio": 0.64,
-   "rsi5": 73.7,
-   "last_5_closes_change_pct": 2.97,
-   "overnight_change_pct": -0.21,
-   "overnight_range_vs_avg20": 0.3,
-   "vix": 15.81,
-   "vix_1y_percentile": 23,
+   "yesterday_range_pts": 299.5,
+   "avg20_range_pts": 649.4,
+   "range_ratio": 0.46,
+   "rsi5": 42.7,
+   "last_5_closes_change_pct": -0.56,
+   "overnight_change_pct": 0.44,
+   "overnight_range_vs_avg20": 0.34,
+   "vix": 15.59,
+   "vix_1y_percentile": 20,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ],
    "headlines": [
-    "[Yahoo Finance, Tue 08:41] Exchange-Traded Funds, Equity Futures Lower Pre-Bell Tuesday as Traders Assess Cuba Developments",
-    "[MarketWatch, Tue 08:38] Here\u2019s how to get your spark back at work in the new year",
-    "[CNBC (Finnhub), Tue 08:02] Blackstone's global co-head of real estate David Levine on what he's buying now",
-    "[Reuters (Finnhub), Tue 07:33] Dollar pauses after rally as investors take Cuba strike in stride - Reuters",
-    "[Yahoo Finance, Tue 08:25] Chevron Owners Are Watching The Wrong Price",
-    "[MarketWatch, Tue 08:11] I\u2019m 32 and want to invest in prediction markets. Is this a bad way to diversify my portfolio?",
-    "[Reuters (Finnhub), Tue 07:04] Trump\u2019s Cuba allegations revive Cold War-era accusations against civil rights groups - Reuters",
-    "[Yahoo Finance, Tue 08:25] Carnival's $2.3 Billion Fuel Bill Matters More Than Cuba",
-    "[MarketWatch, Tue 07:36] How weak U.S. Treasury auctions are leading global bond markets lower",
-    "[Reuters (Finnhub), Tue 06:56] Trump's Cuba strikes defy voters' midterm rebuke - Reuters",
-    "[Yahoo Finance, Tue 08:10] Lowe's Is Growing Around Its Do-It-Yourself Slowdown",
-    "[MarketWatch, Tue 07:30] OpenAI may lead the next big wave of IPOs after a historic 2026 on Wall Street"
+    "[Yahoo Finance, Wed 08:25] Don\u2019t Overweight Technology: Demmert\u2019s 2027 Portfolio Allocation Advice",
+    "[MarketWatch, Wed 08:15] My brother kindly took in our father \u2014 but now he\u2019s evicting my sisters from our family home. What can I do?",
+    "[Reuters (Finnhub), Wed 07:30] EXCLUSIVE: Trump saw Israeli intelligence suggesting Cuba threat, sources say - Reuters",
+    "[CNBC (Finnhub), Wed 07:00] Trump's Cuba strikes raise stakes for Rubio in 2028",
+    "[Yahoo Finance, Wed 08:24] We May Be Witnessing a Historic Rotation Into Healthcare Stocks (and I'm Not Talking About Eli Lilly)",
+    "[MarketWatch, Wed 07:30] 6 stocks that look attractive because they are beaten down by tax-loss selling",
+    "[Reuters (Finnhub), Wed 06:29] Gold steadies as firm dollar limits upside - Reuters",
+    "[Yahoo Finance, Wed 08:24] This Is the Largest Stock in the S&P 500 Index With a 5%+ Dividend Yield",
+    "[MarketWatch, Wed 07:15] Retirees fear their 401(k)s will run dry. So why do the rest of us treat our paychecks as infinite?",
+    "[Reuters (Finnhub), Wed 06:23] Spain arrests man suspected of AI-powered cyberattack on traffic authority - Reuters",
+    "[Yahoo Finance, Wed 08:21] HSBC Sets S&P 500 Target of 8,500 for 2027 as Corporate Earnings Growth Expected to Continue",
+    "[MarketWatch, Wed 07:01] Wall Street faces two \u2018death crosses.\u2019 Can Santa Claus still deliver a rally?"
    ],
    "headline_flags": []
   },
@@ -124,26 +124,26 @@
    "size": 0.5,
    "trend_probability": 35.0,
    "veto": null,
-   "reason": "Chop signals dominate: yesterday's range was small (0.64x average), the 5-day RSI is high (73.7) after a +3% rally, VIX is low (23rd percentile), the overnight session was quiet and nothing is scheduled. The Cuba strikes are being taken in stride (futures -0.21%), so no veto, though the ongoing news is a modest trend risk. My weak track record argues against skipping the day entirely."
+   "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
   },
   "ai_runs": [
    {
-    "trend_probability": 33.0,
+    "trend_probability": 35.0,
     "size": 0.5,
     "veto": null,
-    "reason": "The checklist points to chop: a calm tape (VIX 15.8, 23rd percentile), a small prior-day range (0.64x average), a quiet overnight session (0.3x average range), RSI5 at 73.7 after a ~3% five-day rally, and no scheduled catalysts. The Cuba strike news looks absorbed rather than still unfolding (the dollar and futures are taking it in stride), so it doesn't justify a veto. My weak track record on low-probability calls argues for staying small rather than skipping."
+    "reason": "Low VIX (20th percentile), a very compressed range (0.46x average), a quiet overnight session, no scheduled catalysts and thin holiday-week trading all point to chop. The Cuba strike headlines look priced in given the small overnight range, so no veto, and my weak track record argues against a full skip."
+   },
+   {
+    "trend_probability": 34.0,
+    "size": 0.5,
+    "veto": null,
+    "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
    },
    {
     "trend_probability": 35.0,
     "size": 0.5,
     "veto": null,
-    "reason": "Chop signals dominate: yesterday's range was small (0.64x average), the 5-day RSI is high (73.7) after a +3% rally, VIX is low (23rd percentile), the overnight session was quiet and nothing is scheduled. The Cuba strikes are being taken in stride (futures -0.21%), so no veto, though the ongoing news is a modest trend risk. My weak track record argues against skipping the day entirely."
-   },
-   {
-    "trend_probability": 37.0,
-    "size": 0.5,
-    "veto": null,
-    "reason": "Calm setup with yesterday's range at 0.64x average, a quiet overnight session, VIX in its 23rd percentile, and RSI5 at 73.7 after a ~3% five-day rally, which points to long-gamma, fading conditions. The Cuba strikes look absorbed by markets and nothing tracked is scheduled, but my weak track record argues for shrinking toward 50% rather than skipping."
+    "reason": "Conditions point to chop: yesterday's range was 0.46x average, overnight range was 0.34x, VIX is low (20th percentile), nothing is scheduled, and thin holiday-week trading tends to fade moves. The Cuba strike headlines look absorbed given the quiet overnight tape, so no veto, and my weak record on low-confidence calls argues for a reduced size rather than skipping."
    }
   ],
   "council": {
@@ -152,78 +152,35 @@
      "size": 0.5,
      "trend_probability": 35.0,
      "veto": null,
-     "reason": "Chop signals dominate: yesterday's range was small (0.64x average), the 5-day RSI is high (73.7) after a +3% rally, VIX is low (23rd percentile), the overnight session was quiet and nothing is scheduled. The Cuba strikes are being taken in stride (futures -0.21%), so no veto, though the ongoing news is a modest trend risk. My weak track record argues against skipping the day entirely.",
+     "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely.",
      "model_reported": "claude-opus-5-5"
     },
     "gemini": {
      "trend_probability": 35.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX (15.81, 23rd percentile), compressed recent and overnight ranges (0.64x and 0.30x), an empty macro calendar, and an elevated 5-day RSI (73.7 after a +2.97% rally) all point toward long-gamma mean reversion as markets take overnight Cuba headlines in stride. Given these strong chop signals alongside a modest track record (33% accuracy), sizing down to 0.5x reduces chop bleed without risking a full skip.",
-     "raw": "{\"trend_probability\": 35, \"size\": 0.5, \"veto\": null, \"reason\": \"Low VIX (15.81, 23rd percentile), compressed recent and overnight ranges (0.64x and 0.30x), an empty macro calendar, and an elevated 5-day RSI (73.7 after a +2.97% rally) all point toward long-gamma mean reversion as markets take overnight Cuba headlines in stride. Given these strong chop signals alongside a modest track record (33% accuracy), sizing down to 0.5x reduces chop bleed without risking a full skip.\"}",
+     "reason": "VIX is low at the 20th percentile with compressed yesterday (0.46x) and overnight (0.34x) ranges and no scheduled macro catalysts, pointing to likely year-end chop. While neutral 5-day RSI (42.7) leaves some room for a move, the quiet volatility regime warrants scaling down to 0.5x rather than skipping completely.",
+     "raw": "{\"trend_probability\": 35, \"size\": 0.5, \"veto\": null, \"reason\": \"VIX is low at the 20th percentile with compressed yesterday (0.46x) and overnight (0.34x) ranges and no scheduled macro catalysts, pointing to likely year-end chop. While neutral 5-day RSI (42.7) leaves some room for a move, the quiet volatility regime warrants scaling down to 0.5x rather than skipping completely.\"}",
      "model_reported": "google/gemini-4-argon",
      "provider": "Google"
     },
     "gpt": {
-     "trend_probability": 40.0,
+     "trend_probability": 42.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX, compressed ranges, elevated RSI5 and no tracked scheduled catalyst favor chop over sustained momentum. The Cuba headlines alone do not establish a still-unfolding emergency, and my weak forecasting record supports a modest chop tilt with half size rather than a full skip.",
-     "raw": "{\"trend_probability\":40,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed ranges, elevated RSI5 and no tracked scheduled catalyst favor chop over sustained momentum. The Cuba headlines alone do not establish a still-unfolding emergency, and my weak forecasting record supports a modest chop tilt with half size rather than a full skip.\"}",
+     "reason": "Low VIX, yesterday's 0.46x average range, a contained overnight range and no tracked scheduled catalyst favor chop, although RSI does not indicate an overextended rally. My weak forecasting record argues against an outright skip or extreme confidence, and the Cuba headlines alone do not establish a still-unfolding event warranting a veto.",
+     "raw": "{\"trend_probability\":42,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, yesterday's 0.46x average range, a contained overnight range and no tracked scheduled catalyst favor chop, although RSI does not indicate an overextended rally. My weak forecasting record argues against an outright skip or extreme confidence, and the Cuba headlines alone do not establish a still-unfolding event warranting a veto.\"}",
      "model_reported": "openai/gpt-6-astra",
      "provider": "OpenAI"
     },
     "kimi": {
-     "trend_probability": 28.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX, compressed daily and overnight ranges, and a high 5-day RSI after a strong rally strongly favor chop over follow-through. With no scheduled catalyst and Cuba headlines reportedly taken in stride, use reduced size rather than skipping outright.",
-     "raw": "{\"trend_probability\":28,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed daily and overnight ranges, and a high 5-day RSI after a strong rally strongly favor chop over follow-through. With no scheduled catalyst and Cuba headlines reportedly taken in stride, use reduced size rather than skipping outright.\"}",
+     "reason": "Low VIX, a severely compressed prior-day range, and no scheduled catalyst favor chop; the neutral RSI and modest overnight gain offer little offset, while the geopolitical headlines do not clearly indicate an unfolding market-disrupting event.",
+     "raw": "{\"trend_probability\":32,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, a severely compressed prior-day range, and no scheduled catalyst favor chop; the neutral RSI and modest overnight gain offer little offset, while the geopolitical headlines do not clearly indicate an unfolding market-disrupting event.\"}",
      "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "Thinking Machines"
-    }
-   },
-   "answered": 4,
-   "counted": true,
-   "trend_probability": 34.5,
-   "size": 0.5
-  },
-  "asked_at_utc": "2026-12-29T13:49:29+00:00",
-  "dumb_size": 0.5,
-  "council_r2": {
-   "members": {
-    "claude": {
-     "trend_probability": 33.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low VIX (23rd percentile), compressed daily and overnight ranges, an empty calendar and a high 5-day RSI after a near-3% rally all point to long-gamma chop. The Cuba strike headlines appear absorbed rather than still unfolding, so this is no veto, and my weak track record argues for half size rather than a full skip."
-    },
-    "gemini": {
-     "trend_probability": 35.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low VIX (23rd percentile), compressed ranges, an elevated 5-day RSI (73.7) after a multi-day rally, and no scheduled catalysts all point toward a long-gamma, mean-reverting chop environment. Markets are taking the Cuba headlines in stride (overnight change -0.21%), so no veto is warranted and half size (0.5x) balances the high chop risk against our modest forecasting track record.",
-     "raw": "{\"trend_probability\": 35, \"size\": 0.5, \"veto\": null, \"reason\": \"Low VIX (23rd percentile), compressed ranges, an elevated 5-day RSI (73.7) after a multi-day rally, and no scheduled catalysts all point toward a long-gamma, mean-reverting chop environment. Markets are taking the Cuba headlines in stride (overnight change -0.21%), so no veto is warranted and half size (0.5x) balances the high chop risk against our modest forecasting track record.\"}",
-     "model_reported": "google/gemini-4-argon",
-     "provider": "Google"
-    },
-    "gpt": {
-     "trend_probability": 38.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low VIX, compressed daily and overnight ranges, and elevated RSI after a strong rally favor chop, with no tracked scheduled catalyst. Cuba headlines do not establish an unfolding emergency warranting a veto, while my weak forecast calibration favors half size rather than an outright skip.",
-     "raw": "{\"trend_probability\":38,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed daily and overnight ranges, and elevated RSI after a strong rally favor chop, with no tracked scheduled catalyst. Cuba headlines do not establish an unfolding emergency warranting a veto, while my weak forecast calibration favors half size rather than an outright skip.\"}",
-     "model_reported": "openai/gpt-6-astra",
-     "provider": "OpenAI"
-    },
-    "kimi": {
-     "trend_probability": 38.0,
-     "size": 0.5,
-     "veto": null,
-     "reason": "Low VIX, compressed ranges, elevated RSI after a multi-day rally, and no scheduled catalyst favor chop; Cuba headlines appear largely priced in and do not justify a veto. My weak calibration supports a modest half-size chop tilt rather than skipping.",
-     "raw": "{\"trend_probability\":38,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed ranges, elevated RSI after a multi-day rally, and no scheduled catalyst favor chop; Cuba headlines appear largely priced in and do not justify a veto. My weak calibration supports a modest half-size chop tilt rather than skipping.\"}",
-     "model_reported": "moonshotai/kimi-k3.1-pro",
-     "provider": "Doubleword"
+     "provider": "Inferact vLLM"
     }
    },
    "answered": 4,
@@ -231,20 +188,63 @@
    "trend_probability": 36.0,
    "size": 0.5
   },
-  "random_size": 0.0,
+  "asked_at_utc": "2026-12-30T13:51:27+00:00",
+  "dumb_size": 0.5,
+  "council_r2": {
+   "members": {
+    "claude": {
+     "trend_probability": 37.0,
+     "size": 0.5,
+     "veto": null,
+     "reason": "Low VIX (20th percentile), a compressed prior-day range (0.46x) and a quiet overnight session (0.34x) with no tracked catalyst point to year-end chop, though a neutral RSI5 of 42.7 leaves room for a move. The Cuba headlines are not moving overnight futures, so they do not justify a veto, and my weak track record argues for 0.5x rather than a full skip."
+    },
+    "gemini": {
+     "trend_probability": 36.0,
+     "size": 0.5,
+     "veto": null,
+     "reason": "Low VIX (20th percentile), compressed prior-day and overnight ranges, and an empty calendar in late December all favor chop, though a neutral 5-day RSI and our noisy track record argue for half size rather than a full skip. The Cuba headlines reflect follow-up political analysis already absorbed by a quiet overnight tape rather than an unfolding market-disrupting event.",
+     "raw": "{\"trend_probability\": 36, \"size\": 0.5, \"veto\": null, \"reason\": \"Low VIX (20th percentile), compressed prior-day and overnight ranges, and an empty calendar in late December all favor chop, though a neutral 5-day RSI and our noisy track record argue for half size rather than a full skip. The Cuba headlines reflect follow-up political analysis already absorbed by a quiet overnight tape rather than an unfolding market-disrupting event.\"}",
+     "model_reported": "google/gemini-4-argon",
+     "provider": "Google"
+    },
+    "gpt": {
+     "trend_probability": 40.0,
+     "size": 0.5,
+     "veto": null,
+     "reason": "Low VIX, compressed prior-day and overnight ranges, and no tracked scheduled catalyst favor chop. Neutral RSI and poor past forecast calibration warrant reduced size rather than skipping; the geopolitical headlines do not clearly establish an unfolding event requiring a veto.",
+     "raw": "{\"trend_probability\":40,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed prior-day and overnight ranges, and no tracked scheduled catalyst favor chop. Neutral RSI and poor past forecast calibration warrant reduced size rather than skipping; the geopolitical headlines do not clearly establish an unfolding event requiring a veto.\"}",
+     "model_reported": "openai/gpt-6-astra",
+     "provider": "OpenAI"
+    },
+    "kimi": {
+     "trend_probability": 36.0,
+     "size": 0.5,
+     "veto": null,
+     "reason": "Low VIX, compressed yesterday and overnight ranges, and no scheduled catalyst favor chop. Neutral RSI leaves some trend risk, but the quiet tape does not justify normal size or an outright skip.",
+     "raw": "{\"trend_probability\":36,\"size\":0.5,\"veto\":null,\"reason\":\"Low VIX, compressed yesterday and overnight ranges, and no scheduled catalyst favor chop. Neutral RSI leaves some trend risk, but the quiet tape does not justify normal size or an outright skip.\"}",
+     "model_reported": "moonshotai/kimi-k3.1-pro",
+     "provider": "Thinking Machines"
+    }
+   },
+   "answered": 4,
+   "counted": true,
+   "trend_probability": 37.2,
+   "size": 0.5
+  },
+  "random_size": 1.5,
   "market": {
-   "trend_probability": 38.3,
+   "trend_probability": 38.6,
    "size": 1.0
   },
-  "cost_usd": 0.2492,
+  "cost_usd": 0.2259,
   "usage": [
    {
     "who": "claude",
-    "usd": 0.02014,
+    "usd": 0.01955,
     "tokens": {
-     "prompt_tokens": 2341,
-     "completion_tokens": 539,
-     "total_tokens": 2880,
+     "prompt_tokens": 2412,
+     "completion_tokens": 495,
+     "total_tokens": 2907,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -253,12 +253,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.020144,
-      "upstream_inference_prompt_cost": 0.009364,
-      "upstream_inference_completions_cost": 0.01078
+      "upstream_inference_cost": 0.019548,
+      "upstream_inference_prompt_cost": 0.009648,
+      "upstream_inference_completions_cost": 0.0099
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 336,
+      "reasoning_tokens": 362,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -266,11 +266,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.01814,
+    "usd": 0.01871,
     "tokens": {
-     "prompt_tokens": 2341,
-     "completion_tokens": 439,
-     "total_tokens": 2780,
+     "prompt_tokens": 2412,
+     "completion_tokens": 453,
+     "total_tokens": 2865,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -279,12 +279,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.018144,
-      "upstream_inference_prompt_cost": 0.009364,
-      "upstream_inference_completions_cost": 0.00878
+      "upstream_inference_cost": 0.018708,
+      "upstream_inference_prompt_cost": 0.009648,
+      "upstream_inference_completions_cost": 0.00906
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 271,
+      "reasoning_tokens": 288,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -292,11 +292,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.0195,
+    "usd": 0.01855,
     "tokens": {
-     "prompt_tokens": 2341,
-     "completion_tokens": 507,
-     "total_tokens": 2848,
+     "prompt_tokens": 2412,
+     "completion_tokens": 445,
+     "total_tokens": 2857,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -305,12 +305,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.019504,
-      "upstream_inference_prompt_cost": 0.009364,
-      "upstream_inference_completions_cost": 0.01014
+      "upstream_inference_cost": 0.018548,
+      "upstream_inference_prompt_cost": 0.009648,
+      "upstream_inference_completions_cost": 0.0089
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 333,
+      "reasoning_tokens": 295,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -318,11 +318,93 @@
    },
    {
     "who": "kimi",
-    "usd": 0.00449,
+    "usd": 0.00964,
     "tokens": {
-     "prompt_tokens": 1740,
-     "completion_tokens": 429,
-     "total_tokens": 2169,
+     "prompt_tokens": 1780,
+     "completion_tokens": 608,
+     "total_tokens": 2388,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.00964,
+      "upstream_inference_prompt_cost": 0.00356,
+      "upstream_inference_completions_cost": 0.00608
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 528,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "gpt",
+    "usd": 0.03829,
+    "tokens": {
+     "prompt_tokens": 1676,
+     "completion_tokens": 347,
+     "total_tokens": 2023,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1673,
+      "audio_tokens": 0,
+      "video_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1673
+      }
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.0382925,
+      "upstream_inference_prompt_cost": 0.0209425,
+      "upstream_inference_completions_cost": 0.01735
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 253,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "gemini",
+    "usd": 0.03286,
+    "tokens": {
+     "prompt_tokens": 1979,
+     "completion_tokens": 1247,
+     "total_tokens": 3226,
+     "is_byok": false,
+     "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+     },
+     "cost_details": {
+      "upstream_inference_cost": 0.032856,
+      "upstream_inference_prompt_cost": 0.007916,
+      "upstream_inference_completions_cost": 0.02494
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1136,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   },
+   {
+    "who": "kimi",
+    "usd": 0.00349,
+    "tokens": {
+     "prompt_tokens": 2067,
+     "completion_tokens": 278,
+     "total_tokens": 2345,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 128,
@@ -331,12 +413,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.00449004,
-      "upstream_inference_prompt_cost": 0.00105804,
-      "upstream_inference_completions_cost": 0.003432
+      "upstream_inference_cost": 0.00349459,
+      "upstream_inference_prompt_cost": 0.00127059,
+      "upstream_inference_completions_cost": 0.002224
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 350,
+      "reasoning_tokens": 209,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -344,81 +426,29 @@
    },
    {
     "who": "gpt",
-    "usd": 0.04031,
+    "usd": 0.03653,
     "tokens": {
-     "prompt_tokens": 1633,
-     "completion_tokens": 398,
-     "total_tokens": 2031,
+     "prompt_tokens": 1947,
+     "completion_tokens": 244,
+     "total_tokens": 2191,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
-      "cache_write_tokens": 1630,
+      "cache_write_tokens": 1944,
       "audio_tokens": 0,
       "video_tokens": 0,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 1630
+       "ttl_30m_tokens": 1944
       }
      },
      "cost_details": {
-      "upstream_inference_cost": 0.040305,
-      "upstream_inference_prompt_cost": 0.020405,
-      "upstream_inference_completions_cost": 0.0199
+      "upstream_inference_cost": 0.03653,
+      "upstream_inference_prompt_cost": 0.02433,
+      "upstream_inference_completions_cost": 0.0122
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 318,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "gemini",
-    "usd": 0.05982,
-    "tokens": {
-     "prompt_tokens": 1919,
-     "completion_tokens": 2607,
-     "total_tokens": 4526,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 0,
-      "audio_tokens": 0,
-      "video_tokens": 0
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.059816,
-      "upstream_inference_prompt_cost": 0.007676,
-      "upstream_inference_completions_cost": 0.05214
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 2466,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "kimi",
-    "usd": 0.00659,
-    "tokens": {
-     "prompt_tokens": 2044,
-     "completion_tokens": 390,
-     "total_tokens": 2434,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 0,
-      "audio_tokens": 0,
-      "video_tokens": 0
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.0065901,
-      "upstream_inference_prompt_cost": 0.0033726,
-      "upstream_inference_completions_cost": 0.0032175
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 307,
+      "reasoning_tokens": 171,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -426,11 +456,11 @@
    },
    {
     "who": "claude",
-    "usd": 0.01676,
+    "usd": 0.01955,
     "tokens": {
-     "prompt_tokens": 2775,
-     "completion_tokens": 283,
-     "total_tokens": 3058,
+     "prompt_tokens": 2838,
+     "completion_tokens": 410,
+     "total_tokens": 3248,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -439,42 +469,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.01676,
-      "upstream_inference_prompt_cost": 0.0111,
-      "upstream_inference_completions_cost": 0.00566
+      "upstream_inference_cost": 0.019552,
+      "upstream_inference_prompt_cost": 0.011352,
+      "upstream_inference_completions_cost": 0.0082
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 138,
-      "image_tokens": 0,
-      "audio_tokens": 0
-     }
-    }
-   },
-   {
-    "who": "gpt",
-    "usd": 0.04088,
-    "tokens": {
-     "prompt_tokens": 1927,
-     "completion_tokens": 336,
-     "total_tokens": 2263,
-     "is_byok": false,
-     "prompt_tokens_details": {
-      "cached_tokens": 0,
-      "cache_write_tokens": 1924,
-      "audio_tokens": 0,
-      "video_tokens": 0,
-      "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 1924
-      }
-     },
-     "cost_details": {
-      "upstream_inference_cost": 0.04088,
-      "upstream_inference_prompt_cost": 0.02408,
-      "upstream_inference_completions_cost": 0.0168
-     },
-     "completion_tokens_details": {
-      "reasoning_tokens": 257,
+      "reasoning_tokens": 244,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -482,11 +482,11 @@
    },
    {
     "who": "gemini",
-    "usd": 0.02254,
+    "usd": 0.02874,
     "tokens": {
-     "prompt_tokens": 2199,
-     "completion_tokens": 687,
-     "total_tokens": 2886,
+     "prompt_tokens": 2246,
+     "completion_tokens": 988,
+     "total_tokens": 3234,
      "is_byok": false,
      "prompt_tokens_details": {
       "cached_tokens": 0,
@@ -495,12 +495,12 @@
       "video_tokens": 0
      },
      "cost_details": {
-      "upstream_inference_cost": 0.022536,
-      "upstream_inference_prompt_cost": 0.008796,
-      "upstream_inference_completions_cost": 0.01374
+      "upstream_inference_cost": 0.028744,
+      "upstream_inference_prompt_cost": 0.008984,
+      "upstream_inference_completions_cost": 0.01976
      },
      "completion_tokens_details": {
-      "reasoning_tokens": 564,
+      "reasoning_tokens": 882,
       "image_tokens": 0,
       "audio_tokens": 0
      }
@@ -514,5 +514,5 @@
   "prompt_hash": "a0e10beb88cb9953",
   "shadow": true
  },
- "updated": "2026-12-30 13:45 UTC"
+ "updated": "2026-12-30 13:51 UTC"
 }

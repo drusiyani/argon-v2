@@ -9,53 +9,53 @@
  },
  "calls": [],
  "daytype": {
-  "date": "2026-12-29",
-  "made_at": "08:49",
+  "date": "2026-12-30",
+  "made_at": "08:51",
   "late": false,
   "ai": {
    "size": 0.5,
    "trend_probability": 35.0,
    "veto": null,
-   "reason": "Chop signals dominate: yesterday's range was small (0.64x average), the 5-day RSI is high (73.7) after a +3% rally, VIX is low (23rd percentile), the overnight session was quiet and nothing is scheduled. The Cuba strikes are being taken in stride (futures -0.21%), so no veto, though the ongoing news is a modest trend risk. My weak track record argues against skipping the day entirely."
+   "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
   },
   "dumb_size": 0.5,
   "ai_size_used": 0.5,
   "shadow": true,
   "council_r2": {
    "counted": true,
-   "trend_probability": 36.0,
+   "trend_probability": 37.2,
    "size": 0.5,
    "members": {
     "claude": {
-     "trend_probability": 33.0,
+     "trend_probability": 37.0,
      "size": 0.5,
-     "reason": "Low VIX (23rd percentile), compressed daily and overnight ranges, an empty calendar and a high 5-day RSI after a near-3% rally all point to long-gamma chop. The Cuba strike headlines appear absorbed rather than still unfolding, so this is no veto, and my weak track record argues for half size rather than a full skip."
+     "reason": "Low VIX (20th percentile), a compressed prior-day range (0.46x) and a quiet overnight session (0.34x) with no tracked catalyst point to year-end chop, though a neutral RSI5 of 42.7 leaves room for a move. The Cuba headlines are not moving overnight futures, so they do not justify a veto, and my weak track record argues for 0.5x rather than a full skip."
     },
     "gemini": {
-     "trend_probability": 35.0,
+     "trend_probability": 36.0,
      "size": 0.5,
-     "reason": "Low VIX (23rd percentile), compressed ranges, an elevated 5-day RSI (73.7) after a multi-day rally, and no scheduled catalysts all point toward a long-gamma, mean-reverting chop environment. Markets are taking the Cuba headlines in stride (overnight change -0.21%), so no veto is warranted and half size (0.5x) balances the high chop risk against our modest forecasting track record."
+     "reason": "Low VIX (20th percentile), compressed prior-day and overnight ranges, and an empty calendar in late December all favor chop, though a neutral 5-day RSI and our noisy track record argue for half size rather than a full skip. The Cuba headlines reflect follow-up political analysis already absorbed by a quiet overnight tape rather than an unfolding market-disrupting event."
     },
     "gpt": {
-     "trend_probability": 38.0,
+     "trend_probability": 40.0,
      "size": 0.5,
-     "reason": "Low VIX, compressed daily and overnight ranges, and elevated RSI after a strong rally favor chop, with no tracked scheduled catalyst. Cuba headlines do not establish an unfolding emergency warranting a veto, while my weak forecast calibration favors half size rather than an outright skip."
+     "reason": "Low VIX, compressed prior-day and overnight ranges, and no tracked scheduled catalyst favor chop. Neutral RSI and poor past forecast calibration warrant reduced size rather than skipping; the geopolitical headlines do not clearly establish an unfolding event requiring a veto."
     },
     "kimi": {
-     "trend_probability": 38.0,
+     "trend_probability": 36.0,
      "size": 0.5,
-     "reason": "Low VIX, compressed ranges, elevated RSI after a multi-day rally, and no scheduled catalyst favor chop; Cuba headlines appear largely priced in and do not justify a veto. My weak calibration supports a modest half-size chop tilt rather than skipping."
+     "reason": "Low VIX, compressed yesterday and overnight ranges, and no scheduled catalyst favor chop. Neutral RSI leaves some trend risk, but the quiet tape does not justify normal size or an outright skip."
     }
    }
   },
-  "random_size": 0.0,
+  "random_size": 1.5,
   "headlines": [
-   "[Yahoo Finance, Tue 08:41] Exchange-Traded Funds, Equity Futures Lower Pre-Bell Tuesday as Traders Assess Cuba Developments",
-   "[MarketWatch, Tue 08:38] Here\u2019s how to get your spark back at work in the new year",
-   "[CNBC (Finnhub), Tue 08:02] Blackstone's global co-head of real estate David Levine on what he's buying now",
-   "[Reuters (Finnhub), Tue 07:33] Dollar pauses after rally as investors take Cuba strike in stride - Reuters",
-   "[Yahoo Finance, Tue 08:25] Chevron Owners Are Watching The Wrong Price",
-   "[MarketWatch, Tue 08:11] I\u2019m 32 and want to invest in prediction markets. Is this a bad way to diversify my portfolio?"
+   "[Yahoo Finance, Wed 08:25] Don\u2019t Overweight Technology: Demmert\u2019s 2027 Portfolio Allocation Advice",
+   "[MarketWatch, Wed 08:15] My brother kindly took in our father \u2014 but now he\u2019s evicting my sisters from our family home. What can I do?",
+   "[Reuters (Finnhub), Wed 07:30] EXCLUSIVE: Trump saw Israeli intelligence suggesting Cuba threat, sources say - Reuters",
+   "[CNBC (Finnhub), Wed 07:00] Trump's Cuba strikes raise stakes for Rubio in 2028",
+   "[Yahoo Finance, Wed 08:24] We May Be Witnessing a Historic Rotation Into Healthcare Stocks (and I'm Not Talking About Eli Lilly)",
+   "[MarketWatch, Wed 07:30] 6 stocks that look attractive because they are beaten down by tax-loss selling"
   ],
   "council": {
    "members": {
@@ -63,100 +63,44 @@
      "trend_probability": 35.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Chop signals dominate: yesterday's range was small (0.64x average), the 5-day RSI is high (73.7) after a +3% rally, VIX is low (23rd percentile), the overnight session was quiet and nothing is scheduled. The Cuba strikes are being taken in stride (futures -0.21%), so no veto, though the ongoing news is a modest trend risk. My weak track record argues against skipping the day entirely."
+     "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
     },
     "gemini": {
      "trend_probability": 35.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX (15.81, 23rd percentile), compressed recent and overnight ranges (0.64x and 0.30x), an empty macro calendar, and an elevated 5-day RSI (73.7 after a +2.97% rally) all point toward long-gamma mean reversion as markets take overnight Cuba headlines in stride. Given these strong chop signals alongside a modest track record (33% accuracy), sizing down to 0.5x reduces chop bleed without risking a full skip."
+     "reason": "VIX is low at the 20th percentile with compressed yesterday (0.46x) and overnight (0.34x) ranges and no scheduled macro catalysts, pointing to likely year-end chop. While neutral 5-day RSI (42.7) leaves some room for a move, the quiet volatility regime warrants scaling down to 0.5x rather than skipping completely."
     },
     "gpt": {
-     "trend_probability": 40.0,
+     "trend_probability": 42.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX, compressed ranges, elevated RSI5 and no tracked scheduled catalyst favor chop over sustained momentum. The Cuba headlines alone do not establish a still-unfolding emergency, and my weak forecasting record supports a modest chop tilt with half size rather than a full skip."
+     "reason": "Low VIX, yesterday's 0.46x average range, a contained overnight range and no tracked scheduled catalyst favor chop, although RSI does not indicate an overextended rally. My weak forecasting record argues against an outright skip or extreme confidence, and the Cuba headlines alone do not establish a still-unfolding event warranting a veto."
     },
     "kimi": {
-     "trend_probability": 28.0,
+     "trend_probability": 32.0,
      "size": 0.5,
      "veto": null,
-     "reason": "Low VIX, compressed daily and overnight ranges, and a high 5-day RSI after a strong rally strongly favor chop over follow-through. With no scheduled catalyst and Cuba headlines reportedly taken in stride, use reduced size rather than skipping outright."
+     "reason": "Low VIX, a severely compressed prior-day range, and no scheduled catalyst favor chop; the neutral RSI and modest overnight gain offer little offset, while the geopolitical headlines do not clearly indicate an unfolding market-disrupting event."
     }
    },
    "answered": 4,
    "counted": true,
-   "trend_probability": 34.5,
+   "trend_probability": 36.0,
    "size": 0.5
   },
   "inputs": {
-   "vix": 15.81,
-   "vix_1y_percentile": 23,
-   "range_ratio": 0.64,
-   "rsi5": 73.7,
-   "overnight_change_pct": -0.21,
+   "vix": 15.59,
+   "vix_1y_percentile": 20,
+   "range_ratio": 0.46,
+   "rsi5": 42.7,
+   "overnight_change_pct": 0.44,
    "calendar": [
     "nothing scheduled that Argon tracks"
    ]
   }
  },
  "daytype_history": [
-  {
-   "date": "2026-11-13",
-   "made_at": "08:48",
-   "late": false,
-   "ai": {
-    "size": 0.5,
-    "trend_probability": 35.0,
-    "veto": null,
-    "reason": "After a strong multi-day rally (RSI5 87.6, +6.1% over 5 days), dealers are likely long gamma, and with compressed ranges (0.78 yesterday, 0.45 overnight) and a middling VIX, moves are likely to fade. The PPI release comes before the open and is mostly priced in, and my recent overconfidence (Brier 0"
-   },
-   "dumb_size": 0.5,
-   "ai_size_used": 0.5,
-   "shadow": true,
-   "council_r2": {
-    "counted": false,
-    "trend_probability": null,
-    "size": null,
-    "members": {}
-   },
-   "random_size": 1.5,
-   "headlines": [
-    "[Yahoo Finance, Fri 08:15] The S&P 500 Recently Experienced Its Worst Day Since 2025. Here's Why Investors Shouldn't Worry.",
-    "[Yahoo Finance, Fri 08:05] Goldman\u2019s Oppenheimer sees S&P 500 advancing to 8,700 in 2027",
-    "[Yahoo Finance, Fri 07:46] Stock Futures Trending Higher Ahead of PPI Report",
-    "[Yahoo Finance, Fri 07:15] \u2018Everybody needs to prepare\u2019: Market expert warns of December shock that puts Americans at high risk. Act by Dec. 8",
-    "[Yahoo Finance, Fri 07:12] $1 Million In SCHD Five Years Ago: What Is It Worth Now?",
-    "[Yahoo Finance, Fri 07:53] The Midterms Are Over. History Says This Is What the Stock Market Does Next."
-   ],
-   "council": {
-    "members": {
-     "claude": {
-      "trend_probability": 35.0,
-      "size": 0.5,
-      "veto": null,
-      "reason": "After a strong multi-day rally (RSI5 87.6, +6.1% over 5 days), dealers are likely long gamma, and with compressed ranges (0.78 yesterday, 0.45 overnight) and a middling VIX, moves are likely to fade."
-     },
-     "gemini": null,
-     "gpt": null,
-     "deepseek": null
-    },
-    "answered": 1,
-    "counted": false,
-    "trend_probability": null,
-    "size": null
-   },
-   "inputs": {
-    "vix": 17.69,
-    "vix_1y_percentile": 58,
-    "range_ratio": 0.78,
-    "rsi5": 87.6,
-    "overnight_change_pct": 0.51,
-    "calendar": [
-     "nothing scheduled that Argon tracks"
-    ]
-   }
-  },
   {
    "date": "2026-11-16",
    "made_at": "08:47",
@@ -2660,6 +2604,98 @@
      "nothing scheduled that Argon tracks"
     ]
    }
+  },
+  {
+   "date": "2026-12-30",
+   "made_at": "08:51",
+   "late": false,
+   "ai": {
+    "size": 0.5,
+    "trend_probability": 35.0,
+    "veto": null,
+    "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
+   },
+   "dumb_size": 0.5,
+   "ai_size_used": 0.5,
+   "shadow": true,
+   "council_r2": {
+    "counted": true,
+    "trend_probability": 37.2,
+    "size": 0.5,
+    "members": {
+     "claude": {
+      "trend_probability": 37.0,
+      "size": 0.5,
+      "reason": "Low VIX (20th percentile), a compressed prior-day range (0.46x) and a quiet overnight session (0.34x) with no tracked catalyst point to year-end chop, though a neutral RSI5 of 42.7 leaves room for a move. The Cuba headlines are not moving overnight futures, so they do not justify a veto, and my weak track record argues for 0.5x rather than a full skip."
+     },
+     "gemini": {
+      "trend_probability": 36.0,
+      "size": 0.5,
+      "reason": "Low VIX (20th percentile), compressed prior-day and overnight ranges, and an empty calendar in late December all favor chop, though a neutral 5-day RSI and our noisy track record argue for half size rather than a full skip. The Cuba headlines reflect follow-up political analysis already absorbed by a quiet overnight tape rather than an unfolding market-disrupting event."
+     },
+     "gpt": {
+      "trend_probability": 40.0,
+      "size": 0.5,
+      "reason": "Low VIX, compressed prior-day and overnight ranges, and no tracked scheduled catalyst favor chop. Neutral RSI and poor past forecast calibration warrant reduced size rather than skipping; the geopolitical headlines do not clearly establish an unfolding event requiring a veto."
+     },
+     "kimi": {
+      "trend_probability": 36.0,
+      "size": 0.5,
+      "reason": "Low VIX, compressed yesterday and overnight ranges, and no scheduled catalyst favor chop. Neutral RSI leaves some trend risk, but the quiet tape does not justify normal size or an outright skip."
+     }
+    }
+   },
+   "random_size": 1.5,
+   "headlines": [
+    "[Yahoo Finance, Wed 08:25] Don\u2019t Overweight Technology: Demmert\u2019s 2027 Portfolio Allocation Advice",
+    "[MarketWatch, Wed 08:15] My brother kindly took in our father \u2014 but now he\u2019s evicting my sisters from our family home. What can I do?",
+    "[Reuters (Finnhub), Wed 07:30] EXCLUSIVE: Trump saw Israeli intelligence suggesting Cuba threat, sources say - Reuters",
+    "[CNBC (Finnhub), Wed 07:00] Trump's Cuba strikes raise stakes for Rubio in 2028",
+    "[Yahoo Finance, Wed 08:24] We May Be Witnessing a Historic Rotation Into Healthcare Stocks (and I'm Not Talking About Eli Lilly)",
+    "[MarketWatch, Wed 07:30] 6 stocks that look attractive because they are beaten down by tax-loss selling"
+   ],
+   "council": {
+    "members": {
+     "claude": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Conditions point to chop: yesterday's range was less than half the 20-day average, the overnight range is small, VIX is low (20th percentile), nothing is scheduled and it is the thin holiday week. The Cuba strike headlines read as follow-up analysis that the quiet overnight tape has already absorbed, and my weak track record argues against skipping entirely."
+     },
+     "gemini": {
+      "trend_probability": 35.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "VIX is low at the 20th percentile with compressed yesterday (0.46x) and overnight (0.34x) ranges and no scheduled macro catalysts, pointing to likely year-end chop. While neutral 5-day RSI (42.7) leaves some room for a move, the quiet volatility regime warrants scaling down to 0.5x rather than skipping completely."
+     },
+     "gpt": {
+      "trend_probability": 42.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Low VIX, yesterday's 0.46x average range, a contained overnight range and no tracked scheduled catalyst favor chop, although RSI does not indicate an overextended rally. My weak forecasting record argues against an outright skip or extreme confidence, and the Cuba headlines alone do not establish a still-unfolding event warranting a veto."
+     },
+     "kimi": {
+      "trend_probability": 32.0,
+      "size": 0.5,
+      "veto": null,
+      "reason": "Low VIX, a severely compressed prior-day range, and no scheduled catalyst favor chop; the neutral RSI and modest overnight gain offer little offset, while the geopolitical headlines do not clearly indicate an unfolding market-disrupting event."
+     }
+    },
+    "answered": 4,
+    "counted": true,
+    "trend_probability": 36.0,
+    "size": 0.5
+   },
+   "inputs": {
+    "vix": 15.59,
+    "vix_1y_percentile": 20,
+    "range_ratio": 0.46,
+    "rsi5": 42.7,
+    "overnight_change_pct": 0.44,
+    "calendar": [
+     "nothing scheduled that Argon tracks"
+    ]
+   }
   }
  ],
  "daytype_score": {
@@ -2758,5 +2794,5 @@
   }
  },
  "checked": "2026-12-30 13:45 UTC",
- "updated": "2026-12-30 13:45 UTC"
+ "updated": "2026-12-30 13:51 UTC"
 }
