@@ -156,3 +156,13 @@
 {"at": "2026-12-30 09:35:02", "kind": "night_side", "half": -1, "close": 27786.34, "mid": 27823.91}
 {"at": "2026-12-30 09:35:02", "kind": "night", "signal": "quantlab|NQ|2026-12-30|575|5", "day": "2026-12-30", "bars": 925, "hi": 27935.2, "lo": 27712.62, "close": 27786.34, "half": -1, "side": -1, "out": false}
 {"at": "2026-12-30 09:35:02", "kind": "skip", "id": "quantlab|NQ|2026-12-30|575|5", "sym": "NQ", "side": -1, "entry_time": "09:35", "entry": 28046.62, "stop": 28098.67, "risk_pts": 52.04, "first_seen": "09:35", "tries": 1, "status": "skipped", "reason": "the opening candle did not break the overnight range (b205)"}
+{"at": "2026-12-30 12:47:38", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
+{"at": "2026-12-30 12:47:41", "kind": "fastbook", "ok": true, "why": "ok (morning check)", "took_s": 3.1}
+{"at": "2026-12-30 12:47:42", "kind": "fastbook", "ok": false, "why": "check failed (1), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-30 12:47:42", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-30 12:48:01", "kind": "fastbook", "ok": false, "why": "check failed (2), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-30 12:48:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-30 12:49:01", "kind": "fastbook", "ok": false, "why": "check failed (3), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-30 12:49:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-30 12:50:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-30 12:51:01", "kind": "error", "error": "'timestamp'"}

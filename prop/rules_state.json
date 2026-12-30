@@ -21,7 +21,7 @@
  "vxn_mult": 0.8664,
  "core_w": 1.154139,
  "fastbook": {
-  "ok": true,
+  "ok": false,
   "day": "2026-12-30",
   "picks": {
    "2026-10": {
@@ -37,7 +37,7 @@
     "noiseband": 1
    }
   },
-  "why": "ok"
+  "why": "3 failed checks in a row"
  },
  "f3_trimmed": true,
  "night": {
@@ -70,5 +70,9 @@
    "bar_wait": 0.0
   },
   "fast": true
+ },
+ "halted": {
+  "time": "12:51",
+  "why": "5 failed cycles in a row"
  }
 }
