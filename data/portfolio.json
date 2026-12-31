@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31 02:55 UTC",
+ "generated": "2026-12-31 22:38 UTC",
  "config": {
   "risk_pct": 1.0,
   "start_usd": 100000,
@@ -30,8 +30,8 @@
  ],
  "main": {
   "sharpe": 1.26,
-  "R": 343.6,
-  "final": 1583642,
+  "R": 343.3,
+  "final": 1579198,
   "a_year": 65.2,
   "worst_drop": -32.2,
   "losing_months": 27,
@@ -58,8 +58,8 @@
     "usd": 398801
    },
    "2026": {
-    "pct": 25.1,
-    "usd": 317646
+    "pct": 24.7,
+    "usd": 313202
    }
   },
   "equity": [
@@ -325,7 +325,7 @@
    ],
    [
     "2026-12",
-    1583642
+    1579198
    ]
   ],
   "monthly_R": [
@@ -394,21 +394,21 @@
    13.43,
    3.68,
    11.66,
-   14.96
+   14.64
   ]
  },
  "double_costs": {
   "sharpe": 1.1,
-  "R": 293.3,
-  "final": 998966,
-  "a_year": 52.0,
+  "R": 293.0,
+  "final": 996111,
+  "a_year": 51.9,
   "worst_drop": -34.4
  },
  "shadow": {
   "sharpe": 1.41,
-  "R": 235.8,
-  "final": 805286,
-  "a_year": 46.1,
+  "R": 235.4,
+  "final": 802584,
+  "a_year": 46.0,
   "worst_drop": -22.6,
   "equity": [
    [
@@ -673,7 +673,7 @@
    ],
    [
     "2026-12",
-    805286
+    802584
    ]
   ],
   "years": {
@@ -698,8 +698,8 @@
     "usd": 155864
    },
    "2026": {
-    "pct": 21.5,
-    "usd": 142510
+    "pct": 21.1,
+    "usd": 139808
    }
   }
  },
@@ -711,11 +711,29 @@
  },
  "trades_by_strategy": {
   "quantlab": 1342,
-  "atrband": 784,
+  "atrband": 785,
   "expiry": 126,
-  "noiseband": 912
+  "noiseband": 913
  },
  "recent_trades": [
+  {
+   "date": "2026-12-30",
+   "strategy": "noiseband",
+   "symbol": "NQ",
+   "side": "short",
+   "entry": "14:00",
+   "exit": "15:29",
+   "R": -0.11
+  },
+  {
+   "date": "2026-12-30",
+   "strategy": "atrband",
+   "symbol": "NQ",
+   "side": "short",
+   "entry": "13:15",
+   "exit": "15:55",
+   "R": -0.21
+  },
   {
    "date": "2026-12-30",
    "strategy": "quantlab",
@@ -1057,24 +1075,6 @@
    "entry": "13:30",
    "exit": "15:55",
    "R": 0.41
-  },
-  {
-   "date": "2026-11-25",
-   "strategy": "noiseband",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "10:30",
-   "exit": "10:59",
-   "R": 0.02
-  },
-  {
-   "date": "2026-11-25",
-   "strategy": "quantlab",
-   "symbol": "NQ",
-   "side": "short",
-   "entry": "09:35",
-   "exit": "09:48",
-   "R": 0.04
   }
  ],
  "daily_R": {
@@ -9557,10 +9557,10 @@
    0
   ],
   "2026-12-30": [
-   -1.0192,
-   -1.0048,
-   1,
-   null
+   -1.3418,
+   -1.3224,
+   3,
+   0
   ]
  },
  "honesty": [
