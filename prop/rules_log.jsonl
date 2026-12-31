@@ -166,3 +166,14 @@
 {"at": "2026-12-30 12:49:01", "kind": "error", "error": "'timestamp'"}
 {"at": "2026-12-30 12:50:01", "kind": "error", "error": "'timestamp'"}
 {"at": "2026-12-30 12:51:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-31 08:25:10", "kind": "start", "mode": "ORDERS", "scope": "SCOPE_TRADE", "access": "FULL_ACCESS"}
+{"at": "2026-12-31 09:16:44", "kind": "fastbook", "ok": true, "why": "ok", "picks": {"quantlab": 5, "noiseband": 1}, "sessions": 10, "trades": 16, "took_s": 94.2}
+{"at": "2026-12-31 09:31:02", "kind": "night", "day": "2026-12-31", "bars": 925, "hi": 27632.9, "lo": 27333.95}
+{"at": "2026-12-31 09:31:02", "kind": "fastbook", "ok": false, "why": "check failed (1), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-31 09:31:02", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-31 09:32:01", "kind": "fastbook", "ok": false, "why": "check failed (2), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-31 09:32:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-31 09:33:01", "kind": "fastbook", "ok": false, "why": "check failed (3), full book used: KeyError: 'timestamp'"}
+{"at": "2026-12-31 09:33:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-31 09:34:01", "kind": "error", "error": "'timestamp'"}
+{"at": "2026-12-31 09:35:01", "kind": "error", "error": "'timestamp'"}

@@ -1,28 +1,14 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "done": false,
- "trades": {
-  "quantlab|NQ|2026-12-30|575|5": {
-   "id": "quantlab|NQ|2026-12-30|575|5",
-   "sym": "NQ",
-   "side": -1,
-   "entry_time": "09:35",
-   "entry": 28046.62,
-   "stop": 28098.67,
-   "risk_pts": 52.04,
-   "first_seen": "09:35",
-   "tries": 1,
-   "status": "skipped",
-   "reason": "the opening candle did not break the overnight range (b205)"
-  }
- },
+ "trades": {},
  "carried": [],
  "watch": false,
- "vxn_mult": 0.8664,
- "core_w": 1.154139,
+ "vxn_mult": 0.8949,
+ "core_w": 1.117457,
  "fastbook": {
   "ok": false,
-  "day": "2026-12-30",
+  "day": "2026-12-31",
   "picks": {
    "2026-10": {
     "quantlab": 1,
@@ -41,38 +27,13 @@
  },
  "f3_trimmed": true,
  "night": {
-  "day": "2026-12-30",
+  "day": "2026-12-31",
   "bars": 925,
-  "hi": 27935.2,
-  "lo": 27712.62,
-  "close": 27786.34,
-  "half": -1,
-  "side": -1,
-  "out": false
- },
- "sizing": {
-  "risk_pct": 0.78,
-  "notes": [
-   "no vol brake in the steps",
-   "VXN x0.87"
-  ]
- },
- "last": {
-  "at": "12:46:01",
-  "last_min": "12:45",
-  "trades": 1,
-  "open": 0,
-  "changed": 0,
-  "secs": {
-   "guard": 0.1,
-   "book": 0.9,
-   "orders": 0.0,
-   "bar_wait": 0.0
-  },
-  "fast": true
+  "hi": 27632.9,
+  "lo": 27333.95
  },
  "halted": {
-  "time": "12:51",
+  "time": "09:35",
   "why": "5 failed cycles in a row"
  }
 }
