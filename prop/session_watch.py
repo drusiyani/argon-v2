@@ -57,4 +57,6 @@ def watch(until, now=lambda: dt.datetime.now(NY), sleep=time.sleep, read=read, t
             elif told and not why and FIRST <= now().hour * 60 + now().minute <= LAST: over(); told = False
         except Exception as e: print('could not tell, again next time:', str(e)[:160])
         sleep(EVERY_S)
-if __name__ == '__main__': watch(sys.argv[1])
+if __name__ == '__main__':
+    if sys.argv[1] == 'test': print('status file:', read()['updated']); tell('THIS IS ONLY A TEST of the alarm, all is well'); time.sleep(20); over(); print('told and closed; still open:', open_issue())
+    else: watch(sys.argv[1])

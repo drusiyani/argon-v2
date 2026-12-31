@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       of: {description: "workflow file of the job just started, e.g. prop.yml (empty = only the login key and the STOP file)", required: false, default: ""}
+      test: {description: "1 = open and close one test alarm, nothing else", required: false, default: ""}
 permissions:
   actions: read
   contents: read
@@ -84,6 +85,13 @@ jobs:
           T="Argon: the bot has stopped itself"
           m=$(gh api "repos/$REPO/contents/prop/STOP" --jq .content 2>/dev/null | base64 -d 2>/dev/null | head -c 400)
           if [ -n "$m" ]; then tell "$T" "$m - nothing is traded until the next account is set up. If a step was passed: The5ers sends a new account; allow it with a new login key (as in December), change CTRADER_ACCESS_TOKEN and CTRADER_ACCOUNT on GitHub, then tell Claude."; else echo "no STOP file: running"; over "$T" "It is running again."; fi
+  test_alarm:
+    if: ${{ inputs.test == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -u prop/session_watch.py test
   # 31 Dec 2026: is the day trading really running? (prop/session_watch.py; two jobs because one may last six hours at most)
   session_morning:
     if: ${{ always() && inputs.of == 'prop-rules.yml' }}
