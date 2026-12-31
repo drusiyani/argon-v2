@@ -205,7 +205,7 @@ def flush_widget():
 WIDGET_DEFER = False
 WIDGET_PUSH_S = 540
 WIDGET_EXTRA = {}                                       # 17 Dec: latest bot events + token scope, for the widget feed
-IMPORTANT = ('open', 'rejected', 'error', 'skip', 'missed', 'close', 'gone', 'start', 'core_out', 'core_back')
+IMPORTANT = ('open', 'rejected', 'error', 'skip', 'missed', 'close', 'gone', 'start', 'core_out', 'core_back', 'halted')
 def note_event(rec):
     e = {k: rec.get(k) for k in ('at', 'kind', 'id', 'status', 'reason', 'error', 'order_note', 'scope', 'access', 'ok', 'why', 'took_s') if rec.get(k) is not None}
     for k in ('reason', 'error', 'order_note', 'why'):

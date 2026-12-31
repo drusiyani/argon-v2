@@ -608,7 +608,7 @@ def minute(sess, state, bst, mins, today, ids, place, errors):
         except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400])); return False, errors       # 25 Dec: ... but only once they are out; until then again every minute
         if left: event(dict(kind='error', error=f'emergency close: {len(left)} still open')); return False, errors
         if type(e).__name__ == 'FeedDown': return False, errors                    # 31 Dec: no prices is no reason to end the day: out of the rules' tickets, and back as soon as the prices are
-        state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); return True, errors
+        state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); event(dict(kind='halted', **state['halted'])); return True, errors
 
 START_TRIES = 14
 def start_up(state, bst, place, today):
