@@ -5,7 +5,7 @@ three minutes it reads the bot's public status file (widget branch, prop/widget.
 nine) and speaks up when the rules have ended their day early, when their checks keep failing, or when nothing has been heard.
 It never touches the account. python prop/session_watch.py <until, New York>"""
 import os, sys, json, time, base64, subprocess, datetime as dt
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), 'engine')]
 from zoneinfo import ZoneInfo
 NY = ZoneInfo('America/New_York'); UTC = dt.timezone.utc
 FIRST, LAST = 9 * 60 + 36, 15 * 60 + 50             # minutes of the New York day in which the rules check every minute
