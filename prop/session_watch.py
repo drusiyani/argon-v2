@@ -37,7 +37,7 @@ def read():
 def open_issue():
     return next((i['number'] for i in json.loads(gh('api', f'repos/{REPO}/issues?state=open&per_page=100')) if i['title'] == TITLE), None)
 def tell(why):
-    body = f'{dt.datetime.now(UTC):%Y-%m-%d %H:%M} UTC: {why}.\n\nOpen trades keep their stops at the broker. Dru: nothing to do, Claude looks at this at its next check.'
+    body = f'{dt.datetime.now(UTC):%Y-%m-%d %H:%M} UTC: {why}.\n\nOpen trades keep their stops at the broker. To get it mended, tell Claude: the day trading has stopped.'
     n = open_issue(); gh('api', f'repos/{REPO}/issues/{n}/comments' if n else f'repos/{REPO}/issues', *(() if n else ('-f', f'title={TITLE}')), '-f', f'body={body}')
 def over():
     n = open_issue()
