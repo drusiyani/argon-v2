@@ -1,9 +1,4 @@
 {
- "2026-11-17": {
-  "text": "2026-11-17: 5 trades, 0 winners, -1,113 dollars. The market was choppy. Account $97,377. Checks: all fine.",
-  "by": "template (no AI)",
-  "made": "2026-11-19 03:25 UTC"
- },
  "2026-11-18": {
   "text": "2026-11-18: 1 trade, 1 winner, +973 dollars. The market was choppy. Account $98,350. Checks: all fine.",
   "by": "template (no AI)",
@@ -148,5 +143,10 @@
   "text": "Note: the day's total (-$1,064.53) is bigger than the single trade's loss (-$420.36), and the facts don't explain the gap, so I've reported both without guessing why.\n\nSummary:\n\nThis was a paper-trading day, meaning practice money and no real cash, on December 29, 2026. The practice account made one trade, a long (betting the price would rise) on MNQ using the Opening Drive strategy, from 9:35 to 10:11, and that trade lost $420.36. The day ended down $1,064.53 overall, leaving the practice account at $109,037.43, and the market was labeled \"calm.\" The morning call (a trend estimate of 35%) was shadow only, so it did not change any trades, and the safety checks all came back fine, with no open trades left at the end.",
   "by": "Claude",
   "made": "2026-12-30 09:48 UTC"
+ },
+ "2026-12-30": {
+  "text": "Note: the trade amounts (-58.50 and -530.45) add up to about -589, but the day's total is listed as -1,455.26, so I can't explain the gap from these facts alone.\n\nThis was a paper-trading day (practice money, not real) on December 30, 2026, and it ended down $1,455.26, leaving the practice account at $107,582.17. Two trades were made: a short \"Noise Breakout\" trade lost about $58.50, and a short \"Opening Drive\" trade lost about $530.45 in just ten minutes. A third trade was skipped because the safe size rounded down to zero contracts, since the risk was too wide for the 0.5% limit on the account. The market was labeled \"choppy,\" the morning call (which only watches and doesn't change any trades) gave a 35% trend probability, and all the safety checks were fine with no open trades left at the end.",
+  "by": "Claude",
+  "made": "2026-12-31 09:46 UTC"
  }
 }
