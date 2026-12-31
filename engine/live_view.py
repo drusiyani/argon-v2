@@ -17,11 +17,20 @@ OUT = os.path.join(ROOT, 'docs', 'data', 'live_view.json')
 BARS = {}; RAWY = {}
 HEAD = 'ts_event,rtype,publisher_id,instrument_id,open,high,low,close,volume,symbol\n'
 
+class FeedDown(RuntimeError): """Yahoo sent no minute bars whatever we asked for."""
+ASK = [('query1', '5d'), ('query1', '7d'), ('query2', '5d'), ('query2', '7d')]      # 30-31 Dec 2026: 1d, 2d and 5d came back without a single bar for two days while 7d worked, and the prop bot stood still
+
 def yahoo_1m(sym):
-    url = f'https://query1.finance.yahoo.com/v8/finance/chart/{YAHOO[sym]}?interval=1m&range=5d'
-    r = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read())['chart']['result'][0]
-    q = r['indicators']['quote'][0]
-    return [(t, o, h, l, c, v or 0) for t, o, h, l, c, v in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close'], q['volume']) if None not in (o, h, l, c)]
+    why = []
+    for host, rng in ASK:
+        try:
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(f'https://{host}.finance.yahoo.com/v8/finance/chart/{YAHOO[sym]}?interval=1m&range={rng}', headers={'User-Agent': 'Mozilla/5.0'}), timeout=10).read())['chart']['result'][0]
+            q = r['indicators']['quote'][0]
+            y = [(t, o, h, l, c, v or 0) for t, o, h, l, c, v in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close'], q['volume']) if None not in (o, h, l, c)]
+            if y: ASK.insert(0, ASK.pop(ASK.index((host, rng)))); return y           # what works is asked first next time
+            why.append(f'{rng}: empty')
+        except Exception as e: why.append(f'{rng}: {type(e).__name__} {e}'[:80])
+    raise FeedDown(f'Yahoo has no minutes for {sym} ({"; ".join(why)})')
 
 def tail(sym):
     """Last saved Databento bar: (epoch, instrument id, close)."""
