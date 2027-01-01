@@ -10,10 +10,10 @@ taken: 0
 
 | | how many | won | total | per trade |
 |---|---|---|---|---|
-| all examples | 11 | 27% | -2.72R | -0.25R |
+| all examples | 11 | 27% | -2.70R | -0.25R |
 | actually taken | 0 | – | 0.00R | – |
 
-By market: Nasdaq 0 (0.00R), S&P 500 3 (+2.13R), the Dow 4 (-2.64R), the Russell 2000 4 (-2.21R).
+By market: Nasdaq 0 (0.00R), S&P 500 3 (+2.15R), the Dow 4 (-2.64R), the Russell 2000 4 (-2.21R).
 
 ## Trades taken
 
