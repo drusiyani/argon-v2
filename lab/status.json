@@ -1,8 +1,12 @@
 {
- "updated": "2027-01-02T09:46:15Z",
+ "updated": "2027-01-02T12:06:50Z",
  "state": "found",
- "headline": "3 ideas weighed",
+ "headline": "Best mix, chosen blind",
  "found": [
+  {
+   "batch": 295,
+   "name": "Best mix, blind"
+  },
   {
    "batch": 292,
    "name": "Half ATR, no QL"
@@ -17,8 +21,23 @@
   }
  ],
  "queue": 0,
- "tested": 294,
+ "tested": 297,
  "recent": [
+  {
+   "batch": 297,
+   "name": "Month-end flow",
+   "result": "failed"
+  },
+  {
+   "batch": 296,
+   "name": "Trend's last hour",
+   "result": "failed"
+  },
+  {
+   "batch": 295,
+   "name": "Best mix, blind",
+   "result": "passed"
+  },
   {
    "batch": 294,
    "name": "Russell expiry",
@@ -102,21 +121,6 @@
   {
    "batch": 278,
    "name": "Tokyo exit later",
-   "result": "failed"
-  },
-  {
-   "batch": 277,
-   "name": "Currency hours",
-   "result": "failed"
-  },
-  {
-   "batch": 276,
-   "name": "Cut the weak slices",
-   "result": "failed"
-  },
-  {
-   "batch": 275,
-   "name": "Out after hot closes",
    "result": "failed"
   }
  ],
