@@ -14,3 +14,6 @@ But four things were picked every single time, whichever stretch was hidden: **Q
 
 **Read only:** since 2 November 2026 day by day; no edge at all anywhere; the time until funded.
 Every one of these years has been seen by now. This batch cannot prove the mix, it can only throw it out.
+
+---
+**Addendum, 02 Jan 2027, 12:31 UTC, after the result and before any number of what follows (batch298s.py).** The euro hour has paid next to nothing since 2024, so what is offered now is the size change alone (M without the euro hour). The blind exam above was sat by a machine that could use the euro hour. So the same eight exams once more with only the four size changes to choose from (16 mixes). The offer stands only if its money on the unseen blocks is at least 5% above today's, at most two blocks are more than 5% behind, and it is not under the machine with batch 292's two changes; if not, batch 292's mix is offered.
