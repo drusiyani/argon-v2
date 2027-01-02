@@ -1,6 +1,6 @@
 ---
 type: question
-updated: 2027-01-01
+updated: 2027-01-02
 built_from: 1531 days of prices (2021-01-04 to 2026-12-02)
 answer: "yes"
 ---
@@ -14,7 +14,7 @@ Nasdaq: -0.08R a trade (1139 trades). S&P 500: -0.28R a trade (927 trades).
 
 ## How the answer has changed
 
-- 2027-01-01: first answer.
+- 2027-01-02: first answer.
 
 All questions: [[Questions]].
 
