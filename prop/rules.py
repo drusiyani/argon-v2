@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
 NY = ZoneInfo('America/New_York')
+import keepsafe as KEEP                                 # the saved files, twice and never raising (2 Jan 2027)
 import closing as CLO                                   # the closing ticket, only once funded (batches 231 / 235 / 237; Dru's OK 25 Dec 16:22)
 import opening as OPN                                   # the opening ticket once funded (batches 238 / 240), OFF until Dru says so
 _spec = importlib.util.spec_from_file_location('mirror_intraday', os.path.join(ROOT, 'mirror', 'intraday.py'))
@@ -79,14 +80,12 @@ def fomc_day(d):
 def hm(m): return MI.hm(m)
 
 def load_state(day):
-    s = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    s = KEEP.load(STATE)                                                         # 2 Jan (failure drill): the newest copy that can be read
+    if s is None: s = {}; event(dict(kind='error', error='rules_state.json cannot be read, nor can its second copy: the tickets are taken from the account itself'))
     if s.get('date') != day.isoformat():
         s = dict(date=day.isoformat(), done=False, trades={}, carried=[v for v in s.get('trades', {}).values() if v.get('status') in ('open', 'close_failed')])
     return s
-def save_state(s):
-    tmp = STATE + '.tmp'
-    with open(tmp, 'w') as f: json.dump(s, f, indent=1)
-    os.replace(tmp, STATE)
+def save_state(s): return KEEP.save(STATE, s)
 _LIVE = {}                                              # set by loop() when orders are real: keep() then writes the state after every order
 def keep(state):
     """The state as it is right now, on disk: a program that dies between an order and the end of its minute must find the order again (25 Dec)."""
@@ -95,7 +94,7 @@ def keep(state):
         except Exception as e: print('state not saved:', str(e)[:120])
 def event(rec):
     rec = {'at': dt.datetime.now(NY).strftime('%Y-%m-%d %H:%M:%S'), **{k: v for k, v in rec.items() if k != 'at'}}
-    with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
+    KEEP.add(LOG, json.dumps(rec, default=str))
     print('EVENT', json.dumps(rec, default=str))
     try: import bot as B; B.note_event(rec)               # 17 Dec: the widget feed carries the latest events, so they are
     except Exception: pass                                # visible while the job runs, not only after it
@@ -370,6 +369,9 @@ def flat_at_target(c, state, bst, now_min, place, eq):
     booked = len(bst.get('prof_days', [])) if bst.get('prof_phase') == ph else 0
     bal0 = bst.get('day', {}).get(dt.datetime.now(B.SERVER).date().isoformat(), {}).get('bal0')
     if not again and not (booked >= B.MIN_PROF_DAYS or (booked == B.MIN_PROF_DAYS - 1 and bal0 is not None and eq - bal0 >= B.PROF_DAY * start)): return False
+    if place and not again:                                                       # 2 Jan (failure drill): one wrong answer from the broker must not end the step: asked twice, as in the guard
+        time.sleep(1); eq = c.equity()[0]
+        if eq + paid < start * (1 + (B.SCALE_AT if fun else B.TARGET[ph]) + TARGET_OVER): return False
     pos = c.positions(); rec = dict(kind='target_flat' if place else 'would_target_flat', phase=ph, equity=round(eq, 2), positions=len(pos), booked_days=booked)
     if place:
         B.close_all(c, pos, f'{ph} target reached', rec)
@@ -379,9 +381,8 @@ def flat_at_target(c, state, bst, now_min, place, eq):
         for v in state['trades'].values():
             if v.get('status') == 'open': v.update(status='closed', closed_at=hm(now_min), close_reason='target reached: everything flat')
         state['core_off'] = None
-        with open(B.STOP, 'w') as f: f.write(f'{ph} target reached {dt.datetime.now(NY):%Y-%m-%d %H:%M} NY at equity {eq:.2f}: flat and stopped. '
-                                           + ('The account owner asks The5ers for the next level; once it is there: reset-cycle, then delete this file.\n' if fun else
-                                              'Check The5ers moved the account on, then reset-cycle / new account before deleting this file.\n'))
+        KEEP.add(B.STOP, f'{ph} target reached {dt.datetime.now(NY):%Y-%m-%d %H:%M} NY at equity {eq:.2f}: flat and stopped. '
+                 + ('The account owner asks The5ers for the next level; once it is there: reset-cycle, then delete this file.' if fun else 'Check The5ers moved the account on, then reset-cycle / new account before deleting this file.'))
     event(rec); return place
 
 def trim_extra(c, state, bst, key, tag, now_min, place):
@@ -607,7 +608,7 @@ def minute(sess, state, bst, mins, today, ids, place, errors):
             finally: c.close()
         except Exception as e2: event(dict(kind='error', error=f'emergency close failed: {e2}'[:400])); return False, errors       # 25 Dec: ... but only once they are out; until then again every minute
         if left: event(dict(kind='error', error=f'emergency close: {len(left)} still open')); return False, errors
-        if type(e).__name__ == 'FeedDown': return False, errors                    # 31 Dec: no prices is no reason to end the day: out of the rules' tickets, and back as soon as the prices are
+        if type(e).__name__ == 'FeedDown' or is_lost(e): return False, errors      # 31 Dec: no prices is no reason to end the day: out of the rules' tickets, and back as soon as the prices are. 2 Jan: nor is a line to the broker that was away
         state['halted'] = dict(time=hm(mins), why=f'{errors} failed cycles in a row'); event(dict(kind='halted', **state['halted'])); return True, errors
 
 START_TRIES = 14
@@ -633,7 +634,9 @@ def start_up(state, bst, place, today):
                     if v.get('status') == 'close_failed': state['trades'][v['id']] = v       # 25 Dec: not forgotten - tried again every minute
                 state['carried'].remove(v)
             state['carried'] = []; return {EPIC[f]: s['id'] for f, s in syms.items()}
-        except B.Refuse: raise
+        except B.Refuse as e:                                                     # 2 Jan: half an answer from the broker can look like the wrong account: asked three times before the day is given up
+            if k >= 2: raise
+            event(dict(kind='error', error=f'start, try {k + 1}: refused: {e}'[:300])); time.sleep(20)
         except Exception as e:
             traceback.print_exc(); event(dict(kind='error', error=f'start, try {k + 1}: {type(e).__name__}: {e}'[:300]))
             if k == START_TRIES - 1: raise

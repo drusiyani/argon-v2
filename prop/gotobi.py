@@ -14,7 +14,7 @@ Modes: dry (default: everything except orders), trade (real orders - only once D
 Log: prop/gotobi_log.jsonl."""
 import os, sys, json, time, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
-import bot as B
+import bot as B, keepsafe as KEEP
 import holidays
 UTC = dt.timezone.utc
 RISK = {'step1': 0.010, 'step2': 0.010, 'funded': 0.010}
@@ -43,7 +43,7 @@ def gotobi_days(y, mo):
 def is_gotobi(d): return d in gotobi_days(d.year, d.month) or d in gotobi_days(*((d.year, d.month + 1) if d.month < 12 else (d.year + 1, 1)))
 
 def log(rec):
-    with open(LOG, 'a') as f: f.write(json.dumps(rec) + '\n')
+    KEEP.add(LOG, json.dumps(rec))
 
 def at(d, hms): return dt.datetime(d.year, d.month, d.day, *hms, tzinfo=UTC)
 def wait_until(t, c=None, now=lambda: dt.datetime.now(UTC), sleep=time.sleep):

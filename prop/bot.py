@@ -25,6 +25,7 @@ import os, sys, json, math, time, traceback, datetime as dt, statistics as stt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'engine'))
+import keepsafe as KEEP                                 # the saved files, twice and never raising (2 Jan 2027)
 NY = ZoneInfo('America/New_York'); SERVER = ZoneInfo('Europe/Athens')    # prop servers reset the daily loss at midnight GMT+2/3
 LOG = os.path.join(HERE, 'log.jsonl'); STOP = os.path.join(HERE, 'STOP'); STATE = os.path.join(HERE, 'state.json')
 # Lead setup from batch 88 (pre-registered): crypto x2, guard, throttle, lock-in, Step 2 at 0.6; funded at half.
@@ -157,13 +158,12 @@ def find_symbols(syms):
     return out
 
 def load_state():
-    s = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    s = KEEP.load(STATE, same=('login_tag', 'phase', 'start_balance'))           # 2 Jan (failure drill): the newest copy that can be read
+    if s is None: raise Refuse('state.json cannot be read, nor can its second copy: without the account\'s stage and numbers nothing is traded')
     s.setdefault('phase', 'step1'); s.setdefault('start_balance', 5000.0); s.setdefault('day', {}); return s
 def save_state(s):
-    """In one stroke: the currency program reads this file while the rules loop writes it every minute (25 Dec)."""
-    tmp = STATE + '.tmp'
-    with open(tmp, 'w') as f: json.dump(s, f, indent=1)
-    os.replace(tmp, STATE)
+    """In one stroke: the currency program reads this file while the rules loop writes it every minute (25 Dec). Twice, and never raising (2 Jan)."""
+    return KEEP.save(STATE, s)
 
 def live_day(day=None):
     """Is `day` (default today) a real-money day per prop/alarm_plan.LIVE_FROM? Loaded by path: engine/ has its own alarm_plan.py."""
@@ -174,6 +174,10 @@ def live_day(day=None):
         return bool(AP.LIVE_FROM) and (day or dt.date.today()).isoformat() >= AP.LIVE_FROM
     except Exception: return False
 
+def disk_free():
+    """How much of this machine's disk is free, in % (2 Jan): the alarm beside the session says when it runs full."""
+    try: import shutil; u = shutil.disk_usage(HERE); return round(100 * u.free / u.total, 1)
+    except Exception: return None
 def write_widget(st, eq, bal, d, day, n_open, mode):
     """16 Dec: prop/widget.json beside the state file - balance, equity, today, step progress and a 30-day history for
     Dru's phone widget (public repo, like log.jsonl). Written at every guard read; never raises, never affects trading."""
@@ -187,7 +191,7 @@ def write_widget(st, eq, bal, d, day, n_open, mode):
                  equity=round(eq, 2), balance=round(bal, 2), day_pnl=round(eq - d.get('bal0', bal), 2), target=TARGET.get(ph),
                  prof_days=len(st.get('prof_days', [])) if st.get('prof_phase') == ph else 0, need_days=MIN_PROF_DAYS,
                  open=n_open, halted=bool(d.get('halted')), history=hist,
-                 scope=WIDGET_EXTRA.get('scope'), access=WIDGET_EXTRA.get('access'), events=WIDGET_EXTRA.get('events', []))
+                 disk_free=disk_free(), scope=WIDGET_EXTRA.get('scope'), access=WIDGET_EXTRA.get('access'), events=WIDGET_EXTRA.get('events', []))
         tmp = path + '.tmp'; json.dump(w, open(tmp, 'w'), indent=1); os.replace(tmp, path)
         f = WIDGET_EXTRA.pop('force', False)
         if WIDGET_DEFER:                                    # 22 Dec: the rules loop sends it after the minute's orders, never before
@@ -234,7 +238,7 @@ def push_widget(path, force=False):
         open(mark, 'w').write(str(time.time())); return True
     except Exception as e: print('widget push failed:', str(e)[:120]); return False
 def log(rec):
-    with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
+    KEEP.add(LOG, json.dumps(rec, default=str))
     print(json.dumps(rec, indent=1, default=str))
 
 def crypto_weight(closes):
@@ -355,6 +359,10 @@ def place_stops(c, st, day_ref, eq, rec, mode, digits=None):
 def guard(c, st, rec, mode):
     """Day and total loss guards. Returns (stop trading now?, equity, day reference)."""
     now = dt.datetime.now(SERVER); day = now.date().isoformat(); eq, bal = c.equity(); start = st['start_balance']; lim = limits(st)
+    hit = lambda e: e < start * lim['floor'] or (day in st['day'] and st['day'][day]['ref'] - e >= lim['guard'] * start)
+    if mode in ('trade', 'guard') and hit(eq):                      # 2 Jan (failure drill): one wrong answer from the broker closed everything and stopped the bot for good. So it is asked twice, a second apart
+        time.sleep(1); first = eq; eq, bal = c.equity()
+        if not hit(eq): rec['wrong_reading'] = round(first, 2); note_event(dict(at=rec.get('ts_ny'), kind='wrong_reading', why=f'equity read as {first:.2f}, a second later {eq:.2f}'))
     new_day = day not in st['day']
     d = st['day'].setdefault(day, dict(ref=max(eq, bal), first_seen=now.strftime('%H:%M'), bal0=round(bal, 2)))
     if new_day: score_day(st, day, eq, bal, mode)
@@ -366,7 +374,7 @@ def guard(c, st, rec, mode):
     if eq < start * lim['floor']:
         if mode in ('trade', 'guard'):
             close_all(c, pos, f'equity {eq:.2f} < {lim["floor"]:.1%} of {start}', rec)
-            if not rec.get('left'): open(STOP, 'w').write(f'{rec["ts_ny"]} {rec["why"]}\n')      # 25 Dec: stopped for good only once everything is out
+            if not rec.get('left'): KEEP.add(STOP, f'{rec["ts_ny"]} {rec["why"]}')      # 25 Dec: stopped for good only once everything is out
         else: rec['would'] = 'close everything and STOP (total guard)'
         return True, eq, d['ref']
     if d['ref'] - eq >= lim['guard'] * start or d.get('halted'):
@@ -403,7 +411,10 @@ def safety(c, st, t, ccy):
 def done_today(today):
     """Did a daily run finish today? One that broke halfway does not count: the next one puts right what is missing (25 Dec: it used to say 'already done', with the core perhaps in without a stop)."""
     if not os.path.exists(LOG): return False
-    return any(r.get('mode') == 'trade' and r.get('legs') and not r.get('error') and r['ts_ny'][:10] == today.isoformat() for r in map(json.loads, open(LOG)))
+    def row(x):                                                                  # 2 Jan (failure drill): a line that was only half written must not stop the daily job for good
+        try: return json.loads(x)
+        except ValueError: return {}
+    return any(r.get('mode') == 'trade' and r.get('legs') and not r.get('error') and str(r.get('ts_ny'))[:10] == today.isoformat() for r in map(row, open(LOG)))
 def run(mode, force, crypto_refresh=False, tries=3):
     """main(), once more over a new line if it broke halfway (25 Dec). It looks at the account before every step, so the next try only does what is still missing. Never for reset-cycle: that one counts a payout."""
     for k in range(tries):

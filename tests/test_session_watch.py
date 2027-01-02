@@ -30,3 +30,9 @@ def test_a_failed_message_is_sent_again():
     W.watch('10:30', now=lambda: T[0], sleep=lambda s: T.__setitem__(0, T[0] + dt.timedelta(seconds=s)), read=lambda: feed(at(9, 0)), tell=tell, over=lambda: None); assert len(n) == 3
 
 def test_no_session_on_a_holiday(): W.watch('12:45', now=lambda: dt.datetime(2027, 1, 1, 9, 0, tzinfo=W.NY), read=lambda: 1 / 0)
+
+def test_a_nearly_full_disk_is_told_once():
+    T = [at(10, 0)]; said = []
+    W.watch('10:30', now=lambda: T[0], sleep=lambda s: T.__setitem__(0, T[0] + dt.timedelta(seconds=s)), read=lambda: dict(feed(T[0]), disk_free=5.5 if T[0] > at(10, 10) else 40.0), tell=lambda w: said.append(w), over=lambda: said.append('over'), full=lambda p: said.append(p)); assert said == [5.5]
+def test_a_feed_without_the_disk_is_fine():
+    T = [at(10, 0)]; W.watch('10:30', now=lambda: T[0], sleep=lambda s: T.__setitem__(0, T[0] + dt.timedelta(seconds=s)), read=lambda: feed(T[0]), tell=lambda w: 1 / 0, over=lambda: 1 / 0, full=lambda p: 1 / 0)

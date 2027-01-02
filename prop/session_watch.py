@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 NY = ZoneInfo('America/New_York'); UTC = dt.timezone.utc
 FIRST, LAST = 9 * 60 + 36, 15 * 60 + 50             # minutes of the New York day in which the rules check every minute
 SILENT_MIN = 21; ERRORS = 3; EVERY_S = 180
-TITLE = 'Argon: day trading has stopped'
+TITLE = 'Argon: day trading has stopped'; FULL = "Argon: the bot's server is nearly full"; FREE_PCT = 8
 
 def judge(w, now):
     """The status file and the New York time -> what is wrong, or None."""
@@ -34,20 +34,23 @@ def gh(*a):
 REPO = os.environ.get('GITHUB_REPOSITORY', '')
 def read():
     return json.loads(base64.b64decode(json.loads(gh('api', f'repos/{REPO}/contents/prop/widget.json?ref=widget'))['content']))
-def open_issue():
-    return next((i['number'] for i in json.loads(gh('api', f'repos/{REPO}/issues?state=open&per_page=100')) if i['title'] == TITLE), None)
+def open_issue(title=TITLE):
+    return next((i['number'] for i in json.loads(gh('api', f'repos/{REPO}/issues?state=open&per_page=100')) if i['title'] == title), None)
 def tell(why):
     body = f'{dt.datetime.now(UTC):%Y-%m-%d %H:%M} UTC: {why}.\n\nOpen trades keep their stops at the broker. To get it mended, tell Claude: the day trading has stopped.'
     n = open_issue(); gh('api', f'repos/{REPO}/issues/{n}/comments' if n else f'repos/{REPO}/issues', *(() if n else ('-f', f'title={TITLE}')), '-f', f'body={body}')
+def nearly_full(pct):
+    """2 Jan 2027: the disk of the bot's server. The bot goes on trading when nothing can be saved any more, but not for ever."""
+    if not open_issue(FULL): gh('api', f'repos/{REPO}/issues', '-f', f'title={FULL}', '-f', f'body=Only {pct}% of its disk is free. Nothing has stopped yet. To get it mended, tell Claude: the bot\'s server is nearly full.')
 def over():
     n = open_issue()
     if n: gh('api', f'repos/{REPO}/issues/{n}/comments', '-f', 'body=The bot is checking every minute again.'); gh('api', '-X', 'PATCH', f'repos/{REPO}/issues/{n}', '-f', 'state=closed')
 
-def watch(until, now=lambda: dt.datetime.now(NY), sleep=time.sleep, read=read, tell=tell, over=over):
+def watch(until, now=lambda: dt.datetime.now(NY), sleep=time.sleep, read=read, tell=tell, over=over, full=nearly_full):
     from run_days import trading, half_day
     d = now().date()
     if not trading(d) or half_day(d): return print('no rules session today')
-    end = dt.datetime.combine(d, dt.time.fromisoformat(until), NY); seen = 0; told = False
+    end = dt.datetime.combine(d, dt.time.fromisoformat(until), NY); seen = 0; told = False; disk = False
     while now() < end:
         try: w = read()
         except Exception as e: print('no status:', str(e)[:120]); w = None
@@ -55,6 +58,7 @@ def watch(until, now=lambda: dt.datetime.now(NY), sleep=time.sleep, read=read, t
         try:
             if seen >= 2 and not told: tell(why); told = True                    # twice in a row: about three minutes
             elif told and not why and FIRST <= now().hour * 60 + now().minute <= LAST: over(); told = False
+            if not disk and w and w.get('disk_free') is not None and w['disk_free'] < FREE_PCT: full(w['disk_free']); disk = True
         except Exception as e: print('could not tell, again next time:', str(e)[:160])
         sleep(EVERY_S)
 if __name__ == '__main__':

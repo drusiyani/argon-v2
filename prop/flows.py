@@ -15,6 +15,7 @@ the daily and midnight jobs. It stops itself (watching only) once its real ticke
 import os, sys, json, math, time, select, traceback, datetime as dt
 from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'engine'))
+import keepsafe as KEEP
 from bot import is_flow, FLOW_LABEL as LABEL
 MODE = 'trade'                                           # real orders, a third of the tested size, from Tuesday 29 Dec 2026 (Monday's six minutes on time, 17 pairs, same pushes as another broker's prices: look 116)
 LEV = {'step1': 1.0, 'step2': 1.0, 'funded': 1.0}        # times the account a ticket; the test is on 3.0 (batch 243). 1.0 = the first weeks, to see real fills
@@ -48,7 +49,7 @@ def thin(t):
     k = (t.month, t.day); return k in ((12, 25), (12, 26), (1, 1)) or (k in ((12, 24), (12, 31)) and t.hour >= 17)
 
 def log(rec):
-    with open(LOG, 'a') as f: f.write(json.dumps(rec, default=str) + '\n')
+    KEEP.add(LOG, json.dumps(rec, default=str))
     print('FLOW', json.dumps(rec, default=str)[:900], flush=True)
 def when(day, clock, hm): return dt.datetime.combine(day, dt.time.fromisoformat(hm), ZONE[clock]).astimezone(UTC)
 def table(): return json.load(open(TABLE))

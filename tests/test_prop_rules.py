@@ -284,10 +284,10 @@ def test_a_refused_connection_at_the_start_does_not_end_the_session(loopenv, mon
     n.clear(); w.clear(); monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), 1 / 0))
     with pytest.raises(ZeroDivisionError): R.loop('00:00', place=True)
     assert len(n) == R.START_TRIES and 400 < sum(w) < 600                       # then the job itself starts the program again
-def test_a_refusal_at_the_start_is_not_tried_again(loopenv, monkeypatch):
+def test_a_refusal_at_the_start_is_asked_three_times_and_then_stands(loopenv, monkeypatch):
     fc, calls = loopenv; w = _open_day(monkeypatch); n = []; monkeypatch.setattr(CT, 'connect_from_env', lambda: (n.append(1), fc)[1]); fc.acct = 'NETTED'
     with pytest.raises(B.Refuse): R.loop('00:00', place=True)
-    assert len(n) == 1 and not w
+    assert len(n) == 3 and w == [20, 20]                          # 2 Jan 2027: half an answer can look like the wrong account
 @pytest.mark.parametrize('was', ['open', 'close_failed'])
 def test_a_ticket_from_yesterday_that_will_not_close_is_tried_again_every_minute(loopenv, monkeypatch, was):
     import datetime as dt
@@ -419,14 +419,15 @@ def _bst(days, phase='step1'):
 def test_flat_at_target_closes_everything_and_stops(f, tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP'))
     f.market(1, 'BUY', 24, label='argon-core'); f.market(1, 'BUY', 30, label=B.RULE_LABEL); s = st()
-    assert R.flat_at_target(f, s, _bst(3), 700, True, 5503.0)                 # 5,503 >= 5,000 x 1.1005
+    f.equity = lambda: (5400.0, 5400.0); assert not R.flat_at_target(f, s, _bst(3), 700, True, 5503.0) and f.pos and not (tmp_path / 'STOP').exists()      # one reading over the target, a second later under it: nothing (2 Jan 2027)
+    f.equity = lambda: (5503.0, 5400.0); assert R.flat_at_target(f, s, _bst(3), 700, True, 5503.0)                 # 5,503 >= 5,000 x 1.1005
     assert f.pos == {} and (tmp_path / 'STOP').exists() and s['target_flat']['kind'] == 'target_flat'
 
 def test_flat_at_target_waits_for_profitable_days_and_level(f, tmp_path, monkeypatch):
     monkeypatch.setattr(B, 'STOP', str(tmp_path / 'STOP')); f.market(1, 'BUY', 24, label='argon-core')
     assert not R.flat_at_target(f, st(), _bst(3), 700, True, 5501.0)          # under target + 0.05%
     assert not R.flat_at_target(f, st(), _bst(1), 700, True, 5600.0)          # only 1 profitable day
-    assert R.flat_at_target(f, st(), _bst(2), 700, True, 5600.0)              # 2 + today (+120 >= 25) makes 3
+    f.equity = lambda: (5600.0, 5500.0); assert R.flat_at_target(f, st(), _bst(2), 700, True, 5600.0)              # 2 + today (+120 >= 25) makes 3
     assert not R.flat_at_target(f, st(), _bst(3), 840, True, 5600.0)          # 14:00 news window: wait
 
 def test_funded_lock_at_plus_ten_in_total(f, tmp_path, monkeypatch):
@@ -438,7 +439,7 @@ def test_funded_lock_at_plus_ten_in_total(f, tmp_path, monkeypatch):
     assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 840, True, 5600.0) and f.pos and not (tmp_path / 'STOP').exists()   # news window
     monkeypatch.setattr(R, 'FUNDED_LOCK', False); assert not R.flat_at_target(f, st(), _bst(3, 'funded'), 700, True, 9999.0)
     monkeypatch.setattr(R, 'FUNDED_LOCK', True); s = st()
-    assert R.flat_at_target(f, s, dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5303.0)
+    f.equity = lambda: (5303.0, 5200.0); assert R.flat_at_target(f, s, dict(_bst(3, 'funded'), level_paid=200.0), 700, True, 5303.0)
     assert f.pos == {} and 'next level' in (tmp_path / 'STOP').read_text() and s['target_flat']['phase'] == 'funded'
 
 def test_paid_out_money_never_counts_in_the_steps(f, tmp_path, monkeypatch):

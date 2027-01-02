@@ -69,7 +69,7 @@ jobs:
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && 'live' || 'dry' }}   # 17 Dec: the old form (empty string as the true branch) is falsy in Actions, so it was ALWAYS dry
         run: |
-          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
+          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ') disk $(df -P / | awk 'NR==2{print $5, "used,", int($4/1024), "MB free"}')"; sleep 300; done) &   # 14 Dec: watch memory
           F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
           FLOWS=""                                              # the currency tickets run beside the loop, on their own connection (prop/flows.py; it ends at once while MODE is 'off')
           if [ "$DRY" = "live" ]; then if [ "$JOB" = "morning" ]; then U=NY12:46; else U=NY16:13; fi; python -u prop/flows.py "$U" > "$RUNNER_TEMP/flows.txt" 2>&1 & FLOWS=$!; fi
@@ -150,7 +150,7 @@ jobs:
           JOB: ${{ github.job }}
           DRY: ${{ inputs.dry == 'no' && 'live' || 'dry' }}   # 17 Dec: the old form (empty string as the true branch) is falsy in Actions, so it was ALWAYS dry
         run: |
-          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ')"; sleep 300; done) &   # 14 Dec: watch memory
+          (while true; do echo "MEM $(date -u +%H:%M) $(free -m | awk 'NR==2{print "used",$3,"avail",$7} NR==3{print "swap",$3"/"$2}' | tr '\n' ' ') disk $(df -P / | awk 'NR==2{print $5, "used,", int($4/1024), "MB free"}')"; sleep 300; done) &   # 14 Dec: watch memory
           F=--dry; if [ "$DRY" = "live" ]; then F=""; fi; echo "mode: $DRY"
           FLOWS=""                                              # the currency tickets run beside the loop, on their own connection (prop/flows.py; it ends at once while MODE is 'off')
           if [ "$DRY" = "live" ]; then if [ "$JOB" = "morning" ]; then U=NY12:46; else U=NY16:13; fi; python -u prop/flows.py "$U" > "$RUNNER_TEMP/flows.txt" 2>&1 & FLOWS=$!; fi
